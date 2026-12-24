@@ -1,1 +1,1 @@
-export { Separator } from "./separator.component";
+export { Separator } from "@editx/ui";

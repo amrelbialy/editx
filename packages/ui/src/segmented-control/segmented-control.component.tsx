@@ -1,6 +1,6 @@
-import { cn } from "../../../utils/cn";
-import { focusRing } from "../styles";
-import type { SegmentedControlProps } from "./segmented-control.types";
+import { cn } from "../cn.js";
+import { focusRing } from "../styles.js";
+import type { SegmentedControlProps } from "./segmented-control.types.js";
 
 /**
  * Two-or-more option toggle styled as a single track. Replaces the

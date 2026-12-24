@@ -1,7 +1,7 @@
 import * as TooltipPrimitive from "@radix-ui/react-tooltip";
 import * as React from "react";
-import { cn } from "../../../utils/cn";
-import { usePopoverContainer } from "../popover-container-context";
+import { cn } from "../cn.js";
+import { usePopoverContainer } from "../popover-container-context/popover-container-context.component.js";
 
 const TooltipProvider = TooltipPrimitive.Provider;
 const Tooltip = TooltipPrimitive.Root;

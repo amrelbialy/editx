@@ -1,1 +1,1 @@
-export { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "./tooltip.component";
+export { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@editx/ui";

@@ -1,4 +1,4 @@
 export {
   PopoverContainerProvider,
   usePopoverContainer,
-} from "./popover-container-context.component";
+} from "@editx/ui";

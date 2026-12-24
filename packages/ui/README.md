@@ -1,6 +1,8 @@
 # `@editx/ui`
 
-Shared design tokens and utilities for Editx editors. The package is independent of the engine and editors; it does not include React components yet.
+Shared React controls, design tokens, and utilities. This package does not depend on the engine or either editor.
+
+The package exports Button, IconButton, Input, Slider, SegmentedControl, SwitchField, Select, Separator, Spinner, and Skeleton. For embedded UIs, use `PopoverContainerProvider` to keep Select and Tooltip overlays inside your theme container.
 
 ```ts
 import { cn, controlBase, focusRing } from "@editx/ui";

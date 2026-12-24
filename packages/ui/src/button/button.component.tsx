@@ -1,7 +1,7 @@
 import { cva, type VariantProps } from "class-variance-authority";
 import * as React from "react";
-import { cn } from "../../../utils/cn";
-import { focusRing } from "../styles";
+import { cn } from "../cn.js";
+import { focusRing } from "../styles.js";
 
 const buttonVariants = cva(
   cn(

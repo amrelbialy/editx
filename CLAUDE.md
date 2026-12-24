@@ -5,7 +5,7 @@
 Monorepo for a block-based creative/image editor. Three packages + one demo app.
 
 - **`packages/engine`** — Core block-based engine. Konva 10 renderer, command pattern for undo/redo, EventAPI (Block Lifecycle).
-- **`packages/ui`** — Shared Tailwind style tokens and UI utilities. No engine or editor dependencies.
+- **`packages/ui`** — Shared React controls, Tailwind style tokens, and UI utilities. No engine or editor dependencies.
 - **`packages/image-editor`** — React 19 image editor component. Tailwind CSS 4, Radix UI primitives, Zustand, Lexical for rich text.
 - **`apps/demo`** — Vite dev app that consumes image-editor.
 
@@ -34,7 +34,7 @@ pnpm --filter @editx/image-editor test:e2e # Playwright CT (when set up)
 
 ```
 packages/engine → pure TypeScript, no React dependency
-packages/ui → shared style tokens and UI utilities, no engine or editor dependency
+packages/ui → shared React controls and style utilities, no engine or editor dependency
 packages/image-editor → depends on engine and ui (workspace:*), React 19
 apps/demo → depends on image-editor, Vite
 ```
@@ -103,7 +103,7 @@ Naming follows interaction-based conventions (e.g., `input` not `number-field`, 
 
 ## Design System
 
-UI components still live in `packages/image-editor/src/components/ui/` and must stay **pure and portable** (no `i18n/`, `engine`, `config/`, or app-hook imports) as they move into `@editx/ui`. App concerns (labels, handlers, icons) are injected via props. Import local primitives from the `ui` barrel (`../ui`). This purity rule is enforced by [`boundaries.ui-purity.test.ts`](packages/image-editor/src/components/ui/__tests__/boundaries.ui-purity.test.ts) (see [Architecture boundaries](#architecture-boundaries)).
+Basic controls live in `@editx/ui`; image-editor re-exports them alongside its remaining local primitives. Both must stay **pure and portable** (no `i18n/`, `engine`, `config/`, or app-hook imports). App concerns (labels, handlers, icons) are injected via props. In image-editor, import primitives from the local `ui` barrel (`../ui`).
 
 **Use primitives, never raw elements:**
 

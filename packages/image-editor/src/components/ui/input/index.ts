@@ -1,2 +1,1 @@
-export { Input } from "./input.component";
-export type { InputProps } from "./input.types";
+export { Input, type InputProps } from "@editx/ui";

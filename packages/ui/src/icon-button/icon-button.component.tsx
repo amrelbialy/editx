@@ -1,7 +1,12 @@
 import * as React from "react";
-import { Button } from "../button";
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "../tooltip";
-import type { IconButtonProps } from "./icon-button.types";
+import { Button } from "../button/button.component.js";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "../tooltip/tooltip.component.js";
+import type { IconButtonProps } from "./icon-button.types.js";
 
 /**
  * Icon-only button with a built-in tooltip. The single `label` prop drives

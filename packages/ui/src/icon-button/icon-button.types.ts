@@ -1,5 +1,5 @@
 import type React from "react";
-import type { ButtonProps } from "../button";
+import type { ButtonProps } from "../button/button.component.js";
 
 export interface IconButtonProps extends Omit<ButtonProps, "children" | "aria-label"> {
   /** Accessible name; also used as the tooltip text unless `tooltip` is set. Required. */

@@ -1,1 +1,1 @@
-export { Spinner } from "./spinner.component";
+export { Spinner } from "@editx/ui";

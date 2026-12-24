@@ -1,6 +1,6 @@
 import { Slider as SliderPrimitive } from "@base-ui-components/react/slider";
 import * as React from "react";
-import { cn } from "../../../utils/cn";
+import { cn } from "../cn.js";
 
 interface SliderProps
   extends Omit<SliderPrimitive.Root.Props, "onValueChange" | "onValueCommitted"> {

@@ -1,7 +1,7 @@
 import * as React from "react";
-import { cn } from "../../../utils/cn";
-import { controlBase, focusWithinRing } from "../styles";
-import type { InputProps } from "./input.types";
+import { cn } from "../cn.js";
+import { controlBase, focusWithinRing } from "../styles.js";
+import type { InputProps } from "./input.types.js";
 
 const labelClass = "text-fluid text-muted-foreground shrink-0";
 const affixClass = "text-fluid text-muted-foreground";

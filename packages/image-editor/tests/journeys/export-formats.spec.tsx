@@ -10,6 +10,7 @@ async function waitForEditor(component: any) {
 test.describe("Journey: Export format switching", () => {
   test("quality slider appears for JPEG, stays for WebP, disappears for PNG", async ({
     mount,
+    page,
   }) => {
     const component = await mount(
       <ImageEditor src={TEST_IMAGE} width="900px" height="600px" />,
@@ -25,6 +26,7 @@ test.describe("Journey: Export format switching", () => {
 
     // Switch to JPEG
     await component.getByRole("combobox").click();
+    await expect(page.locator('.ie-theme [role="listbox"]')).toBeVisible();
     await component.getByRole("option", { name: "JPEG" }).click();
     await expect(component.getByText("Quality", { exact: true })).toBeVisible();
 

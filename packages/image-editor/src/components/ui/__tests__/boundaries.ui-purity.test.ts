@@ -9,8 +9,7 @@ import { describe, expect, it } from "vitest";
  *  - app-layer imports: `i18n/`, `config/`, `store/`, `hooks/`.
  *
  * Allowed (for reference, not asserted): relative `utils/*` (e.g. utils/cn),
- * `../styles`, sibling `ui/*`, `@editx/ui`, `react`, `class-variance-authority`,
- * Radix/base-ui, `lucide-react`.
+ * `../styles`, sibling `ui/*`, `@editx/ui`, `react`, Radix, `lucide-react`.
  */
 
 // Scan every primitive under packages/image-editor/src/components/ui, no tests.

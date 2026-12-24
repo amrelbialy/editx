@@ -72,7 +72,7 @@
       }
     },
     {
-      "includes": ["packages/image-editor/src/components/ui/slider/**"],
+      "includes": ["packages/ui/src/slider/**"],
       "linter": {
         "rules": {
           "suspicious": {

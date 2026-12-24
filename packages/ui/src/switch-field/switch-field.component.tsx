@@ -1,7 +1,7 @@
 import type React from "react";
-import { cn } from "../../../utils/cn";
-import { focusRing } from "../styles";
-import type { SwitchFieldProps } from "./switch-field.types";
+import { cn } from "../cn.js";
+import { focusRing } from "../styles.js";
+import type { SwitchFieldProps } from "./switch-field.types.js";
 
 export const SwitchField: React.FC<SwitchFieldProps> = (props) => {
   const { label, checked, onChange, children } = props;

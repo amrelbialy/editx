@@ -1,10 +1,10 @@
 import * as SelectPrimitive from "@radix-ui/react-select";
 import { Check, ChevronDown, ChevronUp } from "lucide-react";
 import * as React from "react";
-import { cn } from "../../../utils/cn";
-import { usePopoverContainer } from "../popover-container-context";
-import { focusRing } from "../styles";
-import { useSelectScrollGuard } from "./select-scroll-guard";
+import { cn } from "../cn.js";
+import { usePopoverContainer } from "../popover-container-context/popover-container-context.component.js";
+import { focusRing } from "../styles.js";
+import { useSelectScrollGuard } from "./select-scroll-guard.js";
 
 // The trigger arms the scroll guard on pointerdown/keydown — before Radix locks
 // page scroll — so an inline-embedded editor doesn't jump. See
