@@ -1,17 +1,16 @@
 import { describe, expect, it } from "vitest";
 
 /**
- * Architecture guard: ui/ primitives must stay pure and portable so they can be
- * extracted into a standalone `@editx/ui` package later (see CLAUDE.md
- * "Design System").
+ * Architecture guard: ui/ primitives must stay portable as they move into
+ * `@editx/ui` (see CLAUDE.md "Design System").
  *
  * Forbidden here:
  *  - any `@editx/engine` import (primitives are engine-agnostic).
  *  - app-layer imports: `i18n/`, `config/`, `store/`, `hooks/`.
  *
  * Allowed (for reference, not asserted): relative `utils/*` (e.g. utils/cn),
- * `../styles`, sibling `ui/*`, `react`, `class-variance-authority`, `clsx`,
- * `tailwind-merge`, Radix/base-ui, `lucide-react`.
+ * `../styles`, sibling `ui/*`, `@editx/ui`, `react`, `class-variance-authority`,
+ * Radix/base-ui, `lucide-react`.
  */
 
 // Scan every primitive under packages/image-editor/src/components/ui, no tests.

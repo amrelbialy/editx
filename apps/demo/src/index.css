@@ -9,6 +9,7 @@
 /* Ensure Tailwind scans all workspace package source files */
 @source "../../../packages/image-editor/src";
 @source "../../../packages/engine/src";
+@source "../../../packages/ui/src";
 
 :root {
   --brand-gradient: linear-gradient(135deg, #7c3aed 0%, #4f46e5 50%, #10b981 100%);

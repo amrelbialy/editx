@@ -74,6 +74,7 @@
   "dependencies": {
     "@base-ui-components/react": "1.0.0-rc.0",
     "@editx/engine": "workspace:*",
+    "@editx/ui": "workspace:*",
     "@lexical/react": "^0.42.0",
     "@lexical/selection": "^0.42.0",
     "@radix-ui/react-dialog": "^1.1.15",
@@ -86,12 +87,10 @@
     "@radix-ui/react-toggle-group": "^1.1.11",
     "@radix-ui/react-tooltip": "^1.2.8",
     "class-variance-authority": "^0.7.1",
-    "clsx": "^2.1.1",
     "fflate": "^0.8.2",
     "lexical": "^0.42.0",
     "lucide-react": "^0.577.0",
     "sonner": "^2.0.7",
-    "tailwind-merge": "^2.6.0",
     "zustand": "^5.0.0"
   },
   "devDependencies": {

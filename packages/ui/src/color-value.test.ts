@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { getColorOpacity, toOpaqueHexColor, withColorOpacity } from "./color-value";
+import { getColorOpacity, toOpaqueHexColor, withColorOpacity } from "./index";
 
 describe("toOpaqueHexColor", () => {
   it.each([

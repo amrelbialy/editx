@@ -11,15 +11,16 @@ Thanks for your interest in improving Editx! This project is open source under t
 
 ## Project layout
 
-This is a pnpm + Turborepo monorepo with two publishable packages and one demo app:
+This is a pnpm + Turborepo monorepo with three packages and one demo app:
 
 ```
 packages/engine        → @editx/engine — framework-agnostic core (pure TypeScript, no React)
+packages/ui            → @editx/ui — shared design tokens and UI utilities
 packages/image-editor  → @editx/image-editor — editor UI (React 19, bundled)
 apps/demo              → Vite demo site & documentation
 ```
 
-`image-editor` depends on `engine` via `workspace:*`. Keep the dependency direction one-way: **engine must never import from image-editor or the demo.**
+`image-editor` depends on `engine` and `ui` via `workspace:*`. Keep the dependency direction one-way: **neither engine nor shared UI may depend on an editor or the demo, and shared UI must not depend on engine.**
 
 ## Development setup
 
@@ -51,6 +52,7 @@ Per-package:
 
 ```bash
 pnpm --filter @editx/engine test
+pnpm --filter @editx/ui test
 pnpm --filter @editx/image-editor test
 pnpm --filter @editx/image-editor test:e2e   # Playwright component tests
 ```

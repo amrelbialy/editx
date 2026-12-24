@@ -23,6 +23,7 @@ module.exports = defineConfig({
       resolve: {
         alias: {
           "@editx/engine": resolve(__dirname, "../engine/src"),
+          "@editx/ui": resolve(__dirname, "../ui/src"),
         },
       },
     },

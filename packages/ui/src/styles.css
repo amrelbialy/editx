@@ -1,0 +1,88 @@
+/* Generate utilities referenced by the shared class tokens in the built package. */
+@source "../dist";
+
+/* Map Tailwind utilities to CSS variables supplied by the consumer's theme. */
+@theme inline {
+  /* Border radius scale (used by rounded-sm / rounded-md / rounded-lg / rounded-xl) */
+  --radius-sm: calc(var(--radius, 0.5rem) - 2px);
+  --radius-md: var(--radius, 0.5rem);
+  --radius-lg: var(--radius, 0.5rem);
+  --radius-xl: calc(var(--radius, 0.5rem) + 4px);
+
+  /* Semantic colors – Tailwind will generate bg-*, text-*, border-* utilities */
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+
+  /* Font families */
+  --font-sans: var(--font-sans, Inter, sans-serif);
+  --font-mono: var(--font-mono, monospace);
+  --font-serif: var(--font-serif, Georgia, serif);
+
+  /* Shadow scale */
+  --shadow-2xs: var(--shadow-2xs);
+  --shadow-xs: var(--shadow-xs);
+  --shadow-sm: var(--shadow-sm);
+  --shadow: var(--shadow);
+  --shadow-md: var(--shadow-md);
+  --shadow-lg: var(--shadow-lg);
+  --shadow-xl: var(--shadow-xl);
+  --shadow-2xl: var(--shadow-2xl);
+
+  /* Spacing */
+  --spacing: var(--spacing, 0.27rem);
+
+  /* Fluid spacing and type scale with the nearest container. Consumers can
+     override --text-fluid-size at their own container breakpoints. */
+  --gap-fluid: clamp(0.5rem, 0.35rem + 1cqi, 0.75rem);
+  --pad-fluid: clamp(0.5rem, 0.35rem + 1.5cqi, 0.75rem);
+  --text-fluid: var(--text-fluid-size, 0.6875rem);
+  --text-fluid--line-height: 1.4;
+
+  /* Letter-spacing scale */
+  --tracking-tighter: calc(var(--tracking-normal, -0.01em) - 0.05em);
+  --tracking-tight: calc(var(--tracking-normal, -0.01em) - 0.025em);
+  --tracking-normal: var(--tracking-normal, -0.01em);
+  --tracking-wide: calc(var(--tracking-normal, -0.01em) + 0.025em);
+  --tracking-wider: calc(var(--tracking-normal, -0.01em) + 0.05em);
+  --tracking-widest: calc(var(--tracking-normal, -0.01em) + 0.1em);
+}
