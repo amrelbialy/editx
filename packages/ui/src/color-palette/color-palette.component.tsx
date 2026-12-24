@@ -1,6 +1,6 @@
 import type React from "react";
-import { cn } from "../../../utils/cn";
-import type { ColorPaletteProps } from "./color-palette.types";
+import { cn } from "../cn.js";
+import type { ColorPaletteProps } from "./color-palette.types.js";
 
 export const ColorPalette: React.FC<ColorPaletteProps> = (props) => {
   const { colors, value, onSelect, className } = props;

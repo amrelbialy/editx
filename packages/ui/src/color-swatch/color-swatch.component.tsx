@@ -1,8 +1,8 @@
 import * as React from "react";
-import { cn } from "../../../utils/cn";
-import { toOpaqueHexColor } from "../color-value";
-import { focusRing } from "../styles";
-import type { ColorSwatchProps } from "./color-swatch.types";
+import { cn } from "../cn.js";
+import { toOpaqueHexColor } from "../color-value.js";
+import { focusRing } from "../styles.js";
+import type { ColorSwatchProps } from "./color-swatch.types.js";
 
 const sizeClass = {
   sm: "h-7 w-7",

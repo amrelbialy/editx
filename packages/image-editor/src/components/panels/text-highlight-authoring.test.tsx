@@ -4,25 +4,6 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { I18nProvider } from "../../i18n/i18n-context";
 import { TextBackgroundSection } from "./text-background-section.component";
 
-vi.mock("../ui/slider", () => ({
-  Slider: (props: {
-    min: number;
-    max: number;
-    step: number;
-    value: number[];
-    onValueChange: (value: number[]) => void;
-  }) => (
-    <input
-      type="range"
-      min={props.min}
-      max={props.max}
-      step={props.step}
-      value={props.value[0]}
-      onChange={(event) => props.onValueChange([Number(event.target.value)])}
-    />
-  ),
-}));
-
 function makeEngine() {
   const block = {
     getTextRuns: vi.fn().mockReturnValue([
@@ -70,8 +51,14 @@ describe("TextBackgroundSection Highlight authoring", () => {
 
     fireEvent.click(screen.getByRole("tab", { name: "Highlight" }));
     const [opacity, cornerRadius] = screen.getAllByRole("slider");
-    fireEvent.change(opacity, { target: { value: "0.49" } });
-    fireEvent.change(cornerRadius, { target: { value: "1" } });
+    // Base UI reads the browser's legacy window.event during native slider changes.
+    vi.stubGlobal("event", new Event("change"));
+    try {
+      fireEvent.change(opacity, { target: { value: "0.49" } });
+      fireEvent.change(cornerRadius, { target: { value: "1" } });
+    } finally {
+      vi.unstubAllGlobals();
+    }
 
     expect(block.setTextBackgroundOpacity).toHaveBeenCalledWith(7, 0, 5, 0.49);
     expect(block.setTextBackgroundCornerRadius).toHaveBeenCalledWith(7, 0, 5, 1);

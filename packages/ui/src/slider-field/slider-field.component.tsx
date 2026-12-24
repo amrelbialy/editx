@@ -1,7 +1,7 @@
 import type React from "react";
-import { cn } from "../../../utils/cn";
-import { Slider } from "../slider";
-import type { SliderFieldProps } from "./slider-field.types";
+import { cn } from "../cn.js";
+import { Slider } from "../slider/slider.component.js";
+import type { SliderFieldProps } from "./slider-field.types.js";
 
 const defaultFormat = (v: number): string => String(Math.round(v));
 

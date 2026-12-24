@@ -1,6 +1,6 @@
 import { cleanup, fireEvent, render } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { ColorPicker } from "./color-picker.component";
+import { ColorPicker } from ".";
 
 afterEach(cleanup);
 

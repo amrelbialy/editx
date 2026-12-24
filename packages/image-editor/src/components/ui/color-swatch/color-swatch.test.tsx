@@ -1,6 +1,6 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { ColorSwatch } from "./color-swatch.component";
+import { ColorSwatch } from ".";
 
 afterEach(cleanup);
 

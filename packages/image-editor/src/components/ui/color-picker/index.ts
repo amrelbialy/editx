@@ -1,3 +1,1 @@
-export { ColorPicker } from "./color-picker.component";
-export type { ColorPickerProps } from "./color-picker.types";
-export { DEFAULT_COLORS } from "./color-picker.types";
+export { ColorPicker, type ColorPickerProps, DEFAULT_COLORS } from "@editx/ui";

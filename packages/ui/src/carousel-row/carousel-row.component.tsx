@@ -1,9 +1,9 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useRef } from "react";
-import { cn } from "../../../utils/cn";
-import { IconButton } from "../icon-button";
-import { ScrollArea } from "../scroll-area";
-import type { CarouselRowProps } from "./carousel-row.types";
+import { cn } from "../cn.js";
+import { IconButton } from "../icon-button/icon-button.component.js";
+import { ScrollArea } from "../scroll-area/scroll-area.component.js";
+import type { CarouselRowProps } from "./carousel-row.types.js";
 
 /**
  * Horizontal scroll row wrapping the shared `ScrollArea` with left/right

@@ -1,2 +1,1 @@
-export { SliderField } from "./slider-field.component";
-export type { SliderFieldProps } from "./slider-field.types";
+export { SliderField, type SliderFieldProps } from "@editx/ui";

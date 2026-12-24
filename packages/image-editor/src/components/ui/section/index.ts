@@ -1,2 +1,1 @@
-export { Section } from "./section.component";
-export type { SectionProps } from "./section.types";
+export { Section, type SectionProps } from "@editx/ui";

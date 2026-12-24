@@ -1,7 +1,7 @@
 import type React from "react";
-import { cn } from "../../../utils/cn";
-import { focusRing } from "../styles";
-import type { SelectionGridProps } from "./selection-grid.types";
+import { cn } from "../cn.js";
+import { focusRing } from "../styles.js";
+import type { SelectionGridProps } from "./selection-grid.types.js";
 
 export const SelectionGrid: React.FC<SelectionGridProps> = (props) => {
   const { items, activeId, onSelect, columns = 3, className, ariaLabel } = props;

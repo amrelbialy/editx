@@ -1,10 +1,10 @@
 import type React from "react";
 import { useCallback } from "react";
-import { ColorPalette } from "../color-palette";
-import { ColorSwatch } from "../color-swatch";
-import { toOpaqueHexColor } from "../color-value";
-import { Slider } from "../slider";
-import { type ColorPickerProps, DEFAULT_COLORS } from "./color-picker.types";
+import { ColorPalette } from "../color-palette/color-palette.component.js";
+import { ColorSwatch } from "../color-swatch/color-swatch.component.js";
+import { toOpaqueHexColor } from "../color-value.js";
+import { Slider } from "../slider/slider.component.js";
+import { type ColorPickerProps, DEFAULT_COLORS } from "./color-picker.types.js";
 
 export const ColorPicker: React.FC<ColorPickerProps> = (props) => {
   const {

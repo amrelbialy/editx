@@ -1,7 +1,7 @@
 import type React from "react";
-import { cn } from "../../../utils/cn";
-import { Separator } from "../separator";
-import type { SectionProps } from "./section.types";
+import { cn } from "../cn.js";
+import { Separator } from "../separator/separator.component.js";
+import type { SectionProps } from "./section.types.js";
 
 export const Section: React.FC<SectionProps> = (props) => {
   const { label, children, separator, className } = props;

@@ -13,16 +13,6 @@ vi.mock("../../utils/process-image-file", () => ({
   }),
 }));
 
-vi.mock("../ui/slider", () => ({
-  Slider: (props: { value: number[]; onValueChange: (value: number[]) => void }) => (
-    <input
-      type="range"
-      value={props.value[0]}
-      onChange={(event) => props.onValueChange([Number(event.target.value)])}
-    />
-  ),
-}));
-
 function makeEngine(kind: "color" | "gradient" | "image" = "color") {
   let activeKind = kind;
   let historyChanged = () => {};
@@ -115,7 +105,13 @@ describe("ShapeFillPanel", () => {
     fireEvent.change(colorInput, { target: { value: "#123456" } });
     expect(engine.block.setFillSolidColor).toHaveBeenCalledWith(7, expect.any(Object));
 
-    fireEvent.change(screen.getByRole("slider"), { target: { value: "0.5" } });
+    // Base UI reads the browser's legacy window.event during native slider changes.
+    vi.stubGlobal("event", new Event("change"));
+    try {
+      fireEvent.change(screen.getByRole("slider"), { target: { value: "0.5" } });
+    } finally {
+      vi.unstubAllGlobals();
+    }
     expect(engine.block.setOpacity).toHaveBeenCalledWith(7, 0.5);
   });
 

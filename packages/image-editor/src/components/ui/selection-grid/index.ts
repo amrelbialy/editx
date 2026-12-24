@@ -1,2 +1,1 @@
-export { SelectionGrid } from "./selection-grid.component";
-export type { SelectionGridItem, SelectionGridProps } from "./selection-grid.types";
+export { SelectionGrid, type SelectionGridItem, type SelectionGridProps } from "@editx/ui";

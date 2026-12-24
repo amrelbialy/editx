@@ -4,6 +4,8 @@ Shared React controls, design tokens, and utilities. This package does not depen
 
 The package exports Button, IconButton, Input, Slider, SegmentedControl, SwitchField, Select, Separator, Spinner, and Skeleton, plus Dialog, DropdownMenu, Popover, ScrollArea, and Tooltip.
 
+Design controls include ColorPicker, ColorSwatch, ColorPalette, SearchInput, SelectionGrid, CarouselRow, PresetCard, Section, and SliderField. Supply accessible labels and editor-specific handlers via props.
+
 For embedded UIs, pass a mounted theme container to `PopoverContainerProvider` so DialogContent, DropdownMenuContent, PopoverContent, SelectContent, and TooltipContent render inside it. Without a container, they use Radix's default portal target.
 
 ```ts

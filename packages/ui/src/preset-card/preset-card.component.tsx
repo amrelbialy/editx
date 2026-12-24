@@ -1,7 +1,7 @@
 import type React from "react";
-import { cn } from "../../../utils/cn";
-import { focusRing, interactiveBase } from "../styles";
-import type { PresetCardProps } from "./preset-card.types";
+import { cn } from "../cn.js";
+import { focusRing, interactiveBase } from "../styles.js";
+import type { PresetCardProps } from "./preset-card.types.js";
 
 /**
  * Clickable thumbnail tile with button semantics. Pure — the thumbnail is

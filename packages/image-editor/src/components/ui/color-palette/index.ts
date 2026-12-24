@@ -1,2 +1,1 @@
-export { ColorPalette } from "./color-palette.component";
-export type { ColorPaletteProps } from "./color-palette.types";
+export { ColorPalette, type ColorPaletteProps } from "@editx/ui";

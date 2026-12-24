@@ -1,8 +1,8 @@
 import { Search, X } from "lucide-react";
 import * as React from "react";
-import { cn } from "../../../utils/cn";
-import { controlBase, focusRing, focusWithinRing, interactiveBase } from "../styles";
-import type { SearchInputProps } from "./search-input.types";
+import { cn } from "../cn.js";
+import { controlBase, focusRing, focusWithinRing, interactiveBase } from "../styles.js";
+import type { SearchInputProps } from "./search-input.types.js";
 
 /**
  * Text input with a search affordance and a clear button. Pure — placeholder
