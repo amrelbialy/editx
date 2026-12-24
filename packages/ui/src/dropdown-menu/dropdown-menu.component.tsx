@@ -1,7 +1,7 @@
 import * as DropdownMenuPrimitive from "@radix-ui/react-dropdown-menu";
 import * as React from "react";
-import { cn } from "../../../utils/cn";
-import { usePopoverContainer } from "../popover-container-context";
+import { cn } from "../cn.js";
+import { usePopoverContainer } from "../popover-container-context/popover-container-context.component.js";
 
 const DropdownMenu: React.FC<React.ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.Root>> = ({
   modal = false,

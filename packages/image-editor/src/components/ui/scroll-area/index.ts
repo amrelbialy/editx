@@ -1,1 +1,1 @@
-export { ScrollArea, ScrollBar } from "./scroll-area.component";
+export { ScrollArea, ScrollBar } from "@editx/ui";

@@ -1,1 +1,1 @@
-export { Popover, PopoverAnchor, PopoverContent, PopoverTrigger } from "./popover.component";
+export { Popover, PopoverAnchor, PopoverContent, PopoverTrigger } from "@editx/ui";

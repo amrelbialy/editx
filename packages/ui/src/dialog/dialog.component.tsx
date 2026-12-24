@@ -1,8 +1,8 @@
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { X } from "lucide-react";
 import * as React from "react";
-import { cn } from "../../../utils/cn";
-import { usePopoverContainer } from "../popover-container-context";
+import { cn } from "../cn.js";
+import { usePopoverContainer } from "../popover-container-context/popover-container-context.component.js";
 
 const Dialog: React.FC<React.ComponentPropsWithoutRef<typeof DialogPrimitive.Root>> = ({
   modal = false,

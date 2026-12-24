@@ -2,7 +2,9 @@
 
 Shared React controls, design tokens, and utilities. This package does not depend on the engine or either editor.
 
-The package exports Button, IconButton, Input, Slider, SegmentedControl, SwitchField, Select, Separator, Spinner, and Skeleton. For embedded UIs, use `PopoverContainerProvider` to keep Select and Tooltip overlays inside your theme container.
+The package exports Button, IconButton, Input, Slider, SegmentedControl, SwitchField, Select, Separator, Spinner, and Skeleton, plus Dialog, DropdownMenu, Popover, ScrollArea, and Tooltip.
+
+For embedded UIs, pass a mounted theme container to `PopoverContainerProvider` so DialogContent, DropdownMenuContent, PopoverContent, SelectContent, and TooltipContent render inside it. Without a container, they use Radix's default portal target.
 
 ```ts
 import { cn, controlBase, focusRing } from "@editx/ui";

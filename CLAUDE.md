@@ -103,7 +103,7 @@ Naming follows interaction-based conventions (e.g., `input` not `number-field`, 
 
 ## Design System
 
-Basic controls live in `@editx/ui`; image-editor re-exports them alongside its remaining local primitives. Both must stay **pure and portable** (no `i18n/`, `engine`, `config/`, or app-hook imports). App concerns (labels, handlers, icons) are injected via props. In image-editor, import primitives from the local `ui` barrel (`../ui`).
+Basic and overlay controls live in `@editx/ui`; image-editor re-exports them alongside its remaining local primitives. Both must stay **pure and portable** (no `i18n/`, `engine`, `config/`, or app-hook imports). App concerns (labels, handlers, icons) are injected via props. In image-editor, import primitives from the local `ui` barrel (`../ui`).
 
 **Use primitives, never raw elements:**
 

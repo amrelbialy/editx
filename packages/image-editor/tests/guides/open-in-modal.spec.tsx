@@ -19,5 +19,11 @@ test.describe("Guide: open-in-modal", () => {
     await expect(page.getByRole("toolbar", { name: "Editor tools" })).toBeVisible({
       timeout: 15_000,
     });
+
+    await page.getByRole("button", { name: "Zoom options", exact: true }).click();
+    await expect(page.locator('.ie-theme [role="menu"]')).toContainText("100% Zoom");
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("menu")).toHaveCount(0);
+    await expect(page.getByRole("toolbar", { name: "Editor tools" })).toBeVisible();
   });
 });
