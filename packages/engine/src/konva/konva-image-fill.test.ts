@@ -5,7 +5,12 @@
 import type Konva from "konva";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { BlockData } from "../block/block.types";
-import { FILL_IMAGE_SRC, FILL_SOLID_COLOR } from "../block/property-keys";
+import {
+  FILL_IMAGE_ASSET_ID,
+  FILL_IMAGE_SOURCE_ID,
+  FILL_IMAGE_SRC,
+  FILL_SOLID_COLOR,
+} from "../block/property-keys";
 import { applyShapeFillStroke } from "./konva-fill";
 
 const { loadImageMock, processImageSourceMock, resolveImageEffectsMock } = vi.hoisted(() => ({
@@ -102,6 +107,26 @@ beforeEach(() => {
 });
 
 describe("graphic image fill effects", () => {
+  it("resolves stable fill assets without persisting the runtime URL", async () => {
+    const raw = { width: 10, height: 5 } as HTMLImageElement;
+    const shape = makeShape();
+    const { imageFill, graphic, resolve } = blocks("");
+    imageFill.properties[FILL_IMAGE_SOURCE_ID] = "stock";
+    imageFill.properties[FILL_IMAGE_ASSET_ID] = "fill";
+    const resolveAsset = vi.fn().mockResolvedValue("blob:fill");
+    shape.node.setAttr("__resolveImageAsset", resolveAsset);
+    loadImageMock.mockResolvedValue(raw);
+    processImageSourceMock.mockReturnValue(raw);
+
+    applyShapeFillStroke(shape.node, {}, { x: 0, y: 0, width: 20, height: 20 }, graphic, resolve);
+    await shape.attrs.get("__fillImageReady");
+
+    expect(resolveAsset).toHaveBeenCalledWith({ sourceId: "stock", assetId: "fill" });
+    expect(loadImageMock).toHaveBeenCalledWith("blob:fill");
+    expect(shape.fillPatternImage).toHaveBeenLastCalledWith(raw);
+    expect(imageFill.properties[FILL_IMAGE_SRC]).toBe("");
+  });
+
   it("stores raw and processed sources separately and caches by source plus effect key", async () => {
     const raw = { width: 10, height: 5 } as HTMLImageElement;
     const processed = { width: 10, height: 5 } as HTMLCanvasElement;

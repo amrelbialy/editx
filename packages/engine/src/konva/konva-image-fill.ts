@@ -2,6 +2,7 @@ import type Konva from "konva";
 import type { BlockData, ImageFillAlignment, ImageFillMode } from "../block/block.types";
 import {
   FILL_IMAGE_ALIGNMENT,
+  FILL_IMAGE_ASSET_ID,
   FILL_IMAGE_FLIP_HORIZONTAL,
   FILL_IMAGE_FLIP_VERTICAL,
   FILL_IMAGE_MODE,
@@ -9,6 +10,7 @@ import {
   FILL_IMAGE_OFFSET_Y,
   FILL_IMAGE_ROTATION,
   FILL_IMAGE_SCALE,
+  FILL_IMAGE_SOURCE_ID,
   FILL_IMAGE_SRC,
 } from "../block/property-keys";
 import {
@@ -17,6 +19,7 @@ import {
 } from "../editor/image-fill-crop-math";
 import { loadImage } from "../utils/image-loader";
 import { processImageSource, resolveImageEffects } from "./konva-image-effects";
+import type { RuntimeImageAssetResolver } from "./konva-image-source";
 import type { WebGLFilterRenderer } from "./webgl-filter-renderer";
 
 interface FillBox {
@@ -128,7 +131,10 @@ export function applyImageFill(
   resolveBlock?: (id: number) => BlockData | undefined,
 ): void {
   const src = (fillBlock.properties[FILL_IMAGE_SRC] as string) ?? "";
-  if (!src) {
+  const sourceId = (fillBlock.properties[FILL_IMAGE_SOURCE_ID] as string) ?? "";
+  const assetId = (fillBlock.properties[FILL_IMAGE_ASSET_ID] as string) ?? "";
+  const hasAsset = Boolean(sourceId && assetId);
+  if (!src && !hasAsset) {
     invalidatePendingImageFill(node);
     node.fillPriority("color");
     node.fillPatternImage(undefined as unknown as HTMLImageElement);
@@ -158,7 +164,8 @@ export function applyImageFill(
   node.fillPatternRepeat(mode === "tile" ? "repeat" : "no-repeat");
 
   const rawSource = node.getAttr("__fillSourceImage") as HTMLImageElement | undefined;
-  if (rawSource && node.getAttr("__fillLoadedSrc") === src) {
+  const identity = hasAsset ? `asset:${sourceId}\0${assetId}` : `url:${src}`;
+  if (rawSource && node.getAttr("__fillLoadedIdentity") === identity) {
     invalidatePendingImageFill(node);
     const processed = processFillSource(node, rawSource, block, webgl, resolveBlock);
     applyImagePatternTransform(node, processed, mode, box, transform);
@@ -167,23 +174,32 @@ export function applyImageFill(
   }
 
   const effectKey = resolveImageEffects(block, resolveBlock).key;
-  const request = { src, effectKey };
+  const request = { identity, effectKey };
   node.setAttr("__fillImageRequest", request);
-  node.setAttr("__pendingFillSrc", src);
+  node.setAttr("__pendingFillSrc", identity);
   node.setAttr("__fillImageLoadError", undefined);
-  const imageReady = loadImage(src)
+  if (rawSource) node.fillPatternImage(undefined as unknown as HTMLImageElement);
+  const resolver = node.getAttr("__resolveImageAsset") as RuntimeImageAssetResolver | undefined;
+  const loading = hasAsset
+    ? resolver
+      ? resolver({ sourceId, assetId }).then((runtimeSrc) => loadImage(runtimeSrc))
+      : Promise.reject(new Error("No image asset resolver configured"))
+    : loadImage(src);
+  const imageReady = loading
     .then((source) => {
       if (node.getAttr("__fillImageRequest") !== request || !node.getStage()) return;
       const processed = processFillSource(node, source, block, webgl, resolveBlock);
       node.setAttr("__fillSourceImage", source);
       node.setAttr("__fillLoadedSrc", src);
+      node.setAttr("__fillLoadedIdentity", identity);
       applyImagePatternTransform(node, processed, mode, box, transform);
       node.getLayer()?.batchDraw();
     })
     .catch((error: unknown) => {
       if (node.getAttr("__fillImageRequest") !== request) return;
       node.setAttr("__fillImageLoadError", error);
-      console.error(`[editx] Failed to load fill image: ${src}`, error);
+      node.fillPatternImage(undefined as unknown as HTMLImageElement);
+      console.error(`[editx] Failed to load fill image: ${identity}`, error);
     });
   node.setAttr("__fillImageReady", imageReady);
 }

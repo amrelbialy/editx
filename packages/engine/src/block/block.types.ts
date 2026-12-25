@@ -32,6 +32,12 @@ export type GradientType = "linear" | "radial";
 /** How an image fill is rendered within the shape bounds. */
 export type ImageFillMode = "crop" | "cover" | "fit" | "tile";
 
+/** Authored image identity. Resolved URLs and bytes are runtime-only. */
+export type ImageSource =
+  | { type: "none" }
+  | { type: "url"; url: string }
+  | { type: "asset"; sourceId: string; assetId: string };
+
 /** Alignment of an automatic image fill within its frame. */
 export type ImageFillAlignment =
   | "top-left"
@@ -73,6 +79,7 @@ export interface StrokeGradient {
 /** Resolved image (pattern) fill descriptor returned by `getFillImage`. */
 export interface ImageFill {
   src: string;
+  source?: ImageSource;
   mode: ImageFillMode;
   alignment?: ImageFillAlignment;
   offsetX: number;

@@ -2,9 +2,13 @@ import type { PropertyValue, TextRun } from "./block.types";
 import { assertCapability, type BlockCapability, isBlockCapability } from "./block-capabilities";
 import type { BlockStore } from "./block-store";
 import {
+  FILL_IMAGE_ASSET_ID,
+  FILL_IMAGE_SOURCE_ID,
   FILL_IMAGE_SRC,
+  IMAGE_ASSET_ID,
   IMAGE_ORIGINAL_HEIGHT,
   IMAGE_ORIGINAL_WIDTH,
+  IMAGE_SOURCE_ID,
   IMAGE_SRC,
   TEXT_CONTENT,
   TEXT_RUNS,
@@ -39,9 +43,13 @@ export function assertPropertyMutation(
   }
   if (
     key === IMAGE_SRC ||
+    key === IMAGE_SOURCE_ID ||
+    key === IMAGE_ASSET_ID ||
     key === IMAGE_ORIGINAL_WIDTH ||
     key === IMAGE_ORIGINAL_HEIGHT ||
-    key === FILL_IMAGE_SRC
+    key === FILL_IMAGE_SRC ||
+    key === FILL_IMAGE_SOURCE_ID ||
+    key === FILL_IMAGE_ASSET_ID
   ) {
     assertCapability(store, blockId, "contentReplaceable");
     return;

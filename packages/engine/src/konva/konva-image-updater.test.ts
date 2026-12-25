@@ -12,7 +12,12 @@
 import type Konva from "konva";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { BlockData } from "../block/block.types";
-import { EFFECT_ADJUSTMENTS_BRIGHTNESS, IMAGE_SRC } from "../block/property-keys";
+import {
+  EFFECT_ADJUSTMENTS_BRIGHTNESS,
+  IMAGE_ASSET_ID,
+  IMAGE_SOURCE_ID,
+  IMAGE_SRC,
+} from "../block/property-keys";
 import { updateImageNode } from "./konva-image-updater";
 
 const { loadImageMock } = vi.hoisted(() => ({ loadImageMock: vi.fn() }));
@@ -119,6 +124,83 @@ beforeEach(() => {
 });
 
 describe("updateImageNode fresh-load path", () => {
+  it("clears decoded pixels when the authored source becomes empty", async () => {
+    loadImageMock.mockResolvedValue(htmlImg());
+    const fake = makeImageNode();
+
+    updateImageNode(fake.node, { [IMAGE_SRC]: "a.png" }, 4, 4, fakeStage, null);
+    await fake.getAttr("__imageReady");
+    expect(fake.getImage()).toBeTruthy();
+
+    updateImageNode(fake.node, { [IMAGE_SRC]: "" }, 4, 4, fakeStage, null);
+    expect(fake.getImage()).toBeNull();
+    expect(fake.getAttr("loadedSrc")).toBeUndefined();
+  });
+
+  it("does not attach a decode after a newer stable resolver request starts", async () => {
+    const decodeA = defer<HTMLImageElement>();
+    const imageB = htmlImg();
+    loadImageMock.mockReturnValueOnce(decodeA.promise).mockResolvedValueOnce(imageB);
+    const resolverB = defer<string>();
+    const resolveAsset = vi.fn(({ assetId }: { assetId: string }) =>
+      assetId === "a" ? Promise.resolve("blob:a") : resolverB.promise,
+    );
+    const fake = makeImageNode();
+
+    updateImageNode(
+      fake.node,
+      { [IMAGE_SOURCE_ID]: "stock", [IMAGE_ASSET_ID]: "a" },
+      4,
+      4,
+      fakeStage,
+      null,
+      undefined,
+      undefined,
+      resolveAsset,
+    );
+    await Promise.resolve();
+    updateImageNode(
+      fake.node,
+      { [IMAGE_SOURCE_ID]: "stock", [IMAGE_ASSET_ID]: "b" },
+      4,
+      4,
+      fakeStage,
+      null,
+      undefined,
+      undefined,
+      resolveAsset,
+    );
+
+    decodeA.resolve(htmlImg());
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(fake.getImage()).toBeUndefined();
+    resolverB.resolve("blob:b");
+    await fake.getAttr("__imageReady");
+    expect(fake.getImage()).toBe(imageB);
+  });
+
+  it("renders a stable asset without adding its runtime URL to block data", async () => {
+    const source = htmlImg();
+    loadImageMock.mockResolvedValue(source);
+    const { block, resolve } = imageBlockWithAdjustment();
+    const fake = makeImageNode();
+    const resolveAsset = vi.fn().mockResolvedValue("blob:resolved");
+    const properties = {
+      [IMAGE_SRC]: "",
+      [IMAGE_SOURCE_ID]: "catalog",
+      [IMAGE_ASSET_ID]: "photo",
+    };
+
+    updateImageNode(fake.node, properties, 4, 4, fakeStage, null, block, resolve, resolveAsset);
+    await fake.getAttr("__imageReady");
+
+    expect(resolveAsset).toHaveBeenCalledWith({ sourceId: "catalog", assetId: "photo" });
+    expect(loadImageMock).toHaveBeenCalledWith("blob:resolved");
+    expect(fake.getImage()).toBe(source);
+    expect(properties[IMAGE_SRC]).toBe("");
+  });
+
   it("applies filters AFTER the async load resolves, not before", async () => {
     const d = defer<HTMLImageElement>();
     loadImageMock.mockReturnValueOnce(d.promise);

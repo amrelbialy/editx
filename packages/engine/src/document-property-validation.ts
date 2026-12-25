@@ -106,5 +106,25 @@ export function validateProperties(
   for (const [key, item] of Object.entries(value)) {
     if (!validateProperty(key, item, context.at(key))) valid = false;
   }
+  for (const [urlKey, sourceKey, assetKey] of [
+    [P.IMAGE_SRC, P.IMAGE_SOURCE_ID, P.IMAGE_ASSET_ID],
+    [P.FILL_IMAGE_SRC, P.FILL_IMAGE_SOURCE_ID, P.FILL_IMAGE_ASSET_ID],
+  ] as const) {
+    const url = value[urlKey];
+    const sourceId = value[sourceKey];
+    const assetId = value[assetKey];
+    const hasSource = typeof sourceId === "string" && sourceId.length > 0;
+    const hasAsset = typeof assetId === "string" && assetId.length > 0;
+    if (hasSource !== hasAsset) {
+      context
+        .at(hasSource ? assetKey : sourceKey)
+        .fail("INVALID_FIELD", "Stable image sourceId and assetId must be a non-empty pair");
+      valid = false;
+    }
+    if (hasSource && typeof url === "string" && url.length > 0) {
+      context.at(urlKey).fail("INVALID_FIELD", "Image URL and stable asset are mutually exclusive");
+      valid = false;
+    }
+  }
   return valid;
 }

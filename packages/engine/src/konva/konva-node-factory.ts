@@ -12,6 +12,7 @@ import {
 import type { BlockTransform } from "../render-adapter";
 import { FormattedText } from "./formatted-text";
 import { createGroupNode, updateGroupNode } from "./konva-group-node";
+import type { RuntimeImageAssetResolver } from "./konva-image-source";
 import { updateImageNode } from "./konva-image-updater";
 import { attachNodeHandlers, isCenterOriginNode } from "./konva-node-handlers";
 import { createPageNode, updatePageNode } from "./konva-page-node";
@@ -38,10 +39,16 @@ export interface NodeCallbacks {
 export class KonvaNodeFactory {
   #stage: Konva.Stage;
   #webgl: WebGLFilterRenderer | null;
+  #resolveAsset?: RuntimeImageAssetResolver;
 
-  constructor(stage: Konva.Stage, webgl?: WebGLFilterRenderer | null) {
+  constructor(
+    stage: Konva.Stage,
+    webgl?: WebGLFilterRenderer | null,
+    resolveAsset?: RuntimeImageAssetResolver,
+  ) {
     this.#stage = stage;
     this.#webgl = webgl ?? null;
+    this.#resolveAsset = resolveAsset;
   }
 
   createNode(
@@ -125,8 +132,16 @@ export class KonvaNodeFactory {
     resolveBlock?: (id: number) => BlockData | undefined,
   ): { autoHeight?: number; autoWidth?: number } | undefined {
     const props = block.properties;
+    node.setAttr("__resolveImageAsset", this.#resolveAsset);
     if (block.type === "page") {
-      updatePageNode(node as Konva.Group, block, this.#stage, this.#webgl, resolveBlock);
+      updatePageNode(
+        node as Konva.Group,
+        block,
+        this.#stage,
+        this.#webgl,
+        resolveBlock,
+        this.#resolveAsset,
+      );
       return;
     }
     if (block.type === "group") {
@@ -155,6 +170,7 @@ export class KonvaNodeFactory {
         this.#webgl,
         block,
         resolveBlock,
+        this.#resolveAsset,
       );
       return;
     }

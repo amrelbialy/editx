@@ -1,6 +1,7 @@
 import type { BlockData } from "../block/block.types";
 import type { BlockCapabilities } from "../block/block-capabilities";
 import type { BlockExportOptions, ExportOptions, ImageFillCrop } from "../editor-types";
+import type { ImageAssetReference } from "../image-asset";
 import type { PageViewBounds, RendererPageView } from "../page-view";
 import type { BlockClickEvent, BlockTransform, RendererAdapter } from "../render-adapter";
 import type { CropRect } from "../utils/crop-math";
@@ -33,6 +34,7 @@ export class KonvaRendererAdapter implements RendererAdapter {
   onAutoWidth?: (blockId: number, computedWidth: number) => void;
   resolveBlock?: (id: number) => BlockData | undefined;
   resolveCapabilities?: (id: number) => BlockCapabilities | undefined;
+  resolveImageAsset?: (reference: ImageAssetReference) => Promise<string>;
   onPagePointerDown?: (pageId: number) => void;
 
   async init(root: HTMLElement): Promise<void> {
@@ -65,6 +67,10 @@ export class KonvaRendererAdapter implements RendererAdapter {
 
   removeBlock(id: number): void {
     this.#blocks.removeBlock(id);
+  }
+
+  invalidateImageAsset(reference?: ImageAssetReference): void {
+    this.#blocks.invalidateImageAsset(reference);
   }
 
   showTransformer(blockIds: number[], blockType?: string): void {

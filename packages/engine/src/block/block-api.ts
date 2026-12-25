@@ -27,6 +27,7 @@ import type {
   GradientType,
   ImageFillOptions,
   ImageFillUpdate,
+  ImageSource,
   PathViewBox,
   PropertyValue,
   ReadonlyBlockData,
@@ -501,6 +502,12 @@ export class BlockAPI {
   getPageImageSrc(id: number): string {
     return this.#page.getPageImageSrc(id);
   }
+  setImageSource(id: number, source: ImageSource): void {
+    this.#page.setImageSource(id, source);
+  }
+  getImageSource(id: number): ImageSource {
+    return this.#page.getImageSource(id);
+  }
   setPageImageOriginalDimensions(id: number, w: number, h: number): void {
     this.#page.setPageImageOriginalDimensions(id, w, h);
   }
@@ -662,6 +669,12 @@ export class BlockAPI {
   }
   getFillImage(blockId: number): ResolvedImageFill | null {
     return this.#fill.getFillImage(blockId);
+  }
+  setFillImageSource(blockId: number, source: ImageSource): void {
+    this.#fill.setFillImageSource(blockId, source);
+  }
+  getFillImageSource(blockId: number): ImageSource | null {
+    return this.#fill.getFillImageSource(blockId);
   }
   changeFillKind(blockId: number, kind: FillType): void {
     this.#fill.changeFillKind(blockId, kind);

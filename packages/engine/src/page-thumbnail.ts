@@ -7,6 +7,7 @@ import {
 import type { EngineCore } from "./engine-core";
 import { PageExportError } from "./page-export-error";
 import { capturePageExport, type PageExportSnapshot } from "./page-export-snapshot";
+import { assertNoStableAssets } from "./stable-asset-export";
 
 const CACHE_CAPACITY = 64;
 
@@ -22,6 +23,7 @@ export class PageThumbnailExporter {
   async export(pageId: number, options?: PageThumbnailExportOptions): Promise<Blob> {
     this.#ensureActive(pageId);
     requirePageForExport(this.engine, pageId);
+    assertNoStableAssets(this.engine._getBlockStore(), pageId, "thumbnail");
     const normalized = normalizeThumbnailOptions(options);
     const snapshot = this.#capturePage(pageId);
     const key = thumbnailKey(snapshot, normalized);

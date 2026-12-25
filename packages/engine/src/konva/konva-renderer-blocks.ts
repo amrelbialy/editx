@@ -1,5 +1,12 @@
 import type Konva from "konva";
 import type { BlockData } from "../block/block.types";
+import {
+  FILL_IMAGE_ASSET_ID,
+  FILL_IMAGE_SOURCE_ID,
+  IMAGE_ASSET_ID,
+  IMAGE_SOURCE_ID,
+} from "../block/property-keys";
+import type { ImageAssetReference } from "../image-asset";
 import type { RendererPageView } from "../page-view";
 import type { BlockTransform } from "../render-adapter";
 import { getNodeScreenTransform } from "./konva-block-screen-transform";
@@ -17,6 +24,20 @@ export class KonvaRendererBlocks {
 
   constructor(private readonly context: KonvaRendererContext) {
     this.pageView = new KonvaPageView(context);
+  }
+
+  #matchesReference(
+    block: BlockData,
+    sourceKey: string,
+    assetKey: string,
+    reference?: ImageAssetReference,
+  ): boolean {
+    const sourceId = block.properties[sourceKey];
+    const assetId = block.properties[assetKey];
+    if (typeof sourceId !== "string" || !sourceId || typeof assetId !== "string" || !assetId) {
+      return false;
+    }
+    return !reference || (reference.sourceId === sourceId && reference.assetId === assetId);
   }
 
   syncBlock(id: number, block: BlockData): void {
@@ -147,6 +168,34 @@ export class KonvaRendererBlocks {
     context.hoverOutline.clearNode(node);
     node.destroy();
     context.nodeMap.delete(id);
+  }
+
+  invalidateImageAsset(reference?: ImageAssetReference): void {
+    const context = this.context;
+    const blocks = [...context.nodeMap.keys()]
+      .map((id) => context.callbacks.resolveBlock?.(id))
+      .filter((block): block is BlockData => block !== undefined)
+      .filter((block) => this.#usesImageAsset(block, reference));
+    for (const block of blocks) {
+      const node = context.nodeMap.get(block.id);
+      const imageNode: Konva.Node | undefined =
+        block.type === "page" ? (node as Konva.Group | undefined)?.children[1] : node;
+      imageNode?.setAttr("__authoredImageIdentity", undefined);
+      imageNode?.setAttr("loadedSrc", undefined);
+      node?.setAttr("__fillLoadedIdentity", undefined);
+      node?.setAttr("__fillImageRequest", undefined);
+      this.syncBlock(block.id, block);
+    }
+    context.contentLayer?.batchDraw();
+  }
+
+  #usesImageAsset(block: BlockData, reference?: ImageAssetReference): boolean {
+    if (this.#matchesReference(block, IMAGE_SOURCE_ID, IMAGE_ASSET_ID, reference)) return true;
+    const fill =
+      block.fillId == null ? undefined : this.context.callbacks.resolveBlock?.(block.fillId);
+    return fill
+      ? this.#matchesReference(fill, FILL_IMAGE_SOURCE_ID, FILL_IMAGE_ASSET_ID, reference)
+      : false;
   }
 
   showTransformer(blockIds: number[], blockType?: string): void {

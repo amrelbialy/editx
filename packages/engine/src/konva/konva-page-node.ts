@@ -19,7 +19,7 @@ import {
   VISIBLE,
 } from "../block/property-keys";
 import { colorToHex } from "../utils/color";
-import { loadNodeImage } from "./konva-image-load";
+import { loadAuthoredNodeImage, type RuntimeImageAssetResolver } from "./konva-image-source";
 import { applyFilters } from "./konva-node-filters";
 import type { WebGLFilterRenderer } from "./webgl-filter-renderer";
 
@@ -57,6 +57,7 @@ export function updatePageNode(
   stage: Konva.Stage | null,
   webgl: WebGLFilterRenderer | null,
   resolveBlock?: (id: number) => BlockData | undefined,
+  resolveAsset?: RuntimeImageAssetResolver,
 ): void {
   const props = block.properties;
   const pageW = (props[PAGE_WIDTH] as number) ?? 1080;
@@ -64,13 +65,14 @@ export function updatePageNode(
   const opacity = (props[OPACITY] as number) ?? 1;
   const visible = (props[VISIBLE] as boolean) ?? true;
   const src = (props[IMAGE_SRC] as string) ?? "";
+  const hasAsset = Boolean(props["image/sourceId"] && props["image/assetId"]);
 
   group.setAttrs({ x: 0, y: 0, opacity, visible });
 
   const bgRect = group.children[0] as Konva.Rect;
   const imgNode = group.children[1] as Konva.Image;
 
-  if (src) {
+  if (src || hasAsset) {
     bgRect.visible(true);
     bgRect.fill("transparent");
     imgNode.visible(true);
@@ -129,8 +131,16 @@ export function updatePageNode(
       bgRect.height(pageH);
     }
 
-    if (imgNode.getAttr("loadedSrc") !== src) {
-      loadNodeImage(imgNode, src, () => {
+    const identity = hasAsset
+      ? `asset:${props["image/sourceId"]}\0${props["image/assetId"]}`
+      : `url:${src}`;
+    if (
+      (src && imgNode.getAttr("loadedSrc") !== src) ||
+      (!src &&
+        (imgNode.getAttr("__authoredImageIdentity") !== identity ||
+          imgNode.getAttr("__imageLoadError") !== undefined))
+    ) {
+      loadAuthoredNodeImage(imgNode, props, false, resolveAsset, () => {
         applyFilters(imgNode, block, stage, webgl, resolveBlock);
         stage?.batchDraw();
       });
@@ -140,6 +150,9 @@ export function updatePageNode(
   } else {
     imgNode.setAttr("__pendingSrc", undefined);
     imgNode.setAttr("loadedSrc", undefined);
+    imgNode.setAttr("__authoredImageIdentity", undefined);
+    if (imgNode.image()) imgNode.image(null as unknown as CanvasImageSource);
+    imgNode.setAttr("_sourceImage", undefined);
     imgNode.visible(false);
     bgRect.visible(true);
     bgRect.width(pageW);

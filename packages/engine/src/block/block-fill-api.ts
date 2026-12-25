@@ -1,4 +1,9 @@
-import { CreateFillCommand, DestroyBlockCommand, SetFillCommand } from "../controller/commands";
+import {
+  CreateFillCommand,
+  DestroyBlockCommand,
+  ReplaceImageSourceCommand,
+  SetFillCommand,
+} from "../controller/commands";
 import type { EngineCore } from "../engine-core";
 import type {
   Color,
@@ -10,12 +15,14 @@ import type {
   ImageFillMode,
   ImageFillOptions,
   ImageFillUpdate,
+  ImageSource,
   ResolvedImageFill,
 } from "./block.types";
 import * as H from "./block-api-helpers";
 import { assertCapability, assertSubtreeCapability } from "./block-capabilities";
 import { assertPropertyMutations } from "./block-mutation-capabilities";
 import { normalizeImageFill, normalizeImageFillUpdate } from "./image-fill-normalization";
+import { imageSourceValues, readImageSource } from "./image-source";
 import {
   FILL_ENABLED,
   FILL_GRADIENT_ANGLE,
@@ -136,27 +143,40 @@ export class BlockFillAPI {
     if (fillId == null || store.getKind(fillId) !== "image") return;
 
     const normalized = normalizeImageFill(img);
+    const currentSource = readImageSource(store, fillId, true);
+    const nextSource = normalized.src
+      ? ({ type: "url", url: normalized.src } as const)
+      : ({ type: "none" } as const);
+    const sourceChanged =
+      currentSource.type !== "none" && JSON.stringify(currentSource) !== JSON.stringify(nextSource);
+    const applied = sourceChanged
+      ? { ...normalized, offsetX: 0, offsetY: 0, scale: 1 }
+      : normalized;
     assertPropertyMutations(store, fillId, [
-      [FILL_IMAGE_SRC, normalized.src],
-      [FILL_IMAGE_MODE, normalized.mode],
-      [FILL_IMAGE_ALIGNMENT, normalized.alignment],
-      [FILL_IMAGE_OFFSET_X, normalized.offsetX],
-      [FILL_IMAGE_OFFSET_Y, normalized.offsetY],
-      [FILL_IMAGE_SCALE, normalized.scale],
-      [FILL_IMAGE_ROTATION, normalized.rotation],
-      [FILL_IMAGE_FLIP_HORIZONTAL, normalized.flipHorizontal],
-      [FILL_IMAGE_FLIP_VERTICAL, normalized.flipVertical],
+      ...imageSourceValues(nextSource, true),
+      [FILL_IMAGE_MODE, applied.mode],
+      [FILL_IMAGE_ALIGNMENT, applied.alignment],
+      [FILL_IMAGE_OFFSET_X, applied.offsetX],
+      [FILL_IMAGE_OFFSET_Y, applied.offsetY],
+      [FILL_IMAGE_SCALE, applied.scale],
+      [FILL_IMAGE_ROTATION, applied.rotation],
+      [FILL_IMAGE_FLIP_HORIZONTAL, applied.flipHorizontal],
+      [FILL_IMAGE_FLIP_VERTICAL, applied.flipVertical],
     ]);
     this.#engine.beginBatch();
-    H.setString(this.#engine, fillId, FILL_IMAGE_SRC, normalized.src);
-    H.setString(this.#engine, fillId, FILL_IMAGE_MODE, normalized.mode);
-    H.setString(this.#engine, fillId, FILL_IMAGE_ALIGNMENT, normalized.alignment);
-    H.setFloat(this.#engine, fillId, FILL_IMAGE_OFFSET_X, normalized.offsetX);
-    H.setFloat(this.#engine, fillId, FILL_IMAGE_OFFSET_Y, normalized.offsetY);
-    H.setFloat(this.#engine, fillId, FILL_IMAGE_SCALE, normalized.scale);
-    H.setFloat(this.#engine, fillId, FILL_IMAGE_ROTATION, normalized.rotation);
-    H.setBool(this.#engine, fillId, FILL_IMAGE_FLIP_HORIZONTAL, normalized.flipHorizontal);
-    H.setBool(this.#engine, fillId, FILL_IMAGE_FLIP_VERTICAL, normalized.flipVertical);
+    const sourceCommand = new ReplaceImageSourceCommand(store, fillId, nextSource, true);
+    this.#engine.exec(sourceCommand);
+    if (sourceCommand.hasChanges) {
+      this.#engine._deferNotification(() => this.#engine.emit("block:stateChanged", [fillId]));
+    }
+    H.setString(this.#engine, fillId, FILL_IMAGE_MODE, applied.mode);
+    H.setString(this.#engine, fillId, FILL_IMAGE_ALIGNMENT, applied.alignment);
+    H.setFloat(this.#engine, fillId, FILL_IMAGE_OFFSET_X, applied.offsetX);
+    H.setFloat(this.#engine, fillId, FILL_IMAGE_OFFSET_Y, applied.offsetY);
+    H.setFloat(this.#engine, fillId, FILL_IMAGE_SCALE, applied.scale);
+    H.setFloat(this.#engine, fillId, FILL_IMAGE_ROTATION, applied.rotation);
+    H.setBool(this.#engine, fillId, FILL_IMAGE_FLIP_HORIZONTAL, applied.flipHorizontal);
+    H.setBool(this.#engine, fillId, FILL_IMAGE_FLIP_VERTICAL, applied.flipVertical);
     this.#engine.endBatch();
   }
 
@@ -182,6 +202,25 @@ export class BlockFillAPI {
       flipHorizontal: store.getBool(fillId, FILL_IMAGE_FLIP_HORIZONTAL),
       flipVertical: store.getBool(fillId, FILL_IMAGE_FLIP_VERTICAL),
     });
+  }
+
+  setFillImageSource(blockId: number, source: ImageSource): void {
+    const store = this.#engine._getBlockStore();
+    const fillId = this.getFill(blockId);
+    if (fillId == null || store.getKind(fillId) !== "image") return;
+    const command = new ReplaceImageSourceCommand(store, fillId, source, true);
+    this.#engine.exec(command);
+    if (command.hasChanges) {
+      this.#engine._deferNotification(() => this.#engine.emit("block:stateChanged", [fillId]));
+    }
+  }
+
+  getFillImageSource(blockId: number): ImageSource | null {
+    const store = this.#engine._getBlockStore();
+    const fillId = this.getFill(blockId);
+    return fillId == null || store.getKind(fillId) !== "image"
+      ? null
+      : readImageSource(store, fillId, true);
   }
 
   // ── Fill kind switching ───────────────────────────

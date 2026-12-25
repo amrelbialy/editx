@@ -10,7 +10,7 @@ import {
   CROP_Y,
   IMAGE_SRC,
 } from "../block/property-keys";
-import { loadNodeImage } from "./konva-image-load";
+import { loadAuthoredNodeImage, type RuntimeImageAssetResolver } from "./konva-image-source";
 import { applyFilters } from "./konva-node-filters";
 import type { WebGLFilterRenderer } from "./webgl-filter-renderer";
 
@@ -23,6 +23,7 @@ export function updateImageNode(
   webgl: WebGLFilterRenderer | null,
   block?: BlockData,
   resolveBlock?: (id: number) => BlockData | undefined,
+  resolveAsset?: RuntimeImageAssetResolver,
 ): void {
   const cropEnabled = (props[CROP_ENABLED] as boolean) ?? false;
   const cropX = (props[CROP_X] as number) ?? 0;
@@ -50,9 +51,20 @@ export function updateImageNode(
   else imgNode.offsetY(0);
 
   const src = (props[IMAGE_SRC] as string) ?? "";
-  const srcChanged = src !== "" && imgNode.getAttr("loadedSrc") !== src;
+  const sourceId = (props["image/sourceId"] as string) ?? "";
+  const assetId = (props["image/assetId"] as string) ?? "";
+  const identity = sourceId && assetId ? `asset:${sourceId}\0${assetId}` : `url:${src}`;
+  const hasSource = src !== "" || (sourceId !== "" && assetId !== "");
+  if (!hasSource) {
+    loadAuthoredNodeImage(imgNode, props, false, resolveAsset, () => {});
+    return;
+  }
+  const srcChanged = src
+    ? imgNode.getAttr("loadedSrc") !== src
+    : imgNode.getAttr("__authoredImageIdentity") !== identity ||
+      imgNode.getAttr("__imageLoadError") !== undefined;
   if (srcChanged) {
-    loadNodeImage(imgNode, src, () => {
+    loadAuthoredNodeImage(imgNode, props, false, resolveAsset, () => {
       if (block) applyFilters(imgNode, block, stage, webgl, resolveBlock);
       else if (imgNode.filters()?.length) imgNode.cache();
       stage?.batchDraw();

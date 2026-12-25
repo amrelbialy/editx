@@ -129,6 +129,31 @@ preserve Editx semantics; media importers insert content, structured import/expo
 converts foreign designs, and render exporters produce final images.
 See the [Document API reference](https://editx-sdk.vercel.app/docs/engine/document-api).
 
+### Stable image assets
+
+Image blocks/pages and image fills can persist a stable host identity instead of a
+temporary signed URL:
+
+```ts
+engine.imageAsset.setResolver(async ({ sourceId, assetId }, signal) => {
+  const response = await fetch(`/media/${sourceId}/${assetId}`, { signal });
+  return { bytes: await response.blob() }; // `{ url }` is also accepted
+});
+
+engine.block.setImageSource(imageId, {
+  type: "asset",
+  sourceId: "products",
+  assetId: "sku-42",
+});
+```
+
+Use `setFillImageSource()` for graphic image fills. Existing URL methods remain
+supported and clear a previous stable reference. Replacing a source is one undoable
+command and resets source-pixel crop while retaining frame, transforms, effects, and
+fill mode. Resolved URLs/bytes and resolver state are runtime-only. Until asset-aware
+export lands in D5, scene/page/block/preview/thumbnail exports containing stable
+assets throw `StableAssetExportError` rather than returning stale or blank pixels.
+
 ### Native project archives
 
 ```ts

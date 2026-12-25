@@ -13,6 +13,7 @@ import type { EngineCore } from "./engine-core";
 import { EngineTransactions } from "./engine-transactions";
 import { EventAPI } from "./event-api";
 import { EventBus } from "./events/event-bus";
+import { ImageAssetAPI, type ImageAssetResolver } from "./image-asset";
 import type { PageOrderChangedEvent } from "./page-order";
 import { PageThumbnailExporter } from "./page-thumbnail";
 import type { RendererAdapter } from "./render-adapter";
@@ -25,6 +26,7 @@ export class EditxEngine implements EngineCore {
   readonly editor: EditorAPI;
   readonly event: EventAPI;
   readonly scene: SceneAPI;
+  readonly imageAsset: ImageAssetAPI;
 
   #blockStore: BlockStore;
   #events = new EventBus();
@@ -37,9 +39,21 @@ export class EditxEngine implements EngineCore {
   // Typed public callback registrations (history / zoom / pan / edit-mode / live transform)
   #callbacks = new EngineCallbacks();
 
-  constructor(opts?: { renderer?: RendererAdapter; blockStore?: BlockStore }) {
+  constructor(opts?: {
+    renderer?: RendererAdapter;
+    blockStore?: BlockStore;
+    imageAssetResolver?: ImageAssetResolver;
+  }) {
     this.#blockStore = opts?.blockStore ?? new BlockStore();
     this.#renderer = opts?.renderer ?? null;
+    this.imageAsset = new ImageAssetAPI();
+    if (opts?.imageAssetResolver) this.imageAsset.setResolver(opts.imageAssetResolver);
+    if (this.#renderer) {
+      this.#renderer.resolveImageAsset = (reference) => this.imageAsset.resolve(reference);
+      this.imageAsset._setInvalidationHandler((reference) =>
+        this.#renderer?.invalidateImageAsset?.(reference),
+      );
+    }
     this.event = new EventAPI();
     this.#navigation = new ActivePageState(
       this.#blockStore,
@@ -194,6 +208,8 @@ export class EditxEngine implements EngineCore {
     disposeDocumentChanges(this);
     this.editor._dispose();
     this.#pageThumbnails.dispose();
+    this.imageAsset._setInvalidationHandler(undefined);
+    this.imageAsset.dispose();
     this.#renderer?.dispose();
     clearImageCache();
   }

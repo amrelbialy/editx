@@ -52,6 +52,8 @@ export const TEXT_BACKGROUND_PADDING_LEFT = "text/background/padding/left" as co
 
 // ── Image ────────────────────────────────────────────
 export const IMAGE_SRC = "image/src" as const;
+export const IMAGE_SOURCE_ID = "image/sourceId" as const;
+export const IMAGE_ASSET_ID = "image/assetId" as const;
 export const IMAGE_ORIGINAL_WIDTH = "image/originalWidth" as const;
 export const IMAGE_ORIGINAL_HEIGHT = "image/originalHeight" as const;
 export const IMAGE_ROTATION = "image/rotation" as const;
@@ -127,6 +129,8 @@ export const FILL_GRADIENT_TYPE = "fill/gradient/type" as const;
 export const FILL_GRADIENT_STOPS = "fill/gradient/stops" as const;
 export const FILL_GRADIENT_ANGLE = "fill/gradient/angle" as const;
 export const FILL_IMAGE_SRC = "fill/image/src" as const;
+export const FILL_IMAGE_SOURCE_ID = "fill/image/sourceId" as const;
+export const FILL_IMAGE_ASSET_ID = "fill/image/assetId" as const;
 export const FILL_IMAGE_MODE = "fill/image/mode" as const;
 export const FILL_IMAGE_ALIGNMENT = "fill/image/alignment" as const;
 export const FILL_IMAGE_OFFSET_X = "fill/image/offsetX" as const;

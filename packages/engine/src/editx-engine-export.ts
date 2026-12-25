@@ -4,6 +4,7 @@ import type { BlockExportOptions, ExportOptions } from "./editor-types";
 import type { EngineCore } from "./engine-core";
 import { PageExportError } from "./page-export-error";
 import { readPageProperties, requireScenePage } from "./page-properties";
+import { assertNoStableAssets } from "./stable-asset-export";
 
 const DOCUMENT_PREVIEW_MAX_EDGE = 512;
 
@@ -13,6 +14,7 @@ export async function exportPage(
   options?: ExportOptions,
 ): Promise<Blob> {
   requirePageForExport(engine, pageId);
+  assertNoStableAssets(engine._getBlockStore(), pageId, "page");
   const normalized = normalizePageExportOptions(options);
   const renderer = engine.getRenderer();
   if (!renderer) throw new PageExportError("NO_RENDERER", pageId, "no renderer attached");
@@ -53,6 +55,7 @@ export async function exportDocumentPreview(engine: EngineCore): Promise<Blob | 
     if (pageId === undefined && child.type === "page") pageId = childId;
   }
   if (pageId === undefined) return null;
+  assertNoStableAssets(store, pageId, "preview");
   const renderer = engine.getRenderer();
   if (!renderer?.exportDocumentPreview) return null;
 
@@ -116,6 +119,8 @@ export function normalizePageExportOptions(
 }
 
 export async function exportScene(engine: EngineCore, options?: ExportOptions): Promise<Blob> {
+  const sceneId = engine.getActiveScene();
+  if (sceneId !== null) assertNoStableAssets(engine._getBlockStore(), sceneId, "scene");
   const renderer = engine.getRenderer();
   if (!renderer) throw new Error("Cannot export: no renderer attached");
   return renderer.exportScene({
@@ -130,13 +135,14 @@ export async function exportBlock(
   blockId: number,
   options: BlockExportOptions,
 ): Promise<Blob> {
-  const renderer = engine.getRenderer();
-  if (!renderer) throw new Error("Cannot export: no renderer attached");
   const block = engine._getBlockStore().get(blockId);
   if (!block) throw new Error(`Cannot export: block ${blockId} does not exist`);
   if (!["graphic", "text", "image", "group"].includes(block.type)) {
     throw new Error(`Cannot export unsupported block type: ${block.type}`);
   }
+  assertNoStableAssets(engine._getBlockStore(), blockId, "block");
+  const renderer = engine.getRenderer();
+  if (!renderer) throw new Error("Cannot export: no renderer attached");
   validateBlockExportOptions(options);
   engine.renderDirty();
   return renderer.exportBlock(blockId, {

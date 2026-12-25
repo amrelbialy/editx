@@ -1,5 +1,6 @@
 import type { BlockData } from "./block/block.types";
 import type { BlockExportOptions, CursorType, ExportOptions, ImageFillCrop } from "./editor-types";
+import type { ImageAssetReference } from "./image-asset";
 import type { PageViewBounds, RendererPageView } from "./page-view";
 import type { CropRect } from "./utils/crop-math";
 
@@ -27,6 +28,10 @@ export interface BlockTransform {
 }
 
 export interface RendererAdapter {
+  /** Optional runtime-only stable asset resolution hook installed by the engine. */
+  resolveImageAsset?: (reference: ImageAssetReference) => Promise<string>;
+  /** Optional runtime-only notification that stable asset pixels must be resolved again. */
+  invalidateImageAsset?(reference?: ImageAssetReference): void;
   //
   // Initialization
   //

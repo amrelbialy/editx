@@ -1,4 +1,5 @@
 import Konva from "konva";
+import type { ImageAssetReference } from "../image-asset";
 import type { BlockClickEvent } from "../render-adapter";
 import type { CropRect } from "../utils/crop-math";
 import { KonvaCamera } from "./konva-camera";
@@ -36,6 +37,7 @@ export interface SceneCallbacks {
   getPageViewMode?: () => string;
   getActivePageId?: () => number | null;
   isInteractionEnabled?: () => boolean;
+  resolveImageAsset?: (reference: ImageAssetReference) => Promise<string>;
 }
 
 export function createKonvaScene(
@@ -79,7 +81,13 @@ export function createKonvaScene(
     webgl = null;
   }
 
-  const nodeFactory = new KonvaNodeFactory(stage, webgl);
+  const nodeFactory = new KonvaNodeFactory(
+    stage,
+    webgl,
+    callbacks.resolveImageAsset
+      ? (reference) => callbacks.resolveImageAsset!(reference)
+      : undefined,
+  );
   const cropOverlay = new KonvaCropOverlay(
     uiLayer,
     (rect) => callbacks.onCropChange?.(rect),

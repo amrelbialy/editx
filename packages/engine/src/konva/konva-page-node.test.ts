@@ -1,7 +1,7 @@
 import type Konva from "konva";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { BlockStore } from "../block/block-store";
-import { IMAGE_SRC } from "../block/property-keys";
+import { IMAGE_ASSET_ID, IMAGE_SOURCE_ID, IMAGE_SRC } from "../block/property-keys";
 import { createPageNode, updatePageNode } from "./konva-page-node";
 
 const { load, filter } = vi.hoisted(() => ({ load: vi.fn(), filter: vi.fn() }));
@@ -69,7 +69,7 @@ describe("page background image readiness", () => {
     releases.get("pending.png")!({ width: 5, height: 5 } as HTMLImageElement);
     await pending;
     expect(image.visible()).toBe(false);
-    expect(image.image()).toBe(source);
+    expect(image.image()).toBeUndefined();
     group.destroy();
   });
 
@@ -87,6 +87,26 @@ describe("page background image readiness", () => {
     expect(load).toHaveBeenCalledTimes(2);
     expect(image.getAttr("__imageLoadError")).toBeUndefined();
     log.mockRestore();
+    group.destroy();
+  });
+
+  it("resolves and decodes stable assets before reporting ready", async () => {
+    const { group, image, stage } = setup();
+    const store = new BlockStore();
+    const pageId = store.create("page");
+    const page = store.get(pageId)!;
+    store.setProperty(pageId, IMAGE_SOURCE_ID, "products");
+    store.setProperty(pageId, IMAGE_ASSET_ID, "sku");
+    const source = { width: 10, height: 10 } as HTMLImageElement;
+    load.mockResolvedValue(source);
+    const resolveAsset = vi.fn().mockResolvedValue("blob:runtime");
+
+    updatePageNode(group, page, stage, null, undefined, resolveAsset);
+    await image.getAttr("__imageReady");
+
+    expect(resolveAsset).toHaveBeenCalledWith({ sourceId: "products", assetId: "sku" });
+    expect(load).toHaveBeenCalledWith("blob:runtime");
+    expect(image.image()).toBe(source);
     group.destroy();
   });
 });

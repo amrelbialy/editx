@@ -1,9 +1,11 @@
+import { ReplaceImageSourceCommand } from "../controller/commands";
 import type { EngineCore } from "../engine-core";
 import { setPageProperties } from "../page-properties-api";
 import { normalizeRotation } from "../utils/rotation-math";
-import type { Color } from "./block.types";
+import type { Color, ImageSource } from "./block.types";
 import * as H from "./block-api-helpers";
 import { assertPropertyMutations } from "./block-mutation-capabilities";
+import { readImageSource } from "./image-source";
 import {
   CROP_FLIP_HORIZONTAL,
   CROP_FLIP_VERTICAL,
@@ -45,10 +47,22 @@ export class BlockPageAPI {
   // ── Page image source ─────────────────────────────
 
   setPageImageSrc(id: number, src: string): void {
-    H.setString(this.#engine, id, IMAGE_SRC, src);
+    this.setImageSource(id, src ? { type: "url", url: src } : { type: "none" });
   }
   getPageImageSrc(id: number): string {
     return H.getString(this.#engine, id, IMAGE_SRC);
+  }
+
+  setImageSource(id: number, source: ImageSource): void {
+    const command = new ReplaceImageSourceCommand(this.#engine._getBlockStore(), id, source);
+    this.#engine.exec(command);
+    if (command.hasChanges) {
+      this.#engine._deferNotification(() => this.#engine.emit("block:stateChanged", [id]));
+    }
+  }
+
+  getImageSource(id: number): ImageSource {
+    return readImageSource(this.#engine._getBlockStore(), id);
   }
 
   setPageImageOriginalDimensions(id: number, width: number, height: number): void {

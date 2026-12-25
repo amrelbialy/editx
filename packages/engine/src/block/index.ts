@@ -13,6 +13,7 @@ export type {
   ImageFillMode,
   ImageFillOptions,
   ImageFillUpdate,
+  ImageSource,
   PageLayoutMode,
   PathViewBox,
   PropertyValue,

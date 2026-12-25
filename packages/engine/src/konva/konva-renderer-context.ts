@@ -2,6 +2,7 @@ import type Konva from "konva";
 import type { BlockData } from "../block/block.types";
 import type { BlockCapabilities } from "../block/block-capabilities";
 import type { ImageFillCrop } from "../editor-types";
+import type { ImageAssetReference } from "../image-asset";
 import type { RendererPageView } from "../page-view";
 import type { BlockClickEvent, BlockTransform } from "../render-adapter";
 import type { CropRect } from "../utils/crop-math";
@@ -31,6 +32,7 @@ export interface KonvaRendererCallbacks {
   onAutoWidth?: (blockId: number, computedWidth: number) => void;
   resolveBlock?: (id: number) => BlockData | undefined;
   resolveCapabilities?: (id: number) => BlockCapabilities | undefined;
+  resolveImageAsset?: (reference: ImageAssetReference) => Promise<string>;
 }
 
 export class KonvaRendererContext {

@@ -22,6 +22,7 @@ export type {
   ImageFillMode,
   ImageFillOptions,
   ImageFillUpdate,
+  ImageSource,
   PageLayoutMode,
   PathViewBox,
   PropertyValue,
@@ -85,6 +86,7 @@ export {
   FILL_GRADIENT_STOPS,
   FILL_GRADIENT_TYPE,
   FILL_IMAGE_ALIGNMENT,
+  FILL_IMAGE_ASSET_ID,
   FILL_IMAGE_FLIP_HORIZONTAL,
   FILL_IMAGE_FLIP_VERTICAL,
   FILL_IMAGE_MODE,
@@ -92,6 +94,7 @@ export {
   FILL_IMAGE_OFFSET_Y,
   FILL_IMAGE_ROTATION,
   FILL_IMAGE_SCALE,
+  FILL_IMAGE_SOURCE_ID,
   FILL_IMAGE_SRC,
   FILL_SOLID_COLOR,
   FONT_FAMILY,
@@ -99,9 +102,11 @@ export {
   getFillDefaults,
   getSelectionOffsets,
   getShapeDefaults,
+  IMAGE_ASSET_ID,
   IMAGE_ORIGINAL_HEIGHT,
   IMAGE_ORIGINAL_WIDTH,
   IMAGE_ROTATION,
+  IMAGE_SOURCE_ID,
   IMAGE_SRC,
   mergeAdjacentRuns,
   OPACITY,
@@ -195,6 +200,14 @@ export type {
 export type { EngineCore } from "./engine-core";
 export type { BlockEvent, BlockEventType } from "./event-api";
 export { EventAPI } from "./event-api";
+export type {
+  ImageAssetErrorCode,
+  ImageAssetReference,
+  ImageAssetResolver,
+  ImageAssetState,
+  ResolvedImageAsset,
+} from "./image-asset";
+export { ImageAssetAPI, ImageAssetError } from "./image-asset";
 export type { FilterPresetInfo } from "./konva/filters/presets";
 export { FILTER_PRESETS, getFilterPreset } from "./konva/filters/presets";
 export type { TextCaretRect, TextSelectionRect } from "./konva/formatted-text-caret";
@@ -210,6 +223,8 @@ export {
   type RendererPageViewPage,
 } from "./page-view";
 export type { RendererAdapter } from "./render-adapter";
+export type { StableAssetExportScope } from "./stable-asset-export";
+export { StableAssetExportError } from "./stable-asset-export";
 export type { CropPreset, CropRect } from "./utils";
 export {
   applyCropRatio,
