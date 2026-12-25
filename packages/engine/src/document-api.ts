@@ -1,18 +1,23 @@
 import {
   createEditxArchive,
-  type EditxArchiveInfoV1,
+  createPortableArchive,
+  type EditxArchiveInfo,
   readEditxArchive,
   type SaveEditxArchiveOptions,
+  type SavePortableArchiveOptions,
+  type SavePortableArchiveResult,
 } from "./archive";
 import { archiveInfo } from "./archive/document-archive";
 import type { DocumentChangedCallback } from "./document-change";
 import { getDocumentChanges } from "./document-change-tracker";
 import { cloneDocumentMetadata } from "./document-json";
+import type { DocumentResourceBundle } from "./document-resources";
 import { loadDocumentFromString, saveDocumentToString } from "./document-serialization";
 import { getDocumentRootSceneId, getDocumentState } from "./document-state";
 import type { DocumentMetadata } from "./document-types";
 import { exportDocumentPreview } from "./editx-engine-export";
 import type { EngineCore } from "./engine-core";
+import { imageAssetKey } from "./image-asset-key";
 
 export type {
   DocumentChangedCallback,
@@ -67,6 +72,15 @@ export class DocumentAPI {
   }
 
   /**
+   * Capture the authored JSON synchronously, then resolve permitted resources into archive v2.
+   * Strict mode is the default; use `allow-partial` to receive an explicit missing-resource report.
+   */
+  saveToPortableArchive(options?: SavePortableArchiveOptions): Promise<SavePortableArchiveResult> {
+    const documentJson = this.saveToString();
+    return createPortableArchive(this.#engine, documentJson, options);
+  }
+
+  /**
    * Load either an EditxDocumentV1 envelope or a legacy raw scene v1/v2 payload.
    *
    * Schema errors reject with DocumentValidationError before any live mutation.
@@ -76,9 +90,26 @@ export class DocumentAPI {
     return loadDocumentFromString(this.#engine, json);
   }
 
-  async loadFromArchive(bytes: Uint8Array): Promise<EditxArchiveInfoV1> {
+  async loadFromArchive(bytes: Uint8Array): Promise<EditxArchiveInfo> {
     const result = readEditxArchive(bytes);
-    await this.loadFromString(result.documentJson);
+    let resources: DocumentResourceBundle | undefined;
+    if ("resources" in result) {
+      resources = {
+        images: result.resources.images.map((resource) => ({
+          key: imageAssetKey(resource),
+          bytes: result.embedded.get(resource.member)!,
+          mimeType: resource.mimeType,
+        })),
+        fonts: result.resources.fonts.map((resource) => ({
+          reference: resource,
+          bytes: result.embedded.get(resource.member)!,
+          family: resource.family,
+          weight: resource.weight,
+          style: resource.style,
+        })),
+      };
+    }
+    await loadDocumentFromString(this.#engine, result.documentJson, resources);
     return archiveInfo(result);
   }
 

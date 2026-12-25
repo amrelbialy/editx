@@ -19,12 +19,16 @@ export interface TypefaceDefinition {
 
 export type ResolvedFontFace =
   | { readonly url: string }
-  | { readonly bytes: ArrayBuffer | Uint8Array }
+  | {
+      readonly bytes: ArrayBuffer | Uint8Array;
+      readonly embeddingPermission?: "allowed" | "forbidden" | "unknown";
+    }
   | { readonly fallbackFamily: string };
 
 export type TypefaceResolver = (
   reference: FontFaceReference,
   signal: AbortSignal,
+  context: { readonly purpose: "render" | "archive" },
 ) => ResolvedFontFace | Promise<ResolvedFontFace>;
 
 export type TypefaceErrorCode =

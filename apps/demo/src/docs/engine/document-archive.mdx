@@ -4,9 +4,10 @@ An `.editx` file is a versioned ZIP container for an editable native document.
 It is not the rendered-image ZIP produced by multi-page Export Image.
 The canonical JSON schema remains version 1; the archive has its own version.
 
-**B5 archives are not self-contained.** Images and fonts remain referenced, not
-embedded. Even an archive with no discovered external URLs has `selfContained: false`.
-Asset/font embedding and offline portability are future D8 work.
+The synchronous B5 writer remains archive version 1 and is never self-contained.
+The asynchronous portable writer creates version 2, embeds exact stable assets and
+explicitly permitted font files, and verifies every dependency before claiming
+`selfContained: true`.
 
 ## Byte APIs
 
@@ -25,6 +26,13 @@ console.info(inspected.assets, inspected.fonts);
 // Full validation happens before live document replacement.
 const info = await engine.document.loadFromArchive(bytes);
 
+// Portable v2 is strict by default and captures JSON before its first await.
+const portable = await engine.document.saveToPortableArchive();
+const partial = await engine.document.saveToPortableArchive({
+  mode: "allow-partial",
+});
+console.info(partial.report.resources.missing);
+
 // For an already-captured native snapshot:
 const snapshotBytes = createEditxArchive({
   documentJson: engine.document.saveToString(),
@@ -40,6 +48,34 @@ contains validated `documentJson`, `manifest`, `assets`, `fonts`, and optional o
 `loadFromArchive()` returns the manifest/dependency information after delegating
 replacement to the existing native loader. Archive documents must be native schema 1;
 legacy scene v1/v2 remain supported by `loadFromString()`, not inside archives.
+
+## Portable version 2
+
+Portable archives contain unchanged authored `document.json`,
+`resources/manifest.json`, optional preview, and content-addressed
+`assets/<sha256>.bin` / `fonts/<sha256>.bin` members. The manifest maps the exact
+`sourceId`/`assetId` and `sourceId`/`typefaceId`/`faceId` identities to those members;
+standalone JSON and archived JSON retain their original references.
+
+Resolvers used for portable saves must return bytes. URLs are never fetched
+implicitly. Font bytes additionally require
+`embeddingPermission: "allowed"`; omitted, unknown, and forbidden permission is
+reported as missing. Valid intrinsic image data can remain in document JSON.
+External URLs, blob/opaque image URLs, and legacy font-family strings cannot prove
+offline availability.
+
+Image bytes and intrinsic image data are decoded in browsers before the archive can
+claim portability; supported headless image structures are checked strictly.
+Permitted exact font bytes must successfully load through the browser FontFace API.
+When usability cannot be verified, portable save fails closed (or reports the
+resource in explicit partial mode).
+
+Strict mode throws `PortableArchiveDependencyError` with a typed `report` if any
+resource is unavailable. Explicit `allow-partial` returns archive bytes with
+`selfContained: false` and the same per-resource report. Readers verify exact
+references, declared members, sizes, SHA-256 digests, and the self-contained claim
+before document replacement. Reopened v2 resources resolve from archive bytes
+without a host resolver or network.
 
 The browser media type is `application/vnd.editx+zip`.
 Use `.editx` for archives and `.editx.json` for raw native JSON.

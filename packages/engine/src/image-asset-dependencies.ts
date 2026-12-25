@@ -1,4 +1,4 @@
-import type { BlockData } from "./block/block.types";
+import type { BlockData, ReadonlyBlockData } from "./block/block.types";
 import {
   FILL_ENABLED,
   FILL_IMAGE_ASSET_ID,
@@ -66,7 +66,9 @@ export interface ImageAssetMissingDependency {
   readonly error: ImageAssetDependencyError;
 }
 
-export function collectImageDependencies(blocks: Iterable<BlockData>): ImageAssetDependency[] {
+export function collectImageDependencies(
+  blocks: Iterable<ReadonlyBlockData>,
+): ImageAssetDependency[] {
   const grouped = new Map<string, ImageAssetDependency>();
   for (const block of blocks) {
     if (block.type === "image" || block.type === "page") {
@@ -112,7 +114,7 @@ export function renderingImageReferences(
 
 function addDependency(
   grouped: Map<string, ImageAssetDependency>,
-  block: BlockData,
+  block: ReadonlyBlockData,
   fill: boolean,
 ): void {
   const properties = block.properties;

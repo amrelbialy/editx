@@ -1,4 +1,4 @@
-import type { BlockData, TextRun } from "./block/block.types";
+import type { ReadonlyBlockData, TextRun } from "./block/block.types";
 import { FONT_FAMILY, TEXT_RUNS } from "./block/property-keys";
 import { getDocumentRootSceneId } from "./document-state";
 import type { EngineCore } from "./engine-core";
@@ -60,7 +60,9 @@ export interface TypefaceDependencyReport {
   readonly missing: readonly TypefaceMissingDependency[];
 }
 
-export function collectTypefaceDependencies(blocks: Iterable<BlockData>): TypefaceDependency[] {
+export function collectTypefaceDependencies(
+  blocks: Iterable<ReadonlyBlockData>,
+): TypefaceDependency[] {
   const grouped = new Map<string, TypefaceDependency>();
   for (const block of blocks) {
     if (block.type !== "text") continue;

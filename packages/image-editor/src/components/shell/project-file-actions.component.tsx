@@ -1,4 +1,4 @@
-import { FolderOpen, Save } from "lucide-react";
+import { Archive, FolderOpen, Save } from "lucide-react";
 import type React from "react";
 import { useRef } from "react";
 import { useProjectFile } from "../../hooks/use-project-file";
@@ -38,6 +38,12 @@ export const ProjectFileActions: React.FC<ProjectFileActionsProps> = (props) => 
           icon={<Save className="h-4 w-4" />}
           disabled={unavailable}
           onClick={() => void project.save()}
+        />
+        <IconButton
+          label={t("project.savePortable")}
+          icon={<Archive className="h-4 w-4" />}
+          disabled={unavailable}
+          onClick={() => void project.savePortable()}
         />
       </div>
       <Input

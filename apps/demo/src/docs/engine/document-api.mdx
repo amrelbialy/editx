@@ -217,7 +217,8 @@ It references external images/fonts rather than packaging all dependencies.
 It does not promise offline portability.
 
 The [`.editx` archive API](/docs/engine/document-archive) packages this JSON with
-dependency manifests and an optional PNG preview. Assets/fonts are not embedded yet.
+dependency manifests and an optional PNG preview. This compatibility writer does not
+embed assets/fonts; use async `document.saveToPortableArchive()` for archive v2.
 The editor's multi-page image ZIP contains rendered images, not an editable project.
 
 Keep these boundaries distinct:

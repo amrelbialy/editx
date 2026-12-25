@@ -1,45 +1,16 @@
+import { ImageAssetArchive } from "./image-asset-archive";
 import { imageAssetKey } from "./image-asset-key";
+import {
+  ImageAssetError,
+  type ImageAssetErrorCode,
+  type ImageAssetLease,
+  type ImageAssetReference,
+  type ImageAssetResolver,
+  type ImageAssetState,
+  type ResolvedImageAsset,
+} from "./image-asset-types";
 
-export interface ImageAssetReference {
-  readonly sourceId: string;
-  readonly assetId: string;
-}
-
-export type ResolvedImageAsset =
-  | { readonly url: string }
-  | {
-      readonly bytes: Blob | ArrayBuffer | Uint8Array;
-      readonly mimeType?: string;
-    };
-
-export type ImageAssetResolver = (
-  reference: ImageAssetReference,
-  signal: AbortSignal,
-) => ResolvedImageAsset | Promise<ResolvedImageAsset>;
-
-export type ImageAssetErrorCode =
-  | "NO_RESOLVER"
-  | "RESOLUTION_FAILED"
-  | "INVALID_RESULT"
-  | "DISPOSED";
-
-export class ImageAssetError extends Error {
-  constructor(
-    readonly code: ImageAssetErrorCode,
-    readonly reference: ImageAssetReference,
-    message: string,
-    readonly cause?: unknown,
-  ) {
-    super(`Cannot resolve image asset ${reference.sourceId}/${reference.assetId}: ${message}`);
-    this.name = "ImageAssetError";
-  }
-}
-
-export type ImageAssetState =
-  | { readonly status: "idle" }
-  | { readonly status: "loading" }
-  | { readonly status: "ready"; readonly url: string }
-  | { readonly status: "error"; readonly error: ImageAssetError };
+export * from "./image-asset-types";
 
 interface Entry {
   state: ImageAssetState;
@@ -50,13 +21,9 @@ interface Entry {
   invalidated?: boolean;
 }
 
-export interface ImageAssetLease {
-  readonly url: string;
-  release(): void;
-}
-
 export class ImageAssetAPI {
   #resolver?: ImageAssetResolver;
+  #archive = new ImageAssetArchive();
   #entries = new Map<string, Entry>();
   #disposed = false;
   #onInvalidate?: (reference?: ImageAssetReference) => void;
@@ -103,14 +70,17 @@ export class ImageAssetAPI {
     const current = this.#entries.get(key);
     if (current?.state.status === "ready") return Promise.resolve(current.state.url);
     if (current?.pending) return current.pending;
-    const resolver = this.#resolver;
+    const archived = this.#archive.get(reference);
+    const resolver = archived
+      ? () => ({ bytes: archived.bytes, mimeType: archived.mimeType })
+      : this.#resolver;
     if (!resolver)
       return Promise.reject(this.#fail(reference, "NO_RESOLVER", "no resolver configured"));
 
     const controller = new AbortController();
     const entry: Entry = { state: { status: "loading" }, controller, leases: 0 };
     const pending = Promise.resolve()
-      .then(() => resolver(reference, controller.signal))
+      .then(() => resolver(reference, controller.signal, { purpose: "render" }))
       .then((result) => this.#accept(reference, entry, result))
       .catch((cause: unknown) => {
         const error =
@@ -133,6 +103,27 @@ export class ImageAssetAPI {
     entry.pending = pending;
     this.#entries.set(key, entry);
     return pending;
+  }
+
+  /** @internal */
+  async _resolveForArchive(
+    reference: ImageAssetReference,
+  ): Promise<{ readonly bytes: Uint8Array; readonly mimeType: string }> {
+    return this.#archive.resolve(reference, this.#resolver, (message) => {
+      throw new ImageAssetError(
+        message.includes("bytes") ? "INVALID_RESULT" : "NO_RESOLVER",
+        reference,
+        message,
+      );
+    });
+  }
+
+  /** @internal */
+  _setArchiveResources(
+    resources: ReadonlyMap<string, { readonly bytes: Uint8Array; readonly mimeType: string }>,
+  ): void {
+    this.#archive.replace(resources);
+    this.invalidate();
   }
 
   async _acquire(reference: ImageAssetReference): Promise<ImageAssetLease> {
@@ -170,6 +161,7 @@ export class ImageAssetAPI {
     this.invalidate();
     this.#disposed = true;
     this.#resolver = undefined;
+    this.#archive.clear();
     this.#getDependencyReport = undefined;
   }
 

@@ -1,5 +1,6 @@
 export const EDITX_ARCHIVE_KIND = "editx-archive" as const;
 export const EDITX_ARCHIVE_SCHEMA_VERSION = 1 as const;
+export const EDITX_PORTABLE_ARCHIVE_SCHEMA_VERSION = 2 as const;
 export const EDITX_ARCHIVE_MEDIA_TYPE = "application/vnd.editx+zip" as const;
 
 export const EDITX_ARCHIVE_PATHS = Object.freeze({
@@ -7,6 +8,7 @@ export const EDITX_ARCHIVE_PATHS = Object.freeze({
   document: "document.json",
   assetsManifest: "assets/manifest.json",
   fontsManifest: "fonts/manifest.json",
+  resourcesManifest: "resources/manifest.json",
   preview: "previews/preview.png",
 } as const);
 
@@ -88,6 +90,112 @@ export interface CreateEditxArchiveInput {
 export interface SaveEditxArchiveOptions {
   readonly preview?: Uint8Array;
 }
+
+export type PortableArchiveMode = "strict" | "allow-partial";
+
+export interface SavePortableArchiveOptions {
+  readonly mode?: PortableArchiveMode;
+  readonly preview?: Uint8Array;
+}
+
+export interface PortableImageResource {
+  readonly type: "image";
+  readonly sourceId: string;
+  readonly assetId: string;
+}
+
+export interface PortableFontResource {
+  readonly type: "font";
+  readonly sourceId: string;
+  readonly typefaceId: string;
+  readonly faceId: string;
+}
+
+export type PortableArchiveResource = PortableImageResource | PortableFontResource;
+export type PortableArchiveMissingReason =
+  | "unresolved"
+  | "external-url"
+  | "legacy-font"
+  | "invalid-inline-data"
+  | "resolver-returned-url"
+  | "embedding-forbidden"
+  | "embedding-permission-unknown";
+
+export interface PortableArchiveMissingResource {
+  readonly resource:
+    | PortableArchiveResource
+    | {
+        readonly type: "image-url";
+        readonly url: string;
+      }
+    | {
+        readonly type: "legacy-font";
+        readonly family: string;
+      };
+  readonly reason: PortableArchiveMissingReason;
+  readonly message: string;
+}
+
+export interface EditxArchiveEmbeddedImageV2 extends PortableImageResource {
+  readonly member: string;
+  readonly digest: string;
+  readonly byteLength: number;
+  readonly mimeType: string;
+}
+
+export interface EditxArchiveEmbeddedFontV2 extends PortableFontResource {
+  readonly member: string;
+  readonly digest: string;
+  readonly byteLength: number;
+  readonly embeddingPermission: "allowed";
+  readonly family: string;
+  readonly weight: string;
+  readonly style: string;
+}
+
+export interface EditxArchiveResourcesManifestV2 {
+  readonly kind: "editx-resources-manifest";
+  readonly schemaVersion: 1;
+  readonly images: readonly EditxArchiveEmbeddedImageV2[];
+  readonly fonts: readonly EditxArchiveEmbeddedFontV2[];
+  readonly missing: readonly PortableArchiveMissingResource[];
+}
+
+export interface EditxArchiveManifestV2 {
+  readonly kind: typeof EDITX_ARCHIVE_KIND;
+  readonly schemaVersion: typeof EDITX_PORTABLE_ARCHIVE_SCHEMA_VERSION;
+  readonly selfContained: boolean;
+  readonly members: {
+    readonly document: "document.json";
+    readonly resourcesManifest: "resources/manifest.json";
+    readonly preview?: "previews/preview.png";
+  };
+}
+
+export interface PortableArchiveReport {
+  readonly selfContained: boolean;
+  readonly resources: EditxArchiveResourcesManifestV2;
+}
+
+export interface SavePortableArchiveResult {
+  readonly bytes: Uint8Array;
+  readonly report: PortableArchiveReport;
+}
+
+export interface EditxArchiveInfoV2 {
+  readonly manifest: EditxArchiveManifestV2;
+  readonly resources: EditxArchiveResourcesManifestV2;
+}
+
+export interface ReadEditxArchiveResultV2 extends EditxArchiveInfoV2 {
+  readonly documentJson: string;
+  readonly preview?: Uint8Array;
+  /** Validated resource bytes used internally when installing an offline document. */
+  readonly embedded: ReadonlyMap<string, Uint8Array>;
+}
+
+export type EditxArchiveInfo = EditxArchiveInfoV1 | EditxArchiveInfoV2;
+export type ReadEditxArchiveResult = ReadEditxArchiveResultV1 | ReadEditxArchiveResultV2;
 
 export interface EditxArchiveInfoV1 {
   readonly manifest: EditxArchiveManifestV1;

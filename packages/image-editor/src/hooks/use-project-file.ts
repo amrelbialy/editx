@@ -8,6 +8,7 @@ import {
   type PreparedProjectFile,
   type ProjectEngineRef,
   prepareProjectFile,
+  savePortableProject,
   saveProject,
 } from "../utils/project-file";
 import { useNotifications } from "./use-notifications";
@@ -93,6 +94,28 @@ export function useProjectFile(options: ProjectFileOptions) {
       }),
     [engineRef, filename, notify, run, t],
   );
+  const savePortable = useCallback(
+    () =>
+      run(async () => {
+        const engine = engineRef.current;
+        if (!engine) throw new Error("The editor is not ready for project files.");
+        const guard = watchExportDocument(engine);
+        try {
+          const { blob } = await savePortableProject(engineRef);
+          if (engineRef.current !== engine)
+            throw new Error("The editor changed. Please try again.");
+          guard.assertCurrent();
+          downloadBlob(blob, filename.replace(/\.editx$/i, ""));
+          if (engineRef.current === engine && !guard.changed) {
+            useImageEditorStore.getState().markClean();
+          }
+          notify.success(t("project.portableSaved"));
+        } finally {
+          guard.dispose();
+        }
+      }),
+    [engineRef, filename, notify, run, t],
+  );
   const confirmOpen = useCallback(() => {
     if (!pending) return;
     setPending(null);
@@ -100,5 +123,5 @@ export function useProjectFile(options: ProjectFileOptions) {
   }, [finishOpen, pending, run]);
   const cancelOpen = useCallback(() => setPending(null), []);
 
-  return { busy, pending, open, save, confirmOpen, cancelOpen };
+  return { busy, pending, open, save, savePortable, confirmOpen, cancelOpen };
 }

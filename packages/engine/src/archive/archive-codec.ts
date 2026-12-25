@@ -31,6 +31,7 @@ export function writeArchiveZip(entries: readonly ArchiveWriteEntry[]): Uint8Arr
       limit: "archiveBytes",
     });
   }
+  preflightZip(output);
   return output;
 }
 

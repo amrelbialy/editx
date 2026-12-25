@@ -3,8 +3,10 @@ import {
   EDITX_ARCHIVE_LIMITS,
   EDITX_ARCHIVE_MEDIA_TYPE,
   type EditxEngine,
-  type ReadEditxArchiveResultV1,
+  type PortableArchiveReport,
+  type ReadEditxArchiveResult,
   readEditxArchive,
+  type SavePortableArchiveOptions,
 } from "@editx/engine";
 import { useImageEditorStore } from "../store/image-editor-store";
 import { watchExportDocument } from "./export-document-guard";
@@ -18,7 +20,7 @@ export interface PreparedProjectFile {
   readonly engine: EditxEngine;
   readonly baseline: string;
   readonly bytes: Uint8Array;
-  readonly archive: ReadEditxArchiveResultV1;
+  readonly archive: ReadEditxArchiveResult;
 }
 
 function requireEngine(ref: ProjectEngineRef): EditxEngine {
@@ -50,6 +52,32 @@ export async function saveProject(ref: ProjectEngineRef): Promise<Blob> {
     assertEngine(ref, engine);
     guard.assertCurrent();
     return new Blob([new Uint8Array(bytes)], { type: EDITX_ARCHIVE_MEDIA_TYPE });
+  } finally {
+    guard.dispose();
+  }
+}
+
+export async function savePortableProject(
+  ref: ProjectEngineRef,
+  options?: SavePortableArchiveOptions,
+): Promise<{ readonly blob: Blob; readonly report: PortableArchiveReport }> {
+  const engine = requireEngine(ref);
+  const documentJson = engine.document.saveToString();
+  const guard = watchExportDocument(engine, documentJson);
+  try {
+    const previewBlob = await engine.document.exportPreview();
+    assertEngine(ref, engine);
+    guard.assertCurrent();
+    const preview = previewBlob ? new Uint8Array(await previewBlob.arrayBuffer()) : undefined;
+    assertEngine(ref, engine);
+    guard.assertCurrent();
+    const result = await engine.document.saveToPortableArchive({ ...options, preview });
+    assertEngine(ref, engine);
+    guard.assertCurrent();
+    return {
+      blob: new Blob([new Uint8Array(result.bytes)], { type: EDITX_ARCHIVE_MEDIA_TYPE }),
+      report: result.report,
+    };
   } finally {
     guard.dispose();
   }

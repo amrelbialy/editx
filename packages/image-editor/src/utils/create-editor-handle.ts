@@ -4,6 +4,7 @@ import {
   loadPreparedProject,
   type ProjectEngineRef,
   prepareProjectFile,
+  savePortableProject,
   saveProject,
 } from "./project-file";
 
@@ -26,6 +27,7 @@ export function createEditorHandle(
     saveScene: () => engine.scene.saveToString(),
     loadScene: (json) => engine.scene.loadFromString(json),
     saveProject: () => runProject(() => saveProject(ref)),
+    savePortableProject: (options) => runProject(() => savePortableProject(ref, options)),
     loadProject: (source) =>
       runProject(async () => {
         const file = await prepareProjectFile(ref, source);

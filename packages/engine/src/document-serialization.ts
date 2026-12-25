@@ -1,4 +1,5 @@
 import { prepareDocumentLoad } from "./document-migration";
+import type { DocumentResourceBundle } from "./document-resources";
 import { getDocumentRootSceneId, getDocumentState } from "./document-state";
 import {
   EDITX_DOCUMENT_KIND,
@@ -23,7 +24,11 @@ export function saveDocumentToString(engine: EngineCore): string {
   return JSON.stringify(payload);
 }
 
-export async function loadDocumentFromString(engine: EngineCore, json: string): Promise<void> {
+export async function loadDocumentFromString(
+  engine: EngineCore,
+  json: string,
+  resources?: DocumentResourceBundle,
+): Promise<void> {
   const payload: unknown = JSON.parse(json);
-  return loadPreparedDocument(engine, prepareDocumentLoad(payload));
+  return loadPreparedDocument(engine, prepareDocumentLoad(payload), resources);
 }

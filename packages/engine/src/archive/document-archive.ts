@@ -7,9 +7,9 @@ import {
   EDITX_ARCHIVE_KIND,
   EDITX_ARCHIVE_PATHS,
   EDITX_ARCHIVE_SCHEMA_VERSION,
-  type EditxArchiveInfoV1,
+  type EditxArchiveInfo,
   type EditxArchiveManifestV1,
-  type ReadEditxArchiveResultV1,
+  type ReadEditxArchiveResult,
 } from "./archive-types";
 import {
   jsonEqual,
@@ -18,6 +18,7 @@ import {
   validatePng,
   validateRootManifest,
 } from "./archive-validation";
+import { readPortableArchive } from "./portable-archive-read";
 
 const encoder = new TextEncoder();
 
@@ -106,12 +107,30 @@ export function createEditxArchive(input: CreateEditxArchiveInput): Uint8Array {
   ]);
 }
 
-export function readEditxArchive(bytes: Uint8Array): ReadEditxArchiveResultV1 {
+export function readEditxArchive(bytes: Uint8Array): ReadEditxArchiveResult {
   const entries = readArchiveZip(bytes);
-  const manifest = validateRootManifest(
-    parseJsonMember(required(entries, EDITX_ARCHIVE_PATHS.manifest), EDITX_ARCHIVE_PATHS.manifest),
-    entries,
+  const root = parseJsonMember(
+    required(entries, EDITX_ARCHIVE_PATHS.manifest),
+    EDITX_ARCHIVE_PATHS.manifest,
   );
+  if (
+    root !== null &&
+    typeof root === "object" &&
+    !Array.isArray(root) &&
+    (root as Record<string, unknown>).schemaVersion === 2
+  ) {
+    return readPortableArchive(entries, root as Record<string, unknown>);
+  }
+  const manifest = validateRootManifest(root, entries);
+  const allowed = new Set<string>(Object.values(manifest.members));
+  allowed.add(EDITX_ARCHIVE_PATHS.manifest);
+  for (const path of entries.keys()) {
+    if (!allowed.has(path)) {
+      throw new EditxArchiveError("UNKNOWN_MEMBER", `Unknown archive member: ${path}`, {
+        entryPath: path,
+      });
+    }
+  }
   const { json, document } = validateNativeDocument(
     required(entries, EDITX_ARCHIVE_PATHS.document),
   );
@@ -138,10 +157,14 @@ export function readEditxArchive(bytes: Uint8Array): ReadEditxArchiveResultV1 {
   };
 }
 
-export function archiveInfo(result: ReadEditxArchiveResultV1): EditxArchiveInfoV1 {
-  return Object.freeze({
-    manifest: result.manifest,
-    assets: result.assets,
-    fonts: result.fonts,
-  });
+export function archiveInfo(result: ReadEditxArchiveResult): EditxArchiveInfo {
+  return Object.freeze(
+    "assets" in result
+      ? {
+          manifest: result.manifest,
+          assets: result.assets,
+          fonts: result.fonts,
+        }
+      : { manifest: result.manifest, resources: result.resources },
+  );
 }

@@ -4,7 +4,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { resetPageNavigationStore } from "../__tests__/page-navigation-fixture";
 import { createProjectFileFixture, projectPng } from "../__tests__/project-file-fixture";
 import { useImageEditorStore } from "../store/image-editor-store";
-import { loadPreparedProject, prepareProjectFile, saveProject } from "./project-file";
+import {
+  loadPreparedProject,
+  prepareProjectFile,
+  savePortableProject,
+  saveProject,
+} from "./project-file";
 
 beforeEach(resetPageNavigationStore);
 afterEach(() => vi.restoreAllMocks());
@@ -26,6 +31,22 @@ describe("editable project file orchestration", () => {
     expect(engine.scene.getCurrentPage()).toBe(card);
     expect(engine.canUndo()).toBe(false);
     expect(useImageEditorStore.getState().hasUnsavedChanges).toBe(true);
+  });
+
+  it("uses archive v2 only through the explicit portable save path", async () => {
+    const { engine, engineRef } = await createProjectFileFixture();
+    const portable = vi.spyOn(engine.document, "saveToPortableArchive");
+    const oldBlob = await saveProject(engineRef);
+    expect(
+      readEditxArchive(new Uint8Array(await oldBlob.arrayBuffer())).manifest.schemaVersion,
+    ).toBe(1);
+    expect(portable).not.toHaveBeenCalled();
+
+    const result = await savePortableProject(engineRef);
+    expect(
+      readEditxArchive(new Uint8Array(await result.blob.arrayBuffer())).manifest.schemaVersion,
+    ).toBe(2);
+    expect(result.report.selfContained).toBe(true);
   });
 
   it("opens owned bytes through the validated loader and retargets page editing state", async () => {

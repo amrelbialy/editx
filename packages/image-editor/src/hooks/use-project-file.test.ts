@@ -37,6 +37,7 @@ describe("project file UI actions", () => {
     await act(async () => {
       await result.current.save();
     });
+
     expect(downloadBlob).toHaveBeenCalledTimes(1);
     expect(downloadBlob).toHaveBeenCalledWith(
       expect.objectContaining({ type: "application/vnd.editx+zip" }),
@@ -45,6 +46,35 @@ describe("project file UI actions", () => {
     expect(useImageEditorStore.getState().hasUnsavedChanges).toBe(false);
     expect(notify.info).toHaveBeenCalledWith(expect.stringContaining("not self-contained"));
     expect(notify.error).not.toHaveBeenCalled();
+  });
+
+  it("offers a separate portable download without changing the default v1 save", async () => {
+    const { result } = await setup();
+    await act(async () => {
+      await result.current.savePortable();
+    });
+    const portableBlob = vi.mocked(downloadBlob).mock.calls[0]?.[0] as Blob;
+    const portable = readEditxArchive(new Uint8Array(await portableBlob.arrayBuffer()));
+    expect(portable.manifest.schemaVersion).toBe(2);
+    expect(notify.success).toHaveBeenCalledWith("Portable project downloaded as .editx");
+    expect(notify.info).not.toHaveBeenCalled();
+  });
+
+  it("surfaces strict portable dependency failures without downloading", async () => {
+    const { engine, result } = await setup();
+    const image = engine.block.create("image");
+    engine.block.appendChild(engine.getActivePage()!, image);
+    engine.block.setImageSource(image, {
+      type: "url",
+      url: "https://unavailable.test/image.png",
+    });
+    await act(async () => {
+      await result.current.savePortable();
+    });
+    expect(downloadBlob).not.toHaveBeenCalled();
+    expect(notify.error).toHaveBeenCalledWith(
+      expect.stringContaining("requires every image and font dependency"),
+    );
   });
 
   it("validates before prompting, supports cancel, and confirms before discarding edits", async () => {

@@ -18,6 +18,7 @@ const EOCD = 0x06054b50;
 const CENTRAL = 0x02014b50;
 const LOCAL = 0x04034b50;
 const members = new Set<string>(Object.values(EDITX_ARCHIVE_PATHS));
+const resourceMember = /^(?:assets|fonts)\/[a-f0-9]{64}\.bin$/;
 
 export interface ZipEntry {
   readonly path: string;
@@ -176,7 +177,7 @@ export function preflightZip(bytes: Uint8Array): readonly ZipEntry[] {
     }
     paths.add(path);
     foldedPaths.add(folded);
-    if (!members.has(path)) {
+    if (!members.has(path) && !resourceMember.test(path)) {
       throw new EditxArchiveError("UNKNOWN_MEMBER", `Unknown archive member: ${path}`, {
         entryPath: path,
       });

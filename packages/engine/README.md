@@ -181,7 +181,10 @@ engine.typeface.register({
 });
 engine.typeface.setResolver(async (reference, signal) => {
   const response = await fetch(`/fonts/${reference.faceId}`, { signal });
-  return { bytes: await response.arrayBuffer() };
+  return {
+    bytes: await response.arrayBuffer(),
+    embeddingPermission: "allowed", // only when your font license permits embedding
+  };
 });
 engine.block.setTextFontFace(textId, 0, 5, {
   sourceId: "brand",
@@ -208,9 +211,21 @@ const info = await engine.document.loadFromArchive(bytes);
 Engine-root exports `createEditxArchive()` and `readEditxArchive()` also work on
 native JSON snapshots without an engine or renderer. The strict version-1 ZIP layout
 contains `manifest.json`, `document.json`, `assets/manifest.json`, `fonts/manifest.json`,
-and an optional `previews/preview.png`. All archives declare `selfContained: false`;
-image/font dependencies are reported, not embedded or resolved. Offline portability
-remains future D8 work. Use `.editx` and `application/vnd.editx+zip`.
+and an optional `previews/preview.png`. `saveToArchive()` remains the synchronous version-1 compatibility writer and always
+declares `selfContained: false`. Use the explicit asynchronous
+`document.saveToPortableArchive()` path for deterministic version-2 archives:
+
+```ts
+const { bytes, report } = await engine.document.saveToPortableArchive();
+const partial = await engine.document.saveToPortableArchive({ mode: "allow-partial" });
+```
+
+Strict mode requires every dependency. Partial mode reports typed missing resources
+and writes `selfContained: false`. Exact image/font identities remain unchanged in
+authored JSON and map to content-addressed archive members. Resolvers must return
+bytes; font embedding also requires explicit `embeddingPermission: "allowed"`.
+External URLs and legacy font families are not treated as offline proof. Use
+`.editx` and `application/vnd.editx+zip`.
 
 Readers enforce compressed/inflated size, entry-count/path limits, structural
 consistency and CRC before loading; malformed archives throw `EditxArchiveError`.

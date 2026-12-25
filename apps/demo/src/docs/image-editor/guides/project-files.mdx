@@ -4,9 +4,12 @@ Use `.editx` files to download and reopen editable projects. They contain native
 JSON, dependency manifests, and a PNG preview of the authored root's first page.
 They are separate from rendered PNG/JPEG/WebP files and multi-page image ZIPs.
 
-**Images and fonts are referenced, not embedded.** These archives are not yet
-self-contained or guaranteed to work offline. Blob URLs are particularly temporary.
-Asset/font embedding is deferred to D8.
+The built-in **Save Project** control intentionally preserves version-1 behavior:
+images and fonts are referenced, not embedded. The separately labeled
+**Save Portable Project** action requests strict portable version 2 and reports
+unavailable dependencies through the editor's existing error notification.
+Hosts can also call `handle.savePortableProject()`; it returns `{ blob, report }`
+and accepts `{ mode: "allow-partial" }` for a typed non-self-contained result.
 
 ## Enable built-in controls
 
@@ -18,9 +21,11 @@ Asset/font embedding is deferred to D8.
 ```
 
 `ui.projectFiles` defaults to `false`, preserving existing editor chrome.
-When enabled, the topbar includes **Open Project** and **Save Project**:
+When enabled, the topbar includes **Open Project**, **Save Project**, and
+**Save Portable Project**:
 
 - Save downloads an `application/vnd.editx+zip` Blob with an `.editx` extension.
+- Save Portable Project embeds verified resources or fails without downloading.
 - Open reads and validates the complete archive before replacing anything.
 - Open always confirms existing unsaved changes, independently of the close-warning
   setting. Canceling or rejecting invalid input retains the current artwork.

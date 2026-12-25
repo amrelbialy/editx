@@ -1,4 +1,9 @@
-import type { EditxArchiveInfoV1, EditxEngine } from "@editx/engine";
+import type {
+  EditxArchiveInfo,
+  EditxEngine,
+  PortableArchiveReport,
+  SavePortableArchiveOptions,
+} from "@editx/engine";
 import type {
   CloseReason,
   EditorEventCallbacks,
@@ -17,8 +22,12 @@ export interface EditorHandle {
   loadScene(json: string): Promise<void>;
   /** Create an editable `.editx` archive Blob, including an authored-root PNG preview. */
   saveProject(): Promise<Blob>;
+  /** Explicitly create a resource-embedding archive v2; strict unless allow-partial is requested. */
+  savePortableProject(
+    options?: SavePortableArchiveOptions,
+  ): Promise<{ readonly blob: Blob; readonly report: PortableArchiveReport }>;
   /** Open a validated `.editx` archive. File is accepted because it extends Blob. */
-  loadProject(source: Blob | Uint8Array): Promise<EditxArchiveInfoV1>;
+  loadProject(source: Blob | Uint8Array): Promise<EditxArchiveInfo>;
   /** The underlying engine instance, for advanced/headless use. */
   engine: EditxEngine;
 }

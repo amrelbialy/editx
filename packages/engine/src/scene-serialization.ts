@@ -1,6 +1,7 @@
 import type { BlockData } from "./block/block.types";
 import { getDocumentChanges } from "./document-change-tracker";
 import { type PreparedDocumentLoad, prepareLegacySceneLoad } from "./document-migration";
+import { type DocumentResourceBundle, replaceDocumentResources } from "./document-resources";
 import { replaceDocumentState, resetDocumentState } from "./document-state";
 import type { EngineCore } from "./engine-core";
 
@@ -49,7 +50,6 @@ export async function loadPreparedScene(
     const previousBlockIds = changes.run(scope, () => {
       engine._prepareSceneReplacement();
       const previous = store.getAllBlockIds();
-      onReplacementBegins();
       store.clear();
       let maxId = 0;
       for (const block of replacement.blocks) {
@@ -57,6 +57,7 @@ export async function loadPreparedScene(
         if (block.id > maxId) maxId = block.id;
       }
       store.resetNextId(maxId + 1);
+      onReplacementBegins();
       engine._setActiveSceneAndPage(replacement.sceneId, replacement.pageId);
       return previous;
     });
@@ -98,6 +99,7 @@ export async function loadSceneFromString(engine: EngineCore, json: string): Pro
 export async function loadPreparedDocument(
   engine: EngineCore,
   prepared: PreparedDocumentLoad,
+  resources?: DocumentResourceBundle,
 ): Promise<void> {
   const replacement: SceneReplacement = {
     blocks: prepared.scene.blocks,
@@ -105,6 +107,7 @@ export async function loadPreparedDocument(
     pageId: prepared.navigation.pageId,
   };
   return loadPreparedScene(engine, replacement, () => {
+    replaceDocumentResources(engine, resources);
     if (prepared.identity.mode === "fresh") {
       resetDocumentState(engine, prepared.scene.rootSceneId);
     } else {

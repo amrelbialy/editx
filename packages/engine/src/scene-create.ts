@@ -6,6 +6,7 @@ import {
   SCENE_PAGE_DIMS_WIDTH,
 } from "./block/property-keys";
 import { getDocumentChanges } from "./document-change-tracker";
+import { replaceDocumentResources } from "./document-resources";
 import { setDocumentRootSceneId } from "./document-state";
 import type { EngineCore } from "./engine-core";
 import { validatePageDimensions } from "./page-properties";
@@ -22,6 +23,7 @@ export async function createScene(
   const scope = changes.replacement("create");
   try {
     const { sceneId, pageId } = changes.run(scope, () => {
+      replaceDocumentResources(engine);
       const sceneId = block.create("scene");
       block.setFloat(sceneId, "scene/width", width);
       block.setFloat(sceneId, "scene/height", height);
