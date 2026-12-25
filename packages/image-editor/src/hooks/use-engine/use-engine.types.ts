@@ -1,11 +1,13 @@
 import type { EditxEngine } from "@editx/engine";
 import type React from "react";
+import type { ImageEditorConfig } from "../../config/config.types";
 import type { ImageSource } from "../../image-editor";
 import type { OriginalImageInfo, ShownImageDimensions } from "../../store/image-editor-store";
 import type { ImageValidationOptions } from "../../utils/validate-image";
 
 export interface UseEngineOptions {
   src: ImageSource;
+  config?: ImageEditorConfig;
   validation?: ImageValidationOptions;
   keepZoomOnSourceChange?: boolean;
 }
@@ -49,4 +51,5 @@ export interface InitContext {
   setShownImageDimensions: (dims: ShownImageDimensions) => void;
   validation?: ImageValidationOptions;
   keepZoomOnSourceChange: boolean;
+  config?: ImageEditorConfig;
 }

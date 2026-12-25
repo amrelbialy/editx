@@ -40,10 +40,18 @@ export function useTextTool({ engineRef, config }: UseTextToolOptions) {
 
       const fontSizeScale = presetConfig?.fontSizeScale ?? 1;
       const baseFontSize = text.defaultFontSize ?? 24;
-      const fontFamily = text.defaultFontFamily ?? text.fonts?.[0] ?? "Arial";
+      const defaultDefinition = text.defaultFontFace
+        ? ce.typeface.get(text.defaultFontFace.sourceId, text.defaultFontFace.typefaceId)
+        : undefined;
+      const defaultFace = defaultDefinition?.faces.find(
+        (face) => face.id === text.defaultFontFace?.faceId,
+      );
+      const fontFamily =
+        defaultDefinition?.family ?? text.defaultFontFamily ?? text.fonts?.[0] ?? "Arial";
       const fill = text.defaultColor ?? "#ffffff";
-      const fontWeight = presetConfig?.fontWeight ?? text.defaultFontWeight ?? "normal";
-      const fontStyle = text.defaultFontStyle ?? "normal";
+      const fontWeight =
+        defaultFace?.weight ?? presetConfig?.fontWeight ?? text.defaultFontWeight ?? "normal";
+      const fontStyle = defaultFace?.style ?? text.defaultFontStyle ?? "normal";
       const letterSpacing = text.defaultLetterSpacing ?? 0;
       const content = presetConfig?.text ?? "Text";
 
@@ -60,6 +68,7 @@ export function useTextTool({ engineRef, config }: UseTextToolOptions) {
           fontWeight,
           fontStyle,
           fontFamily,
+          fontFace: defaultFace && text.defaultFontFace ? { ...text.defaultFontFace } : undefined,
           fill,
           letterSpacing,
         },

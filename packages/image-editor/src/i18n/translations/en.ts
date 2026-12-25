@@ -141,6 +141,9 @@ export const en = {
   "block.position": "Position",
   "block.style": "Style",
   "block.image": "Image",
+  "font.loading": "Loading",
+  "font.missing": "Missing",
+  "font.picker": "Font",
 
   // Loading & errors
   "loading.image": "Loading image...",

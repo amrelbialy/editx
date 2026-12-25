@@ -41,7 +41,9 @@ import { ImageEditor } from "@editx/image-editor";
 | Option | Purpose |
 |---|---|
 | `fonts` | Ordered list shown in every font picker (previewed in their own typeface). |
+| `fontFaces` | Ordered exact `{ sourceId, typefaceId, faceId }` references shown in font pickers. |
 | `defaultFontFamily` | Family for new text (falls back to `fonts[0]`). |
+| `defaultFontFace` | Exact provider-backed face for new plain text. |
 | `defaultFontSize` | Reference size — see the scaling note below. |
 | `defaultColor` | Fill colour for new text. |
 | `defaultFontWeight` | `"normal"` or `"bold"` for new text (a preset's own weight wins). |
@@ -53,6 +55,60 @@ import { ImageEditor } from "@editx/image-editor";
 | `presetGroups` | Categorized rich presets; replaces the built-in catalog. |
 | `additionalPresetGroups` | Categories appended to the built-ins; matching group ids merge their presets. |
 | `presets` | Deprecated flat style list retained for compatibility. Prefer `presetGroups`. |
+
+## Provider-backed exact faces
+
+Use `typefaceProvider` when a family name is not precise enough. Definitions are
+metadata; the resolver supplies the browser-loadable URL or bytes on demand.
+
+```tsx
+const regular = { sourceId: "brand", typefaceId: "acme", faceId: "regular" };
+const bold = { sourceId: "brand", typefaceId: "acme", faceId: "bold" };
+const config = {
+  typefaceProvider: {
+    definitions: [{
+      sourceId: "brand",
+      id: "acme",
+      family: "Acme Sans",
+      faces: [
+        { id: "regular", weight: "400", style: "normal" },
+        { id: "bold", weight: "700", style: "normal" },
+      ],
+    }],
+    resolver: (ref: typeof regular) => ({ url: `/fonts/${ref.faceId}.woff2` }),
+  },
+  text: {
+    fonts: ["Arial"],
+    fontFaces: [regular, bold],
+    defaultFontFace: regular,
+  },
+};
+
+// React
+<ImageEditor src="/photo.jpg" config={config} />
+```
+
+The same immutable config works through the vanilla and custom-element entry
+points:
+
+```ts
+// Vanilla
+const editor = createImageEditor("#editor", { src: "/photo.jpg", config });
+editor.update({ config: nextConfig });
+
+// Custom element (complex config is a JS property, not an attribute)
+const element = document.querySelector("editx-image-editor");
+element.config = config;
+element.config = nextConfig;
+```
+
+Changing the config replaces this engine's provider registrations without
+editing authored runs or adding history. An authored exact face removed from the
+picker remains in the document and appears as **Missing**. Duplicate definitions,
+duplicate picker references, and unknown picker/default references reject the
+whole update before anything is installed. Bold and italic select a unique,
+explicitly listed face of the same typeface when available; otherwise the exact
+reference is cleared and browser-managed styling is used.
 
 `config.colors` (a top-level option, sibling of `text`) sets the **swatch palette**
 shown in every colour picker — text fill, shape fill, and background. Users can

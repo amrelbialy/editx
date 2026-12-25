@@ -6,6 +6,7 @@ import {
   prepareTextComposition,
 } from "../config/text-composition";
 import { applyTextBackgroundBox } from "../utils/apply-text-background-box";
+import { fontWeightsEqual } from "../utils/apply-text-font-toggle";
 import {
   convertTextPresetRunStyle,
   convertValidTextRunOverrides,
@@ -55,9 +56,28 @@ function insertText(
   const converted = convertTextPresetRunStyle(block, baseFontSize, scaleFactor);
   const initialStyle = toInitialTextRunStyle(converted);
   initialStyle.fontSize ??= Math.round(baseFontSize * scaleFactor);
-  initialStyle.fontFamily ??= config.defaultFontFamily ?? config.fonts?.[0] ?? "Arial";
+  const defaultDefinition = config.defaultFontFace
+    ? engine.typeface.get(config.defaultFontFace.sourceId, config.defaultFontFace.typefaceId)
+    : undefined;
+  const defaultFace = defaultDefinition?.faces.find(
+    (face) => face.id === config.defaultFontFace?.faceId,
+  );
+  const canUseDefaultFace =
+    !!defaultFace &&
+    (initialStyle.fontFamily === undefined ||
+      initialStyle.fontFamily === defaultDefinition?.family) &&
+    (initialStyle.fontWeight === undefined ||
+      fontWeightsEqual(initialStyle.fontWeight, defaultFace.weight)) &&
+    (initialStyle.fontStyle === undefined || initialStyle.fontStyle === defaultFace.style);
+  initialStyle.fontFamily ??=
+    defaultDefinition?.family ?? config.defaultFontFamily ?? config.fonts?.[0] ?? "Arial";
   initialStyle.fontWeight ??= config.defaultFontWeight ?? "normal";
   initialStyle.fontStyle ??= config.defaultFontStyle ?? "normal";
+  if (canUseDefaultFace && defaultFace && config.defaultFontFace) {
+    initialStyle.fontFace = { ...config.defaultFontFace };
+    initialStyle.fontWeight = defaultFace.weight;
+    initialStyle.fontStyle = defaultFace.style;
+  }
   initialStyle.fill ??= config.defaultColor ?? "#ffffff";
   delete initialStyle.fillGradient;
   const fontSize = initialStyle.fontSize;

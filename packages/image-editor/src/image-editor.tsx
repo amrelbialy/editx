@@ -45,7 +45,12 @@ export const ImageEditor: React.FC<ImageEditorProps> = (props) => {
   const onReadyFiredRef = useRef(false);
   const defaultToolAppliedRef = useRef(false);
 
-  const engineState = useEngine({ src, validation, keepZoomOnSourceChange });
+  const engineState = useEngine({
+    src,
+    validation,
+    keepZoomOnSourceChange,
+    config: userConfig,
+  });
   const { containerRef, engine, engineRef, handleRetry, selectedShapeId, setSelectedShapeId } =
     engineState;
 

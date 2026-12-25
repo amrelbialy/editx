@@ -2,6 +2,33 @@ import { describe, expect, it, vi } from "vitest";
 import type { KonvaRendererAdapter } from "./index";
 import { createEngine } from "./index";
 
+describe("createEngine typeface options", () => {
+  it("installs definitions and resolver on the created engine", async () => {
+    const definition = {
+      sourceId: "brand",
+      id: "inter",
+      family: "Inter",
+      faces: [{ id: "regular", weight: "400", style: "normal" }],
+    } as const;
+    const resolver = vi.fn(() => ({ fallbackFamily: "Arial" }));
+    const engine = await createEngine({
+      container: {} as unknown as HTMLElement,
+      typefaces: [definition],
+      typefaceResolver: resolver,
+    });
+
+    expect(engine.typeface.get("brand", "inter")).toEqual(definition);
+    await expect(
+      engine.typeface.acquire({
+        sourceId: "brand",
+        typefaceId: "inter",
+        faceId: "regular",
+      }),
+    ).resolves.toMatchObject({ family: "Arial", fallback: true });
+    expect(resolver).toHaveBeenCalledOnce();
+  });
+});
+
 /**
  * WI-4: marquee selection must be *additive*, never toggling. These tests drive
  * the real `onBlockClick` wiring installed by {@link createEngine} (index.ts),

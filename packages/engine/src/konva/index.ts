@@ -1,6 +1,7 @@
 import { BlockCapabilityError } from "../block/block-capabilities";
 import { POSITION_X, SIZE_HEIGHT, SIZE_WIDTH, TEXT_ALIGN } from "../block/property-keys";
 import { EditxEngine } from "../editx-engine";
+import type { TypefaceDefinition, TypefaceResolver } from "../typeface";
 import { setDerivedProperty } from "./konva-derived-property";
 import { KonvaRendererAdapter } from "./konva-renderer-adapter";
 import { commitBlockTransform } from "./konva-transform-commit";
@@ -9,11 +10,19 @@ export { KonvaCropOverlay } from "./konva-crop-overlay";
 export { KonvaRendererAdapter } from "./konva-renderer-adapter";
 
 /** Create a EditxEngine with a Konva renderer attached to the given DOM container. */
-export async function createEngine(opts: { container: HTMLElement }): Promise<EditxEngine> {
+export async function createEngine(opts: {
+  container: HTMLElement;
+  typefaceResolver?: TypefaceResolver;
+  typefaces?: readonly TypefaceDefinition[];
+}): Promise<EditxEngine> {
   const adapter = new KonvaRendererAdapter();
   await adapter.init(opts.container);
 
-  const engine = new EditxEngine({ renderer: adapter });
+  const engine = new EditxEngine({
+    renderer: adapter,
+    typefaceResolver: opts.typefaceResolver,
+    typefaces: opts.typefaces,
+  });
 
   adapter.onPagePointerDown = (pageId) => {
     if (engine.getActivePage() !== pageId) engine.scene.setActivePage(pageId);

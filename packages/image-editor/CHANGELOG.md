@@ -3,6 +3,8 @@
 ## Unreleased
 
 - Added a concise export notification when a required image cannot be loaded.
+- Added validated provider-backed exact font faces with runtime loading and
+  missing-state font picker feedback.
 # Editx — Changelog
 
 All notable changes to this project will be documented in this file.

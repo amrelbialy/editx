@@ -1,3 +1,4 @@
+import type { EditxEngine, FontFaceReference, TypefaceDefinition } from "@editx/engine";
 import {
   AlignCenter,
   AlignLeft,
@@ -10,6 +11,7 @@ import {
 import type React from "react";
 import { useTranslation } from "../../../i18n/i18n-context";
 import type { PropertySidePanel } from "../../../store/image-editor-store";
+import { isBoldFontWeight } from "../../../utils/apply-text-font-toggle";
 import { cn } from "../../../utils/cn";
 import {
   Button,
@@ -18,11 +20,6 @@ import {
   DropdownMenuTrigger,
   IconButton,
   Input,
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
   Separator,
   Tooltip,
   TooltipContent,
@@ -31,6 +28,7 @@ import {
 import { PanelButton } from "./panel-button.component";
 import type { TextState } from "./state-readers";
 import { TextMoreOptions } from "./text-more-options.component";
+import { TypefaceSelect } from "./typeface-select.component";
 
 const FONT_SIZE_PRESETS = [14, 16, 18, 21, 24, 28, 32, 36, 48, 54];
 
@@ -41,11 +39,15 @@ const ALIGN_OPTIONS = [
 ] as const;
 
 export interface TextFormatToolbarProps {
+  engine: EditxEngine;
   textState: TextState;
   fontFamilies: readonly string[];
+  fontFaces: readonly FontFaceReference[];
+  typefaceDefinitions: readonly TypefaceDefinition[];
   propertySidePanel: PropertySidePanel;
   onTogglePanel: (panel: PropertySidePanel) => void;
   onFontFamily: (value: string) => void;
+  onFontFace: (reference: FontFaceReference) => void;
   onBoldToggle: () => void;
   onItalicToggle: () => void;
   onFontSize: (e: React.ChangeEvent<HTMLInputElement>) => void;
@@ -63,10 +65,14 @@ export interface TextFormatToolbarProps {
 export const TextFormatToolbar: React.FC<TextFormatToolbarProps> = (props) => {
   const {
     textState,
+    engine,
     fontFamilies,
+    fontFaces,
+    typefaceDefinitions,
     propertySidePanel,
     onTogglePanel,
     onFontFamily,
+    onFontFace,
     onBoldToggle,
     onItalicToggle,
     onFontSize,
@@ -78,13 +84,7 @@ export const TextFormatToolbar: React.FC<TextFormatToolbarProps> = (props) => {
   } = props;
 
   const { t } = useTranslation();
-
-  // The active run's font may not be one of the configured picker options
-  // (e.g. a preset using Georgia while `text.fonts` lists other families). Add
-  // it so the Select reflects the real value instead of showing a blank.
-  const fontOptions = fontFamilies.includes(textState.fontFamily)
-    ? fontFamilies
-    : [textState.fontFamily, ...fontFamilies];
+  const isBold = isBoldFontWeight(textState.fontWeight);
 
   const AlignIcon =
     textState.textAlign === "center"
@@ -96,18 +96,17 @@ export const TextFormatToolbar: React.FC<TextFormatToolbarProps> = (props) => {
   return (
     <>
       {/* Font family */}
-      <Select value={textState.fontFamily} onValueChange={onFontFamily}>
-        <SelectTrigger className="w-[110px]">
-          <SelectValue />
-        </SelectTrigger>
-        <SelectContent>
-          {fontOptions.map((f) => (
-            <SelectItem key={f} value={f}>
-              <span style={{ fontFamily: f }}>{f}</span>
-            </SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
+      <TypefaceSelect
+        engine={engine}
+        fontFamilies={fontFamilies}
+        fontFaces={fontFaces}
+        definitions={typefaceDefinitions}
+        fontFamily={textState.fontFamily}
+        fontFace={textState.fontFace}
+        className="w-[150px]"
+        onFontFamily={onFontFamily}
+        onFontFace={onFontFace}
+      />
 
       <Separator orientation="vertical" className="h-5 mx-1" />
 
@@ -116,9 +115,9 @@ export const TextFormatToolbar: React.FC<TextFormatToolbarProps> = (props) => {
         onMouseDown={(e) => e.preventDefault()}
         onClick={onBoldToggle}
         label={t("block.bold")}
-        aria-pressed={textState.fontWeight === "bold"}
-        variant={textState.fontWeight === "bold" ? "default" : "ghost"}
-        className={textState.fontWeight === "bold" ? undefined : "text-muted-foreground"}
+        aria-pressed={isBold}
+        variant={isBold ? "default" : "ghost"}
+        className={isBold ? undefined : "text-muted-foreground"}
         icon={<Bold className="h-4 w-4" />}
       />
       <IconButton

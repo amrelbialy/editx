@@ -60,4 +60,68 @@ describe("insertTextPreset", () => {
     engine.undo();
     expect(engine.block.exists(nextId)).toBe(false);
   });
+
+  it("uses a default exact face when explicit preset style agrees", () => {
+    const { engine, pageId, reference } = setupTypeface();
+    const textId = insertTextPreset(
+      {
+        engine,
+        pageId,
+        pageW: 100,
+        pageH: 100,
+        scaleFactor: 1,
+        config: { defaultFontFace: reference },
+      },
+      {
+        id: "body",
+        label: "Body",
+        blocks: [{ text: "Body", fontWeight: "normal", fontStyle: "normal" }],
+      },
+    );
+
+    expect(engine.block.getTextRuns(textId!)[0].style).toMatchObject({
+      fontFace: reference,
+      fontFamily: "Inter",
+      fontWeight: "400",
+      fontStyle: "normal",
+    });
+  });
+
+  it("keeps an incompatible explicit preset style without an exact reference", () => {
+    const { engine, pageId, reference } = setupTypeface();
+    const textId = insertTextPreset(
+      {
+        engine,
+        pageId,
+        pageW: 100,
+        pageH: 100,
+        scaleFactor: 1,
+        config: { defaultFontFace: reference },
+      },
+      {
+        id: "bold",
+        label: "Bold",
+        blocks: [{ text: "Bold", fontWeight: "bold", fontStyle: "normal" }],
+      },
+    );
+    const style = engine.block.getTextRuns(textId!)[0].style;
+
+    expect(style.fontFace).toBeUndefined();
+    expect(style.fontFamily).toBe("Inter");
+    expect(style.fontWeight).toBe("bold");
+    expect(style.fontStyle).toBe("normal");
+  });
 });
+
+function setupTypeface() {
+  const definition = {
+    sourceId: "brand",
+    id: "inter",
+    family: "Inter",
+    faces: [{ id: "regular", weight: "400", style: "normal" }],
+  } as const;
+  const reference = { sourceId: "brand", typefaceId: "inter", faceId: "regular" } as const;
+  const engine = new EditxEngine({ typefaces: [definition] });
+  const pageId = engine.block.create("page");
+  return { engine, pageId, reference };
+}

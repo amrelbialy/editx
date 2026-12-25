@@ -23,9 +23,11 @@ describe("TextEditorSession exact font metadata", () => {
 
     engine.block.toggleBoldText(text, 0, 3);
     expect(engine.block.getTextRuns(text)[0].style.fontFace).toBeUndefined();
+    expect(engine.block.getTextRuns(text)[0].style.fontWeight).toBe("bold");
     engine.block.setTextFontFace(text, 0, 3, reference);
     engine.block.toggleItalicText(text, 0, 3);
     expect(engine.block.getTextRuns(text)[0].style.fontFace).toBeUndefined();
+    expect(engine.block.getTextRuns(text)[0].style.fontStyle).toBe("italic");
 
     engine.block.setTextFontFace(text, 0, 3, reference);
     engine.block.setCapabilities(text, { styleEditable: false });

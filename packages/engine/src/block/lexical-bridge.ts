@@ -36,48 +36,51 @@ export function runsToEditorState(
   runs: TextRun[],
   resolveFontFamily?: (style: TextRunStyle) => string | undefined,
 ): void {
-  editor.update(() => {
-    const root = $getRoot();
-    root.clear();
+  editor.update(
+    () => {
+      const root = $getRoot();
+      root.clear();
 
-    // Group runs into paragraphs on '\n' boundaries
-    const paragraphs: TextRun[][] = [[]];
-    for (const run of runs) {
-      const segments = run.text.split("\n");
-      segments.forEach((segment, i) => {
-        if (i > 0) paragraphs.push([]);
-        if (segment.length > 0) {
-          paragraphs[paragraphs.length - 1].push({ text: segment, style: run.style });
+      // Group runs into paragraphs on '\n' boundaries
+      const paragraphs: TextRun[][] = [[]];
+      for (const run of runs) {
+        const segments = run.text.split("\n");
+        segments.forEach((segment, i) => {
+          if (i > 0) paragraphs.push([]);
+          if (segment.length > 0) {
+            paragraphs[paragraphs.length - 1].push({ text: segment, style: run.style });
+          }
+        });
+      }
+
+      for (const pRuns of paragraphs) {
+        const paragraph = $createParagraphNode();
+        for (const run of pRuns) {
+          const textNode = $createTextNode(run.text);
+
+          // Map TextRunStyle to Lexical format flags
+          let format = 0;
+          if (run.style.fontWeight === "bold" || run.style.fontWeight === "700") format |= IS_BOLD;
+          if (run.style.fontStyle === "italic") format |= IS_ITALIC;
+          if (run.style.textDecoration?.includes("underline")) format |= IS_UNDERLINE;
+          if (run.style.textDecoration?.includes("line-through")) format |= IS_STRIKETHROUGH;
+          if (format !== 0) textNode.setFormat(format);
+
+          // Store remaining style props as inline CSS via node.setStyle()
+          const cssStr = runStyleToCssString(run.style, resolveFontFamily?.(run.style));
+          if (cssStr) textNode.setStyle(cssStr);
+
+          paragraph.append(textNode);
         }
-      });
-    }
-
-    for (const pRuns of paragraphs) {
-      const paragraph = $createParagraphNode();
-      for (const run of pRuns) {
-        const textNode = $createTextNode(run.text);
-
-        // Map TextRunStyle to Lexical format flags
-        let format = 0;
-        if (run.style.fontWeight === "bold" || run.style.fontWeight === "700") format |= IS_BOLD;
-        if (run.style.fontStyle === "italic") format |= IS_ITALIC;
-        if (run.style.textDecoration?.includes("underline")) format |= IS_UNDERLINE;
-        if (run.style.textDecoration?.includes("line-through")) format |= IS_STRIKETHROUGH;
-        if (format !== 0) textNode.setFormat(format);
-
-        // Store remaining style props as inline CSS via node.setStyle()
-        const cssStr = runStyleToCssString(run.style, resolveFontFamily?.(run.style));
-        if (cssStr) textNode.setStyle(cssStr);
-
-        paragraph.append(textNode);
+        // Empty paragraphs still need an empty text node
+        if (pRuns.length === 0) {
+          paragraph.append($createTextNode(""));
+        }
+        root.append(paragraph);
       }
-      // Empty paragraphs still need an empty text node
-      if (pRuns.length === 0) {
-        paragraph.append($createTextNode(""));
-      }
-      root.append(paragraph);
-    }
-  });
+    },
+    { discrete: true },
+  );
 }
 
 // ── Lexical EditorState → TextRun[] ─────────────────────────────────

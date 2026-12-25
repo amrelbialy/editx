@@ -1,3 +1,4 @@
+import type { EditxEngine } from "@editx/engine";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { I18nProvider } from "../../../i18n/i18n-context";
@@ -17,6 +18,12 @@ const BASE_STATE: TextState = {
 };
 
 const NOOP = () => {};
+const engine = {
+  typeface: {
+    acquire: vi.fn().mockRejectedValue(new Error("not configured")),
+    getState: vi.fn().mockReturnValue({ status: "idle" }),
+  },
+} as unknown as EditxEngine;
 
 function renderToolbar(overrides: Partial<TextState>, fontFamilies: string[]) {
   const onFontFamily = vi.fn();
@@ -24,11 +31,15 @@ function renderToolbar(overrides: Partial<TextState>, fontFamilies: string[]) {
     <I18nProvider>
       <TooltipProvider>
         <TextFormatToolbar
+          engine={engine}
           textState={{ ...BASE_STATE, ...overrides }}
           fontFamilies={fontFamilies}
+          fontFaces={[]}
+          typefaceDefinitions={[]}
           propertySidePanel={null}
           onTogglePanel={NOOP}
           onFontFamily={onFontFamily}
+          onFontFace={NOOP}
           onBoldToggle={NOOP}
           onItalicToggle={NOOP}
           onFontSize={NOOP}
@@ -56,7 +67,13 @@ describe("TextFormatToolbar — font dropdown", () => {
 
   it("reflects a configured font as-is", () => {
     renderToolbar({ fontFamily: "Roboto" }, ["Inter", "Roboto"]);
-    expect(screen.getByRole("combobox").textContent).toContain("Roboto");
+    expect(screen.getByRole("combobox", { name: "Font" }).textContent).toContain("Roboto");
+  });
+
+  it("shows numeric 700 weight as pressed bold", () => {
+    renderToolbar({ fontWeight: "700" }, ["Inter"]);
+
+    expect(screen.getByRole("button", { name: "Bold" }).getAttribute("aria-pressed")).toBe("true");
   });
 
   it("routes a font change through onFontFamily", () => {

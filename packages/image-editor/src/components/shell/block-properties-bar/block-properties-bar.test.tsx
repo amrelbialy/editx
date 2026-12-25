@@ -45,10 +45,16 @@ function makeEngine(shapeKind = "rect") {
     setSelected: vi.fn(),
     toggleBoldText: vi.fn(),
     toggleItalicText: vi.fn(),
+    setTextFontFace: vi.fn(),
+    setTextStyle: vi.fn(),
     setTextAlign: vi.fn(),
   };
   const engine = {
     block,
+    typeface: {
+      acquire: vi.fn().mockRejectedValue(new Error("not configured")),
+      getState: vi.fn().mockReturnValue({ status: "idle" }),
+    },
     onHistoryChanged: vi.fn().mockReturnValue(() => {}),
     beginBatch: vi.fn(),
     endBatch: vi.fn(),

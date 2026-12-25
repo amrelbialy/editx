@@ -59,6 +59,7 @@ export type {
   ThemeConfig,
   ThemePreset,
   TOOL_IDS,
+  TypefaceProviderConfig,
   UIConfig,
 } from "./config/config.types";
 export { useConfig } from "./config/config-context";

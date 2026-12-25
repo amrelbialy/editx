@@ -96,6 +96,11 @@ const createMockEngine = () => {
     event: {
       subscribe: vi.fn().mockReturnValue(() => {}),
     },
+    typeface: {
+      register: vi.fn(),
+      unregister: vi.fn(),
+      setResolver: vi.fn(),
+    },
     dispose: vi.fn(),
     on: vi.fn(),
     off: vi.fn(),

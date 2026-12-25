@@ -1,5 +1,6 @@
 import { type EditxEngine, evictImage } from "@editx/engine";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { replaceEngineTypefaces, validateTypefaceConfig } from "../../config/typeface-config";
 import type { ImageSource } from "../../image-editor";
 import { useImageEditorStore } from "../../store/image-editor-store";
 import { revokeObjectUrl } from "../../utils/load-image";
@@ -16,6 +17,7 @@ export type { UseEngineOptions, UseEngineResult } from "./use-engine.types";
 
 export function useEngine({
   src,
+  config,
   validation,
   keepZoomOnSourceChange = false,
 }: UseEngineOptions): UseEngineResult {
@@ -26,6 +28,10 @@ export function useEngine({
   const loadingSourceIdentityRef = useRef<string | null>(null);
   const currentSrcRef = useRef<ImageSource>(src);
   currentSrcRef.current = src;
+  const configRef = useRef(config);
+  const previousConfigRef = useRef(config);
+  const typefaceConfigErrorRef = useRef(false);
+  configRef.current = config;
   const prevZoomRef = useRef<ZoomSnapshot | null>(null);
 
   const setOriginalImage = useImageEditorStore((s) => s.setOriginalImage);
@@ -67,6 +73,7 @@ export function useEngine({
         setShownImageDimensions,
         validation,
         keepZoomOnSourceChange,
+        config: configRef.current,
       };
       await runInit(ctx, source, signal);
     },
@@ -105,6 +112,23 @@ export function useEngine({
       loadingSourceIdentityRef.current = null;
     };
   }, [src, initEditor, cleanupBlobUrl]);
+
+  useEffect(() => {
+    const configChanged = previousConfigRef.current !== config;
+    previousConfigRef.current = config;
+    if (!engine) {
+      if (configChanged) void initEditor(currentSrcRef.current);
+      return;
+    }
+    try {
+      replaceEngineTypefaces(engine, validateTypefaceConfig(config));
+      if (typefaceConfigErrorRef.current) clearError();
+      typefaceConfigErrorRef.current = false;
+    } catch (error) {
+      typefaceConfigErrorRef.current = true;
+      setError(error instanceof Error ? error.message : "Invalid typeface configuration");
+    }
+  }, [engine, config, initEditor, clearError, setError]);
 
   return {
     containerRef,

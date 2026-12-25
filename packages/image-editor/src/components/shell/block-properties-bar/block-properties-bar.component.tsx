@@ -31,6 +31,8 @@ export const BlockPropertiesBar: React.FC<BlockPropertiesBarProps> = (props) => 
   const isGraphic = blockType === "graphic";
   const config = useConfig();
   const fontFamilies = config.text?.fonts ?? DEFAULT_FONT_FAMILIES;
+  const fontFaces = config.text?.fontFaces ?? [];
+  const typefaceDefinitions = config.typefaceProvider?.definitions ?? [];
 
   const {
     textState,
@@ -49,6 +51,8 @@ export const BlockPropertiesBar: React.FC<BlockPropertiesBarProps> = (props) => 
     getStyleRange,
     refresh,
     textSelectionRange,
+    fontFaces,
+    typefaceDefinitions,
   });
 
   const togglePanel = useCallback(
@@ -75,11 +79,15 @@ export const BlockPropertiesBar: React.FC<BlockPropertiesBarProps> = (props) => 
     <div className={toolbarClassName} data-text-toolbar>
       {isText && textState && (
         <TextFormatToolbar
+          engine={engine}
           textState={textState}
           fontFamilies={fontFamilies}
+          fontFaces={fontFaces}
+          typefaceDefinitions={typefaceDefinitions}
           propertySidePanel={propertySidePanel}
           onTogglePanel={togglePanel}
           onFontFamily={textFormat.handleFontFamily}
+          onFontFace={textFormat.handleFontFace}
           onBoldToggle={textFormat.handleBoldToggle}
           onItalicToggle={textFormat.handleItalicToggle}
           onFontSize={textFormat.handleFontSize}

@@ -1,6 +1,8 @@
+import type { FontFaceReference } from "@editx/engine";
 import type React from "react";
 import type { BuiltInPreset, ThemeColorKey } from "../theme/presets";
 import type { PresetGroup, ShapePreset, TextPreset, TextStylePreset } from "./preset.types";
+import type { TypefaceProviderConfig } from "./typeface-config.types";
 import type { UIConfig } from "./ui-config.types";
 
 export type { ThemeColorKey } from "../theme/presets";
@@ -22,6 +24,7 @@ export type {
   TextStylePreset,
   TextStyleSpec,
 } from "./preset.types";
+export type { TypefaceProviderConfig } from "./typeface-config.types";
 export type { PageNavigationLayout, UIConfig } from "./ui-config.types";
 
 export type CloseReason = "save" | "close-button" | "back-button" | "escape";
@@ -109,8 +112,12 @@ export interface FilterToolConfig {
 export interface TextToolConfig {
   /** Font families listed in every font picker. */
   fonts?: string[];
+  /** Ordered exact font-face references listed after the family-name options. */
+  fontFaces?: FontFaceReference[];
   /** Family applied to new text (falls back to `fonts[0]`). */
   defaultFontFamily?: string;
+  /** Exact registered face applied to new text. */
+  defaultFontFace?: FontFaceReference;
   /**
    * Reference font size (px) at a 1080px canvas. The size applied to new text is
    * scaled to the actual canvas and preset:
@@ -229,6 +236,8 @@ export interface ImageEditorConfig {
   adjust?: AdjustToolConfig;
   filter?: FilterToolConfig;
   text?: TextToolConfig;
+  /** Engine-scoped exact typefaces and their runtime resolver. */
+  typefaceProvider?: TypefaceProviderConfig;
   shapes?: ShapesToolConfig;
   image?: ImageToolConfig;
   ui?: UIConfig;

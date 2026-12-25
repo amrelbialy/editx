@@ -1,4 +1,5 @@
 import { createEngine } from "@editx/engine/konva";
+import { validateTypefaceConfig } from "../../config/typeface-config";
 import type { ImageSource } from "../../image-editor";
 import { useImageEditorStore } from "../../store/image-editor-store";
 import { correctOrientation } from "../../utils/correct-orientation";
@@ -39,6 +40,7 @@ export async function runInit(
     setShownImageDimensions,
     validation,
     keepZoomOnSourceChange,
+    config,
   } = ctx;
 
   if (!containerRef.current) return;
@@ -76,6 +78,8 @@ export async function runInit(
   clearError();
 
   try {
+    const typefaces = validateTypefaceConfig(config);
+
     if (source instanceof File || source instanceof Blob) {
       const fileResult = validateImageFile(source, validation);
       if (!fileResult.valid) {
@@ -144,6 +148,8 @@ export async function runInit(
 
     const ce = await createEngine({
       container: containerRef.current!,
+      typefaces: typefaces.definitions,
+      typefaceResolver: typefaces.resolver,
     });
 
     if (signal?.disposed) return;

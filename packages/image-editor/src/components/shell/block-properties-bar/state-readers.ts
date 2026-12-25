@@ -26,6 +26,7 @@ export function readTextState(engine: EditxEngine, blockId: number, selectionSta
     fontFamily: targetStyle.fontFamily ?? "Arial",
     fontWeight: targetStyle.fontWeight ?? "normal",
     fontStyle: targetStyle.fontStyle ?? "normal",
+    fontFace: targetStyle.fontFace,
     fill: targetStyle.fill ?? "#000000",
     fillGradient: targetStyle.fillGradient,
     textDecoration: targetStyle.textDecoration ?? "",

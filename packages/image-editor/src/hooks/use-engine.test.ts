@@ -101,6 +101,11 @@ describe("useEngine", () => {
         create: vi.fn().mockResolvedValue(undefined),
         getCurrentPage: vi.fn().mockReturnValue(1),
       },
+      typeface: {
+        register: vi.fn(),
+        unregister: vi.fn(),
+        setResolver: vi.fn(),
+      },
     };
     vi.mocked(createEngine).mockResolvedValue(engine as never);
     const { result } = renderHook(() => useEngine({ src: "https://example.com/a.png" }));

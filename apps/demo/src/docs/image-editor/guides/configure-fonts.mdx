@@ -50,7 +50,9 @@ composition of text and shape blocks, organized in a searchable gallery.
 | Option | Purpose |
 |---|---|
 | `fonts` | Ordered list shown in every font picker (previewed in their own typeface). |
+| `fontFaces` | Ordered exact `{ sourceId, typefaceId, faceId }` references shown in font pickers. |
 | `defaultFontFamily` | Family for new text (falls back to `fonts[0]`). |
+| `defaultFontFace` | Exact provider-backed face for new plain text. |
 | `defaultFontSize` | Reference size — see the scaling note below. |
 | `defaultColor` | Fill colour for new text. |
 | `defaultFontWeight` | `"normal"` or `"bold"` (a preset's own weight wins). |
@@ -63,6 +65,56 @@ composition of text and shape blocks, organized in a searchable gallery.
 | `additionalPresetGroups` | Categories appended to built-ins; matching group ids merge presets. |
 | `presets` | Deprecated flat style list retained for compatibility. |
 | `colors` | **Top-level** (sibling of `text`) — swatch palette for every colour picker. |
+
+## Provider-backed exact faces
+
+Definitions describe each exact face while the resolver supplies its URL or
+bytes only when the engine needs it.
+
+```tsx
+const regular = { sourceId: "brand", typefaceId: "acme", faceId: "regular" };
+const bold = { sourceId: "brand", typefaceId: "acme", faceId: "bold" };
+const config = {
+  typefaceProvider: {
+    definitions: [{
+      sourceId: "brand",
+      id: "acme",
+      family: "Acme Sans",
+      faces: [
+        { id: "regular", weight: "400", style: "normal" },
+        { id: "bold", weight: "700", style: "normal" },
+      ],
+    }],
+    resolver: (ref: typeof regular) => ({ url: `/fonts/${ref.faceId}.woff2` }),
+  },
+  text: {
+    fonts: ["Arial"],
+    fontFaces: [regular, bold],
+    defaultFontFace: regular,
+  },
+};
+
+// React
+<ImageEditor src="/photo.jpg" config={config} />
+```
+
+```ts
+// Vanilla
+const editor = createImageEditor("#editor", { src: "/photo.jpg", config });
+editor.update({ config: nextConfig });
+
+// Custom element: assign complex config as a JS property.
+const element = document.querySelector("editx-image-editor");
+element.config = config;
+element.config = nextConfig;
+```
+
+An immutable config replacement updates only runtime registrations: authored
+runs and history stay unchanged. Removed authored faces appear as **Missing**.
+The editor validates duplicate definitions/references and unknown picker/default
+references before installing the update. Bold and italic choose a unique listed
+face of the same typeface when one matches; otherwise browser-managed styling is
+used and the exact reference is cleared.
 
 ## Customize the gallery
 

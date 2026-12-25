@@ -1,11 +1,9 @@
-import { $patchStyleText } from "@lexical/selection";
 import {
   $getRoot,
   $getSelection,
   $isRangeSelection,
   $isTextNode,
   createEditor,
-  FORMAT_TEXT_COMMAND,
   type LexicalEditor,
   TextNode,
 } from "lexical";
@@ -17,8 +15,8 @@ import {
   getSelectionOffsets,
   runStyleToCssString,
   runsToEditorState,
-  textRunStyleToCssPatch,
 } from "./lexical-bridge";
+import { setStyleOnRange } from "./text-run-utils";
 
 export type TextEditorSessionOnChange = (runs: TextRun[], intent: "text" | "style") => void;
 
@@ -78,11 +76,7 @@ export class TextEditorSession {
     });
 
     // Listen for changes from typing / DOM input (not programmatic API calls)
-    this.#unregisterListener = this.editor.registerUpdateListener(({ editorState }) => {
-      if (this.#isProgrammatic) return;
-      const runs = editorStateToRuns(editorState);
-      this.#onChange(runs, "text");
-    });
+    this.#registerUpdateListener();
   }
 
   /** Get the Lexical editor for React DOM attachment via editor.setRootElement(). */
@@ -102,65 +96,26 @@ export class TextEditorSession {
    */
   setTextStyle(start: number, end: number, update: TextRunStyleUpdate): void {
     this.#isProgrammatic = true;
+    this.#unregisterListener?.();
+    this.#unregisterListener = null;
     try {
+      const runs = setStyleOnRange(
+        editorStateToRuns(this.editor.getEditorState()),
+        start,
+        end,
+        update,
+      );
+      runsToEditorState(this.editor, runs, this.#resolveFontFamily);
       this.editor.update(
         () => {
-          // Set selection to the target range
           $restoreSelectionFromOffsets(start, end);
-          const sel = $getSelection();
-          if (!$isRangeSelection(sel)) return;
-
-          // ── Format-flag properties (must use FORMAT_TEXT_COMMAND path) ──
-          if (update.fontWeight !== undefined) {
-            const isBold = sel.hasFormat("bold");
-            const wantBold = update.fontWeight === "bold" || update.fontWeight === "700";
-            if (isBold !== wantBold) {
-              this.editor.dispatchCommand(FORMAT_TEXT_COMMAND, "bold");
-            }
-          }
-          if (update.fontStyle !== undefined) {
-            const isItalic = sel.hasFormat("italic");
-            const wantItalic = update.fontStyle === "italic";
-            if (isItalic !== wantItalic) {
-              this.editor.dispatchCommand(FORMAT_TEXT_COMMAND, "italic");
-            }
-          }
-          if (update.textDecoration !== undefined) {
-            const decoValue = update.textDecoration ?? "";
-            const hasUnderline = sel.hasFormat("underline");
-            const wantUnderline = decoValue.includes("underline");
-            if (hasUnderline !== wantUnderline) {
-              this.editor.dispatchCommand(FORMAT_TEXT_COMMAND, "underline");
-            }
-            const hasStrikethrough = sel.hasFormat("strikethrough");
-            const wantStrikethrough = decoValue.includes("line-through");
-            if (hasStrikethrough !== wantStrikethrough) {
-              this.editor.dispatchCommand(FORMAT_TEXT_COMMAND, "strikethrough");
-            }
-          }
-
-          // ── CSS properties (use $patchStyleText) ──
-          const displayFamily =
-            update.fontFace && update.fontFamily
-              ? this.#resolveFontFamily?.(update as TextRunStyle)
-              : undefined;
-          const cssPatch = textRunStyleToCssPatch(update, displayFamily);
-          if (Object.keys(cssPatch).length > 0) {
-            // Re-read selection since FORMAT_TEXT_COMMAND may have split nodes
-            const currentSel = $getSelection();
-            if ($isRangeSelection(currentSel)) {
-              $patchStyleText(currentSel, cssPatch);
-            }
-          }
         },
         { discrete: true },
       );
-
-      // Synchronous readback — push to engine immediately
-      const runs = editorStateToRuns(this.editor.getEditorState());
       this.#onChange(runs, "style");
     } finally {
       this.#isProgrammatic = false;
+      this.#registerUpdateListener();
     }
   }
 
@@ -199,47 +154,38 @@ export class TextEditorSession {
 
   /** Toggle bold on characters in [start, end). */
   toggleBold(start: number, end: number): void {
-    this.#isProgrammatic = true;
-    try {
-      this.editor.update(
-        () => {
-          $restoreSelectionFromOffsets(start, end);
-          this.editor.dispatchCommand(FORMAT_TEXT_COMMAND, "bold");
-          this.#clearExactFontFaceOnSelection();
-        },
-        { discrete: true },
-      );
-      const runs = editorStateToRuns(this.editor.getEditorState());
-      this.#onChange(runs, "style");
-    } finally {
-      this.#isProgrammatic = false;
-    }
+    const current = this.#styleAt(start).fontWeight ?? "normal";
+    this.setTextStyle(start, end, {
+      fontWeight: current === "bold" || current === "700" ? "normal" : "bold",
+      fontFace: null,
+    });
   }
 
   /** Toggle italic on characters in [start, end). */
   toggleItalic(start: number, end: number): void {
-    this.#isProgrammatic = true;
-    try {
-      this.editor.update(
-        () => {
-          $restoreSelectionFromOffsets(start, end);
-          this.editor.dispatchCommand(FORMAT_TEXT_COMMAND, "italic");
-          this.#clearExactFontFaceOnSelection();
-        },
-        { discrete: true },
-      );
-      const runs = editorStateToRuns(this.editor.getEditorState());
-      this.#onChange(runs, "style");
-    } finally {
-      this.#isProgrammatic = false;
-    }
+    const current = this.#styleAt(start).fontStyle ?? "normal";
+    this.setTextStyle(start, end, {
+      fontStyle: current === "italic" ? "normal" : "italic",
+      fontFace: null,
+    });
   }
 
-  #clearExactFontFaceOnSelection(): void {
-    const selection = $getSelection();
-    if ($isRangeSelection(selection)) {
-      $patchStyleText(selection, textRunStyleToCssPatch({ fontFace: null }));
+  #styleAt(position: number): TextRunStyle {
+    const runs = editorStateToRuns(this.editor.getEditorState());
+    let offset = 0;
+    for (const run of runs) {
+      if (offset + run.text.length > position) return run.style;
+      offset += run.text.length;
     }
+    return runs[0]?.style ?? {};
+  }
+
+  #registerUpdateListener(): void {
+    this.#unregisterListener = this.editor.registerUpdateListener(({ editorState }) => {
+      if (this.#isProgrammatic) return;
+      const runs = editorStateToRuns(editorState);
+      this.#onChange(runs, "text");
+    });
   }
 
   /** Clean up listeners. */
