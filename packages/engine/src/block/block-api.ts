@@ -3,6 +3,7 @@ import {
   CreateBlockCommand,
   DestroyBlockCommand,
   RemoveChildCommand,
+  SetCapabilitiesCommand,
   SetKindCommand,
   SetNameCommand,
 } from "../controller/commands";
@@ -44,6 +45,13 @@ import type {
   TextRunStyleUpdate,
 } from "./block.types";
 import { addImageBlock, duplicateBlock } from "./block-api-convenience";
+import {
+  assertCapability,
+  type BlockCapabilities,
+  type BlockCapability,
+  getCapabilities,
+  getEffectiveCapabilities,
+} from "./block-capabilities";
 import { BlockCropAPI } from "./block-crop-api";
 import { BlockEffectAPI } from "./block-effect-api";
 import { BlockFillAPI } from "./block-fill-api";
@@ -163,6 +171,10 @@ export class BlockAPI {
   _removeFromSelection(ids: number[]): void {
     this.#selection._removeFromSelection(ids);
   }
+  /** @internal */
+  _removeEffectivelyUnselectable(): void {
+    this.#selection._removeEffectivelyUnselectable();
+  }
   setTransformerEnabled(enabled: boolean): void {
     this.#selection.setTransformerEnabled(enabled);
   }
@@ -205,6 +217,28 @@ export class BlockAPI {
   }
 
   // ── Lifecycle ─────────────────────────────────────
+
+  getCapabilities(id: number): Readonly<BlockCapabilities> {
+    return getCapabilities(this.#engine._getBlockStore(), id);
+  }
+
+  getEffectiveCapabilities(id: number): Readonly<BlockCapabilities> {
+    return getEffectiveCapabilities(this.#engine._getBlockStore(), id);
+  }
+
+  setCapabilities(id: number, update: Readonly<Partial<BlockCapabilities>>): void {
+    const store = this.#engine._getBlockStore();
+    getCapabilities(store, id);
+    const command = new SetCapabilitiesCommand(store, id, update);
+    this.#engine.exec(command);
+    if (command.hasChanges) this.#engine.emit("block:stateChanged", [id]);
+    this.#selection._removeEffectivelyUnselectable();
+  }
+
+  /** @internal */
+  _assertCapability(id: number, capability: BlockCapability): void {
+    assertCapability(this.#engine._getBlockStore(), id, capability);
+  }
 
   create(type: BlockType): number {
     const store = this.#engine._getBlockStore();

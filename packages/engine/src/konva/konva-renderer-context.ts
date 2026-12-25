@@ -1,5 +1,6 @@
 import type Konva from "konva";
 import type { BlockData } from "../block/block.types";
+import type { BlockCapabilities } from "../block/block-capabilities";
 import type { ImageFillCrop } from "../editor-types";
 import type { RendererPageView } from "../page-view";
 import type { BlockClickEvent, BlockTransform } from "../render-adapter";
@@ -25,9 +26,11 @@ export interface KonvaRendererCallbacks {
   onZoomChange?: (zoom: number) => void;
   onPanChange?: (pan: { x: number; y: number }) => void;
   onBlockTransform?: (blockId: number, phase: "drag" | "resize") => void;
+  getSelectedBlockIds?: () => number[];
   onAutoSize?: (blockId: number, computedHeight: number) => void;
   onAutoWidth?: (blockId: number, computedWidth: number) => void;
   resolveBlock?: (id: number) => BlockData | undefined;
+  resolveCapabilities?: (id: number) => BlockCapabilities | undefined;
 }
 
 export class KonvaRendererContext {

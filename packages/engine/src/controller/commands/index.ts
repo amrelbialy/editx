@@ -12,6 +12,7 @@ export { MoveChildCommand } from "./move-child-command";
 export { PatchCommand } from "./patch-command";
 export { RemoveChildCommand } from "./remove-child-command";
 export { RemoveEffectCommand } from "./remove-effect-command";
+export { SetCapabilitiesCommand } from "./set-capabilities-command";
 export { SetFillCommand } from "./set-fill-command";
 export { SetKindCommand } from "./set-kind-command";
 export { SetNameCommand } from "./set-name-command";

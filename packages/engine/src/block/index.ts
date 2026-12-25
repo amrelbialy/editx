@@ -36,6 +36,12 @@ export type {
 } from "./block.types";
 export type { AdjustmentConfig, AdjustmentParam } from "./block-api";
 export { ADJUSTMENT_CONFIG, ADJUSTMENT_PARAMS, BlockAPI } from "./block-api";
+export type {
+  BlockCapabilities,
+  BlockCapability,
+  BlockCapabilityErrorCode,
+} from "./block-capabilities";
+export { BlockCapabilityError } from "./block-capabilities";
 export {
   getBlockDefaults,
   getEffectDefaults,

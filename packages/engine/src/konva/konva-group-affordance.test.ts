@@ -50,4 +50,28 @@ describe("applyGroupContext", () => {
     expect(outsideBlock.draggable()).toBe(false);
     expect(outline.visible()).toBe(true);
   });
+
+  it("disables dragging for every selected block when one cannot move", () => {
+    const contentLayer = new Konva.Group();
+    const movable = new Konva.Rect();
+    const locked = new Konva.Rect();
+    movable.setAttr("blockId", 1);
+    locked.setAttr("blockId", 2);
+    contentLayer.add(movable, locked);
+
+    applyGroupContext({
+      stack: [],
+      nodeMap: new Map([
+        [1, movable],
+        [2, locked],
+      ]),
+      contentLayer,
+      outline: createGroupOutline(),
+      canMove: (id) => id !== 2,
+      getSelectedBlockIds: () => [1, 2],
+    });
+
+    expect(movable.draggable()).toBe(false);
+    expect(locked.draggable()).toBe(false);
+  });
 });

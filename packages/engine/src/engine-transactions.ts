@@ -10,7 +10,10 @@ import { EngineNotifications } from "./engine-notifications";
 import { HistoryManager, type Patch } from "./history-manager";
 
 interface TransactionEngine extends EngineCore {
-  readonly block: Pick<BlockAPI, "findAllSelected" | "_removeFromSelection">;
+  readonly block: Pick<
+    BlockAPI,
+    "findAllSelected" | "_removeFromSelection" | "_removeEffectivelyUnselectable"
+  >;
 }
 
 export class EngineTransactions {
@@ -161,6 +164,7 @@ export class EngineTransactions {
     const store = this.engine._getBlockStore();
     const destroyed = this.engine.block.findAllSelected().filter((id) => !store.exists(id));
     if (destroyed.length > 0) this.engine.block._removeFromSelection(destroyed);
+    this.engine.block._removeEffectivelyUnselectable();
   }
 
   #notifyHistory = (): void => {

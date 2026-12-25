@@ -1,5 +1,6 @@
 import type { EngineCore } from "../engine-core";
 import type { BlockType } from "./block.types";
+import { assertCapability, getEffectiveCapabilities } from "./block-capabilities";
 
 /** Selection state management and transformer overlay control. */
 export class BlockSelectionAPI {
@@ -39,6 +40,7 @@ export class BlockSelectionAPI {
   }
 
   select(id: number): void {
+    assertCapability(this.#engine._getBlockStore(), id, "selectable");
     this.#selection.clear();
     this.#selection.add(id);
     this.#syncTransformer();
@@ -46,6 +48,7 @@ export class BlockSelectionAPI {
 
   setSelected(id: number, selected: boolean): void {
     if (selected) {
+      assertCapability(this.#engine._getBlockStore(), id, "selectable");
       this.#selection.add(id);
     } else {
       this.#selection.delete(id);
@@ -73,6 +76,14 @@ export class BlockSelectionAPI {
       if (this.#selection.delete(id)) changed = true;
     }
     if (changed) this.#syncTransformer();
+  }
+
+  _removeEffectivelyUnselectable(): void {
+    const store = this.#engine._getBlockStore();
+    const ids = [...this.#selection].filter(
+      (id) => !store.exists(id) || !getEffectiveCapabilities(store, id).selectable,
+    );
+    this._removeFromSelection(ids);
   }
 
   setTransformerEnabled(enabled: boolean): void {

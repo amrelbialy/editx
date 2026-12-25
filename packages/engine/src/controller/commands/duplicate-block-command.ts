@@ -1,4 +1,5 @@
 import type { BlockData } from "../../block/block.types";
+import { assertSubtreeCapability } from "../../block/block-capabilities";
 import type { BlockStore } from "../../block/block-store";
 import { POSITION_X, POSITION_Y } from "../../block/property-keys";
 import type { Patch } from "../../history-manager";
@@ -17,6 +18,7 @@ export class DuplicateBlockCommand extends PatchCommand {
   }
 
   do(): Patch[] {
+    assertSubtreeCapability(this.store, this.blockId, "duplicatable");
     const parentId = this.store.getParent(this.blockId);
     if (parentId === null) throw new Error(`Block ${this.blockId} has no parent`);
     const parentBefore = this.store.snapshot(parentId);

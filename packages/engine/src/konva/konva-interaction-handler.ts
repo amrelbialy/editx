@@ -19,6 +19,7 @@ export interface InteractionCallbacks {
   onZoomChange?: (zoom: number) => void;
   onBlockTransform?: (blockId: number, phase: "drag" | "resize") => void;
   getOwningPageId?: (blockId: number) => number | null;
+  canSelect?: (blockId: number) => boolean;
 }
 
 export interface InteractionDeps {
@@ -71,7 +72,7 @@ export function setupInteraction(deps: InteractionDeps): void {
   // Live drag/resize — fires every frame while a block is moved or transformed.
   stage.on("dragmove transform", (e) => {
     const r = resolveHit(e.target as Konva.Node, getGroupContext());
-    if (!r || r.node.getAttr("isPage")) return;
+    if (!r || r.node.getAttr("isPage") || callbacks.canSelect?.(r.blockId) === false) return;
     callbacks.onBlockTransform?.(r.blockId, e.type === "dragmove" ? "drag" : "resize");
   });
 
@@ -113,11 +114,12 @@ export function setupInteraction(deps: InteractionDeps): void {
       return Konva.Util.haveIntersection({ ...point, width: 1, height: 1 }, node.getClientRect());
     }
     if (isBackground(e.target, stage) && !r) return;
-    if (!r || r.node.getAttr("isPage")) return;
+    if (!r || r.node.getAttr("isPage") || callbacks.canSelect?.(r.blockId) === false) return;
 
     const activeId = stack.length > 0 ? stack[stack.length - 1] : null;
     if (r.isGroup && r.blockId !== activeId) {
       const childId = directChildUnderTarget(e.target as Konva.Node, r.node);
+      if (childId !== null && callbacks.canSelect?.(childId) === false) return;
       callbacks.onEnterGroup?.(r.blockId, childId);
       return;
     }
@@ -139,6 +141,7 @@ export function setupInteraction(deps: InteractionDeps): void {
           ? null
           : continuousPageIdFromTarget(e.target as Konva.Node, deps.getPageViewMode);
       if (pageId !== null) {
+        if (callbacks.canSelect?.(pageId) === false) return;
         callbacks.onBlockClick?.(pageId, { shiftKey: false, insideContext: false });
         return;
       }
@@ -149,7 +152,7 @@ export function setupInteraction(deps: InteractionDeps): void {
     }
 
     const r = resolveHit(e.target as Konva.Node, getGroupContext());
-    if (!r || r.node.getAttr("isPage")) return;
+    if (!r || r.node.getAttr("isPage") || callbacks.canSelect?.(r.blockId) === false) return;
     const shiftKey =
       (e.evt as MouseEvent).shiftKey ||
       (e.evt as MouseEvent).ctrlKey ||
@@ -218,6 +221,7 @@ export function setupInteraction(deps: InteractionDeps): void {
         if (marqueePageId !== null && callbacks.getOwningPageId?.(blockId) !== marqueePageId)
           continue;
         if (!isMarqueeCandidate(node, activeContainer)) continue;
+        if (callbacks.canSelect?.(blockId) === false) continue;
         if (Konva.Util.haveIntersection(selBox, node.getClientRect())) {
           callbacks.onBlockClick?.(blockId, { shiftKey: true, additive: true });
         }

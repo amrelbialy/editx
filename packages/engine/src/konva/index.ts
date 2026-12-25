@@ -1,3 +1,4 @@
+import { BlockCapabilityError } from "../block/block-capabilities";
 import { POSITION_X, SIZE_HEIGHT, SIZE_WIDTH, TEXT_ALIGN } from "../block/property-keys";
 import { EditxEngine } from "../editx-engine";
 import { KonvaRendererAdapter } from "./konva-renderer-adapter";
@@ -64,14 +65,42 @@ export async function createEngine(opts: { container: HTMLElement }): Promise<Ed
     if (engine.editor.getImageFillCrop()) engine.editor.commitCrop();
   };
   engine.block.onGroupContextChanged((stack) => adapter.setGroupContext?.(stack));
+  adapter.getSelectedBlockIds = () => engine.block.findAllSelected();
   adapter.onZoomChange = (zoom) => engine.emit("zoom:changed", zoom);
   adapter.onPanChange = (pan) => engine.emit("pan:changed", pan);
   adapter.onBlockTransform = (blockId, phase) =>
     engine.emit("block:transform", { block: blockId, phase });
-  adapter.onBlockDragEnd = (blockId, x, y) => engine.block.setPosition(blockId, x, y);
+  adapter.onBlockDragEnd = (blockId, x, y) => {
+    const selected = engine.block.findAllSelected();
+    const moving = selected.includes(blockId) && selected.length > 1 ? selected : [blockId];
+    try {
+      for (const id of moving) engine.block._assertCapability(id, "movable");
+      const origin = engine.block.getPosition(blockId);
+      const dx = x - origin.x;
+      const dy = y - origin.y;
+      engine.beginBatch();
+      try {
+        for (const id of moving) {
+          const position = engine.block.getPosition(id);
+          engine.block.setPosition(id, position.x + dx, position.y + dy);
+        }
+      } finally {
+        engine.endBatch();
+      }
+    } catch (error) {
+      syncBlocksFromModel(engine, moving);
+      if (!(error instanceof BlockCapabilityError)) throw error;
+    }
+  };
 
-  adapter.onBlockTransformEnd = (blockId, transform, anchorName) =>
-    commitBlockTransform(engine, blockId, transform, anchorName);
+  adapter.onBlockTransformEnd = (blockId, transform, anchorName) => {
+    try {
+      commitBlockTransform(engine, blockId, transform, anchorName);
+    } catch (error) {
+      syncBlocksFromModel(engine, collectTree(engine, blockId));
+      if (!(error instanceof BlockCapabilityError)) throw error;
+    }
+  };
 
   adapter.onAutoSize = (blockId, computedHeight) => {
     const target = Math.max(computedHeight, 10);
@@ -123,6 +152,36 @@ export async function createEngine(opts: { container: HTMLElement }): Promise<Ed
     }
   };
   adapter.resolveBlock = (id) => engine._getBlockStore().get(id);
+  adapter.resolveCapabilities = (id) =>
+    engine.block.exists(id) ? engine.block.getEffectiveCapabilities(id) : undefined;
 
   return engine;
+}
+
+function collectTree(engine: EditxEngine, rootId: number): number[] {
+  const result: number[] = [];
+  const visit = (id: number): void => {
+    result.push(id);
+    for (const child of engine.block.getChildren(id)) visit(child);
+  };
+  visit(rootId);
+  return result;
+}
+
+function syncBlocksFromModel(engine: EditxEngine, ids: number[]): void {
+  const renderer = engine.getRenderer();
+  if (!renderer) return;
+  const store = engine._getBlockStore();
+  for (const id of ids) {
+    const block = store.get(id);
+    if (block) renderer.syncBlock(id, block);
+  }
+  const selected = engine.block.findAllSelected();
+  if (selected.length > 0) {
+    renderer.showTransformer(
+      selected,
+      selected.length === 1 ? engine.block.getType(selected[0]) : undefined,
+    );
+  }
+  renderer.renderFrame();
 }

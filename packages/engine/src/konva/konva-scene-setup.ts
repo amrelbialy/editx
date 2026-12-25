@@ -32,6 +32,7 @@ export interface SceneCallbacks {
   onBlockTransform?: (blockId: number, phase: "drag" | "resize") => void;
   getGroupContext?: () => number[];
   getOwningPageId?: (blockId: number) => number | null;
+  canSelect?: (blockId: number) => boolean;
   getPageViewMode?: () => string;
   getActivePageId?: () => number | null;
   isInteractionEnabled?: () => boolean;
@@ -102,6 +103,7 @@ export function createKonvaScene(
       onStageClick: (worldPos) => callbacks.onStageClick?.(worldPos),
       onBlockTransform: (blockId, phase) => callbacks.onBlockTransform?.(blockId, phase),
       getOwningPageId: callbacks.getOwningPageId,
+      canSelect: callbacks.canSelect,
     },
     getPageViewMode: callbacks.getPageViewMode,
     getActivePageId: callbacks.getActivePageId,

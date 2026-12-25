@@ -1,6 +1,7 @@
 import { MoveChildCommand } from "../controller/commands";
 import type { EngineCore } from "../engine-core";
 import * as H from "./block-api-helpers";
+import { assertCapability } from "./block-capabilities";
 import { PAGE_HEIGHT, PAGE_WIDTH } from "./property-keys";
 
 /** Position, size, rotation, z-order, and alignment operations. */
@@ -14,6 +15,13 @@ export class BlockLayoutAPI {
   // ── Position / Size / Transform ───────────────────
 
   setPosition(id: number, x: number, y: number): void {
+    const store = this.#engine._getBlockStore();
+    if (
+      store.getFloat(id, "transform/position/x") !== x ||
+      store.getFloat(id, "transform/position/y") !== y
+    ) {
+      assertCapability(store, id, "movable");
+    }
     this.#engine.beginBatch();
     H.setFloat(this.#engine, id, "transform/position/x", x);
     H.setFloat(this.#engine, id, "transform/position/y", y);
@@ -28,6 +36,13 @@ export class BlockLayoutAPI {
   }
 
   setSize(id: number, width: number, height: number): void {
+    const store = this.#engine._getBlockStore();
+    if (
+      store.getFloat(id, "transform/size/width") !== width ||
+      store.getFloat(id, "transform/size/height") !== height
+    ) {
+      assertCapability(store, id, "resizable");
+    }
     this.#engine.beginBatch();
     H.setFloat(this.#engine, id, "transform/size/width", width);
     H.setFloat(this.#engine, id, "transform/size/height", height);

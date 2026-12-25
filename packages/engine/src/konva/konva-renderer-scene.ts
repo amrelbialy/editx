@@ -67,6 +67,7 @@ export class KonvaRendererScene {
       getGroupContext: () => context.groupContext,
       getOwningPageId: (blockId) =>
         getOwningPageId({ get: (id) => callbacks.resolveBlock?.(id) }, blockId),
+      canSelect: (blockId) => callbacks.resolveCapabilities?.(blockId)?.selectable !== false,
       getPageViewMode: () => context.pageView.mode,
       getActivePageId: () =>
         context.pageView.mode === "all-pages" ? null : context.pageView.activePageId,

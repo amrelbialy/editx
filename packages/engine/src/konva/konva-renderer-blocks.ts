@@ -8,6 +8,7 @@ import { containerForBlock, nestGroupChildren } from "./konva-group-node";
 import { replaceIncompatibleNode } from "./konva-node-replacement";
 import { KonvaPageView } from "./konva-page-view";
 import type { KonvaRendererContext } from "./konva-renderer-context";
+import { canResizeSelection } from "./konva-transform-eligibility";
 
 export class KonvaRendererBlocks {
   readonly pageView: KonvaPageView;
@@ -94,6 +95,8 @@ export class KonvaRendererBlocks {
       this.pageView.recordPage(block);
     }
     this.pageView.recordNodeSync(id, node);
+    this.applyGroupContext();
+    if (this.#selectedBlockIds.length > 0) this.#renderTransformerSelection();
   }
 
   setGroupContext(stack: number[]): void {
@@ -112,6 +115,8 @@ export class KonvaRendererBlocks {
       nodeMap: context.nodeMap,
       contentLayer: context.contentLayer,
       outline: context.groupOutline,
+      canMove: (id) => context.callbacks?.resolveCapabilities?.(id)?.movable !== false,
+      getSelectedBlockIds: context.callbacks.getSelectedBlockIds,
     });
   }
 
@@ -152,6 +157,7 @@ export class KonvaRendererBlocks {
     }
     this.#selectedBlockIds = [...blockIds];
     this.#selectedBlockType = blockType;
+    this.applyGroupContext();
     this.#renderTransformerSelection();
   }
 
@@ -163,14 +169,20 @@ export class KonvaRendererBlocks {
       return;
     }
     const nodes = this.#selectedBlockIds
+      .filter((id) => context.callbacks?.resolveCapabilities?.(id)?.selectable !== false)
       .map((id) => context.nodeMap.get(id))
       .filter((node): node is Konva.Node => !!node && node.isVisible());
     const isOutlineOnlyPage = this.#selectedBlockType === "page" && this.pageView.isContinuous();
     const isGroup = this.#selectedBlockType === "group";
+    const canResize = canResizeSelection(
+      this.#selectedBlockIds,
+      context.callbacks.resolveBlock,
+      context.callbacks.resolveCapabilities,
+    );
     context.hoverOutline.hide();
     context.transformer.nodes(nodes);
     context.transformer.enabledAnchors(
-      isOutlineOnlyPage
+      isOutlineOnlyPage || !canResize
         ? []
         : isGroup
           ? ["top-left", "top-right", "bottom-left", "bottom-right"]
@@ -187,15 +199,22 @@ export class KonvaRendererBlocks {
     );
     context.transformer.keepRatio(true);
     context.transformer.flipEnabled(!isGroup && !isOutlineOnlyPage);
-    context.transformer.rotateEnabled(!isOutlineOnlyPage);
+    context.transformer.rotateEnabled(
+      !isOutlineOnlyPage &&
+        this.#selectedBlockIds.every(
+          (id) => context.callbacks?.resolveCapabilities?.(id)?.rotatable !== false,
+        ),
+    );
     context.transformer.listening(!isOutlineOnlyPage);
     context.transformer._bindHoverEvents?.();
+    context.transformer.forceUpdate?.();
     context.uiLayer.batchDraw();
   }
 
   hideTransformer(): void {
     this.#selectedBlockIds = [];
     this.#selectedBlockType = undefined;
+    this.applyGroupContext();
     const transformer = this.context.transformer;
     if (!transformer) return;
     transformer.nodes([]);

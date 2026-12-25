@@ -1,3 +1,4 @@
+import { assertSubtreeCapability } from "../../block/block-capabilities";
 import type { BlockStore } from "../../block/block-store";
 import type { Patch } from "../../history-manager";
 import { PatchCommand } from "./patch-command";
@@ -13,6 +14,7 @@ export class DestroyBlockCommand extends PatchCommand {
   }
 
   do(): Patch[] {
+    assertSubtreeCapability(this.#store, this.#blockId, "deletable");
     const patches: Patch[] = [];
 
     // 1. Snapshot blocks whose references will be mutated (parent / sub-block owner).

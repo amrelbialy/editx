@@ -1,4 +1,5 @@
 import type { BlockData } from "../block/block.types";
+import type { BlockCapabilities } from "../block/block-capabilities";
 import type { BlockExportOptions, ExportOptions, ImageFillCrop } from "../editor-types";
 import type { PageViewBounds, RendererPageView } from "../page-view";
 import type { BlockClickEvent, BlockTransform, RendererAdapter } from "../render-adapter";
@@ -27,9 +28,11 @@ export class KonvaRendererAdapter implements RendererAdapter {
   onZoomChange?: (zoom: number) => void;
   onPanChange?: (pan: { x: number; y: number }) => void;
   onBlockTransform?: (blockId: number, phase: "drag" | "resize") => void;
+  getSelectedBlockIds?: () => number[];
   onAutoSize?: (blockId: number, computedHeight: number) => void;
   onAutoWidth?: (blockId: number, computedWidth: number) => void;
   resolveBlock?: (id: number) => BlockData | undefined;
+  resolveCapabilities?: (id: number) => BlockCapabilities | undefined;
   onPagePointerDown?: (pageId: number) => void;
 
   async init(root: HTMLElement): Promise<void> {

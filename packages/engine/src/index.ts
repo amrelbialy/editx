@@ -4,6 +4,9 @@ export * from "./archive";
 export type {
   AdjustmentConfig,
   AdjustmentParam,
+  BlockCapabilities,
+  BlockCapability,
+  BlockCapabilityErrorCode,
   BlockData,
   BlockType,
   Color,
@@ -45,6 +48,7 @@ export {
   ADJUSTMENT_CONFIG,
   ADJUSTMENT_PARAMS,
   BlockAPI,
+  BlockCapabilityError,
   CROP_ASPECT_RATIO_LOCKED,
   CROP_ENABLED,
   CROP_FLIP_HORIZONTAL,

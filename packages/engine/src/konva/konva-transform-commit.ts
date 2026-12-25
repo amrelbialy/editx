@@ -19,6 +19,7 @@ import {
 } from "../block/property-keys";
 import type { EditxEngine } from "../editx-engine";
 import type { BlockTransform } from "../render-adapter";
+import { preflightBlockTransform } from "./konva-transform-preflight";
 
 const EPSILON = 0.001;
 const CORNER_ANCHORS = new Set(["top-left", "top-right", "bottom-left", "bottom-right"]);
@@ -45,6 +46,7 @@ export function commitBlockTransform(
   transform: BlockTransform,
   anchorName?: string,
 ): void {
+  preflightBlockTransform(engine, blockId, transform);
   engine.beginBatch();
   try {
     if (engine.block.getType(blockId) === "group") {

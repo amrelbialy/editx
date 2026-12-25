@@ -53,6 +53,21 @@ const unsubscribeSelection = engine.block.onSelectionChanged((ids) => { /* ... *
 const unsubscribeDoubleClick = engine.block.onBlockDoubleClick((blockId) => { /* ... */ });
 ```
 
+## Capabilities
+
+Blocks are selectable, movable, resizable, rotatable, deletable, and duplicatable by default.
+Set individual permissions with `setCapabilities`; changes are serialized and undoable:
+
+```ts
+engine.block.getCapabilities(id);          // this block's configured values
+engine.block.getEffectiveCapabilities(id); // includes parent and sub-block owner restrictions
+engine.block.setCapabilities(id, { movable: false, deletable: false });
+```
+
+Effective permissions inherit through groups, pages, scenes, and sub-block owners. A disabled
+permission rejects the corresponding selection or operation with `BlockCapabilityError`.
+Setting a capability remains allowed so a block can be unlocked.
+
 ## Query
 
 ```ts

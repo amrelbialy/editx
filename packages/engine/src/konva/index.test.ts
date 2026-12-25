@@ -46,6 +46,7 @@ describe("createEngine onBlockClick — marquee selection", () => {
 
   it("additive click keeps an already-selected block selected (never deselects)", async () => {
     const { engine, adapter } = await makeEngineWithStubbedTransformer();
+    engine.block.create("graphic");
 
     adapter.onBlockClick?.(1, { additive: true, shiftKey: false });
     expect(engine.block.isSelected(1)).toBe(true);
@@ -58,6 +59,7 @@ describe("createEngine onBlockClick — marquee selection", () => {
 
   it("additive click adds unselected blocks to the current selection", async () => {
     const { engine, adapter } = await makeEngineWithStubbedTransformer();
+    for (let index = 0; index < 3; index++) engine.block.create("graphic");
 
     adapter.onBlockClick?.(1, { additive: true, shiftKey: false });
     adapter.onBlockClick?.(2, { additive: true, shiftKey: false });
@@ -68,6 +70,7 @@ describe("createEngine onBlockClick — marquee selection", () => {
 
   it("shift-click (non-additive) still toggles a block's membership", async () => {
     const { engine, adapter } = await makeEngineWithStubbedTransformer();
+    engine.block.create("graphic");
 
     adapter.onBlockClick?.(1, { additive: false, shiftKey: true });
     expect(engine.block.isSelected(1)).toBe(true);
@@ -80,6 +83,7 @@ describe("createEngine onBlockClick — marquee selection", () => {
 
   it("plain click replaces the selection with the clicked block", async () => {
     const { engine, adapter } = await makeEngineWithStubbedTransformer();
+    for (let index = 0; index < 3; index++) engine.block.create("graphic");
 
     adapter.onBlockClick?.(1, { additive: true, shiftKey: false });
     adapter.onBlockClick?.(2, { additive: true, shiftKey: false });
@@ -131,5 +135,44 @@ describe("createEngine onBlockClick — marquee selection", () => {
     adapter.onBlockClick?.(second, { additive: true, shiftKey: true });
 
     expect(engine.block.findAllSelected()).toEqual([first, second]);
+  });
+});
+
+describe("createEngine capability-aware dragging", () => {
+  it("moves a movable multi-selection together in one undo step", async () => {
+    const { engine, adapter } = await makeEngineWithStubbedTransformer();
+    const first = engine.block.create("graphic");
+    const second = engine.block.create("graphic");
+    engine.block.setPosition(first, 10, 20);
+    engine.block.setPosition(second, 40, 60);
+    engine.block.select(first);
+    engine.block.setSelected(second, true);
+    engine.clearHistory();
+
+    adapter.onBlockDragEnd?.(first, 15, 28);
+
+    expect(engine.block.getPosition(first)).toEqual({ x: 15, y: 28 });
+    expect(engine.block.getPosition(second)).toEqual({ x: 45, y: 68 });
+    engine.undo();
+    expect(engine.block.getPosition(first)).toEqual({ x: 10, y: 20 });
+    expect(engine.block.getPosition(second)).toEqual({ x: 40, y: 60 });
+  });
+
+  it("rejects a multi-selection drag atomically when one block is immovable", async () => {
+    const { engine, adapter } = await makeEngineWithStubbedTransformer();
+    const first = engine.block.create("graphic");
+    const second = engine.block.create("graphic");
+    engine.block.setPosition(first, 10, 20);
+    engine.block.setPosition(second, 40, 60);
+    engine.block.select(first);
+    engine.block.setSelected(second, true);
+    engine.block.setCapabilities(second, { movable: false });
+    engine.clearHistory();
+
+    adapter.onBlockDragEnd?.(first, 15, 28);
+
+    expect(engine.block.getPosition(first)).toEqual({ x: 10, y: 20 });
+    expect(engine.block.getPosition(second)).toEqual({ x: 40, y: 60 });
+    expect(engine.canUndo()).toBe(false);
   });
 });

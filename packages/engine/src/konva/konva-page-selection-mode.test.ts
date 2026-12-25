@@ -152,4 +152,34 @@ describe("page selection transformer across page-view modes", () => {
     expect(selectedNodes).toEqual([]);
     expect(transformer.nodes).toHaveBeenLastCalledWith([]);
   });
+
+  it("filters unselectable nodes and restricts resize and rotation for mixed selections", () => {
+    const context = {
+      nodeMap: new Map([
+        [7, page],
+        [9, artwork],
+      ]),
+      transformer,
+      callbacks: {
+        resolveCapabilities: (id: number) => ({
+          selectable: id !== 7,
+          movable: true,
+          resizable: id !== 9,
+          rotatable: id !== 9,
+          deletable: true,
+          duplicatable: true,
+        }),
+      },
+      hoverOutline: { hide: vi.fn(), clearNode: clearHover },
+      uiLayer: { batchDraw: vi.fn() },
+      imageFillCrop: { isActive: () => false },
+    } as unknown as KonvaRendererContext;
+    const restricted = new KonvaRendererBlocks(context);
+
+    restricted.showTransformer([7, 9]);
+
+    expect(selectedNodes).toEqual([artwork]);
+    expect(transformer.enabledAnchors).toHaveBeenLastCalledWith([]);
+    expect(transformer.rotateEnabled).toHaveBeenLastCalledWith(false);
+  });
 });

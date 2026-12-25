@@ -111,4 +111,27 @@ describe("konva group transform-end scaling", () => {
     expect(engine.block.getPosition(groupId)).toEqual({ x: 5, y: 6 });
     expect(engine.block.getRotation(groupId)).toBe(10);
   });
+
+  it("rolls back a group resize when an affected descendant is locked", () => {
+    const groupId = engine.block.create("group");
+    const childId = engine.block.create("graphic");
+    engine.block.setPosition(childId, 5, 4);
+    engine.block.setSize(childId, 20, 10);
+    engine.block.appendChild(groupId, childId);
+    engine.block.refitGroupBounds(groupId);
+    engine.block.setCapabilities(childId, { resizable: false });
+    const beforeGroup = engine.block.getSnapshot(groupId);
+    const beforeChild = engine.block.getSnapshot(childId);
+    engine.clearHistory();
+
+    adapter.onBlockTransformEnd?.(
+      groupId,
+      { x: 20, y: 30, width: 0, height: 0, rotation: 15, scaleX: 2, scaleY: 2 },
+      "bottom-right",
+    );
+
+    expect(engine.block.getSnapshot(groupId)).toEqual(beforeGroup);
+    expect(engine.block.getSnapshot(childId)).toEqual(beforeChild);
+    expect(engine.canUndo()).toBe(false);
+  });
 });

@@ -5,6 +5,8 @@ export interface GroupContextVisualDeps {
   nodeMap: Map<number, Konva.Node>;
   contentLayer: Konva.Container;
   outline: Konva.Rect;
+  canMove?: (blockId: number) => boolean;
+  getSelectedBlockIds?: () => number[];
 }
 
 /**
@@ -13,17 +15,37 @@ export interface GroupContextVisualDeps {
  * - a dashed outline is drawn around the active group (hidden at top level).
  */
 export function applyGroupContext(deps: GroupContextVisualDeps): void {
-  const { stack, nodeMap, contentLayer, outline } = deps;
+  const {
+    stack,
+    nodeMap,
+    contentLayer,
+    outline,
+    canMove = () => true,
+    getSelectedBlockIds = () => [],
+  } = deps;
   const activeId = stack.length > 0 ? stack[stack.length - 1] : null;
   const activeNode = activeId != null ? (nodeMap.get(activeId) ?? null) : null;
   const activeContainer: Konva.Node = activeNode ?? (contentLayer as unknown as Konva.Node);
+  const selectedIds = getSelectedBlockIds();
+  const selectedCanMove =
+    selectedIds.length < 2 || selectedIds.every((blockId) => canMove(blockId));
 
   for (const node of nodeMap.values()) {
     if (node.getAttr("isPage")) continue;
     const parent = node.getParent();
     const topLevelPageChild =
       activeId === null && typeof parent?.getAttr("pageViewPageId") === "number";
-    node.draggable(parent === activeContainer || topLevelPageChild);
+    const blockId = node.getAttr("blockId");
+    const selectionAllowsMove =
+      typeof blockId !== "number" ||
+      !selectedIds.includes(blockId) ||
+      selectedIds.length < 2 ||
+      selectedCanMove;
+    node.draggable(
+      (typeof blockId !== "number" || canMove(blockId)) &&
+        selectionAllowsMove &&
+        (parent === activeContainer || topLevelPageChild),
+    );
   }
 
   if (activeNode) {
