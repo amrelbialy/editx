@@ -3,6 +3,7 @@ import type { BlockExportOptions, CursorType, ExportOptions, ImageFillCrop } fro
 import type { ImageAssetReference } from "./image-asset";
 import type { PageViewBounds, RendererPageView } from "./page-view";
 import type { RasterExportSnapshot } from "./raster-export-snapshot";
+import type { FontFaceReference } from "./typeface";
 
 export type { RasterExportSnapshot } from "./raster-export-snapshot";
 
@@ -36,6 +37,10 @@ export interface RendererAdapter {
   resolveImageAsset?: (reference: ImageAssetReference) => Promise<string>;
   /** Optional runtime-only notification that stable asset pixels must be resolved again. */
   invalidateImageAsset?(reference?: ImageAssetReference): void;
+  /** Runtime-only exact-face alias lookup; authored family is returned while loading. */
+  resolveTypeface?: (reference: FontFaceReference, authoredFamily: string) => string;
+  /** Targeted metric/layout refresh after exact-face load or invalidation. */
+  invalidateTypeface?(reference?: FontFaceReference): void;
   //
   // Initialization
   //

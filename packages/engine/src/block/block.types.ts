@@ -1,3 +1,7 @@
+import type { FontFaceReference } from "../typeface";
+
+export type { FontFaceReference } from "../typeface";
+
 export type BlockType =
   | "scene"
   | "page"
@@ -182,6 +186,7 @@ export interface TextRunStyle {
   fontFamily?: string;
   fontWeight?: string;
   fontStyle?: string;
+  fontFace?: FontFaceReference;
   fill?: string;
   /** Gradient fill for the run. When set it overrides the solid `fill`. */
   fillGradient?: TextGradient;

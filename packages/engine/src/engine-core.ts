@@ -6,6 +6,7 @@ import type { EventAPI } from "./event-api";
 import type { ImageAssetAPI } from "./image-asset";
 import type { PageOrderChangedEvent } from "./page-order";
 import type { RendererAdapter } from "./render-adapter";
+import type { TypefaceAPI } from "./typeface";
 
 /**
  * Internal interface for the engine runtime.
@@ -16,6 +17,7 @@ import type { RendererAdapter } from "./render-adapter";
 export interface EngineCore {
   readonly event: EventAPI;
   readonly imageAsset: ImageAssetAPI;
+  readonly typeface: TypefaceAPI;
   /** @internal — direct BlockStore access for sub-APIs; not part of the public surface. */
   _getBlockStore(): BlockStore;
   getRenderer(): RendererAdapter | null;

@@ -3,6 +3,8 @@
 ## Unreleased
 
 - Added scoped image dependency reports and snapshot-safe stable-asset raster exports.
+- Added exact typeface identities, per-engine browser loading, dependency reports, and
+  font-ready raster exports.
 # Editx — Changelog
 
 All notable changes to this project will be documented in this file.

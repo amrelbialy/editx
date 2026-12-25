@@ -10,6 +10,7 @@ import {
   VISIBLE,
 } from "../block/property-keys";
 import type { BlockTransform } from "../render-adapter";
+import type { FontFaceReference } from "../typeface";
 import { FormattedText } from "./formatted-text";
 import { createGroupNode, updateGroupNode } from "./konva-group-node";
 import type { RuntimeImageAssetResolver } from "./konva-image-source";
@@ -40,15 +41,18 @@ export class KonvaNodeFactory {
   #stage: Konva.Stage;
   #webgl: WebGLFilterRenderer | null;
   #resolveAsset?: RuntimeImageAssetResolver;
+  #resolveTypeface?: (reference: FontFaceReference, authoredFamily: string) => string;
 
   constructor(
     stage: Konva.Stage,
     webgl?: WebGLFilterRenderer | null,
     resolveAsset?: RuntimeImageAssetResolver,
+    resolveTypeface?: (reference: FontFaceReference, authoredFamily: string) => string,
   ) {
     this.#stage = stage;
     this.#webgl = webgl ?? null;
     this.#resolveAsset = resolveAsset;
+    this.#resolveTypeface = resolveTypeface;
   }
 
   createNode(
@@ -183,6 +187,7 @@ export class KonvaNodeFactory {
         height,
         block,
         resolveBlock,
+        this.#resolveTypeface,
       );
       const out: { autoHeight?: number; autoWidth?: number } = {};
       if (result.computedHeight != null) out.autoHeight = result.computedHeight;

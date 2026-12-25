@@ -5,6 +5,7 @@ import type { ImageFillCrop } from "../editor-types";
 import type { ImageAssetReference } from "../image-asset";
 import type { RendererPageView } from "../page-view";
 import type { BlockClickEvent, BlockTransform } from "../render-adapter";
+import type { FontFaceReference } from "../typeface";
 import type { CropRect } from "../utils/crop-math";
 import type { KonvaCamera } from "./konva-camera";
 import type { KonvaCropOverlay } from "./konva-crop-overlay";
@@ -33,6 +34,7 @@ export interface KonvaRendererCallbacks {
   resolveBlock?: (id: number) => BlockData | undefined;
   resolveCapabilities?: (id: number) => BlockCapabilities | undefined;
   resolveImageAsset?: (reference: ImageAssetReference) => Promise<string>;
+  resolveTypeface?: (reference: FontFaceReference, authoredFamily: string) => string;
 }
 
 export class KonvaRendererContext {

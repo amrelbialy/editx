@@ -19,15 +19,27 @@ export class BlockTextEditingAPI {
   beginTextEditing(blockId: number): TextEditorSession {
     let session = this.#sessions.get(blockId);
     if (session) return session;
-    session = new TextEditorSession(blockId, this.getTextRuns(blockId), (runs, intent) => {
-      H.setTextRuns(this.engine, blockId, runs, intent);
-    });
+    session = new TextEditorSession(
+      blockId,
+      this.getTextRuns(blockId),
+      (runs, intent) => {
+        H.setTextRuns(this.engine, blockId, runs, intent);
+      },
+      (style) =>
+        style.fontFace
+          ? this.engine.typeface.getRenderFamily(style.fontFace, style.fontFamily ?? "Arial")
+          : style.fontFamily,
+    );
     this.#sessions.set(blockId, session);
     return session;
   }
 
   getTextEditingSession(blockId: number): TextEditorSession | null {
     return this.#sessions.get(blockId) ?? null;
+  }
+
+  _refreshTypeface(): void {
+    for (const session of this.#sessions.values()) session.refreshFontFamilies();
   }
 
   endTextEditing(blockId: number): void {

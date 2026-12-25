@@ -80,6 +80,7 @@ export function stylesEqual(a: TextRunStyle, b: TextRunStyle): boolean {
     (a.fontFamily ?? undefined) === (b.fontFamily ?? undefined) &&
     (a.fontWeight ?? undefined) === (b.fontWeight ?? undefined) &&
     (a.fontStyle ?? undefined) === (b.fontStyle ?? undefined) &&
+    fontFacesEqual(a.fontFace, b.fontFace) &&
     (a.fill ?? undefined) === (b.fill ?? undefined) &&
     (a.letterSpacing ?? undefined) === (b.letterSpacing ?? undefined) &&
     (a.textDecoration ?? undefined) === (b.textDecoration ?? undefined) &&
@@ -96,6 +97,17 @@ export function stylesEqual(a: TextRunStyle, b: TextRunStyle): boolean {
     (a.textStrokeWidth ?? undefined) === (b.textStrokeWidth ?? undefined) &&
     gradientsEqual(a.fillGradient, b.fillGradient) &&
     gradientsEqual(a.textStrokeGradient, b.textStrokeGradient)
+  );
+}
+
+function fontFacesEqual(a: TextRunStyle["fontFace"], b: TextRunStyle["fontFace"]): boolean {
+  if (a === b) return true;
+  return (
+    !!a &&
+    !!b &&
+    a.sourceId === b.sourceId &&
+    a.typefaceId === b.typefaceId &&
+    a.faceId === b.faceId
   );
 }
 

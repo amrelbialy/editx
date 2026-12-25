@@ -81,7 +81,9 @@ function validateStyle(value: unknown, context: ValidationContext): boolean {
   let valid = true;
   for (const [key, item] of Object.entries(value)) {
     const field = context.at(key);
-    if (numericStyles.has(key) && !isFiniteNumber(item)) {
+    if (key === "fontFace") {
+      if (!validateFontFace(item, field)) valid = false;
+    } else if (numericStyles.has(key) && !isFiniteNumber(item)) {
       field.fail("INVALID_FIELD", "Text style number must be finite");
       valid = false;
     } else if (stringStyles.has(key) && !isString(item)) {
@@ -108,6 +110,31 @@ function validateStyle(value: unknown, context: ValidationContext): boolean {
       field.fail("INVALID_FIELD", "Invalid text transform");
       valid = false;
     }
+  }
+  return valid;
+}
+
+function validateFontFace(value: unknown, context: ValidationContext): boolean {
+  if (!isRecord(value))
+    return context.fail("INVALID_FIELD", "Font face identity must be an object");
+  let valid = true;
+  const expected = new Set(["sourceId", "typefaceId", "faceId"]);
+  for (const key of Object.keys(value)) {
+    if (!expected.has(key)) {
+      context.at(key).fail("INVALID_FIELD", "Font face identity has an unknown field");
+      valid = false;
+    }
+  }
+  for (const key of expected) {
+    if (
+      !context.field(
+        value,
+        key,
+        (item): item is string => isString(item) && item.length > 0,
+        "Font face identity fields must be non-empty strings",
+      )
+    )
+      valid = false;
   }
   return valid;
 }

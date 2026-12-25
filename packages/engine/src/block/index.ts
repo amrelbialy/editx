@@ -5,6 +5,7 @@ export type {
   DeepReadonly,
   EffectType,
   FillType,
+  FontFaceReference,
   GradientFill,
   GradientStop,
   GradientType,

@@ -65,6 +65,7 @@ function deepCopyProperties(props: Record<string, PropertyValue>): Record<string
 /** Clone a run style, deep-copying nested gradient and padding objects. */
 function cloneRunStyle(style: TextRunStyle): TextRunStyle {
   const copy: TextRunStyle = { ...style };
+  if (style.fontFace) copy.fontFace = { ...style.fontFace };
   if (style.fillGradient) {
     copy.fillGradient = {
       type: style.fillGradient.type,

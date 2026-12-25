@@ -73,6 +73,7 @@ export class KonvaRendererScene {
         context.pageView.mode === "all-pages" ? null : context.pageView.activePageId,
       isInteractionEnabled: () => !context.imageFillCrop?.isActive(),
       resolveImageAsset: callbacks.resolveImageAsset,
+      resolveTypeface: callbacks.resolveTypeface,
     });
 
     context.stage = scene.stage;

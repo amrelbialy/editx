@@ -12,7 +12,13 @@ import {
   pinRasterAssets,
   type RasterExportSnapshot,
 } from "./raster-export-snapshot";
+import {
+  hasExactRasterTypefaces,
+  hasRasterTypefaces,
+  pinRasterTypefaces,
+} from "./raster-export-typefaces";
 import { StableAssetExportError, type StableAssetExportScope } from "./stable-asset-export";
+import { TypefaceError } from "./typeface";
 
 const DOCUMENT_PREVIEW_MAX_EDGE = 512;
 
@@ -36,11 +42,12 @@ export async function exportCapturedPage(
 ): Promise<Blob> {
   const renderer = engine.getRenderer();
   const stable = hasStableRasterAssets(snapshot);
+  const exactFonts = hasExactRasterTypefaces(snapshot);
   if (!renderer) {
     if (stable) throw new StableAssetExportError(scope, pageId);
     throw new PageExportError("NO_RENDERER", pageId, "no renderer attached");
   }
-  if (stable && !renderer.exportPageSnapshot) {
+  if ((stable || exactFonts) && !renderer.exportPageSnapshot) {
     throw new StableAssetExportError(scope, pageId);
   }
   if (!stable && !renderer.exportPage && !renderer.exportPageSnapshot) {
@@ -52,7 +59,14 @@ export async function exportCapturedPage(
   }
 
   let pinned: Awaited<ReturnType<typeof pinRasterAssets>> | undefined;
+  let pinnedFonts: Awaited<ReturnType<typeof pinRasterTypefaces>> | undefined;
   try {
+    if (hasRasterTypefaces(snapshot)) {
+      pinnedFonts = await pinRasterTypefaces(snapshot, (reference) =>
+        engine.typeface.acquire(reference),
+      );
+      snapshot = pinnedFonts.snapshot;
+    }
     if (stable) {
       pinned = await pinRasterAssets(snapshot, (reference) =>
         engine.imageAsset._acquire(reference),
@@ -71,6 +85,12 @@ export async function exportCapturedPage(
         cause,
       });
     }
+    if (cause instanceof TypefaceError) {
+      throw new PageExportError("FONT_LOAD_FAILED", pageId, cause.message, {
+        resource: `${cause.reference.sourceId}/${cause.reference.typefaceId}/${cause.reference.faceId}`,
+        cause,
+      });
+    }
     throw new PageExportError(
       "RENDER_FAILED",
       pageId,
@@ -79,6 +99,7 @@ export async function exportCapturedPage(
     );
   } finally {
     pinned?.release();
+    pinnedFonts?.release();
   }
 }
 
@@ -98,10 +119,11 @@ export async function exportDocumentPreview(engine: EngineCore): Promise<Blob | 
     if (pageId === undefined && child.type === "page") pageId = childId;
   }
   if (pageId === undefined) return null;
-  const snapshot = captureRasterExport([pageId], (id) => store.get(id));
+  let snapshot = captureRasterExport([pageId], (id) => store.get(id));
   const renderer = engine.getRenderer();
   if (!renderer?.exportDocumentPreview && !renderer?.exportPageSnapshot) {
-    if (hasStableRasterAssets(snapshot)) throw new StableAssetExportError("preview", pageId);
+    if (hasStableRasterAssets(snapshot) || hasExactRasterTypefaces(snapshot))
+      throw new StableAssetExportError("preview", pageId);
     return null;
   }
 
@@ -111,7 +133,14 @@ export async function exportDocumentPreview(engine: EngineCore): Promise<Blob | 
     const pixelRatio = Math.min(1, DOCUMENT_PREVIEW_MAX_EDGE / Math.max(width, height));
     const options = Object.freeze({ format: "png" as const, quality: 0.92, pixelRatio });
     let pinned: Awaited<ReturnType<typeof pinRasterAssets>> | undefined;
+    let pinnedFonts: Awaited<ReturnType<typeof pinRasterTypefaces>> | undefined;
     try {
+      if (hasRasterTypefaces(snapshot)) {
+        pinnedFonts = await pinRasterTypefaces(snapshot, (reference) =>
+          engine.typeface.acquire(reference),
+        );
+        snapshot = pinnedFonts.snapshot;
+      }
       if (hasStableRasterAssets(snapshot)) {
         if (!renderer.exportPageSnapshot) throw new StableAssetExportError("preview", pageId);
         pinned = await pinRasterAssets(snapshot, (reference) =>
@@ -133,6 +162,7 @@ export async function exportDocumentPreview(engine: EngineCore): Promise<Blob | 
       return blob;
     } finally {
       pinned?.release();
+      pinnedFonts?.release();
     }
   } catch (cause) {
     if (cause instanceof PageExportError) throw cause;
@@ -140,6 +170,12 @@ export async function exportDocumentPreview(engine: EngineCore): Promise<Blob | 
     if (cause instanceof ImageAssetError) {
       throw new PageExportError("IMAGE_LOAD_FAILED", pageId, cause.message, {
         resource: `${cause.reference.sourceId}/${cause.reference.assetId}`,
+        cause,
+      });
+    }
+    if (cause instanceof TypefaceError) {
+      throw new PageExportError("FONT_LOAD_FAILED", pageId, cause.message, {
+        resource: `${cause.reference.sourceId}/${cause.reference.typefaceId}/${cause.reference.faceId}`,
         cause,
       });
     }
@@ -179,19 +215,29 @@ export async function exportScene(engine: EngineCore, options?: ExportOptions): 
     if (hasStableRasterAssets(snapshot)) throw new StableAssetExportError("scene", sceneId);
     throw new Error("Cannot export: no renderer attached");
   }
-  if (!hasStableRasterAssets(snapshot)) {
-    return renderer.exportSceneSnapshot
-      ? renderer.exportSceneSnapshot(snapshot, normalized)
-      : renderer.exportScene(normalized);
-  }
-  if (!renderer.exportSceneSnapshot) throw new StableAssetExportError("scene", sceneId);
-  const pinned = await pinRasterAssets(snapshot, (reference) =>
-    engine.imageAsset._acquire(reference),
+  const stable = hasStableRasterAssets(snapshot);
+  const exactFonts = hasExactRasterTypefaces(snapshot);
+  if ((stable || exactFonts) && !renderer.exportSceneSnapshot)
+    throw new StableAssetExportError("scene", sceneId);
+  const pinnedFonts = await pinRasterTypefaces(snapshot, (reference) =>
+    engine.typeface.acquire(reference),
   );
+  let pinned: Awaited<ReturnType<typeof pinRasterAssets>> | undefined;
   try {
-    return await renderer.exportSceneSnapshot(pinned.snapshot, normalized);
+    pinned = stable
+      ? await pinRasterAssets(pinnedFonts.snapshot, (reference) =>
+          engine.imageAsset._acquire(reference),
+        )
+      : undefined;
+    if (renderer.exportSceneSnapshot)
+      return await renderer.exportSceneSnapshot(
+        pinned?.snapshot ?? pinnedFonts.snapshot,
+        normalized,
+      );
+    return await renderer.exportScene(normalized);
   } finally {
-    pinned.release();
+    pinned?.release();
+    pinnedFonts.release();
   }
 }
 
@@ -223,20 +269,30 @@ export async function exportBlock(
     padding: options.padding ?? 0,
     pixelRatio: options.pixelRatio ?? 1,
   };
-  if (hasStableRasterAssets(snapshot)) {
-    if (!renderer.exportBlockSnapshot) throw new StableAssetExportError("block", blockId);
-    const pinned = await pinRasterAssets(snapshot, (reference) =>
-      engine.imageAsset._acquire(reference),
-    );
-    try {
-      return await renderer.exportBlockSnapshot(blockId, pinned.snapshot, normalized);
-    } finally {
-      pinned.release();
-    }
+  const stable = hasStableRasterAssets(snapshot);
+  const exactFonts = hasExactRasterTypefaces(snapshot);
+  if ((stable || exactFonts) && !renderer.exportBlockSnapshot)
+    throw new StableAssetExportError("block", blockId);
+  const pinnedFonts = await pinRasterTypefaces(snapshot, (reference) =>
+    engine.typeface.acquire(reference),
+  );
+  let pinned: Awaited<ReturnType<typeof pinRasterAssets>> | undefined;
+  try {
+    pinned = stable
+      ? await pinRasterAssets(pinnedFonts.snapshot, (reference) =>
+          engine.imageAsset._acquire(reference),
+        )
+      : undefined;
+    if (renderer.exportBlockSnapshot)
+      return await renderer.exportBlockSnapshot(
+        blockId,
+        pinned?.snapshot ?? pinnedFonts.snapshot,
+        normalized,
+      );
+    engine.renderDirty();
+    return await renderer.exportBlock(blockId, normalized);
+  } finally {
+    pinned?.release();
+    pinnedFonts.release();
   }
-  if (renderer.exportBlockSnapshot) {
-    return renderer.exportBlockSnapshot(blockId, snapshot, normalized);
-  }
-  engine.renderDirty();
-  return renderer.exportBlock(blockId, normalized);
 }

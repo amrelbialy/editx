@@ -14,6 +14,7 @@ export type {
   DeepReadonly,
   EffectType,
   FillType,
+  FontFaceReference,
   GradientFill,
   GradientStop,
   GradientType,
@@ -227,6 +228,18 @@ export {
 export type { RasterExportSnapshot, RendererAdapter } from "./render-adapter";
 export type { StableAssetExportScope } from "./stable-asset-export";
 export { StableAssetExportError } from "./stable-asset-export";
+export type {
+  FontFaceLease,
+  FontFaceState,
+  ResolvedFontFace,
+  TypefaceDefinition,
+  TypefaceErrorCode,
+  TypefaceFaceDefinition,
+  TypefaceResolver,
+} from "./typeface";
+export { TypefaceAPI, TypefaceError } from "./typeface";
+export type * from "./typeface-dependencies";
+export { TypefaceDependencyError } from "./typeface-dependencies";
 export type { CropPreset, CropRect } from "./utils";
 export {
   applyCropRatio,

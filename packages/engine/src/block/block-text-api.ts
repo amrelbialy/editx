@@ -1,4 +1,5 @@
 import type { EngineCore } from "../engine-core";
+import type { FontFaceReference } from "../typeface";
 import type {
   ResolvedTextBackground,
   StrokeGradient,
@@ -40,15 +41,36 @@ export class BlockTextAPI extends BlockTextEditingAPI {
 
   /** Applies a partial style to [start, end). `null` on a field clears it. */
   setTextStyle(blockId: number, start: number, end: number, styleUpdate: TextRunStyleUpdate): void {
+    const update =
+      styleUpdate.fontFace === undefined &&
+      (styleUpdate.fontFamily !== undefined ||
+        styleUpdate.fontWeight !== undefined ||
+        styleUpdate.fontStyle !== undefined)
+        ? { ...styleUpdate, fontFace: null }
+        : styleUpdate;
     const session = this.getTextEditingSession(blockId);
     if (session) {
       assertCapability(this.#engine._getBlockStore(), blockId, "styleEditable");
-      session.setTextStyle(start, end, styleUpdate);
+      session.setTextStyle(start, end, update);
     } else {
       const runs = this.getTextRuns(blockId);
-      const newRuns = utilSetStyleOnRange(runs, start, end, styleUpdate);
+      const newRuns = utilSetStyleOnRange(runs, start, end, update);
       H.setTextRuns(this.#engine, blockId, newRuns, "style");
     }
+  }
+
+  /** Applies one registered face by exact identity without family/style rematching. */
+  setTextFontFace(blockId: number, start: number, end: number, reference: FontFaceReference): void {
+    const definition = this.#engine.typeface.get(reference.sourceId, reference.typefaceId);
+    if (!definition) throw new TypeError("Typeface is not registered");
+    const face = definition.faces.find((candidate) => candidate.id === reference.faceId);
+    if (!face) throw new TypeError("Typeface face is not registered");
+    this.setTextStyle(blockId, start, end, {
+      fontFace: { ...reference },
+      fontFamily: definition.family,
+      fontWeight: face.weight,
+      fontStyle: face.style,
+    });
   }
 
   setTextColor(blockId: number, start: number, end: number, color: string): void {

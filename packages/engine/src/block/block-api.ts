@@ -22,6 +22,7 @@ import type {
   Color,
   EffectType,
   FillType,
+  FontFaceReference,
   GradientFill,
   GradientStop,
   GradientType,
@@ -176,6 +177,10 @@ export class BlockAPI {
   /** @internal */
   _removeEffectivelyUnselectable(): void {
     this.#selection._removeEffectivelyUnselectable();
+  }
+  /** @internal */
+  _refreshTypeface(): void {
+    this.#text._refreshTypeface();
   }
   setTransformerEnabled(enabled: boolean): void {
     this.#selection.setTransformerEnabled(enabled);
@@ -810,6 +815,9 @@ export class BlockAPI {
   }
   setTextFontFamily(blockId: number, start: number, end: number, fontFamily: string): void {
     this.#text.setTextFontFamily(blockId, start, end, fontFamily);
+  }
+  setTextFontFace(blockId: number, start: number, end: number, reference: FontFaceReference): void {
+    this.#text.setTextFontFace(blockId, start, end, reference);
   }
   setTextFontWeight(blockId: number, start: number, end: number, fontWeight: string): void {
     this.#text.setTextFontWeight(blockId, start, end, fontWeight);

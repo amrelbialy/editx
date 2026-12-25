@@ -31,7 +31,11 @@ import { mergeAdjacentRuns } from "./text-run-utils";
  * Populate a Lexical editor with content from TextRun[].
  * Splits runs on '\n' into separate ParagraphNodes.
  */
-export function runsToEditorState(editor: LexicalEditor, runs: TextRun[]): void {
+export function runsToEditorState(
+  editor: LexicalEditor,
+  runs: TextRun[],
+  resolveFontFamily?: (style: TextRunStyle) => string | undefined,
+): void {
   editor.update(() => {
     const root = $getRoot();
     root.clear();
@@ -62,7 +66,7 @@ export function runsToEditorState(editor: LexicalEditor, runs: TextRun[]): void 
         if (format !== 0) textNode.setFormat(format);
 
         // Store remaining style props as inline CSS via node.setStyle()
-        const cssStr = runStyleToCssString(run.style);
+        const cssStr = runStyleToCssString(run.style, resolveFontFamily?.(run.style));
         if (cssStr) textNode.setStyle(cssStr);
 
         paragraph.append(textNode);
@@ -256,10 +260,15 @@ function getGlobalOffset(
 // ── CSS ↔ TextRunStyle helpers ──────────────────────────────────────
 
 /** Convert TextRunStyle to a CSS string for Lexical's node.setStyle(). */
-export function runStyleToCssString(style: TextRunStyle): string {
+export function runStyleToCssString(style: TextRunStyle, displayFontFamily?: string): string {
   const parts: string[] = [];
   if (style.fontSize != null) parts.push(`font-size: ${style.fontSize}px`);
-  if (style.fontFamily != null) parts.push(`font-family: ${style.fontFamily}`);
+  if (style.fontFamily != null) {
+    parts.push(`font-family: ${displayFontFamily ?? style.fontFamily}`);
+    parts.push(`--editx-authored-font-family: ${encodeURIComponent(style.fontFamily)}`);
+  }
+  if (style.fontFace != null)
+    parts.push(`--editx-font-face: ${encodeURIComponent(JSON.stringify(style.fontFace))}`);
   if (style.fill != null) parts.push(`color: ${style.fill}`);
   if (style.letterSpacing != null) parts.push(`letter-spacing: ${style.letterSpacing}px`);
   if (style.backgroundColor != null && style.backgroundColor !== "") {
@@ -320,6 +329,12 @@ export function cssStringToRunStyle(cssStr: string): TextRunStyle {
       case "font-family":
         style.fontFamily = val;
         break;
+      case "--editx-authored-font-family":
+        style.fontFamily = decodeURIComponent(val);
+        break;
+      case "--editx-font-face":
+        style.fontFace = parseFontFaceValue(val);
+        break;
       case "color":
         style.fill = val;
         break;
@@ -378,12 +393,22 @@ export function cssStringToRunStyle(cssStr: string): TextRunStyle {
  * Only includes CSS-stored properties (not format-flag ones like fontWeight/fontStyle/textDecoration).
  * A `null` value maps to a `null` patch entry, which removes the declaration.
  */
-export function textRunStyleToCssPatch(update: TextRunStyleUpdate): Record<string, string | null> {
+export function textRunStyleToCssPatch(
+  update: TextRunStyleUpdate,
+  displayFontFamily?: string,
+): Record<string, string | null> {
   const patch: Record<string, string | null> = {};
   if (update.fill !== undefined) patch.color = update.fill;
   if (update.fontSize !== undefined)
     patch["font-size"] = update.fontSize != null ? `${update.fontSize}px` : null;
-  if (update.fontFamily !== undefined) patch["font-family"] = update.fontFamily ?? null;
+  if (update.fontFamily !== undefined)
+    patch["font-family"] = displayFontFamily ?? update.fontFamily ?? null;
+  if (update.fontFamily !== undefined)
+    patch["--editx-authored-font-family"] =
+      update.fontFamily != null ? encodeURIComponent(update.fontFamily) : null;
+  if (update.fontFace !== undefined)
+    patch["--editx-font-face"] =
+      update.fontFace != null ? encodeURIComponent(JSON.stringify(update.fontFace)) : null;
   if (update.letterSpacing !== undefined)
     patch["letter-spacing"] = update.letterSpacing != null ? `${update.letterSpacing}px` : null;
   if (update.backgroundColor !== undefined)
@@ -424,6 +449,22 @@ export function textRunStyleToCssPatch(update: TextRunStyleUpdate): Record<strin
     patch["--text-fill-gradient"] =
       update.fillGradient != null ? encodeURIComponent(JSON.stringify(update.fillGradient)) : null;
   return patch;
+}
+
+function parseFontFaceValue(val: string): TextRunStyle["fontFace"] {
+  try {
+    const parsed = JSON.parse(decodeURIComponent(val));
+    if (
+      parsed &&
+      typeof parsed.sourceId === "string" &&
+      typeof parsed.typefaceId === "string" &&
+      typeof parsed.faceId === "string"
+    )
+      return parsed;
+  } catch {
+    // Invalid editor-only metadata is ignored.
+  }
+  return undefined;
 }
 
 /** Decode a URI-encoded JSON gradient from a CSS var; undefined when invalid. */

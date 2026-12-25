@@ -9,6 +9,7 @@ import {
 import type { ImageAssetReference } from "../image-asset";
 import type { RendererPageView } from "../page-view";
 import type { BlockTransform } from "../render-adapter";
+import type { FontFaceReference } from "../typeface";
 import { getNodeScreenTransform } from "./konva-block-screen-transform";
 import { applyGroupContext } from "./konva-group-affordance";
 import { containerForBlock, nestGroupChildren } from "./konva-group-node";
@@ -187,6 +188,31 @@ export class KonvaRendererBlocks {
       this.syncBlock(block.id, block);
     }
     context.contentLayer?.batchDraw();
+  }
+
+  invalidateTypeface(reference?: FontFaceReference): void {
+    const context = this.context;
+    for (const id of context.nodeMap.keys()) {
+      const block = context.callbacks.resolveBlock?.(id);
+      if (block?.type !== "text" || !this.#usesTypeface(block, reference)) continue;
+      this.syncBlock(id, block);
+    }
+    context.contentLayer?.batchDraw();
+  }
+
+  #usesTypeface(block: BlockData, reference?: FontFaceReference): boolean {
+    const runs = block.properties["text/runs"];
+    if (!Array.isArray(runs)) return false;
+    return runs.some((run) => {
+      const face = (run as { style?: { fontFace?: FontFaceReference } }).style?.fontFace;
+      return (
+        !!face &&
+        (!reference ||
+          (face.sourceId === reference.sourceId &&
+            face.typefaceId === reference.typefaceId &&
+            face.faceId === reference.faceId))
+      );
+    });
   }
 
   #usesImageAsset(block: BlockData, reference?: ImageAssetReference): boolean {

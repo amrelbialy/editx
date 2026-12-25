@@ -1,15 +1,18 @@
 import { $patchStyleText } from "@lexical/selection";
 import {
+  $getRoot,
   $getSelection,
   $isRangeSelection,
+  $isTextNode,
   createEditor,
   FORMAT_TEXT_COMMAND,
   type LexicalEditor,
   TextNode,
 } from "lexical";
-import type { TextRun, TextRunStyleUpdate } from "./block.types";
+import type { TextRun, TextRunStyle, TextRunStyleUpdate } from "./block.types";
 import {
   $restoreSelectionFromOffsets,
+  cssStringToRunStyle,
   editorStateToRuns,
   getSelectionOffsets,
   runStyleToCssString,
@@ -31,10 +34,17 @@ export class TextEditorSession {
   #unregisterListener: (() => void) | null = null;
   #unregisterTransform: (() => void) | null = null;
   #isProgrammatic = false;
+  #resolveFontFamily?: (style: TextRunStyle) => string | undefined;
 
-  constructor(blockId: number, initialRuns: TextRun[], onChange: TextEditorSessionOnChange) {
+  constructor(
+    blockId: number,
+    initialRuns: TextRun[],
+    onChange: TextEditorSessionOnChange,
+    resolveFontFamily?: (style: TextRunStyle) => string | undefined,
+  ) {
     this.blockId = blockId;
     this.#onChange = onChange;
+    this.#resolveFontFamily = resolveFontFamily;
 
     this.editor = createEditor({
       namespace: "TextEditorSession",
@@ -44,18 +54,28 @@ export class TextEditorSession {
     });
 
     // Populate with initial content
-    runsToEditorState(this.editor, initialRuns);
+    runsToEditorState(this.editor, initialRuns, resolveFontFamily);
 
     // Ensure newly created text nodes inherit the block's default CSS style.
     // Lexical propagates format flags (bold/italic) but not inline CSS on Enter/Shift+Enter.
-    const defaultCss = runStyleToCssString(initialRuns[0]?.style ?? {});
-    if (defaultCss) {
-      this.#unregisterTransform = this.editor.registerNodeTransform(TextNode, (node) => {
-        if (!node.getStyle()) {
-          node.setStyle(defaultCss);
+    const defaultStyle = initialRuns[0]?.style ?? {};
+    const defaultCss = runStyleToCssString(defaultStyle, resolveFontFamily?.(defaultStyle));
+    this.#unregisterTransform = this.editor.registerNodeTransform(TextNode, (node) => {
+      if (node.getStyle()) return;
+      const selection = $getSelection();
+      if ($isRangeSelection(selection)) {
+        const selected = selection.anchor.getNode();
+        if ($isTextNode(selected) && selected !== node && selected.getStyle()) {
+          node.setStyle(selected.getStyle());
+          return;
         }
-      });
-    }
+      }
+      const nodes = $getRoot().getAllTextNodes();
+      const index = nodes.indexOf(node);
+      const adjacentCss = nodes[index - 1]?.getStyle() || nodes[index + 1]?.getStyle();
+      const inheritedCss = adjacentCss || defaultCss;
+      if (inheritedCss) node.setStyle(inheritedCss);
+    });
 
     // Listen for changes from typing / DOM input (not programmatic API calls)
     this.#unregisterListener = this.editor.registerUpdateListener(({ editorState }) => {
@@ -120,7 +140,11 @@ export class TextEditorSession {
           }
 
           // ── CSS properties (use $patchStyleText) ──
-          const cssPatch = textRunStyleToCssPatch(update);
+          const displayFamily =
+            update.fontFace && update.fontFamily
+              ? this.#resolveFontFamily?.(update as TextRunStyle)
+              : undefined;
+          const cssPatch = textRunStyleToCssPatch(update, displayFamily);
           if (Object.keys(cssPatch).length > 0) {
             // Re-read selection since FORMAT_TEXT_COMMAND may have split nodes
             const currentSel = $getSelection();
@@ -135,6 +159,24 @@ export class TextEditorSession {
       // Synchronous readback — push to engine immediately
       const runs = editorStateToRuns(this.editor.getEditorState());
       this.#onChange(runs, "style");
+    } finally {
+      this.#isProgrammatic = false;
+    }
+  }
+
+  /** Refresh runtime-only aliases after a face loads without changing authored runs. */
+  refreshFontFamilies(): void {
+    this.#isProgrammatic = true;
+    try {
+      this.editor.update(
+        () => {
+          for (const node of $getRoot().getAllTextNodes()) {
+            const style = cssStringToRunStyle(node.getStyle());
+            node.setStyle(runStyleToCssString(style, this.#resolveFontFamily?.(style)));
+          }
+        },
+        { discrete: true },
+      );
     } finally {
       this.#isProgrammatic = false;
     }
@@ -163,6 +205,7 @@ export class TextEditorSession {
         () => {
           $restoreSelectionFromOffsets(start, end);
           this.editor.dispatchCommand(FORMAT_TEXT_COMMAND, "bold");
+          this.#clearExactFontFaceOnSelection();
         },
         { discrete: true },
       );
@@ -181,6 +224,7 @@ export class TextEditorSession {
         () => {
           $restoreSelectionFromOffsets(start, end);
           this.editor.dispatchCommand(FORMAT_TEXT_COMMAND, "italic");
+          this.#clearExactFontFaceOnSelection();
         },
         { discrete: true },
       );
@@ -188,6 +232,13 @@ export class TextEditorSession {
       this.#onChange(runs, "style");
     } finally {
       this.#isProgrammatic = false;
+    }
+  }
+
+  #clearExactFontFaceOnSelection(): void {
+    const selection = $getSelection();
+    if ($isRangeSelection(selection)) {
+      $patchStyleText(selection, textRunStyleToCssPatch({ fontFace: null }));
     }
   }
 

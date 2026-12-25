@@ -167,6 +167,37 @@ Reports deduplicate stable identities and URLs while retaining ordered usage loc
 `used` contains dependencies that resolved and decoded; `missing` contains typed
 resolution or decode failures, including unavailable direct URLs.
 
+### Exact typefaces
+
+Register host catalog definitions and resolve exact faces without persisting font files,
+URLs, or runtime browser aliases:
+
+```ts
+engine.typeface.register({
+  sourceId: "brand",
+  id: "inter",
+  family: "Inter",
+  faces: [{ id: "regular", weight: "400", style: "normal" }],
+});
+engine.typeface.setResolver(async (reference, signal) => {
+  const response = await fetch(`/fonts/${reference.faceId}`, { signal });
+  return { bytes: await response.arrayBuffer() };
+});
+engine.block.setTextFontFace(textId, 0, 5, {
+  sourceId: "brand",
+  typefaceId: "inter",
+  faceId: "regular",
+});
+```
+
+Only `{ sourceId, typefaceId, faceId }` is stored in `TextRunStyle.fontFace`.
+Each engine loads it under an isolated browser alias while preserving the authored
+family. Legacy family strings remain browser-managed. Family, weight, or style edits
+clear an obsolete exact reference. Use `engine.typeface.getDependencyReport(scope)`
+for document/page/block readiness. Raster exports pin and await exact faces before
+measurement; resolver failures are strict unless the resolver explicitly returns
+`{ fallbackFamily }`.
+
 ### Native project archives
 
 ```ts

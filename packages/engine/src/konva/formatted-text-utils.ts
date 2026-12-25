@@ -10,12 +10,20 @@ import type { TextRunStyle } from "../block/block.types";
 export type ResolvedTextRunStyle = Required<
   Omit<
     TextRunStyle,
-    "fillGradient" | "textStrokeGradient" | "backgroundCornerRadius" | "backgroundPadding"
+    | "fillGradient"
+    | "textStrokeGradient"
+    | "backgroundCornerRadius"
+    | "backgroundPadding"
+    | "fontFace"
   >
 > &
   Pick<
     TextRunStyle,
-    "fillGradient" | "textStrokeGradient" | "backgroundCornerRadius" | "backgroundPadding"
+    | "fillGradient"
+    | "textStrokeGradient"
+    | "backgroundCornerRadius"
+    | "backgroundPadding"
+    | "fontFace"
   >;
 
 /** Default style values used when a run's style property is undefined. */
@@ -40,6 +48,7 @@ export const DEFAULT_STYLE: ResolvedTextRunStyle = {
   fillGradient: undefined,
   backgroundCornerRadius: undefined,
   backgroundPadding: undefined,
+  fontFace: undefined,
 };
 
 export interface TextLine {
@@ -170,5 +179,6 @@ export function resolveStyle(style: TextRunStyle): ResolvedTextRunStyle {
     // Carried through untouched — undefined means zero-valued highlight geometry.
     backgroundCornerRadius: style.backgroundCornerRadius,
     backgroundPadding: style.backgroundPadding,
+    fontFace: style.fontFace,
   };
 }

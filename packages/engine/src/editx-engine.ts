@@ -19,6 +19,8 @@ import type { PageOrderChangedEvent } from "./page-order";
 import { PageThumbnailExporter } from "./page-thumbnail";
 import type { RendererAdapter } from "./render-adapter";
 import { SceneAPI } from "./scene";
+import { TypefaceAPI, type TypefaceDefinition, type TypefaceResolver } from "./typeface";
+import { createTypefaceDependencyReporter } from "./typeface-dependencies";
 import { clearImageCache } from "./utils/image-loader";
 
 export class EditxEngine implements EngineCore {
@@ -28,6 +30,7 @@ export class EditxEngine implements EngineCore {
   readonly event: EventAPI;
   readonly scene: SceneAPI;
   readonly imageAsset: ImageAssetAPI;
+  readonly typeface: TypefaceAPI;
 
   #blockStore: BlockStore;
   #events = new EventBus();
@@ -44,19 +47,32 @@ export class EditxEngine implements EngineCore {
     renderer?: RendererAdapter;
     blockStore?: BlockStore;
     imageAssetResolver?: ImageAssetResolver;
+    typefaceResolver?: TypefaceResolver;
+    typefaces?: readonly TypefaceDefinition[];
   }) {
     this.#blockStore = opts?.blockStore ?? new BlockStore();
     this.#renderer = opts?.renderer ?? null;
     this.imageAsset = new ImageAssetAPI();
+    this.typeface = new TypefaceAPI();
     this.imageAsset._setDependencyReporter(createImageDependencyReporter(this));
+    this.typeface._setDependencyReporter(createTypefaceDependencyReporter(this));
     if (opts?.imageAssetResolver) this.imageAsset.setResolver(opts.imageAssetResolver);
+    for (const definition of opts?.typefaces ?? []) this.typeface.register(definition);
+    if (opts?.typefaceResolver) this.typeface.setResolver(opts.typefaceResolver);
     if (this.#renderer) {
       this.#renderer.resolveImageAsset = (reference) => this.imageAsset.resolve(reference);
       this.imageAsset._setInvalidationHandler((reference) => {
         this.#pageThumbnails.invalidate();
         this.#renderer?.invalidateImageAsset?.(reference);
       });
+      this.#renderer.resolveTypeface = (reference, authoredFamily) =>
+        this.typeface.getRenderFamily(reference, authoredFamily);
     }
+    this.typeface._setInvalidationHandler((reference) => {
+      this.#pageThumbnails.invalidate();
+      this.#renderer?.invalidateTypeface?.(reference);
+      this.block?._refreshTypeface();
+    });
     this.event = new EventAPI();
     this.#navigation = new ActivePageState(
       this.#blockStore,
@@ -214,6 +230,9 @@ export class EditxEngine implements EngineCore {
     this.imageAsset._setInvalidationHandler(undefined);
     this.imageAsset._setDependencyReporter(undefined);
     this.imageAsset.dispose();
+    this.typeface._setInvalidationHandler(undefined);
+    this.typeface._setDependencyReporter(undefined);
+    this.typeface.dispose();
     this.#renderer?.dispose();
     clearImageCache();
   }
