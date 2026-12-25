@@ -150,9 +150,22 @@ engine.block.setImageSource(imageId, {
 Use `setFillImageSource()` for graphic image fills. Existing URL methods remain
 supported and clear a previous stable reference. Replacing a source is one undoable
 command and resets source-pixel crop while retaining frame, transforms, effects, and
-fill mode. Resolved URLs/bytes and resolver state are runtime-only. Until asset-aware
-export lands in D5, scene/page/block/preview/thumbnail exports containing stable
-assets throw `StableAssetExportError` rather than returning stale or blank pixels.
+fill mode. Resolved URLs/bytes and resolver state are runtime-only.
+
+All raster exports capture committed blocks before awaiting image resolution. Stable
+assets are pinned for that export and never read from live canvas pixels; adapters
+without snapshot export support fail explicitly. Inspect persisted dependencies
+without resolving or mutating them with:
+
+```ts
+const report = await engine.imageAsset.getDependencyReport({ type: "document" });
+const pages = await engine.imageAsset.getDependencyReport({ type: "pages", pageIds: [pageId] });
+const block = await engine.imageAsset.getDependencyReport({ type: "block", blockId });
+```
+
+Reports deduplicate stable identities and URLs while retaining ordered usage locations.
+`used` contains dependencies that resolved and decoded; `missing` contains typed
+resolution or decode failures, including unavailable direct URLs.
 
 ### Native project archives
 

@@ -1,3 +1,5 @@
+import { imageAssetKey } from "./image-asset-key";
+
 export interface ImageAssetReference {
   readonly sourceId: string;
   readonly assetId: string;
@@ -44,6 +46,13 @@ interface Entry {
   pending?: Promise<string>;
   controller?: AbortController;
   ownedUrl?: string;
+  leases: number;
+  invalidated?: boolean;
+}
+
+export interface ImageAssetLease {
+  readonly url: string;
+  release(): void;
 }
 
 export class ImageAssetAPI {
@@ -51,10 +60,29 @@ export class ImageAssetAPI {
   #entries = new Map<string, Entry>();
   #disposed = false;
   #onInvalidate?: (reference?: ImageAssetReference) => void;
+  #getDependencyReport?: (
+    scope: import("./image-asset-dependencies").ImageAssetDependencyScope,
+  ) => Promise<import("./image-asset-dependencies").ImageAssetDependencyReport>;
 
   /** @internal */
   _setInvalidationHandler(handler?: (reference?: ImageAssetReference) => void): void {
     this.#onInvalidate = handler;
+  }
+
+  /** @internal */
+  _setDependencyReporter(
+    reporter?: (
+      scope: import("./image-asset-dependencies").ImageAssetDependencyScope,
+    ) => Promise<import("./image-asset-dependencies").ImageAssetDependencyReport>,
+  ): void {
+    this.#getDependencyReport = reporter;
+  }
+
+  getDependencyReport(
+    scope: import("./image-asset-dependencies").ImageAssetDependencyScope,
+  ): Promise<import("./image-asset-dependencies").ImageAssetDependencyReport> {
+    if (!this.#getDependencyReport) throw new Error("Image dependency reporting is unavailable");
+    return this.#getDependencyReport(scope);
   }
 
   setResolver(resolver?: ImageAssetResolver): void {
@@ -80,7 +108,7 @@ export class ImageAssetAPI {
       return Promise.reject(this.#fail(reference, "NO_RESOLVER", "no resolver configured"));
 
     const controller = new AbortController();
-    const entry: Entry = { state: { status: "loading" }, controller };
+    const entry: Entry = { state: { status: "loading" }, controller, leases: 0 };
     const pending = Promise.resolve()
       .then(() => resolver(reference, controller.signal))
       .then((result) => this.#accept(reference, entry, result))
@@ -99,11 +127,31 @@ export class ImageAssetAPI {
           entry.controller = undefined;
           entry.state = { status: "error", error };
         }
+
         throw error;
       });
     entry.pending = pending;
     this.#entries.set(key, entry);
     return pending;
+  }
+
+  async _acquire(reference: ImageAssetReference): Promise<ImageAssetLease> {
+    const url = await this.resolve(reference);
+    const entry = this.#entries.get(keyOf(reference));
+    if (!entry || entry.state.status !== "ready" || entry.state.url !== url) {
+      throw new ImageAssetError("DISPOSED", reference, "resolution was invalidated");
+    }
+    entry.leases++;
+    let released = false;
+    return Object.freeze({
+      url,
+      release: () => {
+        if (released) return;
+        released = true;
+        entry.leases--;
+        if (entry.invalidated && entry.leases === 0) this.#releaseEntry(entry);
+      },
+    });
   }
 
   invalidate(reference?: ImageAssetReference): void {
@@ -122,6 +170,7 @@ export class ImageAssetAPI {
     this.invalidate();
     this.#disposed = true;
     this.#resolver = undefined;
+    this.#getDependencyReport = undefined;
   }
 
   #accept(reference: ImageAssetReference, entry: Entry, result: ResolvedImageAsset): string {
@@ -155,11 +204,15 @@ export class ImageAssetAPI {
     const entry = this.#entries.get(key);
     if (!entry) return;
     entry.controller?.abort();
-    if (entry.ownedUrl) {
-      URL.revokeObjectURL(entry.ownedUrl);
-      entry.ownedUrl = undefined;
-    }
     this.#entries.delete(key);
+    entry.invalidated = true;
+    if (entry.leases === 0) this.#releaseEntry(entry);
+  }
+
+  #releaseEntry(entry: Entry): void {
+    if (!entry.ownedUrl) return;
+    URL.revokeObjectURL(entry.ownedUrl);
+    entry.ownedUrl = undefined;
   }
 
   #fail(
@@ -168,7 +221,7 @@ export class ImageAssetAPI {
     message: string,
   ): ImageAssetError {
     const error = new ImageAssetError(code, reference, message);
-    this.#entries.set(keyOf(reference), { state: { status: "error", error } });
+    this.#entries.set(keyOf(reference), { state: { status: "error", error }, leases: 0 });
     return error;
   }
 
@@ -184,5 +237,5 @@ export class ImageAssetAPI {
 }
 
 function keyOf(reference: ImageAssetReference): string {
-  return `${reference.sourceId}\0${reference.assetId}`;
+  return imageAssetKey(reference);
 }

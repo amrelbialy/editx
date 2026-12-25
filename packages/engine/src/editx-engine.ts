@@ -14,6 +14,7 @@ import { EngineTransactions } from "./engine-transactions";
 import { EventAPI } from "./event-api";
 import { EventBus } from "./events/event-bus";
 import { ImageAssetAPI, type ImageAssetResolver } from "./image-asset";
+import { createImageDependencyReporter } from "./image-dependency-reporter";
 import type { PageOrderChangedEvent } from "./page-order";
 import { PageThumbnailExporter } from "./page-thumbnail";
 import type { RendererAdapter } from "./render-adapter";
@@ -47,12 +48,14 @@ export class EditxEngine implements EngineCore {
     this.#blockStore = opts?.blockStore ?? new BlockStore();
     this.#renderer = opts?.renderer ?? null;
     this.imageAsset = new ImageAssetAPI();
+    this.imageAsset._setDependencyReporter(createImageDependencyReporter(this));
     if (opts?.imageAssetResolver) this.imageAsset.setResolver(opts.imageAssetResolver);
     if (this.#renderer) {
       this.#renderer.resolveImageAsset = (reference) => this.imageAsset.resolve(reference);
-      this.imageAsset._setInvalidationHandler((reference) =>
-        this.#renderer?.invalidateImageAsset?.(reference),
-      );
+      this.imageAsset._setInvalidationHandler((reference) => {
+        this.#pageThumbnails.invalidate();
+        this.#renderer?.invalidateImageAsset?.(reference);
+      });
     }
     this.event = new EventAPI();
     this.#navigation = new ActivePageState(
@@ -209,6 +212,7 @@ export class EditxEngine implements EngineCore {
     this.editor._dispose();
     this.#pageThumbnails.dispose();
     this.imageAsset._setInvalidationHandler(undefined);
+    this.imageAsset._setDependencyReporter(undefined);
     this.imageAsset.dispose();
     this.#renderer?.dispose();
     clearImageCache();

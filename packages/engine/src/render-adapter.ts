@@ -2,6 +2,10 @@ import type { BlockData } from "./block/block.types";
 import type { BlockExportOptions, CursorType, ExportOptions, ImageFillCrop } from "./editor-types";
 import type { ImageAssetReference } from "./image-asset";
 import type { PageViewBounds, RendererPageView } from "./page-view";
+import type { RasterExportSnapshot } from "./raster-export-snapshot";
+
+export type { RasterExportSnapshot } from "./raster-export-snapshot";
+
 import type { CropRect } from "./utils/crop-math";
 
 /**
@@ -113,19 +117,40 @@ export interface RendererAdapter {
   //
   /** Render the current page to an offscreen canvas and return the result as a Blob. */
   exportScene(options: ExportOptions): Promise<Blob>;
+  /** @internal Render captured committed scene content; required for stable assets. */
+  exportSceneSnapshot?(
+    snapshot: RasterExportSnapshot,
+    options: Readonly<Required<ExportOptions>>,
+  ): Promise<Blob>;
   /**
    * Export a direct page of the active scene without touching live renderer state.
    * Capture committed content before awaiting assets; ignore view-only page filtering.
    * Optional for compatibility; unsupported adapters reject through the engine.
    */
   exportPage?(pageId: number, options: Readonly<Required<ExportOptions>>): Promise<Blob>;
+  /** @internal Render captured committed page content; required for stable assets. */
+  exportPageSnapshot?(
+    pageId: number,
+    snapshot: RasterExportSnapshot,
+    options: Readonly<Required<ExportOptions>>,
+  ): Promise<Blob>;
   /**
    * Export an authored-root preview without consulting or mutating active navigation.
    * Optional for headless and third-party renderers.
    */
-  exportDocumentPreview?(pageId: number, options: Readonly<Required<ExportOptions>>): Promise<Blob>;
+  exportDocumentPreview?(
+    pageId: number,
+    options: Readonly<Required<ExportOptions>>,
+    snapshot?: RasterExportSnapshot,
+  ): Promise<Blob>;
   /** Render one block subtree into a transparent, centered PNG. */
   exportBlock(blockId: number, options: BlockExportOptions): Promise<Blob>;
+  /** @internal Render a captured committed block subtree; required for stable assets. */
+  exportBlockSnapshot?(
+    blockId: number,
+    snapshot: RasterExportSnapshot,
+    options: BlockExportOptions,
+  ): Promise<Blob>;
 
   //
   // Cleanup

@@ -1,9 +1,11 @@
 import Konva from "konva";
 import type { BlockData } from "../block/block.types";
 import type { ExportOptions } from "../editor-types";
-import { normalizePageExportOptions } from "../editx-engine-export";
+import { normalizePageExportOptions } from "../export-options";
 import { PageExportError } from "../page-export-error";
 import { capturePageExport, type PageExportSnapshot } from "../page-export-snapshot";
+import { readPageProperties } from "../page-properties";
+import type { RasterExportSnapshot } from "../raster-export-snapshot";
 import { preparePageAssets, visiblePageBlocks, waitForPageNodes } from "./konva-export-page-assets";
 import { KonvaNodeFactory } from "./konva-node-factory";
 
@@ -12,10 +14,28 @@ export async function exportPage(
   resolveBlock: (id: number) => BlockData | undefined,
   options: ExportOptions,
 ): Promise<Blob> {
+  return exportPageSnapshot(
+    pageId,
+    { rootIds: [pageId], ...capturePageExport(pageId, resolveBlock) },
+    options,
+  );
+}
+
+export async function exportPageSnapshot(
+  pageId: number,
+  rasterSnapshot: RasterExportSnapshot,
+  options: ExportOptions,
+): Promise<Blob> {
   const normalized = normalizePageExportOptions(options);
   let stage: Konva.Stage | undefined;
   try {
-    const snapshot = capturePageExport(pageId, resolveBlock);
+    const page = rasterSnapshot.blocks.get(pageId);
+    if (!page || page.type !== "page") throw new Error(`Page export block ${pageId} not found`);
+    const snapshot: PageExportSnapshot = {
+      page,
+      blocks: rasterSnapshot.blocks,
+      ...readPageProperties(page),
+    };
     await preparePageAssets(snapshot);
     stage = new Konva.Stage({
       container: document.createElement("div"),

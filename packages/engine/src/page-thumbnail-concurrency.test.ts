@@ -69,6 +69,25 @@ describe("page thumbnail concurrency and lifetime", () => {
     expect(await third).toBe(blob);
   });
 
+  it("separates invalidated pending work and keeps the newer generation deduplicated", async () => {
+    const { engine, render, page } = await createThumbnailEngine();
+    const old = deferredBlob();
+    const current = deferredBlob();
+    render.mockReturnValueOnce(old.promise).mockReturnValueOnce(current.promise);
+    const first = engine.exportPageThumbnail(page);
+    engine.imageAsset.invalidate();
+    const second = engine.exportPageThumbnail(page);
+    expect(render).toHaveBeenCalledTimes(2);
+    old.resolve(new Blob(["old"]));
+    await first;
+    const sameCurrent = engine.exportPageThumbnail(page);
+    expect(render).toHaveBeenCalledTimes(2);
+    const blob = new Blob(["current"]);
+    current.resolve(blob);
+    expect(await second).toBe(blob);
+    expect(await sameCurrent).toBe(blob);
+  });
+
   it("does not evict pending requests when the successful-result cache fills", async () => {
     const { engine, render, page } = await createThumbnailEngine();
     const pending = deferredBlob();

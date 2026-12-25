@@ -1,4 +1,8 @@
 # Change Log
+
+## Unreleased
+
+- Added scoped image dependency reports and snapshot-safe stable-asset raster exports.
 # Editx — Changelog
 
 All notable changes to this project will be documented in this file.

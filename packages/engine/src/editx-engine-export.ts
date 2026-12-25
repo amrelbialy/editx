@@ -2,9 +2,17 @@ import type { BlockData } from "./block/block.types";
 import { getDocumentRootSceneId } from "./document-state";
 import type { BlockExportOptions, ExportOptions } from "./editor-types";
 import type { EngineCore } from "./engine-core";
+import { normalizePageExportOptions, validateBlockExportOptions } from "./export-options";
+import { ImageAssetError } from "./image-asset";
 import { PageExportError } from "./page-export-error";
 import { readPageProperties, requireScenePage } from "./page-properties";
-import { assertNoStableAssets } from "./stable-asset-export";
+import {
+  captureRasterExport,
+  hasStableRasterAssets,
+  pinRasterAssets,
+  type RasterExportSnapshot,
+} from "./raster-export-snapshot";
+import { StableAssetExportError, type StableAssetExportScope } from "./stable-asset-export";
 
 const DOCUMENT_PREVIEW_MAX_EDGE = 512;
 
@@ -14,11 +22,28 @@ export async function exportPage(
   options?: ExportOptions,
 ): Promise<Blob> {
   requirePageForExport(engine, pageId);
-  assertNoStableAssets(engine._getBlockStore(), pageId, "page");
   const normalized = normalizePageExportOptions(options);
+  const snapshot = captureRasterExport([pageId], (id) => engine._getBlockStore().get(id));
+  return exportCapturedPage(engine, pageId, snapshot, normalized, "page");
+}
+
+export async function exportCapturedPage(
+  engine: EngineCore,
+  pageId: number,
+  snapshot: RasterExportSnapshot,
+  normalized: Readonly<Required<ExportOptions>>,
+  scope: StableAssetExportScope,
+): Promise<Blob> {
   const renderer = engine.getRenderer();
-  if (!renderer) throw new PageExportError("NO_RENDERER", pageId, "no renderer attached");
-  if (!renderer.exportPage) {
+  const stable = hasStableRasterAssets(snapshot);
+  if (!renderer) {
+    if (stable) throw new StableAssetExportError(scope, pageId);
+    throw new PageExportError("NO_RENDERER", pageId, "no renderer attached");
+  }
+  if (stable && !renderer.exportPageSnapshot) {
+    throw new StableAssetExportError(scope, pageId);
+  }
+  if (!stable && !renderer.exportPage && !renderer.exportPageSnapshot) {
     throw new PageExportError(
       "UNSUPPORTED_RENDERER",
       pageId,
@@ -26,16 +51,34 @@ export async function exportPage(
     );
   }
 
+  let pinned: Awaited<ReturnType<typeof pinRasterAssets>> | undefined;
   try {
-    return await renderer.exportPage(pageId, normalized);
+    if (stable) {
+      pinned = await pinRasterAssets(snapshot, (reference) =>
+        engine.imageAsset._acquire(reference),
+      );
+      return await renderer.exportPageSnapshot!(pageId, pinned.snapshot, normalized);
+    }
+    if (renderer.exportPageSnapshot) {
+      return await renderer.exportPageSnapshot(pageId, snapshot, normalized);
+    }
+    return await renderer.exportPage!(pageId, normalized);
   } catch (cause) {
     if (cause instanceof PageExportError) throw cause;
+    if (cause instanceof ImageAssetError) {
+      throw new PageExportError("IMAGE_LOAD_FAILED", pageId, cause.message, {
+        resource: `${cause.reference.sourceId}/${cause.reference.assetId}`,
+        cause,
+      });
+    }
     throw new PageExportError(
       "RENDER_FAILED",
       pageId,
       cause instanceof Error ? cause.message : "rendering failed",
       { cause },
     );
+  } finally {
+    pinned?.release();
   }
 }
 
@@ -55,22 +98,51 @@ export async function exportDocumentPreview(engine: EngineCore): Promise<Blob | 
     if (pageId === undefined && child.type === "page") pageId = childId;
   }
   if (pageId === undefined) return null;
-  assertNoStableAssets(store, pageId, "preview");
+  const snapshot = captureRasterExport([pageId], (id) => store.get(id));
   const renderer = engine.getRenderer();
-  if (!renderer?.exportDocumentPreview) return null;
+  if (!renderer?.exportDocumentPreview && !renderer?.exportPageSnapshot) {
+    if (hasStableRasterAssets(snapshot)) throw new StableAssetExportError("preview", pageId);
+    return null;
+  }
 
   try {
     const page = requireScenePage(store, rootSceneId, pageId);
     const { width, height } = readPageProperties(page);
     const pixelRatio = Math.min(1, DOCUMENT_PREVIEW_MAX_EDGE / Math.max(width, height));
-    const blob = await renderer.exportDocumentPreview(
-      pageId,
-      Object.freeze({ format: "png", quality: 0.92, pixelRatio }),
-    );
-    if (blob.type !== "image/png") throw new Error(`received ${blob.type || "an untyped blob"}`);
-    return blob;
+    const options = Object.freeze({ format: "png" as const, quality: 0.92, pixelRatio });
+    let pinned: Awaited<ReturnType<typeof pinRasterAssets>> | undefined;
+    try {
+      if (hasStableRasterAssets(snapshot)) {
+        if (!renderer.exportPageSnapshot) throw new StableAssetExportError("preview", pageId);
+        pinned = await pinRasterAssets(snapshot, (reference) =>
+          engine.imageAsset._acquire(reference),
+        );
+        const stableBlob = await renderer.exportPageSnapshot(pageId, pinned.snapshot, options);
+        if (stableBlob.type !== "image/png")
+          throw new Error(`received ${stableBlob.type || "an untyped blob"}`);
+        return stableBlob;
+      }
+      if (renderer.exportPageSnapshot) {
+        const snapshotBlob = await renderer.exportPageSnapshot(pageId, snapshot, options);
+        if (snapshotBlob.type !== "image/png")
+          throw new Error(`received ${snapshotBlob.type || "an untyped blob"}`);
+        return snapshotBlob;
+      }
+      const blob = await renderer.exportDocumentPreview!(pageId, options);
+      if (blob.type !== "image/png") throw new Error(`received ${blob.type || "an untyped blob"}`);
+      return blob;
+    } finally {
+      pinned?.release();
+    }
   } catch (cause) {
     if (cause instanceof PageExportError) throw cause;
+    if (cause instanceof StableAssetExportError) throw cause;
+    if (cause instanceof ImageAssetError) {
+      throw new PageExportError("IMAGE_LOAD_FAILED", pageId, cause.message, {
+        resource: `${cause.reference.sourceId}/${cause.reference.assetId}`,
+        cause,
+      });
+    }
     throw new PageExportError(
       "RENDER_FAILED",
       pageId,
@@ -94,40 +166,33 @@ export function requirePageForExport(engine: EngineCore, pageId: number): BlockD
   }
 }
 
-export function normalizePageExportOptions(
-  options?: ExportOptions,
-): Readonly<Required<ExportOptions>> {
-  if (
-    options !== undefined &&
-    (options === null || typeof options !== "object" || Array.isArray(options))
-  ) {
-    throw new TypeError("Page export options must be an object");
-  }
-  const format = options?.format === undefined ? "png" : options.format;
-  if (!["png", "jpeg", "webp"].includes(format)) {
-    throw new TypeError("Page export format must be png, jpeg, or webp");
-  }
-  const quality = options?.quality === undefined ? 0.92 : options.quality;
-  if (!Number.isFinite(quality) || quality < 0 || quality > 1) {
-    throw new RangeError("Page export quality must be a finite number between 0 and 1");
-  }
-  const pixelRatio = options?.pixelRatio === undefined ? 1 : options.pixelRatio;
-  if (!Number.isFinite(pixelRatio) || pixelRatio <= 0) {
-    throw new RangeError("Page export pixelRatio must be a finite positive number");
-  }
-  return Object.freeze({ format, quality, pixelRatio });
-}
-
 export async function exportScene(engine: EngineCore, options?: ExportOptions): Promise<Blob> {
   const sceneId = engine.getActiveScene();
-  if (sceneId !== null) assertNoStableAssets(engine._getBlockStore(), sceneId, "scene");
   const renderer = engine.getRenderer();
-  if (!renderer) throw new Error("Cannot export: no renderer attached");
-  return renderer.exportScene({
-    format: options?.format ?? "png",
-    quality: options?.quality ?? 0.92,
-    pixelRatio: options?.pixelRatio ?? 1,
-  });
+  const normalized = normalizePageExportOptions(options);
+  if (sceneId === null) {
+    if (!renderer) throw new Error("Cannot export: no renderer attached");
+    return renderer.exportScene(normalized);
+  }
+  const snapshot = captureRasterExport([sceneId], (id) => engine._getBlockStore().get(id));
+  if (!renderer) {
+    if (hasStableRasterAssets(snapshot)) throw new StableAssetExportError("scene", sceneId);
+    throw new Error("Cannot export: no renderer attached");
+  }
+  if (!hasStableRasterAssets(snapshot)) {
+    return renderer.exportSceneSnapshot
+      ? renderer.exportSceneSnapshot(snapshot, normalized)
+      : renderer.exportScene(normalized);
+  }
+  if (!renderer.exportSceneSnapshot) throw new StableAssetExportError("scene", sceneId);
+  const pinned = await pinRasterAssets(snapshot, (reference) =>
+    engine.imageAsset._acquire(reference),
+  );
+  try {
+    return await renderer.exportSceneSnapshot(pinned.snapshot, normalized);
+  } finally {
+    pinned.release();
+  }
 }
 
 export async function exportBlock(
@@ -140,35 +205,38 @@ export async function exportBlock(
   if (!["graphic", "text", "image", "group"].includes(block.type)) {
     throw new Error(`Cannot export unsupported block type: ${block.type}`);
   }
-  assertNoStableAssets(engine._getBlockStore(), blockId, "block");
-  const renderer = engine.getRenderer();
-  if (!renderer) throw new Error("Cannot export: no renderer attached");
   validateBlockExportOptions(options);
-  engine.renderDirty();
-  return renderer.exportBlock(blockId, {
+  const store = engine._getBlockStore();
+  const contextIds: number[] = [];
+  for (let parentId = block.parentId; parentId !== null; ) {
+    contextIds.push(parentId);
+    parentId = store.get(parentId)?.parentId ?? null;
+  }
+  const snapshot = captureRasterExport([blockId], (id) => store.get(id), contextIds);
+  const renderer = engine.getRenderer();
+  if (!renderer) {
+    if (hasStableRasterAssets(snapshot)) throw new StableAssetExportError("block", blockId);
+    throw new Error("Cannot export: no renderer attached");
+  }
+  const normalized = {
     ...options,
     padding: options.padding ?? 0,
     pixelRatio: options.pixelRatio ?? 1,
-  });
-}
-
-function validateBlockExportOptions(options: BlockExportOptions): void {
-  if (!Number.isInteger(options.width) || options.width <= 0) {
-    throw new RangeError("Block export width must be a positive integer");
+  };
+  if (hasStableRasterAssets(snapshot)) {
+    if (!renderer.exportBlockSnapshot) throw new StableAssetExportError("block", blockId);
+    const pinned = await pinRasterAssets(snapshot, (reference) =>
+      engine.imageAsset._acquire(reference),
+    );
+    try {
+      return await renderer.exportBlockSnapshot(blockId, pinned.snapshot, normalized);
+    } finally {
+      pinned.release();
+    }
   }
-  if (!Number.isInteger(options.height) || options.height <= 0) {
-    throw new RangeError("Block export height must be a positive integer");
+  if (renderer.exportBlockSnapshot) {
+    return renderer.exportBlockSnapshot(blockId, snapshot, normalized);
   }
-  const padding = options.padding ?? 0;
-  if (
-    !Number.isFinite(padding) ||
-    padding < 0 ||
-    padding * 2 >= Math.min(options.width, options.height)
-  ) {
-    throw new RangeError("Block export padding must leave a positive inner rectangle");
-  }
-  const pixelRatio = options.pixelRatio ?? 1;
-  if (!Number.isFinite(pixelRatio) || pixelRatio <= 0) {
-    throw new RangeError("Block export pixelRatio must be positive");
-  }
+  engine.renderDirty();
+  return renderer.exportBlock(blockId, normalized);
 }

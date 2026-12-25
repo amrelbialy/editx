@@ -3,9 +3,11 @@ import type { BlockCapabilities } from "../block/block-capabilities";
 import type { BlockExportOptions, ExportOptions, ImageFillCrop } from "../editor-types";
 import type { ImageAssetReference } from "../image-asset";
 import type { PageViewBounds, RendererPageView } from "../page-view";
+import type { RasterExportSnapshot } from "../raster-export-snapshot";
 import type { BlockClickEvent, BlockTransform, RendererAdapter } from "../render-adapter";
 import type { CropRect } from "../utils/crop-math";
-import { exportPage } from "./konva-export-page";
+import { exportPage, exportPageSnapshot } from "./konva-export-page";
+import { exportBlockSnapshot, exportSceneSnapshot } from "./konva-export-snapshot";
 import { KonvaRendererBlocks } from "./konva-renderer-blocks";
 import { KonvaRendererContext } from "./konva-renderer-context";
 import { KonvaRendererControls } from "./konva-renderer-controls";
@@ -202,23 +204,44 @@ export class KonvaRendererAdapter implements RendererAdapter {
   async exportScene(options: ExportOptions): Promise<Blob> {
     return this.#scene.exportScene(options);
   }
+  async exportSceneSnapshot(
+    snapshot: RasterExportSnapshot,
+    options: Readonly<Required<ExportOptions>>,
+  ): Promise<Blob> {
+    return exportSceneSnapshot(snapshot, options);
+  }
 
   async exportBlock(blockId: number, options: BlockExportOptions): Promise<Blob> {
     return this.#scene.exportBlock(blockId, options);
+  }
+  async exportBlockSnapshot(
+    blockId: number,
+    snapshot: RasterExportSnapshot,
+    options: BlockExportOptions,
+  ): Promise<Blob> {
+    return exportBlockSnapshot(blockId, snapshot, options);
   }
 
   async exportPage(pageId: number, options: Readonly<Required<ExportOptions>>): Promise<Blob> {
     if (!this.resolveBlock) throw new Error("Page export requires a block resolver");
     return exportPage(pageId, this.resolveBlock, options);
   }
-
+  async exportPageSnapshot(
+    pageId: number,
+    snapshot: RasterExportSnapshot,
+    options: Readonly<Required<ExportOptions>>,
+  ): Promise<Blob> {
+    return exportPageSnapshot(pageId, snapshot, options);
+  }
   async exportDocumentPreview(
     pageId: number,
     options: Readonly<Required<ExportOptions>>,
+    snapshot?: RasterExportSnapshot,
   ): Promise<Blob> {
-    return this.exportPage(pageId, options);
+    return snapshot
+      ? this.exportPageSnapshot(pageId, snapshot, options)
+      : this.exportPage(pageId, options);
   }
-
   dispose(): void {
     this.#scene.dispose();
   }

@@ -1,4 +1,4 @@
-import type { EditxEngine } from "@editx/engine";
+import { type EditxEngine, ImageAssetError, PageExportError } from "@editx/engine";
 import { useCallback, useRef, useState } from "react";
 import type { CloseReason, EditorEventCallbacks, ExportConfig } from "../config/config.types";
 import { useImageEditorStore } from "../store/image-editor-store";
@@ -108,7 +108,13 @@ export function useExport({
         }
         return true;
       } catch (err) {
-        const message = err instanceof Error ? err.message : "Export failed";
+        const message =
+          err instanceof ImageAssetError ||
+          (err instanceof PageExportError && err.code === "IMAGE_LOAD_FAILED")
+            ? "An image required for export could not be loaded."
+            : err instanceof Error
+              ? err.message
+              : "Export failed";
         notify?.error(message);
         return false;
       } finally {

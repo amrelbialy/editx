@@ -6,6 +6,16 @@ import { ImageAssetAPI, ImageAssetError } from "./image-asset";
 describe("ImageAssetAPI", () => {
   afterEach(() => vi.unstubAllGlobals());
 
+  it("does not collide when NUL-separated identity pairs differ", async () => {
+    const resolver = vi.fn(({ sourceId, assetId }) => ({ url: `${sourceId}|${assetId}` }));
+    const api = new ImageAssetAPI();
+    api.setResolver(resolver);
+
+    await expect(api.resolve({ sourceId: "a", assetId: "b\0c" })).resolves.toBe("a|b\0c");
+    await expect(api.resolve({ sourceId: "a\0b", assetId: "c" })).resolves.toBe("a\0b|c");
+    expect(resolver).toHaveBeenCalledTimes(2);
+  });
+
   it("resolves URLs once and exposes explicit state", async () => {
     const api = new ImageAssetAPI();
     const resolver = vi.fn().mockResolvedValue({ url: "https://cdn.test/signed" });

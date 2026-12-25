@@ -1,13 +1,10 @@
 import type { PageThumbnailExportOptions } from "./editor-types";
-import {
-  exportPage,
-  normalizePageExportOptions,
-  requirePageForExport,
-} from "./editx-engine-export";
+import { exportCapturedPage, requirePageForExport } from "./editx-engine-export";
 import type { EngineCore } from "./engine-core";
+import { normalizePageExportOptions } from "./export-options";
 import { PageExportError } from "./page-export-error";
 import { capturePageExport, type PageExportSnapshot } from "./page-export-snapshot";
-import { assertNoStableAssets } from "./stable-asset-export";
+import { captureRasterExport } from "./raster-export-snapshot";
 
 const CACHE_CAPACITY = 64;
 
@@ -17,16 +14,20 @@ export class PageThumbnailExporter {
   #cached = new Map<string, Blob>();
   #pending = new Map<string, Promise<Blob>>();
   #disposed = false;
+  #generation = 0;
 
   constructor(private readonly engine: EngineCore) {}
 
   async export(pageId: number, options?: PageThumbnailExportOptions): Promise<Blob> {
     this.#ensureActive(pageId);
     requirePageForExport(this.engine, pageId);
-    assertNoStableAssets(this.engine._getBlockStore(), pageId, "thumbnail");
     const normalized = normalizeThumbnailOptions(options);
     const snapshot = this.#capturePage(pageId);
-    const key = thumbnailKey(snapshot, normalized);
+    const rasterSnapshot = captureRasterExport([pageId], (id) =>
+      this.engine._getBlockStore().get(id),
+    );
+    const generation = this.#generation;
+    const key = `${generation}:${thumbnailKey(snapshot, normalized)}`;
 
     const cached = this.#cached.get(key);
     if (cached) {
@@ -42,22 +43,29 @@ export class PageThumbnailExporter {
       normalized.maxHeight / snapshot.height,
       1,
     );
-    const rendering = exportPage(this.engine, pageId, {
-      format: normalized.format,
-      quality: normalized.quality,
-      pixelRatio,
-    }).then(
+    let rendering!: Promise<Blob>;
+    rendering = exportCapturedPage(
+      this.engine,
+      pageId,
+      rasterSnapshot,
+      Object.freeze({
+        format: normalized.format,
+        quality: normalized.quality,
+        pixelRatio,
+      }),
+      "thumbnail",
+    ).then(
       (blob) => {
         this.#ensureActive(pageId);
-        this.#pending.delete(key);
-        this.#cached.set(key, blob);
+        if (this.#pending.get(key) === rendering) this.#pending.delete(key);
+        if (generation === this.#generation) this.#cached.set(key, blob);
         if (this.#cached.size > CACHE_CAPACITY) {
           this.#cached.delete(this.#cached.keys().next().value!);
         }
         return blob;
       },
       (error: unknown) => {
-        this.#pending.delete(key);
+        if (this.#pending.get(key) === rendering) this.#pending.delete(key);
         throw error;
       },
     );
@@ -69,6 +77,11 @@ export class PageThumbnailExporter {
     this.#disposed = true;
     this.#cached.clear();
     this.#pending.clear();
+  }
+
+  invalidate(): void {
+    this.#generation++;
+    this.#cached.clear();
   }
 
   #ensureActive(pageId: number): void {

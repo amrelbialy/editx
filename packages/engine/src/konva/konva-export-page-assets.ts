@@ -1,6 +1,16 @@
 import Konva from "konva";
 import type { BlockData } from "../block/block.types";
-import { FILL_ENABLED, FILL_IMAGE_SRC, IMAGE_SRC, OPACITY, VISIBLE } from "../block/property-keys";
+import {
+  FILL_ENABLED,
+  FILL_IMAGE_ASSET_ID,
+  FILL_IMAGE_SOURCE_ID,
+  FILL_IMAGE_SRC,
+  IMAGE_ASSET_ID,
+  IMAGE_SOURCE_ID,
+  IMAGE_SRC,
+  OPACITY,
+  VISIBLE,
+} from "../block/property-keys";
 import { PageExportError } from "../page-export-error";
 import type { PageExportSnapshot } from "../page-export-snapshot";
 import { loadImage } from "../utils/image-loader";
@@ -23,7 +33,8 @@ export async function preparePageAssets(snapshot: PageExportSnapshot): Promise<v
   for (const block of visiblePageBlocks(snapshot)) {
     if (block.type === "page" || block.type === "image") {
       const src = block.properties[IMAGE_SRC];
-      if (src || block.type === "image") jobs.push(prepareImage(snapshot.page.id, block.id, src));
+      if (src || block.type === "image")
+        jobs.push(prepareImage(snapshot.page.id, block.id, src, stableIdentity(block, false)));
     }
     if (
       block.type === "graphic" &&
@@ -32,7 +43,14 @@ export async function preparePageAssets(snapshot: PageExportSnapshot): Promise<v
     ) {
       const fill = snapshot.blocks.get(block.fillId)!;
       if (fill.kind === "image")
-        jobs.push(prepareImage(snapshot.page.id, block.id, fill.properties[FILL_IMAGE_SRC]));
+        jobs.push(
+          prepareImage(
+            snapshot.page.id,
+            block.id,
+            fill.properties[FILL_IMAGE_SRC],
+            stableIdentity(fill, true),
+          ),
+        );
     }
     if (block.type === "text") {
       for (const run of resolveTextRuns(block.properties)) {
@@ -53,7 +71,12 @@ export async function preparePageAssets(snapshot: PageExportSnapshot): Promise<v
   await Promise.all(jobs);
 }
 
-async function prepareImage(pageId: number, blockId: number, src: unknown): Promise<void> {
+async function prepareImage(
+  pageId: number,
+  blockId: number,
+  src: unknown,
+  stableResource?: string,
+): Promise<void> {
   try {
     if (typeof src !== "string" || !src) throw new Error("Image source is missing");
     const image = await loadImage(src);
@@ -67,10 +90,18 @@ async function prepareImage(pageId: number, blockId: number, src: unknown): Prom
     throw new PageExportError(
       "IMAGE_LOAD_FAILED",
       pageId,
-      `image on block ${blockId} could not be loaded or exported: ${src ?? "(missing source)"}`,
-      { blockId, resource: typeof src === "string" ? src : undefined, cause },
+      `image on block ${blockId} could not be loaded or exported: ${stableResource ?? src ?? "(missing source)"}`,
+      { blockId, resource: stableResource ?? (typeof src === "string" ? src : undefined), cause },
     );
   }
+}
+
+function stableIdentity(block: BlockData, fill: boolean): string | undefined {
+  const sourceId = block.properties[fill ? FILL_IMAGE_SOURCE_ID : IMAGE_SOURCE_ID];
+  const assetId = block.properties[fill ? FILL_IMAGE_ASSET_ID : IMAGE_ASSET_ID];
+  return typeof sourceId === "string" && sourceId && typeof assetId === "string" && assetId
+    ? `${sourceId}/${assetId}`
+    : undefined;
 }
 
 async function prepareFont(

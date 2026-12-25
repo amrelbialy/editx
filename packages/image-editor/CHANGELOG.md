@@ -1,4 +1,8 @@
 # Change Log
+
+## Unreleased
+
+- Added a concise export notification when a required image cannot be loaded.
 # Editx — Changelog
 
 All notable changes to this project will be documented in this file.

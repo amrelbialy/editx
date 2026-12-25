@@ -208,6 +208,8 @@ export type {
   ResolvedImageAsset,
 } from "./image-asset";
 export { ImageAssetAPI, ImageAssetError } from "./image-asset";
+export type * from "./image-asset-dependencies";
+export { ImageAssetDependencyError } from "./image-asset-dependencies";
 export type { FilterPresetInfo } from "./konva/filters/presets";
 export { FILTER_PRESETS, getFilterPreset } from "./konva/filters/presets";
 export type { TextCaretRect, TextSelectionRect } from "./konva/formatted-text-caret";
@@ -222,7 +224,7 @@ export {
   type RendererPageView,
   type RendererPageViewPage,
 } from "./page-view";
-export type { RendererAdapter } from "./render-adapter";
+export type { RasterExportSnapshot, RendererAdapter } from "./render-adapter";
 export type { StableAssetExportScope } from "./stable-asset-export";
 export { StableAssetExportError } from "./stable-asset-export";
 export type { CropPreset, CropRect } from "./utils";
