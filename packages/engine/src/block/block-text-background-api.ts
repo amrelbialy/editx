@@ -7,6 +7,7 @@ import type {
   TextBackgroundPadding,
 } from "./block.types";
 import * as H from "./block-api-helpers";
+import { assertPropertyMutations } from "./block-mutation-capabilities";
 import {
   TEXT_BACKGROUND_COLOR,
   TEXT_BACKGROUND_CORNER_RADIUS,
@@ -91,6 +92,7 @@ export class BlockTextBackgroundAPI {
 
     if (writes.length === 0) return;
 
+    assertPropertyMutations(this.#engine._getBlockStore(), blockId, writes);
     this.#engine.beginBatch();
     for (const [key, value] of writes) H.setProperty(this.#engine, blockId, key, value);
     this.#engine.endBatch();

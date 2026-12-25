@@ -1,4 +1,5 @@
 import type { BlockData } from "../../block/block.types";
+import { assertCapability } from "../../block/block-capabilities";
 import type { BlockStore } from "../../block/block-store";
 import type { Patch } from "../../history-manager";
 import {
@@ -33,6 +34,7 @@ export class SetPagePropertiesCommand extends PatchCommand {
 
   do(): Patch[] {
     if (!this.hasChanges) return [];
+    assertCapability(this.store, this.pageId, "styleEditable");
     this.store.restore(this.#after);
     return [{ id: this.pageId, before: this.#before, after: this.store.snapshot(this.pageId) }];
   }

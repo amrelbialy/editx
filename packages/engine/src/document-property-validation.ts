@@ -1,4 +1,5 @@
 import type { BlockType, PropertyValue } from "./block/block.types";
+import { isBlockCapability } from "./block/block-capabilities";
 import {
   getBlockDefaults,
   getEffectDefaults,
@@ -57,6 +58,13 @@ function validateProperty(
   value: unknown,
   context: ValidationContext,
 ): value is PropertyValue {
+  if (key.startsWith("capability/")) {
+    const capability = key.slice("capability/".length);
+    return (
+      (isBlockCapability(capability) && typeof value === "boolean") ||
+      context.fail("INVALID_FIELD", "Property must be a recognized boolean capability")
+    );
+  }
   const sample = samples.get(key);
   if (sample !== undefined) {
     if (typeof sample === "number")

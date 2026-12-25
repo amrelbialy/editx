@@ -38,8 +38,10 @@ export type { AdjustmentConfig, AdjustmentParam } from "./block-api";
 export { ADJUSTMENT_CONFIG, ADJUSTMENT_PARAMS, BlockAPI } from "./block-api";
 export type {
   BlockCapabilities,
+  BlockCapabilitiesUpdate,
   BlockCapability,
   BlockCapabilityErrorCode,
+  ResolvedBlockCapabilities,
 } from "./block-capabilities";
 export { BlockCapabilityError } from "./block-capabilities";
 export {

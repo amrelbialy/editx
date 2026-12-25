@@ -1,4 +1,4 @@
-import { assertSubtreeCapability } from "../../block/block-capabilities";
+import { assertCapability, assertSubtreeCapability } from "../../block/block-capabilities";
 import type { BlockStore } from "../../block/block-store";
 import type { Patch } from "../../history-manager";
 import { PatchCommand } from "./patch-command";
@@ -14,6 +14,14 @@ export class DestroyBlockCommand extends PatchCommand {
   }
 
   do(): Patch[] {
+    const block = this.#store.get(this.#blockId);
+    if (
+      block &&
+      (block.type === "fill" || block.type === "shape" || block.type === "effect") &&
+      this.#store.findSubBlockOwner(this.#blockId) !== null
+    ) {
+      assertCapability(this.#store, this.#blockId, "styleEditable");
+    }
     assertSubtreeCapability(this.#store, this.#blockId, "deletable");
     const patches: Patch[] = [];
 

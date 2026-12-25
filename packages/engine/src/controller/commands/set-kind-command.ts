@@ -15,6 +15,9 @@ export class SetKindCommand extends PatchCommand {
   }
 
   do(): Patch[] {
+    if (this.#store.getKind(this.#blockId) !== this.#kind) {
+      assertCapability(this.#store, this.#blockId, "styleEditable");
+    }
     const before = this.#store.snapshot(this.#blockId);
     this.#store.setKind(this.#blockId, this.#kind);
     const after = this.#store.snapshot(this.#blockId);
@@ -27,3 +30,5 @@ export class SetKindCommand extends PatchCommand {
     ];
   }
 }
+
+import { assertCapability } from "../../block/block-capabilities";

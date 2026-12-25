@@ -1,3 +1,4 @@
+import { assertPropertyMutations } from "../../block/block-mutation-capabilities";
 import type { BlockStore } from "../../block/block-store";
 import {
   PAGE_MARGIN_BOTTOM,
@@ -32,6 +33,13 @@ export class SetPageMarginsCommand extends PatchCommand {
   }
 
   do(): Patch[] {
+    assertPropertyMutations(this.#store, this.#pageId, [
+      [PAGE_MARGIN_ENABLED, true],
+      [PAGE_MARGIN_TOP, this.#margins.top],
+      [PAGE_MARGIN_RIGHT, this.#margins.right],
+      [PAGE_MARGIN_BOTTOM, this.#margins.bottom],
+      [PAGE_MARGIN_LEFT, this.#margins.left],
+    ]);
     const before = this.#store.snapshot(this.#pageId);
 
     this.#store.setProperty(this.#pageId, PAGE_MARGIN_ENABLED, true);

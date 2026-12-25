@@ -19,8 +19,8 @@ export class BlockTextEditingAPI {
   beginTextEditing(blockId: number): TextEditorSession {
     let session = this.#sessions.get(blockId);
     if (session) return session;
-    session = new TextEditorSession(blockId, this.getTextRuns(blockId), (runs) => {
-      H.setProperty(this.engine, blockId, TEXT_RUNS, runs);
+    session = new TextEditorSession(blockId, this.getTextRuns(blockId), (runs, intent) => {
+      H.setTextRuns(this.engine, blockId, runs, intent);
     });
     this.#sessions.set(blockId, session);
     return session;
@@ -47,29 +47,24 @@ export class BlockTextEditingAPI {
   }
 
   insertTextAt(blockId: number, position: number, text: string): void {
-    H.setProperty(
+    H.setTextRuns(
       this.engine,
       blockId,
-      TEXT_RUNS,
       insertText(this.getTextRuns(blockId), position, text),
+      "text",
     );
   }
 
   removeText(blockId: number, start: number, end: number): void {
-    H.setProperty(
-      this.engine,
-      blockId,
-      TEXT_RUNS,
-      removeRange(this.getTextRuns(blockId), start, end),
-    );
+    H.setTextRuns(this.engine, blockId, removeRange(this.getTextRuns(blockId), start, end), "text");
   }
 
   replaceText(blockId: number, start: number, end: number, text: string): void {
-    H.setProperty(
+    H.setTextRuns(
       this.engine,
       blockId,
-      TEXT_RUNS,
       replaceRange(this.getTextRuns(blockId), start, end, text),
+      "text",
     );
   }
 }

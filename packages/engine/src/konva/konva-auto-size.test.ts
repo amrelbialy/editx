@@ -47,6 +47,16 @@ describe("konva onAutoSize reroute", () => {
     expect(engine.block.getFloat(id, SIZE_HEIGHT)).toBe(50);
   });
 
+  it("allows renderer-derived geometry while authored style and size are locked", () => {
+    engine.block.setCapabilities(id, { resizable: false, styleEditable: false });
+    engine.clearHistory();
+
+    adapter.onAutoSize?.(id, 50);
+
+    expect(engine.block.getFloat(id, SIZE_HEIGHT)).toBe(50);
+    expect(engine.canUndo()).toBe(false);
+  });
+
   it("clamps a computedHeight below the 10px floor", () => {
     adapter.onAutoSize?.(id, 3);
     expect(engine.block.getFloat(id, SIZE_HEIGHT)).toBe(10);

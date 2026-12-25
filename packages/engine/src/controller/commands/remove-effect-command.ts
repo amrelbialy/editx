@@ -16,6 +16,9 @@ export class RemoveEffectCommand extends PatchCommand {
   }
 
   do(): Patch[] {
+    if (this.#index >= 0 && this.#index < this.#store.getEffects(this.#blockId).length) {
+      assertCapability(this.#store, this.#blockId, "styleEditable");
+    }
     const blockBefore = this.#store.snapshot(this.#blockId);
 
     this.#removedEffectId = this.#store.removeEffect(this.#blockId, this.#index);
@@ -29,3 +32,5 @@ export class RemoveEffectCommand extends PatchCommand {
     return this.#removedEffectId;
   }
 }
+
+import { assertCapability } from "../../block/block-capabilities";

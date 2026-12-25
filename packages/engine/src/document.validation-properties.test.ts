@@ -28,6 +28,8 @@ describe("document property validation", () => {
     ["text/runs", [{ text: "x", style: { textTransform: { toString: null } } }]],
     ["plugin/value", null],
     ["plugin/value", { nested: { value: true } }],
+    ["capability/plugin", false],
+    ["capability/styleEditable", "false"],
     [
       "plugin/value",
       [

@@ -13,6 +13,8 @@ import type {
   ResolvedImageFill,
 } from "./block.types";
 import * as H from "./block-api-helpers";
+import { assertCapability, assertSubtreeCapability } from "./block-capabilities";
+import { assertPropertyMutations } from "./block-mutation-capabilities";
 import { normalizeImageFill, normalizeImageFillUpdate } from "./image-fill-normalization";
 import {
   FILL_ENABLED,
@@ -94,6 +96,11 @@ export class BlockFillAPI {
     const fillId = this.getFill(blockId);
     if (fillId == null || store.getKind(fillId) !== "gradient") return;
 
+    assertPropertyMutations(store, fillId, [
+      [FILL_GRADIENT_TYPE, g.type],
+      [FILL_GRADIENT_STOPS, g.stops.map((s) => ({ offset: s.offset, color: s.color }))],
+      [FILL_GRADIENT_ANGLE, g.angle ?? 0],
+    ]);
     this.#engine.beginBatch();
     H.setString(this.#engine, fillId, FILL_GRADIENT_TYPE, g.type);
     H.setProperty(
@@ -129,6 +136,17 @@ export class BlockFillAPI {
     if (fillId == null || store.getKind(fillId) !== "image") return;
 
     const normalized = normalizeImageFill(img);
+    assertPropertyMutations(store, fillId, [
+      [FILL_IMAGE_SRC, normalized.src],
+      [FILL_IMAGE_MODE, normalized.mode],
+      [FILL_IMAGE_ALIGNMENT, normalized.alignment],
+      [FILL_IMAGE_OFFSET_X, normalized.offsetX],
+      [FILL_IMAGE_OFFSET_Y, normalized.offsetY],
+      [FILL_IMAGE_SCALE, normalized.scale],
+      [FILL_IMAGE_ROTATION, normalized.rotation],
+      [FILL_IMAGE_FLIP_HORIZONTAL, normalized.flipHorizontal],
+      [FILL_IMAGE_FLIP_VERTICAL, normalized.flipVertical],
+    ]);
     this.#engine.beginBatch();
     H.setString(this.#engine, fillId, FILL_IMAGE_SRC, normalized.src);
     H.setString(this.#engine, fillId, FILL_IMAGE_MODE, normalized.mode);
@@ -179,15 +197,20 @@ export class BlockFillAPI {
     if (!store.supportsFill(blockId)) return;
 
     const oldFillId = store.getFill(blockId);
+    assertCapability(store, blockId, "styleEditable");
+    if (oldFillId != null) assertSubtreeCapability(store, oldFillId, "deletable");
 
     this.#engine.beginBatch();
-    const createCmd = new CreateFillCommand(store, kind);
-    this.#engine.exec(createCmd);
-    const newFillId = createCmd.getCreatedId()!;
-    this.#engine.exec(new SetFillCommand(store, blockId, newFillId));
-    if (oldFillId != null) {
-      this.#engine.exec(new DestroyBlockCommand(store, oldFillId));
+    try {
+      const createCmd = new CreateFillCommand(store, kind);
+      this.#engine.exec(createCmd);
+      const newFillId = createCmd.getCreatedId()!;
+      this.#engine.exec(new SetFillCommand(store, blockId, newFillId));
+      if (oldFillId != null) {
+        this.#engine.exec(new DestroyBlockCommand(store, oldFillId));
+      }
+    } finally {
+      this.#engine.endBatch();
     }
-    this.#engine.endBatch();
   }
 }

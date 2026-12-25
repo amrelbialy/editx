@@ -1,6 +1,7 @@
 import { BlockCapabilityError } from "../block/block-capabilities";
 import { POSITION_X, SIZE_HEIGHT, SIZE_WIDTH, TEXT_ALIGN } from "../block/property-keys";
 import { EditxEngine } from "../editx-engine";
+import { setDerivedProperty } from "./konva-derived-property";
 import { KonvaRendererAdapter } from "./konva-renderer-adapter";
 import { commitBlockTransform } from "./konva-transform-commit";
 
@@ -110,7 +111,7 @@ export async function createEngine(opts: { container: HTMLElement }): Promise<Ed
     engine.beginSilent();
     engine.beginBatch();
     try {
-      engine.block.setFloat(blockId, SIZE_HEIGHT, target);
+      setDerivedProperty(engine, blockId, SIZE_HEIGHT, target);
       const parentId = engine.block.getParent(blockId);
       if (parentId != null) engine.block.refitGroupBounds(parentId);
     } finally {
@@ -137,13 +138,14 @@ export async function createEngine(opts: { container: HTMLElement }): Promise<Ed
       // Position and size move together inside one silent block: atomic on
       // screen, and no undo entry for either.
       if (shift !== 0) {
-        engine.block.setFloat(
+        setDerivedProperty(
+          engine,
           blockId,
           POSITION_X,
           engine.block.getFloat(blockId, POSITION_X) + shift,
         );
       }
-      engine.block.setFloat(blockId, SIZE_WIDTH, target);
+      setDerivedProperty(engine, blockId, SIZE_WIDTH, target);
       const parentId = engine.block.getParent(blockId);
       if (parentId != null) engine.block.refitGroupBounds(parentId);
     } finally {

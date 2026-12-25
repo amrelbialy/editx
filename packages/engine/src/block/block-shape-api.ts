@@ -12,6 +12,7 @@ import {
 import type { EngineCore } from "../engine-core";
 import type { FillType, PathViewBox, ShapeGeometry, ShapeType } from "./block.types";
 import * as H from "./block-api-helpers";
+import { assertCapability, assertSubtreeCapability } from "./block-capabilities";
 import {
   SHAPE_LINE_POINTER_LENGTH,
   SHAPE_LINE_POINTER_WIDTH,
@@ -68,15 +69,20 @@ export class BlockShapeAPI {
     if (!store.get(blockId) || !store.supportsShape(blockId)) return;
 
     const oldShapeId = store.getShape(blockId);
+    assertCapability(store, blockId, "styleEditable");
+    if (oldShapeId != null) assertSubtreeCapability(store, oldShapeId, "deletable");
     this.#engine.beginBatch();
-    const createCommand = new CreateShapeCommand(store, normalized.type);
-    this.#engine.exec(createCommand);
-    const shapeId = createCommand.getCreatedId()!;
-    this.#writeGeometry(shapeId, normalized);
-    this.#engine.exec(new SetShapeCommand(store, blockId, shapeId));
-    this.#engine.exec(new SetKindCommand(store, blockId, normalized.type));
-    if (oldShapeId != null) this.#engine.exec(new DestroyBlockCommand(store, oldShapeId));
-    this.#engine.endBatch();
+    try {
+      const createCommand = new CreateShapeCommand(store, normalized.type);
+      this.#engine.exec(createCommand);
+      const shapeId = createCommand.getCreatedId()!;
+      this.#writeGeometry(shapeId, normalized);
+      this.#engine.exec(new SetShapeCommand(store, blockId, shapeId));
+      this.#engine.exec(new SetKindCommand(store, blockId, normalized.type));
+      if (oldShapeId != null) this.#engine.exec(new DestroyBlockCommand(store, oldShapeId));
+    } finally {
+      this.#engine.endBatch();
+    }
   }
 
   #writeGeometry(shapeId: number, geometry: NormalizedShapeGeometry): void {

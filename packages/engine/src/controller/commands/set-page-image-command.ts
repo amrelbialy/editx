@@ -1,3 +1,4 @@
+import { assertPropertyMutations } from "../../block/block-mutation-capabilities";
 import type { BlockStore } from "../../block/block-store";
 import { IMAGE_SRC, PAGE_HEIGHT, PAGE_WIDTH } from "../../block/property-keys";
 import type { Patch } from "../../history-manager";
@@ -37,6 +38,10 @@ export class SetPageImageCommand extends PatchCommand {
   }
 
   do(): Patch[] {
+    const writes: Array<readonly [string, string | number]> = [[IMAGE_SRC, this.#src]];
+    if (this.#width !== null) writes.push([PAGE_WIDTH, this.#width]);
+    if (this.#height !== null) writes.push([PAGE_HEIGHT, this.#height]);
+    assertPropertyMutations(this.#store, this.#pageId, writes);
     const before = this.#store.snapshot(this.#pageId);
 
     this.#store.setProperty(this.#pageId, IMAGE_SRC, this.#src);

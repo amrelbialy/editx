@@ -1,6 +1,7 @@
 import type { EngineCore } from "../engine-core";
 import type { Color, GradientStop, StrokeGradient } from "./block.types";
 import * as H from "./block-api-helpers";
+import { assertPropertyMutations } from "./block-mutation-capabilities";
 import {
   STROKE_COLOR,
   STROKE_ENABLED,
@@ -51,6 +52,19 @@ export class BlockStrokeAPI {
     const store = this.#engine._getBlockStore();
     if (store.getType(blockId) !== "graphic") return;
 
+    const writes: Array<readonly [string, boolean | number | GradientStop[]]> = [
+      [STROKE_GRADIENT_ENABLED, gradient != null],
+    ];
+    if (gradient) {
+      writes.push(
+        [STROKE_GRADIENT_ANGLE, gradient.angle],
+        [
+          STROKE_GRADIENT_STOPS,
+          gradient.stops.map((stop) => ({ offset: stop.offset, color: stop.color })),
+        ],
+      );
+    }
+    assertPropertyMutations(store, blockId, writes);
     this.#engine.beginBatch();
     H.setBool(this.#engine, blockId, STROKE_GRADIENT_ENABLED, gradient != null);
     if (gradient) {

@@ -47,10 +47,11 @@ import type {
 import { addImageBlock, duplicateBlock } from "./block-api-convenience";
 import {
   assertCapability,
-  type BlockCapabilities,
+  type BlockCapabilitiesUpdate,
   type BlockCapability,
   getCapabilities,
   getEffectiveCapabilities,
+  type ResolvedBlockCapabilities,
 } from "./block-capabilities";
 import { BlockCropAPI } from "./block-crop-api";
 import { BlockEffectAPI } from "./block-effect-api";
@@ -218,15 +219,15 @@ export class BlockAPI {
 
   // ── Lifecycle ─────────────────────────────────────
 
-  getCapabilities(id: number): Readonly<BlockCapabilities> {
+  getCapabilities(id: number): Readonly<ResolvedBlockCapabilities> {
     return getCapabilities(this.#engine._getBlockStore(), id);
   }
 
-  getEffectiveCapabilities(id: number): Readonly<BlockCapabilities> {
+  getEffectiveCapabilities(id: number): Readonly<ResolvedBlockCapabilities> {
     return getEffectiveCapabilities(this.#engine._getBlockStore(), id);
   }
 
-  setCapabilities(id: number, update: Readonly<Partial<BlockCapabilities>>): void {
+  setCapabilities(id: number, update: Readonly<BlockCapabilitiesUpdate>): void {
     const store = this.#engine._getBlockStore();
     getCapabilities(store, id);
     const command = new SetCapabilitiesCommand(store, id, update);

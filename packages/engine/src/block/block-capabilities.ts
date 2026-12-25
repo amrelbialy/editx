@@ -7,10 +7,24 @@ export const BLOCK_CAPABILITIES = [
   "rotatable",
   "deletable",
   "duplicatable",
+  "textEditable",
+  "contentReplaceable",
+  "styleEditable",
 ] as const;
 
 export type BlockCapability = (typeof BLOCK_CAPABILITIES)[number];
-export type BlockCapabilities = Record<BlockCapability, boolean>;
+type BasicBlockCapability =
+  | "selectable"
+  | "movable"
+  | "resizable"
+  | "rotatable"
+  | "deletable"
+  | "duplicatable";
+type AuthoredBlockCapability = Exclude<BlockCapability, BasicBlockCapability>;
+export type BlockCapabilities = Record<BasicBlockCapability, boolean> &
+  Partial<Record<AuthoredBlockCapability, boolean>>;
+export type ResolvedBlockCapabilities = Record<BlockCapability, boolean>;
+export type BlockCapabilitiesUpdate = Partial<ResolvedBlockCapabilities>;
 export type BlockCapabilityErrorCode = "BLOCK_NOT_FOUND" | "CAPABILITY_DISABLED";
 
 export class BlockCapabilityError extends Error {
@@ -31,7 +45,7 @@ export class BlockCapabilityError extends Error {
 
 export const capabilityKey = (capability: BlockCapability): string => `capability/${capability}`;
 
-export function getCapabilities(store: BlockStore, blockId: number): BlockCapabilities {
+export function getCapabilities(store: BlockStore, blockId: number): ResolvedBlockCapabilities {
   assertBlockExists(store, blockId, "selectable");
   const result = allCapabilities();
   for (const capability of BLOCK_CAPABILITIES) {
@@ -40,7 +54,10 @@ export function getCapabilities(store: BlockStore, blockId: number): BlockCapabi
   return result;
 }
 
-export function getEffectiveCapabilities(store: BlockStore, blockId: number): BlockCapabilities {
+export function getEffectiveCapabilities(
+  store: BlockStore,
+  blockId: number,
+): ResolvedBlockCapabilities {
   assertBlockExists(store, blockId, "selectable");
   const result = allCapabilities();
   for (const id of capabilityAncestry(store, blockId)) {
@@ -51,7 +68,7 @@ export function getEffectiveCapabilities(store: BlockStore, blockId: number): Bl
   return result;
 }
 
-function allCapabilities(): BlockCapabilities {
+function allCapabilities(): ResolvedBlockCapabilities {
   return {
     selectable: true,
     movable: true,
@@ -59,7 +76,22 @@ function allCapabilities(): BlockCapabilities {
     rotatable: true,
     deletable: true,
     duplicatable: true,
+    textEditable: true,
+    contentReplaceable: true,
+    styleEditable: true,
   };
+}
+
+export function isBlockCapability(value: string): value is BlockCapability {
+  return (BLOCK_CAPABILITIES as readonly string[]).includes(value);
+}
+
+export function assertCapabilityUpdate(update: Readonly<BlockCapabilitiesUpdate>): void {
+  for (const [key, value] of Object.entries(update)) {
+    if (!isBlockCapability(key) || typeof value !== "boolean") {
+      throw new TypeError(`Invalid block capability update: ${key}`);
+    }
+  }
 }
 
 export function assertCapability(

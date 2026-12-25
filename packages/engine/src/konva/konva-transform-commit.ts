@@ -7,6 +7,7 @@ import {
   SHAPE_LINE_POINTER_LENGTH,
   SHAPE_LINE_POINTER_WIDTH,
   SHAPE_RECT_CORNER_RADIUS,
+  STROKE_WIDTH,
   TEXT_AUTO_HEIGHT,
   TEXT_AUTO_WIDTH,
   TEXT_BACKGROUND_CORNER_RADIUS,
@@ -19,6 +20,7 @@ import {
 } from "../block/property-keys";
 import type { EditxEngine } from "../editx-engine";
 import type { BlockTransform } from "../render-adapter";
+import { setDerivedProperty } from "./konva-derived-property";
 import { preflightBlockTransform } from "./konva-transform-preflight";
 
 const EPSILON = 0.001;
@@ -166,7 +168,7 @@ function scaleTextGeometry(engine: EditxEngine, blockId: number, scaleFactor: nu
     }
     return { ...run, style };
   });
-  engine.block.setProperty(blockId, "text/runs", scaledRuns);
+  setDerivedProperty(engine, blockId, "text/runs", scaledRuns);
   scalePropertyIfPresent(engine, blockId, FONT_SIZE, scaleFactor);
   scalePropertyIfPresent(engine, blockId, TEXT_PADDING, scaleFactor);
   scalePropertyIfPresent(engine, blockId, TEXT_CURVE_RADIUS, scaleFactor);
@@ -181,7 +183,7 @@ function scaleTextGeometry(engine: EditxEngine, blockId: number, scaleFactor: nu
 function scaleGraphicGeometry(engine: EditxEngine, blockId: number, scaleFactor: number): void {
   const strokeWidth = engine.block.getStrokeWidth(blockId);
   if (strokeWidth > 0) {
-    engine.block.setStrokeWidth(blockId, scaleGeometry(strokeWidth, scaleFactor));
+    setDerivedProperty(engine, blockId, STROKE_WIDTH, scaleGeometry(strokeWidth, scaleFactor));
   }
 
   const shapeId = engine.block.getShape(blockId);
@@ -209,7 +211,7 @@ function scalePositiveProperty(
   scaleFactor: number,
 ): void {
   const value = engine.block.getFloat(blockId, key);
-  if (value > 0) engine.block.setFloat(blockId, key, scaleGeometry(value, scaleFactor));
+  if (value > 0) setDerivedProperty(engine, blockId, key, scaleGeometry(value, scaleFactor));
 }
 
 function scalePropertyIfPresent(
@@ -219,7 +221,8 @@ function scalePropertyIfPresent(
   scaleFactor: number,
 ): void {
   if (engine.block.getProperty(blockId, key) === undefined) return;
-  engine.block.setFloat(
+  setDerivedProperty(
+    engine,
     blockId,
     key,
     scaleGeometry(engine.block.getFloat(blockId, key), scaleFactor),
@@ -227,8 +230,8 @@ function scalePropertyIfPresent(
 }
 
 function disableTextAutoSize(engine: EditxEngine, blockId: number): void {
-  engine.block.setBool(blockId, TEXT_AUTO_HEIGHT, false);
-  engine.block.setBool(blockId, TEXT_AUTO_WIDTH, false);
+  setDerivedProperty(engine, blockId, TEXT_AUTO_HEIGHT, false);
+  setDerivedProperty(engine, blockId, TEXT_AUTO_WIDTH, false);
 }
 
 function scaleGeometry(value: number, scaleFactor: number): number {

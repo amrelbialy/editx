@@ -25,6 +25,9 @@ describe("block capabilities", () => {
       rotatable: true,
       deletable: true,
       duplicatable: true,
+      textEditable: true,
+      contentReplaceable: true,
+      styleEditable: true,
     });
 
     engine.block.setCapabilities(child, { movable: false, selectable: true });

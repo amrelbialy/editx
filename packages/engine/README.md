@@ -320,6 +320,19 @@ legacy negative/outward behavior. Frame padding represents content insets and is
 nonnegative values by the block API. Geometry and padding updates share one undoable command batch.
 The frozen property key is `TEXT_BACKGROUND_GEOMETRY` (`"text/background/geometry"`).
 
+## Block capabilities
+
+`engine.block.setCapabilities(id, update)` persists undoable, inherited restrictions. In addition
+to selection, transform, deletion, and duplication controls, `textEditable` gates text changes,
+`contentReplaceable` gates image sources/intrinsic data, and `styleEditable` gates formatting,
+fills, strokes, effects, shapes, crop, appearance, and extension properties.
+
+All capabilities default to `true`; canonical writes omit explicit `true` values. Use
+`getCapabilities()` for local resolved defaults and `getEffectiveCapabilities()` for inherited
+restrictions. Rejected writes throw `BlockCapabilityError` before state, history, or events change.
+Semantic text methods permit typing that preserves/inherits formatting under a style lock and
+formatting under a text lock; generic `text/runs` writes conservatively require both permissions.
+
 ## Reading vs. mutating block state
 
 Reading and writing block state go through two different, clearly separated paths:

@@ -15,6 +15,9 @@ export class AppendEffectCommand extends PatchCommand {
   }
 
   do(): Patch[] {
+    if (!this.#store.getEffects(this.#blockId).includes(this.#effectId)) {
+      assertCapability(this.#store, this.#blockId, "styleEditable");
+    }
     const blockBefore = this.#store.snapshot(this.#blockId);
 
     this.#store.appendEffect(this.#blockId, this.#effectId);
@@ -24,3 +27,5 @@ export class AppendEffectCommand extends PatchCommand {
     return [{ id: this.#blockId, before: blockBefore, after: blockAfter }];
   }
 }
+
+import { assertCapability } from "../../block/block-capabilities";

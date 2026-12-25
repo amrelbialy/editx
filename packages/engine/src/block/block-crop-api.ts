@@ -1,5 +1,6 @@
 import type { EngineCore } from "../engine-core";
 import * as H from "./block-api-helpers";
+import { assertPropertyMutations } from "./block-mutation-capabilities";
 import {
   CROP_ASPECT_RATIO_LOCKED,
   CROP_ENABLED,
@@ -143,6 +144,27 @@ export class BlockCropAPI {
 
   /** Resets crop to defaults. For page blocks, restores PAGE_WIDTH/HEIGHT. Single undo batch. */
   resetCrop(id: number): void {
+    const writes: Array<readonly [string, number | boolean]> = [
+      [CROP_X, 0],
+      [CROP_Y, 0],
+      [CROP_WIDTH, 0],
+      [CROP_HEIGHT, 0],
+      [CROP_ENABLED, false],
+      [CROP_SCALE_X, 1],
+      [CROP_SCALE_Y, 1],
+      [CROP_ROTATION, 0],
+      [CROP_SCALE_RATIO, 1],
+      [CROP_FLIP_HORIZONTAL, false],
+      [CROP_FLIP_VERTICAL, false],
+      [CROP_ASPECT_RATIO_LOCKED, false],
+    ];
+    const blockType = this.#engine._getBlockStore().getType(id);
+    if (blockType === "page") {
+      const origW = H.getFloat(this.#engine, id, IMAGE_ORIGINAL_WIDTH);
+      const origH = H.getFloat(this.#engine, id, IMAGE_ORIGINAL_HEIGHT);
+      if (origW > 0 && origH > 0) writes.push([PAGE_WIDTH, origW], [PAGE_HEIGHT, origH]);
+    }
+    assertPropertyMutations(this.#engine._getBlockStore(), id, writes);
     this.#engine.beginBatch();
     H.setFloat(this.#engine, id, CROP_X, 0);
     H.setFloat(this.#engine, id, CROP_Y, 0);
@@ -156,7 +178,6 @@ export class BlockCropAPI {
     H.setBool(this.#engine, id, CROP_FLIP_HORIZONTAL, false);
     H.setBool(this.#engine, id, CROP_FLIP_VERTICAL, false);
     H.setBool(this.#engine, id, CROP_ASPECT_RATIO_LOCKED, false);
-    const blockType = this.#engine._getBlockStore().getType(id);
     if (blockType === "page") {
       const origW = H.getFloat(this.#engine, id, IMAGE_ORIGINAL_WIDTH);
       const origH = H.getFloat(this.#engine, id, IMAGE_ORIGINAL_HEIGHT);
@@ -183,6 +204,13 @@ export class BlockCropAPI {
   adjustCropToFillFrame(id: number): void {
     const w = H.getFloat(this.#engine, id, "transform/size/width");
     const h = H.getFloat(this.#engine, id, "transform/size/height");
+    assertPropertyMutations(this.#engine._getBlockStore(), id, [
+      [CROP_X, 0],
+      [CROP_Y, 0],
+      [CROP_WIDTH, w],
+      [CROP_HEIGHT, h],
+      [CROP_ENABLED, true],
+    ]);
     this.#engine.beginBatch();
     H.setFloat(this.#engine, id, CROP_X, 0);
     H.setFloat(this.#engine, id, CROP_Y, 0);

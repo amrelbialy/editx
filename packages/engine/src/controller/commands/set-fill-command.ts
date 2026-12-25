@@ -15,6 +15,9 @@ export class SetFillCommand extends PatchCommand {
   }
 
   do(): Patch[] {
+    if (this.#store.getFill(this.#blockId) !== this.#fillId) {
+      assertCapability(this.#store, this.#blockId, "styleEditable");
+    }
     const blockBefore = this.#store.snapshot(this.#blockId);
 
     this.#store.setFill(this.#blockId, this.#fillId);
@@ -24,3 +27,5 @@ export class SetFillCommand extends PatchCommand {
     return [{ id: this.#blockId, before: blockBefore, after: blockAfter }];
   }
 }
+
+import { assertCapability } from "../../block/block-capabilities";

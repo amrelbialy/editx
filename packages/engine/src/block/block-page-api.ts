@@ -3,6 +3,7 @@ import { setPageProperties } from "../page-properties-api";
 import { normalizeRotation } from "../utils/rotation-math";
 import type { Color } from "./block.types";
 import * as H from "./block-api-helpers";
+import { assertPropertyMutations } from "./block-mutation-capabilities";
 import {
   CROP_FLIP_HORIZONTAL,
   CROP_FLIP_VERTICAL,
@@ -51,6 +52,10 @@ export class BlockPageAPI {
   }
 
   setPageImageOriginalDimensions(id: number, width: number, height: number): void {
+    assertPropertyMutations(this.#engine._getBlockStore(), id, [
+      [IMAGE_ORIGINAL_WIDTH, width],
+      [IMAGE_ORIGINAL_HEIGHT, height],
+    ]);
     this.#engine.beginBatch();
     H.setFloat(this.#engine, id, IMAGE_ORIGINAL_WIDTH, width);
     H.setFloat(this.#engine, id, IMAGE_ORIGINAL_HEIGHT, height);
@@ -83,6 +88,13 @@ export class BlockPageAPI {
   }
 
   setPageMargins(id: number, top: number, right: number, bottom: number, left: number): void {
+    assertPropertyMutations(this.#engine._getBlockStore(), id, [
+      [PAGE_MARGIN_ENABLED, true],
+      [PAGE_MARGIN_TOP, top],
+      [PAGE_MARGIN_RIGHT, right],
+      [PAGE_MARGIN_BOTTOM, bottom],
+      [PAGE_MARGIN_LEFT, left],
+    ]);
     this.#engine.beginBatch();
     H.setBool(this.#engine, id, PAGE_MARGIN_ENABLED, true);
     H.setFloat(this.#engine, id, PAGE_MARGIN_TOP, top);
@@ -115,6 +127,7 @@ export class BlockPageAPI {
   rotateClockwise(id: number): void {
     const current = H.getFloat(this.#engine, id, IMAGE_ROTATION);
     const newAngle = normalizeRotation(current + 90);
+    this.#assertRotationWrites(id, newAngle);
     this.#engine.beginBatch();
     H.setFloat(this.#engine, id, IMAGE_ROTATION, newAngle);
     const blockType = this.#engine._getBlockStore().getType(id);
@@ -130,6 +143,7 @@ export class BlockPageAPI {
   rotateCounterClockwise(id: number): void {
     const current = H.getFloat(this.#engine, id, IMAGE_ROTATION);
     const newAngle = normalizeRotation(current - 90);
+    this.#assertRotationWrites(id, newAngle);
     this.#engine.beginBatch();
     H.setFloat(this.#engine, id, IMAGE_ROTATION, newAngle);
     const blockType = this.#engine._getBlockStore().getType(id);
@@ -143,11 +157,22 @@ export class BlockPageAPI {
   }
 
   resetRotationAndFlip(id: number): void {
+    const writes: Array<readonly [string, number | boolean]> = [
+      [IMAGE_ROTATION, 0],
+      [CROP_FLIP_HORIZONTAL, false],
+      [CROP_FLIP_VERTICAL, false],
+    ];
+    const blockType = this.#engine._getBlockStore().getType(id);
+    if (blockType === "page") {
+      const origW = H.getFloat(this.#engine, id, IMAGE_ORIGINAL_WIDTH);
+      const origH = H.getFloat(this.#engine, id, IMAGE_ORIGINAL_HEIGHT);
+      if (origW > 0 && origH > 0) writes.push([PAGE_WIDTH, origW], [PAGE_HEIGHT, origH]);
+    }
+    assertPropertyMutations(this.#engine._getBlockStore(), id, writes);
     this.#engine.beginBatch();
     H.setFloat(this.#engine, id, IMAGE_ROTATION, 0);
     H.setBool(this.#engine, id, CROP_FLIP_HORIZONTAL, false);
     H.setBool(this.#engine, id, CROP_FLIP_VERTICAL, false);
-    const blockType = this.#engine._getBlockStore().getType(id);
     if (blockType === "page") {
       const origW = H.getFloat(this.#engine, id, IMAGE_ORIGINAL_WIDTH);
       const origH = H.getFloat(this.#engine, id, IMAGE_ORIGINAL_HEIGHT);
@@ -157,5 +182,16 @@ export class BlockPageAPI {
       }
     }
     this.#engine.endBatch();
+  }
+
+  #assertRotationWrites(id: number, angle: number): void {
+    const writes: Array<readonly [string, number]> = [[IMAGE_ROTATION, angle]];
+    if (this.#engine._getBlockStore().getType(id) === "page") {
+      writes.push(
+        [PAGE_WIDTH, H.getFloat(this.#engine, id, PAGE_HEIGHT)],
+        [PAGE_HEIGHT, H.getFloat(this.#engine, id, PAGE_WIDTH)],
+      );
+    }
+    assertPropertyMutations(this.#engine._getBlockStore(), id, writes);
   }
 }

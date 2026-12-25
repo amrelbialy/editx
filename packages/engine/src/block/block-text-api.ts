@@ -12,6 +12,8 @@ import type {
   TextTransform,
 } from "./block.types";
 import * as H from "./block-api-helpers";
+import { assertCapability } from "./block-capabilities";
+import { assertPropertyMutations } from "./block-mutation-capabilities";
 import { BlockTextBackgroundAPI } from "./block-text-background-api";
 import { BlockTextEditingAPI } from "./block-text-editing-api";
 import { createTextBlock } from "./block-text-placement";
@@ -21,7 +23,6 @@ import {
   TEXT_CURVE_DIRECTION,
   TEXT_CURVE_RADIUS,
   TEXT_LINE_HEIGHT,
-  TEXT_RUNS,
   TEXT_VERTICAL_ALIGN,
 } from "./property-keys";
 import { setStyleOnRange as utilSetStyleOnRange } from "./text-run-utils";
@@ -41,11 +42,12 @@ export class BlockTextAPI extends BlockTextEditingAPI {
   setTextStyle(blockId: number, start: number, end: number, styleUpdate: TextRunStyleUpdate): void {
     const session = this.getTextEditingSession(blockId);
     if (session) {
+      assertCapability(this.#engine._getBlockStore(), blockId, "styleEditable");
       session.setTextStyle(start, end, styleUpdate);
     } else {
       const runs = this.getTextRuns(blockId);
       const newRuns = utilSetStyleOnRange(runs, start, end, styleUpdate);
-      H.setProperty(this.#engine, blockId, TEXT_RUNS, newRuns);
+      H.setTextRuns(this.#engine, blockId, newRuns, "style");
     }
   }
 
@@ -65,6 +67,7 @@ export class BlockTextAPI extends BlockTextEditingAPI {
   toggleBoldText(blockId: number, start: number, end: number): void {
     const session = this.getTextEditingSession(blockId);
     if (session) {
+      assertCapability(this.#engine._getBlockStore(), blockId, "styleEditable");
       session.toggleBold(start, end);
     } else {
       const current = this.#styleValueAt(blockId, start, "fontWeight", "normal");
@@ -76,6 +79,7 @@ export class BlockTextAPI extends BlockTextEditingAPI {
   toggleItalicText(blockId: number, start: number, end: number): void {
     const session = this.getTextEditingSession(blockId);
     if (session) {
+      assertCapability(this.#engine._getBlockStore(), blockId, "styleEditable");
       session.toggleItalic(start, end);
     } else {
       const current = this.#styleValueAt(blockId, start, "fontStyle", "normal");
@@ -114,6 +118,10 @@ export class BlockTextAPI extends BlockTextEditingAPI {
 
   /** radius > 0 curves; radius <= 0 clears (flat). One batched undo entry. */
   setTextCurve(blockId: number, radius: number, direction: TextCurveDirection): void {
+    assertPropertyMutations(this.#engine._getBlockStore(), blockId, [
+      [TEXT_CURVE_RADIUS, radius > 0 ? radius : 0],
+      [TEXT_CURVE_DIRECTION, direction],
+    ]);
     this.#engine.beginBatch();
     H.setProperty(this.#engine, blockId, TEXT_CURVE_RADIUS, radius > 0 ? radius : 0);
     H.setProperty(this.#engine, blockId, TEXT_CURVE_DIRECTION, direction);

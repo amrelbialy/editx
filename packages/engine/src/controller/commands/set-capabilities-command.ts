@@ -1,6 +1,7 @@
 import {
+  assertCapabilityUpdate,
   BLOCK_CAPABILITIES,
-  type BlockCapabilities,
+  type BlockCapabilitiesUpdate,
   capabilityKey,
 } from "../../block/block-capabilities";
 import type { BlockStore } from "../../block/block-store";
@@ -12,12 +13,13 @@ export class SetCapabilitiesCommand extends PatchCommand {
   constructor(
     private readonly store: BlockStore,
     private readonly blockId: number,
-    private readonly update: Readonly<Partial<BlockCapabilities>>,
+    private readonly update: Readonly<BlockCapabilitiesUpdate>,
   ) {
     super();
   }
 
   do(): Patch[] {
+    assertCapabilityUpdate(this.update);
     const before = this.store.snapshot(this.blockId);
     if (!before) return [];
     const properties = { ...before.properties };

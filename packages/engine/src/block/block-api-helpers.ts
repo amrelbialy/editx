@@ -1,6 +1,7 @@
 import { SetPropertyCommand } from "../controller/commands";
+import { SetTextRunsCommand } from "../controller/commands/set-text-runs-command";
 import type { EngineCore } from "../engine-core";
-import type { Color, PropertyValue } from "./block.types";
+import type { Color, PropertyValue, TextRun } from "./block.types";
 
 /** Shared property-access helpers used by all sub-APIs. */
 
@@ -52,4 +53,14 @@ export function getColor(engine: EngineCore, id: number, key: string): Color {
 
 export function setColor(engine: EngineCore, id: number, key: string, value: Color): void {
   setProperty(engine, id, key, value);
+}
+
+export function setTextRuns(
+  engine: EngineCore,
+  id: number,
+  runs: TextRun[],
+  intent: "text" | "style",
+): void {
+  engine.exec(new SetTextRunsCommand(engine._getBlockStore(), id, runs, intent));
+  engine.emit("block:stateChanged", [id]);
 }

@@ -1,5 +1,6 @@
 import type { PropertyValue } from "../../block/block.types";
-import { assertCapability, type BlockCapability } from "../../block/block-capabilities";
+import { capabilityKey, isBlockCapability } from "../../block/block-capabilities";
+import { assertPropertyMutation } from "../../block/block-mutation-capabilities";
 import type { BlockStore } from "../../block/block-store";
 import type { Patch } from "../../history-manager";
 import { PatchCommand } from "./patch-command";
@@ -19,12 +20,18 @@ export class SetPropertyCommand extends PatchCommand {
   }
 
   do(): Patch[] {
-    const capability = transformCapability(this.#key);
-    if (capability && this.#store.getProperty(this.#blockId, this.#key) !== this.#value) {
-      assertCapability(this.#store, this.#blockId, capability);
-    }
+    assertPropertyMutation(this.#store, this.#blockId, this.#key, this.#value);
     const before = this.#store.snapshot(this.#blockId);
-    this.#store.setProperty(this.#blockId, this.#key, this.#value);
+    const capability = this.#key.startsWith("capability/")
+      ? this.#key.slice("capability/".length)
+      : "";
+    if (isBlockCapability(capability) && this.#value === true && before) {
+      const properties = { ...before.properties };
+      delete properties[capabilityKey(capability)];
+      this.#store.restore({ ...before, properties });
+    } else {
+      this.#store.setProperty(this.#blockId, this.#key, this.#value);
+    }
     const after = this.#store.snapshot(this.#blockId);
     return [
       {
@@ -34,11 +41,4 @@ export class SetPropertyCommand extends PatchCommand {
       },
     ];
   }
-}
-
-function transformCapability(key: string): BlockCapability | null {
-  if (key === "transform/position/x" || key === "transform/position/y") return "movable";
-  if (key === "transform/size/width" || key === "transform/size/height") return "resizable";
-  if (key === "transform/rotation") return "rotatable";
-  return null;
 }

@@ -17,7 +17,7 @@ import {
   textRunStyleToCssPatch,
 } from "./lexical-bridge";
 
-export type TextEditorSessionOnChange = (runs: TextRun[]) => void;
+export type TextEditorSessionOnChange = (runs: TextRun[], intent: "text" | "style") => void;
 
 /**
  * Manages a Lexical editor instance for a text block during active editing.
@@ -61,7 +61,7 @@ export class TextEditorSession {
     this.#unregisterListener = this.editor.registerUpdateListener(({ editorState }) => {
       if (this.#isProgrammatic) return;
       const runs = editorStateToRuns(editorState);
-      this.#onChange(runs);
+      this.#onChange(runs, "text");
     });
   }
 
@@ -134,7 +134,7 @@ export class TextEditorSession {
 
       // Synchronous readback — push to engine immediately
       const runs = editorStateToRuns(this.editor.getEditorState());
-      this.#onChange(runs);
+      this.#onChange(runs, "style");
     } finally {
       this.#isProgrammatic = false;
     }
@@ -167,7 +167,7 @@ export class TextEditorSession {
         { discrete: true },
       );
       const runs = editorStateToRuns(this.editor.getEditorState());
-      this.#onChange(runs);
+      this.#onChange(runs, "style");
     } finally {
       this.#isProgrammatic = false;
     }
@@ -185,7 +185,7 @@ export class TextEditorSession {
         { discrete: true },
       );
       const runs = editorStateToRuns(this.editor.getEditorState());
-      this.#onChange(runs);
+      this.#onChange(runs, "style");
     } finally {
       this.#isProgrammatic = false;
     }
