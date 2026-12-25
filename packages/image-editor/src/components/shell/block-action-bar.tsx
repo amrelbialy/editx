@@ -1,4 +1,4 @@
-import { ChevronDown, ChevronUp, Copy, Pencil, Replace, Trash2 } from "lucide-react";
+import { ChevronDown, ChevronUp, Copy, Lock, LockOpen, Pencil, Replace, Trash2 } from "lucide-react";
 import type React from "react";
 import { useRef } from "react";
 import type { AlignDirection } from "../../hooks/use-block-actions";
@@ -18,6 +18,12 @@ export interface BlockActionBarProps {
   onDuplicate: () => void;
   onDelete: () => void;
   onAlign: (direction: AlignDirection) => void;
+  onToggleLock: () => void;
+  isLocked: boolean;
+  isLocallyLocked: boolean;
+  canMove: boolean;
+  canDuplicate: boolean;
+  canDelete: boolean;
 }
 
 const ActionButton: React.FC<{
@@ -25,11 +31,15 @@ const ActionButton: React.FC<{
   label: string;
   onClick: () => void;
   variant?: "default" | "destructive";
-}> = ({ icon, label, onClick, variant = "default" }) => (
+  disabled?: boolean;
+  pressed?: boolean;
+}> = ({ icon, label, onClick, variant = "default", disabled, pressed }) => (
   <IconButton
     onClick={onClick}
     label={label}
     icon={icon}
+    disabled={disabled}
+    aria-pressed={pressed}
     className={cn(
       variant === "destructive"
         ? "text-destructive hover:bg-destructive/10 hover:text-destructive"
@@ -46,6 +56,12 @@ export const BlockActionBar: React.FC<BlockActionBarProps> = ({
   onSendBackward,
   onDuplicate,
   onDelete,
+  onToggleLock,
+  isLocked,
+  isLocallyLocked,
+  canMove,
+  canDuplicate,
+  canDelete,
 }) => {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const isText = blockType === "text";
@@ -54,6 +70,7 @@ export const BlockActionBar: React.FC<BlockActionBarProps> = ({
   return (
     <fieldset
       aria-label={t("a11y.blockActions")}
+      data-locked={isLocked || undefined}
       className={cn(
         "inline-flex items-center gap-0.5 h-9 px-1.5",
         "bg-card/95 backdrop-blur-sm border border-border rounded-2xl shadow-lg",
@@ -61,7 +78,7 @@ export const BlockActionBar: React.FC<BlockActionBarProps> = ({
       )}
     >
       {/* Edit (text only) */}
-      {isText && onEdit && (
+      {isText && onEdit && !isLocked && (
         <>
           <ActionButton
             icon={<Pencil className="h-4 w-4" />}
@@ -72,7 +89,7 @@ export const BlockActionBar: React.FC<BlockActionBarProps> = ({
         </>
       )}
 
-      {onReplace && (
+      {onReplace && !isLocked && (
         <>
           <ActionButton
             icon={<Replace className="h-4 w-4" />}
@@ -99,11 +116,13 @@ export const BlockActionBar: React.FC<BlockActionBarProps> = ({
         icon={<ChevronUp className="h-4 w-4" />}
         label={t("action.bringForward")}
         onClick={onBringForward}
+        disabled={!canMove}
       />
       <ActionButton
         icon={<ChevronDown className="h-4 w-4" />}
         label={t("action.sendBackward")}
         onClick={onSendBackward}
+        disabled={!canMove}
       />
 
       <Separator orientation="vertical" className="h-4 mx-0.5" />
@@ -113,6 +132,7 @@ export const BlockActionBar: React.FC<BlockActionBarProps> = ({
         icon={<Copy className="h-4 w-4" />}
         label={t("action.duplicate")}
         onClick={onDuplicate}
+        disabled={!canDuplicate}
       />
 
       {/* Delete */}
@@ -121,6 +141,21 @@ export const BlockActionBar: React.FC<BlockActionBarProps> = ({
         label={t("action.delete")}
         onClick={onDelete}
         variant="destructive"
+        disabled={!canDelete}
+      />
+      <Separator orientation="vertical" className="h-4 mx-0.5" />
+      <ActionButton
+        icon={isLocallyLocked ? <LockOpen className="h-4 w-4" /> : <Lock className="h-4 w-4" />}
+        label={
+          isLocallyLocked
+            ? t("action.unlock")
+            : isLocked
+              ? t("action.lockedByParent")
+              : t("action.lock")
+        }
+        onClick={onToggleLock}
+        disabled={isLocked && !isLocallyLocked}
+        pressed={isLocked}
       />
     </fieldset>
   );

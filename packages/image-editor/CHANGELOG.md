@@ -31,6 +31,8 @@ See [Conventional Commits](https://conventionalcommits.org) for commit guideline
 
 ### Features
 
+* **image-editor:** add undoable lock/unlock controls for selected elements and consistently
+	block canvas, keyboard, contextual, and property-panel mutations while locked
 * **image-editor:** add opt-in `ui.projectFiles` Open/Save Project controls and
 	`EditorHandle.saveProject()` / `loadProject()` for editable `.editx` archives.
 	Generate authored-root PNG previews, validate before replacement, confirm unsaved

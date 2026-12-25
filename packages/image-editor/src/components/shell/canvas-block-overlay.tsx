@@ -16,6 +16,10 @@ interface CanvasBlockOverlayProps {
     duplicate: () => void;
     deleteBlock: () => void;
     alignToPage: (direction: AlignDirection) => void;
+    toggleLock: () => void;
+    capabilities: { movable: boolean; duplicatable: boolean; deletable: boolean } | null;
+    isLocked: boolean;
+    isLocallyLocked: boolean;
   };
 }
 
@@ -44,6 +48,12 @@ export const CanvasBlockOverlay: React.FC<CanvasBlockOverlayProps> = (props) => 
             onDuplicate={blockActions.duplicate}
             onDelete={blockActions.deleteBlock}
             onAlign={blockActions.alignToPage}
+            onToggleLock={blockActions.toggleLock}
+            isLocked={blockActions.isLocked}
+            isLocallyLocked={blockActions.isLocallyLocked}
+            canMove={blockActions.capabilities?.movable === true}
+            canDuplicate={blockActions.capabilities?.duplicatable === true}
+            canDelete={blockActions.capabilities?.deletable === true}
           />
         )}
       </div>

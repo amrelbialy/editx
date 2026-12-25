@@ -9,11 +9,6 @@ import { useImageEditorStore } from "../../../store/image-editor-store";
 import { TooltipProvider } from "../../ui";
 import { BlockPropertiesBar } from "./block-properties-bar.component";
 
-/**
- * Engine double covering only the reads/mutations the properties bar performs.
- * All document mutations are exposed as spies so tests assert they route
- * through the engine (mirrors production undoability).
- */
 function makeEngine(shapeKind = "rect") {
   const block = {
     getTextRuns: vi.fn().mockReturnValue([{ text: "Hello", style: {} }]),
@@ -30,6 +25,14 @@ function makeEngine(shapeKind = "rect") {
     findAllSelected: vi.fn().mockReturnValue([1]),
     onSelectionChanged: vi.fn().mockReturnValue(() => {}),
     getType: vi.fn().mockReturnValue("graphic"),
+    getEffectiveCapabilities: vi.fn().mockReturnValue({
+      selectable: true,
+      movable: true,
+      resizable: true,
+      rotatable: true,
+      deletable: true,
+      duplicatable: true,
+    }),
     getShape: vi.fn().mockReturnValue(9),
     getKind: vi.fn((id: number) => (id === 9 ? shapeKind : "graphic")),
     getFloat: vi.fn().mockReturnValue(0),
@@ -218,9 +221,7 @@ describe("BlockPropertiesBar", () => {
     bump();
     const after = screen.getByRole("button", { name: "Shadow" });
 
-    // Stable top-level component → same DOM node is reconciled, not torn down.
     expect(after).toBe(before);
-    // And the panel it opened stays open across the re-renders.
     expect(useImageEditorStore.getState().propertySidePanel).toBe("shadow");
   });
 

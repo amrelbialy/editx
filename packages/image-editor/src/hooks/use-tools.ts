@@ -63,6 +63,7 @@ export function useTools({
   const imageFillCrop = useImageFillCrop({ engineRef, engine, enterCropMode: crop.enterCropMode });
   const blockActions = useBlockActions({
     engineRef,
+    engine,
     selectedBlockId: hasSelectedBlock ? selectedShapeId : null,
     onDeselect: () => setSelectedShapeId(null),
   });
@@ -133,15 +134,17 @@ export function useTools({
   );
 
   const duplicate = useCallback(() => {
-    if (!hasSelectedBlock) return;
-    blockActions.duplicate();
-    notify.success("Duplicated");
+    if (!hasSelectedBlock) return false;
+    const duplicated = blockActions.duplicate();
+    if (duplicated) notify.success("Duplicated");
+    return duplicated;
   }, [blockActions, hasSelectedBlock, notify]);
 
   const deleteBlock = useCallback(() => {
-    if (!hasSelectedBlock) return;
-    blockActions.deleteBlock();
-    notify.success("Deleted");
+    if (!hasSelectedBlock) return false;
+    const deleted = blockActions.deleteBlock();
+    if (deleted) notify.success("Deleted");
+    return deleted;
   }, [blockActions, hasSelectedBlock, notify]);
 
   const notifyingBlockActions: UseBlockActionsReturn = useMemo(

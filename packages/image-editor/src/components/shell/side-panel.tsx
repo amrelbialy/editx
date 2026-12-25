@@ -1,12 +1,7 @@
-import type { AdjustmentParam, EditxEngine, ShapeType } from "@editx/engine";
 import type React from "react";
 import { useCallback, useEffect, useMemo } from "react";
-import type { UseBlockActionsReturn } from "../../hooks/use-block-actions";
-import type { TextPreset } from "../../hooks/use-text-tool";
 import { useTranslation } from "../../i18n/i18n-context";
-import type { CropPresetId, ImageEditorTool } from "../../store/image-editor-store";
 import { useImageEditorStore } from "../../store/image-editor-store";
-import type { AdjustmentValues } from "../panels/adjust-panel";
 import { AdjustPanel } from "../panels/adjust-panel";
 import { CropPanel } from "../panels/crop-panel";
 import { FilterPanel } from "../panels/filter-panel";
@@ -16,56 +11,9 @@ import { ShapesPanel } from "../panels/shapes-panel";
 import { TextPanel } from "../panels/text-panel";
 import { BlockInspector } from "./block-inspector";
 import { getPropertyPanelTitleKey, getToolPanelTitle, getToolPanelTitleKey } from "./panel-titles";
+import type { SidePanelProps } from "./side-panel.types";
 import { ToolPanel } from "./tool-panel";
 import { usePropertyPanelVisibility } from "./use-property-panel-visibility";
-
-interface SidePanelProps {
-  engine: EditxEngine | null;
-  selectedShapeId: number | null;
-  selectedBlockType: string | null;
-  activeTool: ImageEditorTool;
-  crop: {
-    handleCropPresetChange: (preset: CropPresetId) => void;
-    handleResizeDimensions: (w: number, h: number) => void;
-    handleCropCancel: () => void;
-    cropDimensions: { width: number; height: number } | null;
-  };
-  rotateFlip: {
-    rotationState: { rotation: number; flipH: boolean; flipV: boolean };
-    handleRotateClockwise: () => void;
-    handleRotateCounterClockwise: () => void;
-    handleFlipHorizontal: () => void;
-    handleFlipVertical: () => void;
-    handleRotateReset: () => void;
-  };
-  adjustments: {
-    adjustValues: AdjustmentValues;
-    handleAdjustChange: (key: AdjustmentParam, value: number) => void;
-    handleAdjustCommit: () => void;
-    handleAdjustReset: () => void;
-  };
-  filter: {
-    activeFilter: string;
-    handleFilterSelect: (filter: string) => void;
-  };
-  addShape: (shape: ShapeType, sides?: number) => void;
-  addText: (preset?: TextPreset) => void;
-  addTextPreset: (id: string) => void;
-  addShapePreset: (id: string) => void;
-  addImage: (file: File) => Promise<void>;
-  replaceImage: (file: File, blockId: number) => Promise<void>;
-  blockEffects: {
-    adjustValues: AdjustmentValues;
-    handleAdjustChange: (key: AdjustmentParam, value: number) => void;
-    handleAdjustCommit: () => void;
-    handleAdjustReset: () => void;
-    activeFilter: string;
-    handleFilterSelect: (filter: string) => void;
-  };
-  blockActions: UseBlockActionsReturn;
-  activeCustomToolPanel?: React.ComponentType;
-  customTools?: Array<{ id: string; label: string }>;
-}
 
 export const SidePanel: React.FC<SidePanelProps> = (props) => {
   const {
@@ -105,7 +53,6 @@ export const SidePanel: React.FC<SidePanelProps> = (props) => {
     selectedBlockType === "graphic" ||
     selectedBlockType === "image";
 
-  // Reset property side panel when block is deselected
   useEffect(() => {
     if (!hasSelectedBlock && propertySidePanel !== null) {
       setPropertySidePanel(null);
@@ -143,10 +90,12 @@ export const SidePanel: React.FC<SidePanelProps> = (props) => {
     }
   }, [propertySidePanel, setPropertySidePanel, activeTool, crop, setActiveTool]);
 
-  // When an image block is selected, redirect adjust/filter tools to block effects
   const isImageBlockSelected = selectedBlockType === "image" && selectedShapeId !== null;
+  const lockedToolPanel =
+    blockActions.isLocked &&
+    isImageBlockSelected &&
+    (activeTool === "adjust" || activeTool === "filter");
 
-  // --- Tool content router ---
   const toolContent = useMemo(() => {
     switch (activeTool) {
       case "crop":
@@ -227,20 +176,28 @@ export const SidePanel: React.FC<SidePanelProps> = (props) => {
       onClose={handleClose}
       docked={activeTool === "crop"}
       visibility={
-        visibility && visibilityLabel ? { ...visibility, label: visibilityLabel } : undefined
+        !blockActions.isLocked && visibility && visibilityLabel
+          ? { ...visibility, label: visibilityLabel }
+          : undefined
       }
     >
       {propertySidePanel && engine && selectedShapeId !== null ? (
-        <BlockInspector
-          panel={propertySidePanel}
-          engine={engine}
-          blockId={selectedShapeId}
-          blockType={selectedBlockType}
-          blockEffects={blockEffects}
-          blockActions={blockActions}
-          propertyEnabled={visibility?.enabled}
-          onReplaceImage={(file: File) => replaceImage(file, selectedShapeId)}
-        />
+        <fieldset disabled={blockActions.isLocked} aria-label={t("a11y.blockProperties")}>
+          <BlockInspector
+            panel={propertySidePanel}
+            engine={engine}
+            blockId={selectedShapeId}
+            blockType={selectedBlockType}
+            blockEffects={blockEffects}
+            blockActions={blockActions}
+            propertyEnabled={visibility?.enabled}
+            onReplaceImage={(file: File) => replaceImage(file, selectedShapeId)}
+          />
+        </fieldset>
+      ) : lockedToolPanel ? (
+        <fieldset disabled aria-label={t("a11y.blockProperties")}>
+          {toolContent}
+        </fieldset>
       ) : (
         toolContent
       )}

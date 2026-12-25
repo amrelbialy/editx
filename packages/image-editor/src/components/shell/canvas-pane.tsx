@@ -88,6 +88,7 @@ export const CanvasPane: React.FC<CanvasPaneProps> = (props) => {
     if (!engine) return;
     return engine.block.onBlockDoubleClick((blockId: number, screenPos) => {
       if (engine.block.getType(blockId) !== "text") return;
+      if (blockActions.isLocked && selectedShapeId === blockId) return;
 
       const stack = engine.block.getGroupContext();
       const parent = engine.block.getParent(blockId);
@@ -105,7 +106,13 @@ export const CanvasPane: React.FC<CanvasPaneProps> = (props) => {
         setEditingTextBlockId(blockId, screenPos);
       }
     });
-  }, [engine, setEditingTextBlockId]);
+  }, [engine, blockActions.isLocked, selectedShapeId, setEditingTextBlockId]);
+
+  useEffect(() => {
+    if (blockActions.isLocked && editingTextBlockId === selectedShapeId) {
+      handleCloseTextEditor();
+    }
+  }, [blockActions.isLocked, editingTextBlockId, selectedShapeId, handleCloseTextEditor]);
 
   // When clicking stage while editing text, close editor but keep block selected
   useEffect(() => {
@@ -124,7 +131,11 @@ export const CanvasPane: React.FC<CanvasPaneProps> = (props) => {
 
   const isImageFillCropping = imageFillCrop?.isActive === true;
   const header =
-    !isImageFillCropping && engine && selectedShapeId !== null && hasSelectedBlock ? (
+    !isImageFillCropping &&
+    !blockActions.isLocked &&
+    engine &&
+    selectedShapeId !== null &&
+    hasSelectedBlock ? (
       <BlockPropertiesBar
         engine={engine}
         blockId={selectedShapeId}
@@ -186,9 +197,11 @@ export const CanvasPane: React.FC<CanvasPaneProps> = (props) => {
         blockType={selectedBlockType!}
         screenRect={blockScreenRect}
         isEditingText={editingTextBlockId !== null}
-        onEditText={() => setEditingTextBlockId(selectedShapeId)}
+        onEditText={
+          blockActions.isLocked ? undefined : () => setEditingTextBlockId(selectedShapeId)
+        }
         onReplaceImage={
-          selectedBlockType === "image" || hasImageFill
+          !blockActions.isLocked && (selectedBlockType === "image" || hasImageFill)
             ? (file: File) => replaceImage(file, selectedShapeId)
             : undefined
         }

@@ -22,6 +22,12 @@ describe("BlockActionBar", () => {
             onDuplicate={vi.fn()}
             onDelete={vi.fn()}
             onAlign={vi.fn()}
+            onToggleLock={vi.fn()}
+            isLocked={false}
+            isLocallyLocked={false}
+            canMove
+            canDuplicate
+            canDelete
           />
         </TooltipProvider>
       </I18nProvider>,
@@ -56,6 +62,12 @@ describe("BlockActionBar", () => {
             onDuplicate={actions.duplicate}
             onDelete={actions.deleteBlock}
             onAlign={vi.fn()}
+            onToggleLock={vi.fn()}
+            isLocked={false}
+            isLocallyLocked={false}
+            canMove
+            canDuplicate
+            canDelete
           />
         </TooltipProvider>
       </I18nProvider>,
@@ -72,5 +84,37 @@ describe("BlockActionBar", () => {
       fireEvent.click(screen.getByRole("button", { name: label }));
       expect(action).toHaveBeenCalledOnce();
     }
+  });
+
+  it("keeps a locked block selected with only Unlock actionable", () => {
+    const unlock = vi.fn();
+    render(
+      <I18nProvider>
+        <TooltipProvider>
+          <BlockActionBar
+            blockType="text"
+            onEdit={vi.fn()}
+            onBringForward={vi.fn()}
+            onSendBackward={vi.fn()}
+            onBringToFront={vi.fn()}
+            onSendToBack={vi.fn()}
+            onDuplicate={vi.fn()}
+            onDelete={vi.fn()}
+            onAlign={vi.fn()}
+            onToggleLock={unlock}
+            isLocked
+            isLocallyLocked
+            canMove={false}
+            canDuplicate={false}
+            canDelete={false}
+          />
+        </TooltipProvider>
+      </I18nProvider>,
+    );
+
+    expect(screen.queryByRole("button", { name: "Edit Text" })).toBeNull();
+    expect(screen.getByRole("button", { name: "Delete" })).toBeDisabled();
+    fireEvent.click(screen.getByRole("button", { name: "Unlock" }));
+    expect(unlock).toHaveBeenCalledOnce();
   });
 });

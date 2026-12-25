@@ -14,6 +14,7 @@ export interface GroupActions {
 export function groupSelection(engine: EditxEngine): number | undefined {
   const ids = engine.block.findAllSelected();
   if (ids.length < 2) return undefined;
+  if (ids.some((id) => isLocked(engine, id))) return undefined;
   const groupId = engine.block.group(ids);
   if (groupId !== undefined) engine.block.select(groupId);
   return groupId;
@@ -23,9 +24,21 @@ export function ungroupSelection(engine: EditxEngine, groupId?: number): number[
   const selectedGroup =
     groupId ?? engine.block.findAllSelected().find((id) => engine.block.getType(id) === "group");
   if (selectedGroup === undefined || engine.block.getType(selectedGroup) !== "group") return [];
+  if (isLocked(engine, selectedGroup)) return [];
   const children = engine.block.ungroup(selectedGroup);
   engine.block.deselectAll();
   return children;
+}
+
+function isLocked(engine: EditxEngine, blockId: number): boolean {
+  const capabilities = engine.block.getEffectiveCapabilities(blockId);
+  return (
+    !capabilities.movable &&
+    !capabilities.resizable &&
+    !capabilities.rotatable &&
+    !capabilities.deletable &&
+    !capabilities.duplicatable
+  );
 }
 
 export function enterGroup(engine: EditxEngine, groupId: number): void {

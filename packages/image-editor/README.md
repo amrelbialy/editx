@@ -29,6 +29,7 @@ Crop, adjust, filter, annotate &amp; export — in **any** app. Ship it as a **W
 | 🖼️ | **Image Overlays** | Add and position images on the canvas |
 | 💾 | **Export** | PNG, JPEG, WebP with quality control |
 | ↩️ | **Undo / Redo** | Full command-based history with keyboard shortcuts |
+| 🔒 | **Layer Locking** | Lock selected elements against canvas, keyboard, and property-panel edits |
 | 🎨 | **Theming** | Built-in dark & light presets, customizable via CSS variables |
 | 📐 | **Responsive** | CSS Container Queries — adapts to its container, not the viewport |
 | 🌍 | **i18n** | Built-in translations, custom-locale support |
@@ -37,6 +38,14 @@ Text and shape galleries support replaceable or extensible categorized catalogs.
 Text presets can insert editable layered text-and-shape compositions. See
 [Configure Text](docs/guides/configure-fonts.md#layered-text-combinations) and
 [Configure Shapes](docs/guides/configure-shapes.md#customize-the-gallery).
+
+## Locking elements
+
+Select an element and use **Lock** in its floating action bar. A locked element stays
+selectable so the same control can **Unlock** it, but move, resize, rotate, duplicate,
+delete, inline edit, replacement, and property-panel changes are blocked. Lock and unlock
+are undoable and persist with the scene. Restrictions inherited from a locked group cannot
+be removed from a child; unlock the owning group instead.
 
 ## Optional multi-page navigation
 

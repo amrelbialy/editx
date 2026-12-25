@@ -35,6 +35,9 @@ export const en = {
   "action.sendToBack": "Send to Back",
   "action.duplicate": "Duplicate",
   "action.delete": "Delete",
+  "action.lock": "Lock",
+  "action.unlock": "Unlock",
+  "action.lockedByParent": "Locked by parent",
   "action.group": "Group",
   "action.enterGroup": "Enter Group",
   "action.ungroup": "Ungroup",
@@ -151,6 +154,7 @@ export const en = {
   "a11y.imageEditor": "Image editor",
   "a11y.canvas": "Image canvas",
   "a11y.blockActions": "Block actions",
+  "a11y.blockProperties": "Locked block properties",
   "a11y.cropMode": "Crop mode",
   "a11y.aspectRatioPresets": "Aspect ratio presets",
 
