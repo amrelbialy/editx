@@ -94,7 +94,7 @@ root's first page. Identity is stable across saves and canonical loads;
 metadata is JSON-only, read-only, and returned as a deeply frozen defensive snapshot.
 `scene.create()` retains identity/metadata while establishing the authored root.
 
-Templates use a distinct `{ kind: "editx-template", schemaVersion: 3 }` native
+Templates use a distinct `{ kind: "editx-template", schemaVersion: 4 }` native
 envelope with the same `id` and `scene` fields. Convert a document to a template,
 or replace all template metadata, through one undoable document-state command:
 
@@ -110,8 +110,8 @@ engine.document.setProperties({
 });
 ```
 
-Template v3 includes ordered typed variables and one-way whole-field text bindings
-through `engine.template`. Variables have
+Template v4 includes ordered typed variables, one-way whole-field text bindings,
+and separate inline text bindings through `engine.template`. Variables have
 opaque immutable IDs, unique renameable keys, immutable types, required status,
 and explicit default/current values. `null` is the missing value; required
 variables may remain missing while authoring. Text bindings reference immutable
@@ -147,14 +147,60 @@ const bindingId = engine.template.createBinding({
 engine.template.removeBinding(bindingId);
 ```
 
+Inline text bindings compose authored literal segments and text-variable references
+inside one text block. Literal text and style, variable IDs, and per-reference style
+patterns are persisted in `inlineTextBindings`, independently of the resolved
+`text/runs`. Creation resolves immediately, variable changes re-resolve all affected
+targets atomically, and loading derives rendered runs from the authored source.
+Composed text remains one-way: generic content and style edits are rejected. Change
+the authored source explicitly with `setInlineTextBindingSource()`.
+
+```ts
+const greetingId = engine.template.createInlineTextBinding({
+  blockId: headlineBlockId,
+  property: "text",
+  source: [
+    { kind: "literal", text: "Hello, ", style: { fill: "#222222" } },
+    {
+      kind: "variable",
+      variableId: id,
+      stylePattern: [{ weight: 1, style: { fill: "#0066ff" } }],
+    },
+  ],
+});
+
+engine.template.setInlineTextBindingSource(greetingId, [
+  { kind: "literal", text: "Welcome, ", style: { fill: "#222222" } },
+  {
+    kind: "variable",
+    variableId: id,
+    stylePattern: [{ weight: 1, style: { fill: "#0066ff" } }],
+  },
+]);
+```
+
+Inline references support `text` variables only, and a text block can have either
+one whole-text binding or one inline binding. Removing either binding retains the
+last resolved text. Removing a referenced variable removes the complete affected
+inline binding; deleting a bound subtree removes its bindings. Subtree and page
+duplication copy bindings with fresh binding and block IDs while retaining variable
+references. These operations participate in undo/redo.
+
+Use `listUnresolvedRequiredVariables()` to find every required variable whose
+current value is `null`. Results include whole/inline source locations and also
+include unbound required variables with an empty `locations` array. An empty string
+is resolved, not missing. This query is informational: render exports do not yet
+enforce required values; final-export preflight is deferred to E6.
+
 Supported types are `text`, `rich-text` (`TextRun[]`), `image`
 (`ImageAssetReference`), `color` (`Color`), finite `number`, `boolean`, and
 `enum`. Omitted create-time current values clone the default; changing a
 definition does not change its current value. All snapshots are defensive and
 deeply frozen. Variable writes use document history/change events without block
 lifecycle events or rendering. Remove all variables before converting a template
-back to an ordinary document. Template v1/v2 load as v3 with empty bindings; ordinary documents
-continue to write schema v1.
+back to an ordinary document. Template v1/v2/v3 migrate forward to v4; v3 keeps
+its whole-text bindings and gains an empty `inlineTextBindings` array. Ordinary
+documents continue to write schema v1.
 
 `getProperties()` returns a deeply cloned and frozen discriminated snapshot.
 Template previews are stable image references (`sourceId` + `assetId`), not URLs;
@@ -162,9 +208,9 @@ set `preview: null` when absent. `setProperties()` validates the complete
 replacement before mutation and participates in batching, undo/redo, and document
 change events without refreshing the renderer or emitting block lifecycle events.
 The existing `EditxDocument` type remains the `editx-document` v1 alias;
-`EditxTemplateV1` and `EditxTemplateV2` remain available for migration,
-`EditxTemplate` aliases v3,
-and `EditxNativeDocument` covers all accepted native envelopes.
+`EditxTemplateV1`, `EditxTemplateV2`, and `EditxTemplateV3` remain available for
+migration, `EditxTemplate` aliases v4, and `EditxNativeDocument` covers all
+accepted native envelopes.
 
 The canonical loader also reads legacy v1/v2 scenes, assigning a fresh document ID
 and empty metadata while honoring their navigation. Deprecated scene serializers

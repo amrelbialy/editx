@@ -31,6 +31,7 @@ export class SetTemplateDataCommand implements Command {
       properties: state.properties,
       variables: state.variables,
       bindings: state.bindings,
+      inlineTextBindings: state.inlineTextBindings,
     };
     const patches: Patch[] = [];
     if (!samePersistedValue(before, this.persisted)) {

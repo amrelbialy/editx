@@ -21,6 +21,7 @@ function readState(engine: EngineCore): ChangeState {
       properties: state.properties,
       variables: state.variables,
       bindings: state.bindings,
+      inlineTextBindings: state.inlineTextBindings,
     },
     rootSceneId: getDocumentRootSceneId(engine),
   };

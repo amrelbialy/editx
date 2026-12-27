@@ -2,7 +2,6 @@ import { EDITX_TEMPLATE_KIND, type EditxNativeDocument } from "../document-types
 import type { EngineCore } from "../engine-core";
 import { collectImageDependencies, type ImageAssetDependency } from "../image-asset-dependencies";
 import { imageAssetKey } from "../image-asset-key";
-import { collectTypefaceDependencies } from "../typeface-dependencies";
 import { writeArchiveZip } from "./archive-codec";
 import { EDITX_ARCHIVE_LIMITS } from "./archive-limits";
 import {
@@ -26,6 +25,7 @@ import {
   validatePortableImageStructure,
 } from "./portable-resource-validation";
 import { sha256 } from "./sha256";
+import { collectDocumentTypefaceDependencies } from "./template-font-dependencies";
 import { addTemplateImageDependencies } from "./template-variable-dependencies";
 
 const encoder = new TextEncoder();
@@ -90,10 +90,7 @@ export async function createPortableArchive(
     }
   }
 
-  for (const dependency of collectTypefaceDependencies(
-    document.scene.blocks,
-    document.kind === EDITX_TEMPLATE_KIND && document.schemaVersion !== 1 ? document.variables : [],
-  )) {
+  for (const dependency of collectDocumentTypefaceDependencies(document)) {
     if (dependency.type === "legacy") {
       missing.push({
         resource: { type: "legacy-font", family: dependency.family },

@@ -4,6 +4,7 @@
   "properties": { "kind": "editx-document", "metadata": {} },
   "variables": [],
   "bindings": [],
+  "inlineTextBindings": [],
   "scene": {
     "rootSceneId": 0,
     "blocks": [

@@ -85,7 +85,10 @@ export type EditxArchiveFontLocationV1 =
   | {
       readonly property:
         | `variables/${number}/defaultValue.style.fontFamily`
-        | `variables/${number}/currentValue.style.fontFamily`;
+        | `variables/${number}/currentValue.style.fontFamily`
+        | `bindings/${number}/stylePattern/${number}.style.fontFamily`
+        | `inlineTextBindings/${number}/source/${number}.style.fontFamily`
+        | `inlineTextBindings/${number}/source/${number}/stylePattern/${number}.style.fontFamily`;
       readonly runIndex: number;
     };
 

@@ -10,6 +10,7 @@ import { createDocumentId } from "./document-id";
 import { getDocumentState } from "./document-state";
 import { EDITX_TEMPLATE_KIND } from "./document-types";
 import type { EngineCore } from "./engine-core";
+import { cloneInlineTextSource } from "./inline-text-binding-validation";
 import { captureStylePattern, cloneStylePattern } from "./template-text-style-pattern";
 import { TemplateError } from "./template-variable-types";
 
@@ -23,9 +24,16 @@ export function assertUnboundTextMutation(
   const state = getDocumentState(engine);
   if (
     state.properties.kind !== EDITX_TEMPLATE_KIND ||
-    !state.bindings.some((binding) => binding.blockId === blockId)
+    (!state.bindings.some((binding) => binding.blockId === blockId) &&
+      !state.inlineTextBindings.some((binding) => binding.blockId === blockId))
   )
     return;
+  if (state.inlineTextBindings.some((binding) => binding.blockId === blockId)) {
+    throw new TemplateError(
+      "INVALID_BINDING",
+      `Inline-bound text block ${blockId} cannot be edited directly`,
+    );
+  }
   if (key === TEXT_RUNS) {
     const current = engine._getBlockStore().getProperty(blockId, TEXT_RUNS);
     const before = Array.isArray(current) ? getPlainText(current as TextRun[]) : "";
@@ -46,6 +54,12 @@ export function applyBoundTextRunsMutation(
 ): boolean {
   const state = getDocumentState(engine);
   if (state.properties.kind !== EDITX_TEMPLATE_KIND) return false;
+  if (state.inlineTextBindings.some((binding) => binding.blockId === blockId)) {
+    throw new TemplateError(
+      "INVALID_BINDING",
+      `Inline-bound text block ${blockId} cannot be edited directly`,
+    );
+  }
   const bindingIndex = state.bindings.findIndex((binding) => binding.blockId === blockId);
   if (bindingIndex < 0) return false;
   const store = engine._getBlockStore();
@@ -70,6 +84,7 @@ export function applyBoundTextRunsMutation(
         properties: state.properties,
         variables: state.variables,
         bindings: Object.freeze(bindings),
+        inlineTextBindings: state.inlineTextBindings,
       },
       [{ blockId, runs }],
     ),
@@ -81,12 +96,20 @@ export function removeBindingsForBlocks(engine: EngineCore, blockIds: ReadonlySe
   const state = getDocumentState(engine);
   if (state.properties.kind !== EDITX_TEMPLATE_KIND) return;
   const bindings = state.bindings.filter((binding) => !blockIds.has(binding.blockId));
-  if (bindings.length === state.bindings.length) return;
+  const inlineTextBindings = state.inlineTextBindings.filter(
+    (binding) => !blockIds.has(binding.blockId),
+  );
+  if (
+    bindings.length === state.bindings.length &&
+    inlineTextBindings.length === state.inlineTextBindings.length
+  )
+    return;
   engine.exec(
     new SetTemplateDataCommand(engine, {
       properties: state.properties,
       variables: state.variables,
       bindings: Object.freeze(bindings),
+      inlineTextBindings: Object.freeze(inlineTextBindings),
     }),
   );
 }
@@ -107,12 +130,26 @@ export function duplicateBindings(engine: EngineCore, blockIds: ReadonlyMap<numb
           }),
         ];
   });
-  if (copies.length === 0) return;
+  const inlineCopies = state.inlineTextBindings.flatMap((binding) => {
+    const blockId = blockIds.get(binding.blockId);
+    return blockId === undefined
+      ? []
+      : [
+          Object.freeze({
+            ...binding,
+            id: createDocumentId(),
+            blockId,
+            source: cloneInlineTextSource(binding.source),
+          }),
+        ];
+  });
+  if (copies.length === 0 && inlineCopies.length === 0) return;
   engine.exec(
     new SetTemplateDataCommand(engine, {
       properties: state.properties,
       variables: state.variables,
       bindings: Object.freeze([...state.bindings, ...copies]),
+      inlineTextBindings: Object.freeze([...state.inlineTextBindings, ...inlineCopies]),
     }),
   );
 }

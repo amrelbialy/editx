@@ -211,6 +211,16 @@ export type {
 export { ImageAssetAPI, ImageAssetError } from "./image-asset";
 export type * from "./image-asset-dependencies";
 export { ImageAssetDependencyError } from "./image-asset-dependencies";
+export type {
+  TemplateInlineTextBinding,
+  TemplateInlineTextBindingDefinition,
+  TemplateInlineTextLiteralSegment,
+  TemplateInlineTextSegment,
+  TemplateInlineTextSource,
+  TemplateInlineTextVariableSegment,
+  TemplateVariableSourceLocation,
+  UnresolvedRequiredVariable,
+} from "./inline-text-binding-types";
 export type { FilterPresetInfo } from "./konva/filters/presets";
 export { FILTER_PRESETS, getFilterPreset } from "./konva/filters/presets";
 export type { TextCaretRect, TextSelectionRect } from "./konva/formatted-text-caret";

@@ -18,6 +18,7 @@ export class SetDocumentPropertiesCommand implements Command {
       properties: state.properties,
       variables: state.variables,
       bindings: state.bindings,
+      inlineTextBindings: state.inlineTextBindings,
     };
     setDocumentProperties(this.engine, this.properties);
     return [
@@ -28,6 +29,7 @@ export class SetDocumentPropertiesCommand implements Command {
           properties: this.properties,
           variables: state.variables,
           bindings: state.bindings,
+          inlineTextBindings: state.inlineTextBindings,
         },
       },
     ];

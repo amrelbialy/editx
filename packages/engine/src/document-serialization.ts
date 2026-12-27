@@ -32,6 +32,7 @@ export function saveDocumentToString(engine: EngineCore): string {
           metadata: state.properties.metadata,
           variables: state.variables,
           bindings: state.bindings,
+          inlineTextBindings: state.inlineTextBindings,
           scene,
         };
   return JSON.stringify(payload);

@@ -71,13 +71,14 @@ these types, `EditxDocumentSceneV1`, `DocumentMetadata`, `JsonObject`, `JsonValu
   order, dimensions, transforms, content, styles, sub-blocks, and authored visibility.
   The public snapshot type is `ReadonlyBlockData`.
 
-Ordinary documents remain schema version 1. Templates write schema version 3, adding ordered
-`variables` and `bindings` arrays. Template v1 loads with empty variables and bindings; template
-v2 retains its variables and gains empty bindings. The next save writes v3. `EditxTemplate`
-aliases `EditxTemplateV3`; the v1/v2 types remain exported for migration, and
+Ordinary documents remain schema version 1. Templates write schema version 4, adding ordered
+`variables`, `bindings`, and `inlineTextBindings` arrays. Template v1 loads with empty variables
+and both binding collections; v2 retains its variables and gains empty binding collections; v3
+retains its whole-text bindings and gains empty inline bindings. The next save writes v4.
+`EditxTemplate` aliases `EditxTemplateV4`; the v1/v2/v3 types remain exported for migration, and
 `EditxNativeDocument` covers every accepted native envelope.
 
-## Variables and one-way whole-text bindings
+## Variables and one-way text bindings
 
 ```ts
 engine.document.setProperties({
@@ -137,10 +138,63 @@ Binding CRUD uses `createBinding`, `getBinding`, `getBindingForBlock`, `listBind
 Variable-only writes do not render or emit block lifecycle events; changed bound targets render
 and emit normal block updates as part of the same command.
 
-This is **whole-text replacement**, not inline interpolation. E3a inline templating (literal text
-plus multiple variable references in one block) is not implemented; `"Hello, {{name}}"` has no
-special syntax. Variable and binding changes are undoable. Remove all variables before converting
-a template back to an ordinary document.
+### Authored inline text
+
+Inline text bindings are stored separately in `inlineTextBindings`. Their authored `source`
+contains literal segments with text and style, plus variable-reference segments with an immutable
+variable ID and a style pattern. Only `text` variables are supported. The source must contain at
+least one variable reference, and a text block can have either one whole-text binding or one inline
+binding.
+
+```ts
+const bindingId = engine.template.createInlineTextBinding({
+  blockId: textBlockId,
+  property: "text",
+  source: [
+    { kind: "literal", text: "Hello, ", style: { fill: "#222222" } },
+    {
+      kind: "variable",
+      variableId: headlineId,
+      stylePattern: [{ weight: 1, style: { fill: "#0066ff" } }],
+    },
+  ],
+});
+
+engine.template.setInlineTextBindingSource(bindingId, [
+  { kind: "literal", text: "Welcome, ", style: { fill: "#222222" } },
+  {
+    kind: "variable",
+    variableId: headlineId,
+    stylePattern: [{ weight: 1, style: { fill: "#0066ff" } }],
+  },
+]);
+```
+
+Creation and source replacement resolve immediately. Variable writes re-resolve every affected
+whole-text and inline target in the same undo step. Literal text, references, and formatting remain
+authored independently of rendered `text/runs`; loading a v4 template derives runs from that source
+rather than trusting previously rendered text. `null` resolves to empty text without removing the
+source or its style pattern.
+
+Inline composition is one-way. Generic edits to its rendered content or style are rejected; use
+`setInlineTextBindingSource()` to author the source explicitly. Use
+`getInlineTextBinding()`, `getInlineTextBindingForBlock()`, and
+`listInlineTextBindings()` to read deeply frozen snapshots. Removing an inline binding retains its
+last resolved text.
+
+Removing a referenced variable removes the complete affected inline binding but retains rendered
+text. Deleting a bound block subtree removes its whole and inline bindings atomically. Duplicating a
+bound subtree or page preserves source and variable references, while assigning fresh block and
+binding IDs. Undo/redo restores the corresponding bindings and text.
+
+`listUnresolvedRequiredVariables()` returns required variables whose current value is `null`, in
+variable order. Each result includes the variable and all whole/inline source locations; required
+variables that are not bound are included with `locations: []`. An empty string is a resolved
+value. This is a discovery API, not export enforcement: current render exports do not reject
+unresolved required variables. Final-export enforcement remains deferred to E6.
+
+Variable and binding changes are undoable. Remove all variables and bindings before converting a
+template back to an ordinary document.
 
 Metadata supports nested plain objects, arrays, strings, booleans, null, and
 finite numbers. Non-JSON values are not supported. Loaded metadata round-trips;
@@ -184,7 +238,7 @@ does not silently substitute a different authored root.
 | Input | `document.loadFromString()` | Deprecated `scene.loadFromString()` |
 |---|---|---|
 | Ordinary native `schemaVersion: 1` | Supported | Not supported |
-| Template native `schemaVersion: 1/2/3` | Supported | Not supported |
+| Template native `schemaVersion: 1/2/3/4` | Supported | Not supported |
 | Legacy scene `version: 1` | Supported | Supported |
 | Legacy scene `version: 2` | Supported | Supported |
 | Other versions | Rejected | Rejected |

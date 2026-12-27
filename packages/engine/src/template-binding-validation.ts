@@ -92,7 +92,7 @@ export function readBindings(
   return Object.freeze(result);
 }
 
-function readStylePattern(value: unknown, context: ValidationContext) {
+export function readStylePattern(value: unknown, context: ValidationContext) {
   if (!Array.isArray(value) || value.length === 0) {
     context.fail("INVALID_FIELD", "Binding stylePattern must be a non-empty array");
     return captureStylePattern([]);

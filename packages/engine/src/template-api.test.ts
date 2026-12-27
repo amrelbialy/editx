@@ -55,8 +55,9 @@ describe("TemplateAPI variables", () => {
     ).toEqual(definitions.map(({ type, defaultValue }) => [type, defaultValue]));
     expect(JSON.parse(engine.document.saveToString())).toMatchObject({
       kind: EDITX_TEMPLATE_KIND,
-      schemaVersion: 3,
+      schemaVersion: 4,
       bindings: [],
+      inlineTextBindings: [],
       variables: engine.template.listVariables(),
     });
   });

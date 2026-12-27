@@ -20,9 +20,17 @@ export type TypefaceDependencyUsage =
   | {
       readonly property:
         | `variables/${number}/defaultValue.style.fontFamily`
-        | `variables/${number}/currentValue.style.fontFamily`;
+        | `variables/${number}/currentValue.style.fontFamily`
+        | `bindings/${number}/stylePattern/${number}.style.fontFamily`
+        | `inlineTextBindings/${number}/source/${number}.style.fontFamily`
+        | `inlineTextBindings/${number}/source/${number}/stylePattern/${number}.style.fontFamily`;
       readonly runIndex: number;
     };
+
+export interface AuthoredTypefaceStyle {
+  readonly style: TextRun["style"];
+  readonly usage: Extract<TypefaceDependencyUsage, { readonly property: string }>;
+}
 
 export type TypefaceDependency =
   | {
@@ -71,6 +79,7 @@ export interface TypefaceDependencyReport {
 export function collectTypefaceDependencies(
   blocks: Iterable<ReadonlyBlockData>,
   variables: readonly TemplateVariable[] = [],
+  authoredStyles: readonly AuthoredTypefaceStyle[] = [],
 ): TypefaceDependency[] {
   const grouped = new Map<string, TypefaceDependency>();
   for (const block of blocks) {
@@ -96,6 +105,7 @@ export function collectTypefaceDependencies(
       });
     }
   });
+  for (const { style, usage } of authoredStyles) addUsage(grouped, style, usage);
   return [...grouped.values()].map((dependency) =>
     Object.freeze({ ...dependency, usages: Object.freeze([...dependency.usages]) }),
   );

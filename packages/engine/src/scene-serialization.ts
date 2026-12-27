@@ -1,9 +1,11 @@
 import type { BlockData } from "./block/block.types";
+import { TEXT_RUNS } from "./block/property-keys";
 import { getDocumentChanges } from "./document-change-tracker";
 import { type PreparedDocumentLoad, prepareLegacySceneLoad } from "./document-migration";
 import { type DocumentResourceBundle, replaceDocumentResources } from "./document-resources";
 import { replaceDocumentState, resetDocumentState } from "./document-state";
 import type { EngineCore } from "./engine-core";
+import { resolveInlineTextSource } from "./inline-text-binding-resolution";
 
 interface SerializedScene {
   version: number;
@@ -118,7 +120,17 @@ export async function loadPreparedDocument(
         prepared.scene.rootSceneId,
         prepared.variables,
         prepared.bindings,
+        prepared.inlineTextBindings,
       );
+      const store = engine._getBlockStore();
+      for (const binding of prepared.inlineTextBindings) {
+        if (store.get(binding.blockId))
+          store.setProperty(
+            binding.blockId,
+            TEXT_RUNS,
+            resolveInlineTextSource(binding.source, prepared.variables),
+          );
+      }
     }
   });
 }

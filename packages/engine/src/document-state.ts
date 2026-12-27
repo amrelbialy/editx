@@ -1,6 +1,7 @@
 import { createDocumentId } from "./document-id";
 import { type DocumentProperties, EDITX_DOCUMENT_KIND } from "./document-types";
 import type { EngineCore } from "./engine-core";
+import type { TemplateInlineTextBinding } from "./inline-text-binding-types";
 import type { TemplateBinding } from "./template-binding-types";
 import type { TemplateVariable } from "./template-variable-types";
 
@@ -8,6 +9,7 @@ export interface DocumentPersistedState {
   readonly properties: DocumentProperties;
   readonly variables: readonly TemplateVariable[];
   readonly bindings: readonly TemplateBinding[];
+  readonly inlineTextBindings: readonly TemplateInlineTextBinding[];
 }
 
 export interface DocumentState extends DocumentPersistedState {
@@ -50,8 +52,12 @@ export function replaceDocumentState(
   rootSceneId: number | null,
   variables: readonly TemplateVariable[] = Object.freeze([]),
   bindings: readonly TemplateBinding[] = Object.freeze([]),
+  inlineTextBindings: readonly TemplateInlineTextBinding[] = Object.freeze([]),
 ): void {
-  states.set(engine, Object.freeze({ id, properties, rootSceneId, variables, bindings }));
+  states.set(
+    engine,
+    Object.freeze({ id, properties, rootSceneId, variables, bindings, inlineTextBindings }),
+  );
   for (const callback of observers.get(engine) ?? []) callback();
 }
 
@@ -61,6 +67,7 @@ export function resetDocumentState(engine: EngineCore, rootSceneId: number | nul
     createDocumentId(),
     Object.freeze({ kind: EDITX_DOCUMENT_KIND, metadata: Object.freeze({}) }),
     rootSceneId,
+    Object.freeze([]),
     Object.freeze([]),
     Object.freeze([]),
   );
@@ -75,6 +82,7 @@ export function setDocumentRootSceneId(engine: EngineCore, rootSceneId: number |
     rootSceneId,
     state.variables,
     state.bindings,
+    state.inlineTextBindings,
   );
 }
 
@@ -87,6 +95,7 @@ export function setDocumentProperties(engine: EngineCore, properties: DocumentPr
     state.rootSceneId,
     state.variables,
     state.bindings,
+    state.inlineTextBindings,
   );
 }
 
@@ -102,6 +111,7 @@ export function setDocumentPersistedState(
     state.rootSceneId,
     persisted.variables,
     persisted.bindings,
+    persisted.inlineTextBindings,
   );
 }
 
@@ -117,6 +127,7 @@ export function setTemplateVariables(
     state.rootSceneId,
     variables,
     state.bindings,
+    state.inlineTextBindings,
   );
 }
 
@@ -132,5 +143,6 @@ export function setTemplateBindings(
     state.rootSceneId,
     state.variables,
     bindings,
+    state.inlineTextBindings,
   );
 }

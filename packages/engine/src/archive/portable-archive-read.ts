@@ -1,6 +1,5 @@
 import { EDITX_TEMPLATE_KIND, type EditxNativeDocument } from "../document-types";
 import { collectImageDependencies } from "../image-asset-dependencies";
-import { collectTypefaceDependencies } from "../typeface-dependencies";
 import { EditxArchiveError } from "./archive-error";
 import {
   EDITX_ARCHIVE_KIND,
@@ -21,6 +20,7 @@ import { validIntrinsicImageData } from "./portable-archive";
 import { parsePortableResources } from "./portable-manifest-validation";
 import { validatePortableImageStructure } from "./portable-resource-validation";
 import { sha256 } from "./sha256";
+import { collectDocumentTypefaceDependencies } from "./template-font-dependencies";
 import { addTemplateImageDependencies } from "./template-variable-dependencies";
 
 export function readPortableArchive(
@@ -120,10 +120,7 @@ function validateInventory(
     const { sourceId, assetId } = document.metadata.preview;
     requiredKeys.add(`image\0${sourceId}\0${assetId}`);
   }
-  for (const dependency of collectTypefaceDependencies(
-    document.scene.blocks,
-    document.kind === EDITX_TEMPLATE_KIND && document.schemaVersion !== 1 ? document.variables : [],
-  )) {
+  for (const dependency of collectDocumentTypefaceDependencies(document)) {
     requiredKeys.add(
       dependency.type === "exact"
         ? `font\0${dependency.reference.sourceId}\0${dependency.reference.typefaceId}\0${dependency.reference.faceId}`

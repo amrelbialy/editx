@@ -1,11 +1,12 @@
 import type { ReadonlyBlockData } from "./block";
+import type { TemplateInlineTextBinding } from "./inline-text-binding-types";
 import type { TemplateBinding } from "./template-binding-types";
 import type { TemplateVariable } from "./template-variable-types";
 
 export const EDITX_DOCUMENT_KIND = "editx-document" as const;
 export const EDITX_DOCUMENT_SCHEMA_VERSION = 1 as const;
 export const EDITX_TEMPLATE_KIND = "editx-template" as const;
-export const EDITX_TEMPLATE_SCHEMA_VERSION = 3 as const;
+export const EDITX_TEMPLATE_SCHEMA_VERSION = 4 as const;
 
 export type JsonPrimitive = string | number | boolean | null;
 
@@ -88,7 +89,7 @@ export interface EditxTemplateV2 {
 
 export interface EditxTemplateV3 {
   readonly kind: typeof EDITX_TEMPLATE_KIND;
-  readonly schemaVersion: typeof EDITX_TEMPLATE_SCHEMA_VERSION;
+  readonly schemaVersion: 3;
   readonly id: string;
   readonly metadata: TemplateMetadata;
   readonly variables: readonly TemplateVariable[];
@@ -96,9 +97,21 @@ export interface EditxTemplateV3 {
   readonly scene: EditxDocumentSceneV1;
 }
 
-export type EditxTemplate = EditxTemplateV3;
+export interface EditxTemplateV4 {
+  readonly kind: typeof EDITX_TEMPLATE_KIND;
+  readonly schemaVersion: typeof EDITX_TEMPLATE_SCHEMA_VERSION;
+  readonly id: string;
+  readonly metadata: TemplateMetadata;
+  readonly variables: readonly TemplateVariable[];
+  readonly bindings: readonly TemplateBinding[];
+  readonly inlineTextBindings: readonly TemplateInlineTextBinding[];
+  readonly scene: EditxDocumentSceneV1;
+}
+
+export type EditxTemplate = EditxTemplateV4;
 export type EditxNativeDocument =
   | EditxDocumentV1
   | EditxTemplateV1
   | EditxTemplateV2
-  | EditxTemplateV3;
+  | EditxTemplateV3
+  | EditxTemplateV4;

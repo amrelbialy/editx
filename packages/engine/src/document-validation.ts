@@ -17,6 +17,8 @@ import {
   isString,
   ValidationContext,
 } from "./document-validation-context";
+import type { TemplateInlineTextBinding } from "./inline-text-binding-types";
+import { readVersionedInlineTextBindings } from "./inline-text-binding-validation";
 import type { TemplateBinding } from "./template-binding-types";
 import { readBindings } from "./template-binding-validation";
 import type { TemplateVariable } from "./template-variable-types";
@@ -69,11 +71,12 @@ type ValidatedDocument =
     }
   | {
       readonly kind: typeof EDITX_TEMPLATE_KIND;
-      readonly schemaVersion: 1 | 2 | typeof EDITX_TEMPLATE_SCHEMA_VERSION;
+      readonly schemaVersion: 1 | 2 | 3 | typeof EDITX_TEMPLATE_SCHEMA_VERSION;
       readonly id: string;
       readonly metadata: TemplateMetadata;
       readonly variables: readonly TemplateVariable[];
       readonly bindings: readonly TemplateBinding[];
+      readonly inlineTextBindings: readonly TemplateInlineTextBinding[];
       readonly scene: { readonly rootSceneId: number | null; readonly blocks: BlockData[] };
     };
 
@@ -115,6 +118,7 @@ export function validateDocument(payload: Record<string, unknown>): ValidatedDoc
     payload.kind === EDITX_TEMPLATE_KIND
       ? payload.schemaVersion !== 1 &&
         payload.schemaVersion !== 2 &&
+        payload.schemaVersion !== 3 &&
         payload.schemaVersion !== EDITX_TEMPLATE_SCHEMA_VERSION
       : payload.schemaVersion !== EDITX_DOCUMENT_SCHEMA_VERSION
   )
@@ -158,6 +162,10 @@ export function validateDocument(payload: Record<string, unknown>): ValidatedDoc
     payload.kind === EDITX_TEMPLATE_KIND
       ? readTemplateBindings(payload, variables, blocks, context)
       : Object.freeze([]);
+  const inlineTextBindings =
+    payload.kind === EDITX_TEMPLATE_KIND
+      ? readVersionedInlineTextBindings(payload, variables, blocks, bindings, context)
+      : Object.freeze([]);
   const candidate = new Map(blocks.map((block) => [block.id, block]));
   validateSceneReference(candidate, rootSceneId, sceneContext.at("rootSceneId"));
   context.throwIfInvalid();
@@ -165,11 +173,12 @@ export function validateDocument(payload: Record<string, unknown>): ValidatedDoc
   return payload.kind === EDITX_TEMPLATE_KIND
     ? {
         kind: EDITX_TEMPLATE_KIND,
-        schemaVersion: payload.schemaVersion as 1 | 2 | typeof EDITX_TEMPLATE_SCHEMA_VERSION,
+        schemaVersion: payload.schemaVersion as 1 | 2 | 3 | typeof EDITX_TEMPLATE_SCHEMA_VERSION,
         id: payload.id,
         metadata: metadata as ReturnType<typeof cloneTemplateMetadata>,
         variables,
         bindings,
+        inlineTextBindings,
         scene,
       }
     : {

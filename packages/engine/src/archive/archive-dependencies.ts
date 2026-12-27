@@ -10,6 +10,7 @@ import type {
   EditxArchiveFontLocationV1,
   EditxArchiveFontsManifestV1,
 } from "./archive-types";
+import { collectDocumentTypefaceDependencies } from "./template-font-dependencies";
 
 const encoder = new TextEncoder();
 
@@ -207,10 +208,41 @@ export function collectArchiveFonts(document: EditxNativeDocument): EditxArchive
       }
     });
   }
+  for (const dependency of collectDocumentTypefaceDependencies(document)) {
+    for (const usage of dependency.usages) {
+      if (!("property" in usage) || !isBindingFontLocation(usage.property)) continue;
+      const location = { property: usage.property, runIndex: usage.runIndex };
+      if (dependency.type === "legacy") {
+        add(dependency.family, false, location);
+        continue;
+      }
+      const { sourceId, typefaceId, faceId } = dependency.reference;
+      const key = `exact\0${sourceId}\0${typefaceId}\0${faceId}`;
+      const group = grouped.get(key) ?? {
+        family: dependency.family,
+        implicit: false,
+        locations: [],
+        sourceId,
+        typefaceId,
+        faceId,
+      };
+      group.locations.push(location);
+      grouped.set(key, group);
+    }
+  }
 
   const dependencies: EditxArchiveFontDependencyV1[] = [];
   for (const group of grouped.values()) {
     dependencies.push({ ...group, resolution: "unresolved" });
   }
   return { kind: "editx-fonts-manifest", schemaVersion: 1, dependencies };
+}
+
+function isBindingFontLocation(
+  property: string,
+): property is
+  | `bindings/${number}/stylePattern/${number}.style.fontFamily`
+  | `inlineTextBindings/${number}/source/${number}.style.fontFamily`
+  | `inlineTextBindings/${number}/source/${number}/stylePattern/${number}.style.fontFamily` {
+  return property.startsWith("bindings/") || property.startsWith("inlineTextBindings/");
 }

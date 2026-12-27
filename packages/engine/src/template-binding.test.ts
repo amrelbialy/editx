@@ -191,7 +191,11 @@ describe("one-way text bindings", () => {
     const { engine, variableId, blockId } = await setup();
     engine.template.createBinding({ variableId, blockId, property: "text" });
     const payload = JSON.parse(engine.document.saveToString());
-    expect(payload).toMatchObject({ schemaVersion: 3, bindings: [{ variableId, blockId }] });
+    expect(payload).toMatchObject({
+      schemaVersion: 4,
+      bindings: [{ variableId, blockId }],
+      inlineTextBindings: [],
+    });
 
     const archive = engine.document.saveToArchive();
     const restored = new EditxEngine();
