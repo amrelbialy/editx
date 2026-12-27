@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added the `editx-template` schema-v1 envelope, stable template preview metadata,
+  undoable `document.getProperties()`/`setProperties()`, and JSON/v1/v2 archive support.
 - Added scoped image dependency reports and snapshot-safe stable-asset raster exports.
 - Added exact typeface identities, per-engine browser loading, dependency reports, and
   font-ready raster exports.

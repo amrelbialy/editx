@@ -3,7 +3,7 @@ import { BlockStore } from "./block/block-store";
 import type { Command } from "./controller/commands";
 import { type BlockEvent, EventAPI } from "./event-api";
 import { EventBus } from "./events/event-bus";
-import { HistoryManager, type Patch } from "./history-manager";
+import { HistoryManager, isBlockPatch, type Patch } from "./history-manager";
 import type { RendererAdapter } from "./render-adapter";
 
 export class Engine {
@@ -115,11 +115,12 @@ export class Engine {
   }
 
   #markDirty(patches: Patch[]) {
-    for (const p of patches) this.#dirty.add(p.id);
+    for (const p of patches) if (isBlockPatch(p)) this.#dirty.add(p.id);
   }
 
   #enqueueBlockEvents(patches: Patch[]) {
     for (const p of patches) {
+      if (!isBlockPatch(p)) continue;
       const blockId = p.id;
       let type: BlockEvent["type"];
       if (p.before === null) {
@@ -165,7 +166,10 @@ export class Engine {
 
   #cleanupSelections(patches: Patch[]) {
     if (!this.#onSelectionCleanup) return;
-    const destroyed = patches.filter((p) => p.after === null).map((p) => p.id);
+    const destroyed = patches
+      .filter(isBlockPatch)
+      .filter((p) => p.after === null)
+      .map((p) => p.id);
     if (destroyed.length > 0) {
       this.#onSelectionCleanup(destroyed);
     }
@@ -193,6 +197,7 @@ export class Engine {
 
   #applyPatches(patches: Patch[]) {
     for (const p of patches) {
+      if (!isBlockPatch(p)) continue;
       if (p.after === null) {
         this.#blockStore.destroy(p.id);
       } else {

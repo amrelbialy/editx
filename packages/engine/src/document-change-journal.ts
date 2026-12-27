@@ -4,12 +4,12 @@ import type { DocumentChangeOrigin } from "./document-change";
 import { samePersistedValue } from "./document-change-equality";
 import type { DocumentImpactIndex } from "./document-impact-index";
 import { getDocumentRootSceneId, getDocumentState } from "./document-state";
-import type { DocumentMetadata } from "./document-types";
+import type { DocumentProperties } from "./document-types";
 import type { EngineCore } from "./engine-core";
 
 interface ChangeState {
   readonly documentId: string;
-  readonly metadata: DocumentMetadata;
+  readonly properties: DocumentProperties;
   readonly rootSceneId: number | null;
 }
 
@@ -17,7 +17,7 @@ function readState(engine: EngineCore): ChangeState {
   const state = getDocumentState(engine);
   return {
     documentId: state.id,
-    metadata: state.metadata,
+    properties: state.properties,
     rootSceneId: getDocumentRootSceneId(engine),
   };
 }

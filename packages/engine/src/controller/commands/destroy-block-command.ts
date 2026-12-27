@@ -1,6 +1,6 @@
 import { assertCapability, assertSubtreeCapability } from "../../block/block-capabilities";
 import type { BlockStore } from "../../block/block-store";
-import type { Patch } from "../../history-manager";
+import type { BlockPatch, Patch } from "../../history-manager";
 import { PatchCommand } from "./patch-command";
 
 export class DestroyBlockCommand extends PatchCommand {
@@ -23,7 +23,7 @@ export class DestroyBlockCommand extends PatchCommand {
       assertCapability(this.#store, this.#blockId, "styleEditable");
     }
     assertSubtreeCapability(this.#store, this.#blockId, "deletable");
-    const patches: Patch[] = [];
+    const patches: BlockPatch[] = [];
 
     // 1. Snapshot blocks whose references will be mutated (parent / sub-block owner).
     //    These go first so on undo (reversed) they're restored LAST, after destroyed blocks.
@@ -44,7 +44,7 @@ export class DestroyBlockCommand extends PatchCommand {
   }
 
   /** Snapshot parent and/or sub-block owner whose arrays are mutated by destroy. */
-  #snapshotAffectedOwners(patches: Patch[]): number {
+  #snapshotAffectedOwners(patches: BlockPatch[]): number {
     const block = this.#store.get(this.#blockId);
     if (!block) return 0;
 
@@ -68,7 +68,7 @@ export class DestroyBlockCommand extends PatchCommand {
   }
 
   /** Recursively snapshot the block and all its sub-blocks / children before destroy. */
-  #collectSnapshots(id: number, patches: Patch[]): void {
+  #collectSnapshots(id: number, patches: BlockPatch[]): void {
     const block = this.#store.get(id);
     if (!block) return;
 

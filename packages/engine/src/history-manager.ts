@@ -1,10 +1,49 @@
 import type { BlockData } from "./block/block.types";
+import { samePersistedValue } from "./document-change-equality";
+import type { DocumentProperties } from "./document-types";
 import { invertHistoryPatch } from "./page-history";
 
-export interface Patch {
+export interface BlockPatch {
   id: number;
   before: BlockData | null;
   after: BlockData | null;
+}
+
+export interface DocumentPatch {
+  readonly document: true;
+  readonly before: DocumentProperties;
+  readonly after: DocumentProperties;
+}
+
+export type Patch = BlockPatch | DocumentPatch;
+
+export function isBlockPatch(patch: Patch): patch is BlockPatch {
+  return "id" in patch;
+}
+
+export function hasNetPersistedChanges(patches: readonly Patch[]): boolean {
+  const blocks = new Map<number, { before: BlockData | null; after: BlockData | null }>();
+  let documentBefore: DocumentProperties | undefined;
+  let documentAfter: DocumentProperties | undefined;
+  for (const patch of patches) {
+    if (isBlockPatch(patch)) {
+      const current = blocks.get(patch.id);
+      blocks.set(patch.id, {
+        before: current ? current.before : patch.before,
+        after: patch.after,
+      });
+    } else {
+      documentBefore ??= patch.before;
+      documentAfter = patch.after;
+    }
+  }
+  if (
+    documentBefore !== undefined &&
+    documentAfter !== undefined &&
+    !samePersistedValue(documentBefore, documentAfter)
+  )
+    return true;
+  return [...blocks.values()].some(({ before, after }) => !samePersistedValue(before, after));
 }
 
 export class HistoryManager {

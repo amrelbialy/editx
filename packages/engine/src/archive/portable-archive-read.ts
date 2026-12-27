@@ -1,3 +1,4 @@
+import { EDITX_TEMPLATE_KIND, type EditxNativeDocument } from "../document-types";
 import { collectImageDependencies } from "../image-asset-dependencies";
 import { collectTypefaceDependencies } from "../typeface-dependencies";
 import { EditxArchiveError } from "./archive-error";
@@ -18,6 +19,7 @@ import {
 } from "./archive-validation";
 import { validIntrinsicImageData } from "./portable-archive";
 import { parsePortableResources } from "./portable-manifest-validation";
+import { validatePortableImageStructure } from "./portable-resource-validation";
 import { sha256 } from "./sha256";
 
 export function readPortableArchive(
@@ -60,6 +62,16 @@ export function readPortableArchive(
         entryPath: resource.member,
       });
     }
+    if ("mimeType" in resource) {
+      try {
+        validatePortableImageStructure(bytes, resource.mimeType);
+      } catch (cause) {
+        throw new EditxArchiveError("INVALID_ARCHIVE", "Embedded image is not usable", {
+          entryPath: resource.member,
+          cause,
+        });
+      }
+    }
     embedded.set(resource.member, bytes.slice());
   }
   for (const path of entries.keys()) {
@@ -69,7 +81,7 @@ export function readPortableArchive(
       });
     }
   }
-  validateInventory(document.scene.blocks, resources);
+  validateInventory(document, resources);
   if (expectedManifest.selfContained !== (resources.missing.length === 0)) {
     invalid("selfContained does not match the resource report");
   }
@@ -85,7 +97,7 @@ export function readPortableArchive(
 }
 
 function validateInventory(
-  blocks: Parameters<typeof collectImageDependencies>[0],
+  document: EditxNativeDocument,
   resources: EditxArchiveResourcesManifestV2,
 ): void {
   const accounted = new Set<string>();
@@ -94,13 +106,17 @@ function validateInventory(
     accounted.add(`font\0${font.sourceId}\0${font.typefaceId}\0${font.faceId}`);
   for (const item of resources.missing) accounted.add(resourceKey(item.resource));
   const requiredKeys = new Set<string>();
-  for (const dependency of collectImageDependencies(blocks)) {
+  for (const dependency of collectImageDependencies(document.scene.blocks)) {
     if (dependency.type === "asset")
       requiredKeys.add(`image\0${dependency.reference.sourceId}\0${dependency.reference.assetId}`);
     else if (!validIntrinsicImageData(dependency.url))
       requiredKeys.add(`image-url\0${dependency.url}`);
   }
-  for (const dependency of collectTypefaceDependencies(blocks)) {
+  if (document.kind === EDITX_TEMPLATE_KIND && document.metadata.preview) {
+    const { sourceId, assetId } = document.metadata.preview;
+    requiredKeys.add(`image\0${sourceId}\0${assetId}`);
+  }
+  for (const dependency of collectTypefaceDependencies(document.scene.blocks)) {
     requiredKeys.add(
       dependency.type === "exact"
         ? `font\0${dependency.reference.sourceId}\0${dependency.reference.typefaceId}\0${dependency.reference.faceId}`

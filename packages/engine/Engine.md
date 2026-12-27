@@ -104,9 +104,9 @@ update nested bounds. Group context navigation does not create history.
 ### Commands — the only mutation path
 
 Every document mutation is a `Command` with a single `do(): Patch[]` method (see
-[`commands.types.ts`](./src/controller/commands/commands.types.ts)). A `Patch` records
-`{ id, before, after }` snapshots of a block; `after === null` means destroyed and
-`before === null` means created. Because commands are the sole writers, history, events, and
+[`commands.types.ts`](./src/controller/commands/commands.types.ts)). A block patch records `{ id, before, after }` snapshots; `after === null` means destroyed and
+`before === null` means created. Document properties use a distinct document-state patch, so
+metadata history never invents block IDs or dirties the renderer. Because commands are the sole writers, history, events, and
 dirty tracking are derived uniformly from the patches they emit. Sub-APIs never write to
 `BlockStore` directly — they construct a command and call `engine.exec(...)`.
 

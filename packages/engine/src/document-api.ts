@@ -8,13 +8,14 @@ import {
   type SavePortableArchiveResult,
 } from "./archive";
 import { archiveInfo } from "./archive/document-archive";
+import { SetDocumentPropertiesCommand } from "./controller/commands";
 import type { DocumentChangedCallback } from "./document-change";
 import { getDocumentChanges } from "./document-change-tracker";
-import { cloneDocumentMetadata } from "./document-json";
+import { cloneDocumentMetadata, cloneDocumentProperties } from "./document-json";
 import type { DocumentResourceBundle } from "./document-resources";
 import { loadDocumentFromString, saveDocumentToString } from "./document-serialization";
 import { getDocumentRootSceneId, getDocumentState } from "./document-state";
-import type { DocumentMetadata } from "./document-types";
+import type { DocumentMetadata, DocumentProperties } from "./document-types";
 import { exportDocumentPreview } from "./editx-engine-export";
 import type { EngineCore } from "./engine-core";
 import { imageAssetKey } from "./image-asset-key";
@@ -25,7 +26,12 @@ export type {
   DocumentChangeOrigin,
 } from "./document-change";
 export type * from "./document-types";
-export { EDITX_DOCUMENT_KIND, EDITX_DOCUMENT_SCHEMA_VERSION } from "./document-types";
+export {
+  EDITX_DOCUMENT_KIND,
+  EDITX_DOCUMENT_SCHEMA_VERSION,
+  EDITX_TEMPLATE_KIND,
+  EDITX_TEMPLATE_SCHEMA_VERSION,
+} from "./document-types";
 export {
   DocumentValidationError,
   type DocumentValidationIssue,
@@ -56,7 +62,18 @@ export class DocumentAPI {
 
   /** Deeply immutable document metadata snapshot. */
   getMetadata(): DocumentMetadata {
-    return cloneDocumentMetadata(getDocumentState(this.#engine).metadata);
+    return cloneDocumentMetadata(getDocumentState(this.#engine).properties.metadata);
+  }
+
+  /** Deeply immutable document/template kind and complete metadata snapshot. */
+  getProperties(): DocumentProperties {
+    return cloneDocumentProperties(getDocumentState(this.#engine).properties);
+  }
+
+  /** Replace document/template kind and metadata in one undoable document-state command. */
+  setProperties(properties: DocumentProperties): void {
+    const validated = cloneDocumentProperties(properties);
+    this.#engine.exec(new SetDocumentPropertiesCommand(this.#engine, validated));
   }
 
   /** Serialize the authoritative v1 `.editx.json` representation. */
@@ -81,7 +98,7 @@ export class DocumentAPI {
   }
 
   /**
-   * Load either an EditxDocumentV1 envelope or a legacy raw scene v1/v2 payload.
+   * Load an EditxNativeDocument envelope or a legacy raw scene v1/v2 payload.
    *
    * Schema errors reject with DocumentValidationError before any live mutation.
    * Later renderer/setup failures do not imply rollback.

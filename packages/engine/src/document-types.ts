@@ -2,6 +2,8 @@ import type { ReadonlyBlockData } from "./block";
 
 export const EDITX_DOCUMENT_KIND = "editx-document" as const;
 export const EDITX_DOCUMENT_SCHEMA_VERSION = 1 as const;
+export const EDITX_TEMPLATE_KIND = "editx-template" as const;
+export const EDITX_TEMPLATE_SCHEMA_VERSION = 1 as const;
 
 export type JsonPrimitive = string | number | boolean | null;
 
@@ -12,6 +14,28 @@ export type JsonObject = {
 };
 
 export type DocumentMetadata = JsonObject;
+
+export interface TemplatePreviewReference {
+  readonly sourceId: string;
+  readonly assetId: string;
+}
+
+export interface TemplateMetadata {
+  readonly name: string;
+  readonly description: string;
+  readonly tags: readonly string[];
+  readonly preview: TemplatePreviewReference | null;
+}
+
+export type DocumentProperties =
+  | {
+      readonly kind: typeof EDITX_DOCUMENT_KIND;
+      readonly metadata: DocumentMetadata;
+    }
+  | {
+      readonly kind: typeof EDITX_TEMPLATE_KIND;
+      readonly metadata: TemplateMetadata;
+    };
 
 export interface EditxDocumentSceneV1 {
   /**
@@ -42,3 +66,13 @@ export interface EditxDocumentV1 {
 }
 
 export type EditxDocument = EditxDocumentV1;
+
+export interface EditxTemplateV1 {
+  readonly kind: typeof EDITX_TEMPLATE_KIND;
+  readonly schemaVersion: typeof EDITX_TEMPLATE_SCHEMA_VERSION;
+  readonly id: string;
+  readonly metadata: TemplateMetadata;
+  readonly scene: EditxDocumentSceneV1;
+}
+
+export type EditxNativeDocument = EditxDocumentV1 | EditxTemplateV1;

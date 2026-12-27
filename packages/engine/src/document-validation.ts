@@ -1,8 +1,15 @@
 import type { BlockData } from "./block/block.types";
 import { readDocumentBlocks } from "./document-block-validation";
 import { validateBlockGraph } from "./document-graph-validation";
-import { cloneDocumentMetadata } from "./document-json";
-import { EDITX_DOCUMENT_KIND, EDITX_DOCUMENT_SCHEMA_VERSION } from "./document-types";
+import { cloneDocumentMetadata, cloneTemplateMetadata } from "./document-json";
+import {
+  type DocumentMetadata,
+  EDITX_DOCUMENT_KIND,
+  EDITX_DOCUMENT_SCHEMA_VERSION,
+  EDITX_TEMPLATE_KIND,
+  EDITX_TEMPLATE_SCHEMA_VERSION,
+  type TemplateMetadata,
+} from "./document-types";
 import {
   hasOwn,
   isNullableId,
@@ -48,15 +55,36 @@ function readBlocks(value: unknown, context: ValidationContext): BlockData[] {
   return blocks;
 }
 
-export function validateDocument(payload: Record<string, unknown>) {
+type ValidatedDocument =
+  | {
+      readonly kind: typeof EDITX_DOCUMENT_KIND;
+      readonly schemaVersion: typeof EDITX_DOCUMENT_SCHEMA_VERSION;
+      readonly id: string;
+      readonly metadata: DocumentMetadata;
+      readonly scene: { readonly rootSceneId: number | null; readonly blocks: BlockData[] };
+    }
+  | {
+      readonly kind: typeof EDITX_TEMPLATE_KIND;
+      readonly schemaVersion: typeof EDITX_TEMPLATE_SCHEMA_VERSION;
+      readonly id: string;
+      readonly metadata: TemplateMetadata;
+      readonly scene: { readonly rootSceneId: number | null; readonly blocks: BlockData[] };
+    };
+
+export function validateDocument(payload: Record<string, unknown>): ValidatedDocument {
   const context = new ValidationContext();
   if (!hasOwn(payload, "kind"))
     context.at("kind").fail("MISSING_FIELD", "Document kind is required");
-  else if (payload.kind !== EDITX_DOCUMENT_KIND)
+  else if (payload.kind !== EDITX_DOCUMENT_KIND && payload.kind !== EDITX_TEMPLATE_KIND)
     context.at("kind").fail("UNSUPPORTED_KIND", "Unsupported document kind");
   if (!hasOwn(payload, "schemaVersion"))
     context.at("schemaVersion").fail("MISSING_FIELD", "Document schema version is required");
-  else if (payload.schemaVersion !== EDITX_DOCUMENT_SCHEMA_VERSION)
+  else if (
+    payload.schemaVersion !==
+    (payload.kind === EDITX_TEMPLATE_KIND
+      ? EDITX_TEMPLATE_SCHEMA_VERSION
+      : EDITX_DOCUMENT_SCHEMA_VERSION)
+  )
     context.at("schemaVersion").fail("UNSUPPORTED_VERSION", "Unsupported document schema version");
   context.throwIfInvalid();
   context.field(payload, "id", isString, "Document id must be a non-empty string");
@@ -69,7 +97,10 @@ export function validateDocument(payload: Record<string, unknown>) {
   if (typeof payload.id !== "string" || !isRecord(payload.scene)) {
     throw new TypeError("Invalid validated document header");
   }
-  const metadata = cloneDocumentMetadata(payload.metadata, context.at("metadata"));
+  const metadata =
+    payload.kind === EDITX_TEMPLATE_KIND
+      ? cloneTemplateMetadata(payload.metadata, context.at("metadata"))
+      : cloneDocumentMetadata(payload.metadata, context.at("metadata"));
   const sceneContext = context.at("scene");
   sceneContext.field(
     payload.scene,
@@ -89,13 +120,22 @@ export function validateDocument(payload: Record<string, unknown>) {
   const candidate = new Map(blocks.map((block) => [block.id, block]));
   validateSceneReference(candidate, rootSceneId, sceneContext.at("rootSceneId"));
   context.throwIfInvalid();
-  return {
-    kind: EDITX_DOCUMENT_KIND,
-    schemaVersion: EDITX_DOCUMENT_SCHEMA_VERSION,
-    id: payload.id,
-    metadata,
-    scene: { rootSceneId, blocks },
-  };
+  const scene = { rootSceneId, blocks };
+  return payload.kind === EDITX_TEMPLATE_KIND
+    ? {
+        kind: EDITX_TEMPLATE_KIND,
+        schemaVersion: EDITX_TEMPLATE_SCHEMA_VERSION,
+        id: payload.id,
+        metadata: metadata as ReturnType<typeof cloneTemplateMetadata>,
+        scene,
+      }
+    : {
+        kind: EDITX_DOCUMENT_KIND,
+        schemaVersion: EDITX_DOCUMENT_SCHEMA_VERSION,
+        id: payload.id,
+        metadata: metadata as ReturnType<typeof cloneDocumentMetadata>,
+        scene,
+      };
 }
 
 function readLegacyVersion(payload: Record<string, unknown>, context: ValidationContext): 1 | 2 {

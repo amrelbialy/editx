@@ -114,7 +114,7 @@ export async function loadPreparedDocument(
       replaceDocumentState(
         engine,
         prepared.identity.id,
-        prepared.metadata,
+        prepared.properties,
         prepared.scene.rootSceneId,
       );
     }

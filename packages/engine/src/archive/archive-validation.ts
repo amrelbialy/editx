@@ -1,4 +1,4 @@
-import type { EditxDocumentV1 } from "../document-types";
+import type { EditxNativeDocument } from "../document-types";
 import { validateDocument } from "../document-validation";
 import { EditxArchiveError } from "./archive-error";
 import {
@@ -34,7 +34,7 @@ export function parseJsonMember(bytes: Uint8Array, path: string): unknown {
 
 export function validateNativeDocument(bytes: Uint8Array): {
   readonly json: string;
-  readonly document: EditxDocumentV1;
+  readonly document: EditxNativeDocument;
 } {
   let json: string;
   let payload: unknown;

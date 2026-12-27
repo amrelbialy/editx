@@ -1,11 +1,14 @@
 import type { BlockData } from "./block/block.types";
 import type { BlockStore } from "./block/block-store";
+import { setDocumentProperties } from "./document-state";
+import type { EngineCore } from "./engine-core";
 import type { BlockEvent, EventAPI } from "./event-api";
-import type { Patch } from "./history-manager";
+import { isBlockPatch, type Patch } from "./history-manager";
 import type { RendererAdapter } from "./render-adapter";
 
 export function enqueueBlockEvents(patches: Patch[], eventApi: EventAPI): void {
   for (const p of patches) {
+    if (!isBlockPatch(p)) continue;
     let type: BlockEvent["type"];
     if (p.before === null) type = "created";
     else if (p.after === null) type = "destroyed";
@@ -16,11 +19,16 @@ export function enqueueBlockEvents(patches: Patch[], eventApi: EventAPI): void {
 
 export function applyHistoryPatches(
   patches: Patch[],
-  blockStore: BlockStore,
+  engine: EngineCore,
   dirty: Set<number>,
   eventApi: EventAPI,
 ): void {
+  const blockStore = engine._getBlockStore();
   for (const p of patches) {
+    if (!isBlockPatch(p)) {
+      setDocumentProperties(engine, p.after);
+      continue;
+    }
     if (p.after === null) blockStore.destroy(p.id);
     else blockStore.restore(p.after as BlockData);
     dirty.add(p.id);

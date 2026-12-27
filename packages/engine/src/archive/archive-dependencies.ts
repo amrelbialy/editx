@@ -1,6 +1,6 @@
 import type { TextRun } from "../block";
 import { FILL_IMAGE_SRC, FONT_FAMILY, IMAGE_SRC, TEXT_RUNS } from "../block/property-keys";
-import type { EditxDocumentV1 } from "../document-types";
+import { EDITX_TEMPLATE_KIND, type EditxNativeDocument } from "../document-types";
 import type {
   EditxArchiveAssetClassification,
   EditxArchiveAssetDependencyV1,
@@ -30,12 +30,14 @@ function classify(source: string | undefined): EditxArchiveAssetClassification {
   return "relative-or-opaque";
 }
 
-export function collectArchiveAssets(document: EditxDocumentV1): EditxArchiveAssetsManifestV1 {
+export function collectArchiveAssets(document: EditxNativeDocument): EditxArchiveAssetsManifestV1 {
   const grouped = new Map<
     string,
     {
       classification: EditxArchiveAssetClassification;
       source?: string;
+      sourceId?: string;
+      assetId?: string;
       locations: EditxArchiveAssetLocationV1[];
     }
   >();
@@ -61,6 +63,18 @@ export function collectArchiveAssets(document: EditxDocumentV1): EditxArchiveAss
       add(block.id, FILL_IMAGE_SRC, block.properties[FILL_IMAGE_SRC]);
     }
   }
+  if (document.kind === EDITX_TEMPLATE_KIND && document.metadata.preview) {
+    const { sourceId, assetId } = document.metadata.preview;
+    const key = `stable-reference\0${sourceId}\0${assetId}`;
+    const group = grouped.get(key) ?? {
+      classification: "stable-reference" as const,
+      sourceId,
+      assetId,
+      locations: [],
+    };
+    group.locations.push({ property: "metadata/preview" });
+    grouped.set(key, group);
+  }
 
   const dependencies: EditxArchiveAssetDependencyV1[] = [];
   const ids = new Set<string>();
@@ -74,6 +88,15 @@ export function collectArchiveAssets(document: EditxDocumentV1): EditxArchiveAss
       type: "image" as const,
       locations: group.locations,
     };
+    if (group.classification === "stable-reference") {
+      dependencies.push({
+        ...base,
+        classification: "stable-reference",
+        sourceId: group.sourceId!,
+        assetId: group.assetId!,
+      });
+      continue;
+    }
     if (group.classification === "inline-data" || group.classification === "unresolved") {
       dependencies.push({ ...base, classification: group.classification });
     } else {
@@ -91,7 +114,7 @@ function normalizedFamily(value: unknown): string | null {
   return typeof value === "string" && value.length > 0 ? value : null;
 }
 
-export function collectArchiveFonts(document: EditxDocumentV1): EditxArchiveFontsManifestV1 {
+export function collectArchiveFonts(document: EditxNativeDocument): EditxArchiveFontsManifestV1 {
   const grouped = new Map<
     string,
     { family: string | null; implicit: boolean; locations: EditxArchiveFontLocationV1[] }

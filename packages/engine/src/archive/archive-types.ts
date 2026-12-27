@@ -29,12 +29,17 @@ export type EditxArchiveAssetClassification =
   | "inline-data"
   | "blob-url"
   | "relative-or-opaque"
+  | "stable-reference"
   | "unresolved";
 
-export interface EditxArchiveAssetLocationV1 {
-  readonly blockId: number;
-  readonly property: "image/src" | "fill/image/src";
-}
+export type EditxArchiveAssetLocationV1 =
+  | {
+      readonly blockId: number;
+      readonly property: "image/src" | "fill/image/src";
+    }
+  | {
+      readonly property: "metadata/preview";
+    };
 
 interface EditxArchiveAssetBaseV1 {
   readonly id: string;
@@ -43,6 +48,12 @@ interface EditxArchiveAssetBaseV1 {
 }
 
 export type EditxArchiveAssetDependencyV1 =
+  | (EditxArchiveAssetBaseV1 & {
+      readonly classification: "stable-reference";
+      readonly sourceId: string;
+      readonly assetId: string;
+      readonly source?: never;
+    })
   | (EditxArchiveAssetBaseV1 & {
       readonly classification: "inline-data" | "unresolved";
       readonly source?: never;

@@ -4,23 +4,34 @@ import { getDocumentRootSceneId, getDocumentState } from "./document-state";
 import {
   EDITX_DOCUMENT_KIND,
   EDITX_DOCUMENT_SCHEMA_VERSION,
-  type EditxDocumentV1,
+  EDITX_TEMPLATE_SCHEMA_VERSION,
+  type EditxNativeDocument,
 } from "./document-types";
 import type { EngineCore } from "./engine-core";
 import { collectSceneBlocks, loadPreparedDocument } from "./scene-serialization";
 
 export function saveDocumentToString(engine: EngineCore): string {
   const state = getDocumentState(engine);
-  const payload: EditxDocumentV1 = {
-    kind: EDITX_DOCUMENT_KIND,
-    schemaVersion: EDITX_DOCUMENT_SCHEMA_VERSION,
-    id: state.id,
-    metadata: state.metadata,
-    scene: {
-      rootSceneId: getDocumentRootSceneId(engine),
-      blocks: collectSceneBlocks(engine),
-    },
+  const scene = {
+    rootSceneId: getDocumentRootSceneId(engine),
+    blocks: collectSceneBlocks(engine),
   };
+  const payload: EditxNativeDocument =
+    state.properties.kind === EDITX_DOCUMENT_KIND
+      ? {
+          kind: EDITX_DOCUMENT_KIND,
+          schemaVersion: EDITX_DOCUMENT_SCHEMA_VERSION,
+          id: state.id,
+          metadata: state.properties.metadata,
+          scene,
+        }
+      : {
+          kind: state.properties.kind,
+          schemaVersion: EDITX_TEMPLATE_SCHEMA_VERSION,
+          id: state.id,
+          metadata: state.properties.metadata,
+          scene,
+        };
   return JSON.stringify(payload);
 }
 

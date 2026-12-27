@@ -1,10 +1,10 @@
 import { createDocumentId } from "./document-id";
-import type { DocumentMetadata } from "./document-types";
+import { type DocumentProperties, EDITX_DOCUMENT_KIND } from "./document-types";
 import type { EngineCore } from "./engine-core";
 
 interface DocumentState {
   readonly id: string;
-  readonly metadata: DocumentMetadata;
+  readonly properties: DocumentProperties;
   readonly rootSceneId: number | null;
 }
 
@@ -39,18 +39,28 @@ export function getDocumentRootSceneId(engine: EngineCore): number | null {
 export function replaceDocumentState(
   engine: EngineCore,
   id: string,
-  metadata: DocumentMetadata,
+  properties: DocumentProperties,
   rootSceneId: number | null,
 ): void {
-  states.set(engine, Object.freeze({ id, metadata, rootSceneId }));
+  states.set(engine, Object.freeze({ id, properties, rootSceneId }));
   for (const callback of observers.get(engine) ?? []) callback();
 }
 
 export function resetDocumentState(engine: EngineCore, rootSceneId: number | null): void {
-  replaceDocumentState(engine, createDocumentId(), Object.freeze({}), rootSceneId);
+  replaceDocumentState(
+    engine,
+    createDocumentId(),
+    Object.freeze({ kind: EDITX_DOCUMENT_KIND, metadata: Object.freeze({}) }),
+    rootSceneId,
+  );
 }
 
 export function setDocumentRootSceneId(engine: EngineCore, rootSceneId: number | null): void {
   const state = getDocumentState(engine);
-  replaceDocumentState(engine, state.id, state.metadata, rootSceneId);
+  replaceDocumentState(engine, state.id, state.properties, rootSceneId);
+}
+
+export function setDocumentProperties(engine: EngineCore, properties: DocumentProperties): void {
+  const state = getDocumentState(engine);
+  replaceDocumentState(engine, state.id, properties, state.rootSceneId);
 }

@@ -83,6 +83,7 @@ const json = engine.document.saveToString();
 await engine.document.loadFromString(json);
 const id = engine.document.getId();
 const metadata = engine.document.getMetadata();
+const properties = engine.document.getProperties();
 ```
 
 The JSON envelope is `{ kind: "editx-document", schemaVersion: 1, id, metadata,
@@ -92,6 +93,30 @@ page-view mode, edit sessions, and export targets. Native loading activates the
 root's first page. Identity is stable across saves and canonical loads;
 metadata is JSON-only, read-only, and returned as a deeply frozen defensive snapshot.
 `scene.create()` retains identity/metadata while establishing the authored root.
+
+Templates use a distinct `{ kind: "editx-template", schemaVersion: 1 }` native
+envelope with the same `id` and `scene` fields. Convert a document to a template,
+or replace all template metadata, through one undoable document-state command:
+
+```ts
+engine.document.setProperties({
+  kind: "editx-template",
+  metadata: {
+    name: "Summer card",
+    description: "A seasonal greeting",
+    tags: ["summer", "card"],
+    preview: { sourceId: "catalog", assetId: "preview-42" },
+  },
+});
+```
+
+`getProperties()` returns a deeply cloned and frozen discriminated snapshot.
+Template previews are stable image references (`sourceId` + `assetId`), not URLs;
+set `preview: null` when absent. `setProperties()` validates the complete
+replacement before mutation and participates in batching, undo/redo, and document
+change events without refreshing the renderer or emitting block lifecycle events.
+The existing `EditxDocument` type remains the `editx-document` v1 alias;
+`EditxNativeDocument` covers document and template v1 envelopes.
 
 The canonical loader also reads legacy v1/v2 scenes, assigning a fresh document ID
 and empty metadata while honoring their navigation. Deprecated scene serializers
@@ -222,7 +247,9 @@ const partial = await engine.document.saveToPortableArchive({ mode: "allow-parti
 
 Strict mode requires every dependency. Partial mode reports typed missing resources
 and writes `selfContained: false`. Exact image/font identities remain unchanged in
-authored JSON and map to content-addressed archive members. Resolvers must return
+authored JSON and map to content-addressed archive members. A template preview
+shares one portable dependency with matching scene usage; the optional generated
+PNG at `previews/preview.png` remains a separate archive member. Resolvers must return
 bytes; font embedding also requires explicit `embeddingPermission: "allowed"`.
 External URLs and legacy font families are not treated as offline proof. Use
 `.editx` and `application/vnd.editx+zip`.

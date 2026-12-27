@@ -1,7 +1,7 @@
 import { firstScenePage } from "./active-page";
 import type { BlockData } from "./block/block.types";
 import {
-  type DocumentMetadata,
+  type DocumentProperties,
   EDITX_DOCUMENT_KIND,
   EDITX_DOCUMENT_SCHEMA_VERSION,
 } from "./document-types";
@@ -25,7 +25,7 @@ type DocumentIdentityPlan =
 export interface PreparedDocumentLoad {
   readonly target: typeof target;
   readonly identity: DocumentIdentityPlan;
-  readonly metadata: DocumentMetadata;
+  readonly properties: DocumentProperties;
   readonly scene: {
     readonly rootSceneId: number | null;
     readonly blocks: readonly BlockData[];
@@ -55,7 +55,10 @@ export function convertLegacySceneV2ToNativeLoad(
   return {
     target,
     identity: { mode: "fresh" },
-    metadata: Object.freeze({}),
+    properties: Object.freeze({
+      kind: EDITX_DOCUMENT_KIND,
+      metadata: Object.freeze({}),
+    }),
     scene: { rootSceneId: sceneId, blocks: source.blocks },
     navigation: {
       sceneId,
@@ -71,7 +74,10 @@ function normalizeNativeDocumentV1(
   return {
     target,
     identity: { mode: "preserve", id: source.id },
-    metadata: source.metadata,
+    properties:
+      source.kind === EDITX_DOCUMENT_KIND
+        ? Object.freeze({ kind: EDITX_DOCUMENT_KIND, metadata: source.metadata })
+        : Object.freeze({ kind: source.kind, metadata: source.metadata }),
     scene: source.scene,
     navigation: {
       sceneId: source.scene.rootSceneId,

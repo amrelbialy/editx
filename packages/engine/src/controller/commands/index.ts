@@ -14,6 +14,7 @@ export { RemoveChildCommand } from "./remove-child-command";
 export { RemoveEffectCommand } from "./remove-effect-command";
 export { ReplaceImageSourceCommand } from "./replace-image-source-command";
 export { SetCapabilitiesCommand } from "./set-capabilities-command";
+export { SetDocumentPropertiesCommand } from "./set-document-properties-command";
 export { SetFillCommand } from "./set-fill-command";
 export { SetKindCommand } from "./set-kind-command";
 export { SetNameCommand } from "./set-name-command";

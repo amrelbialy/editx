@@ -18,10 +18,14 @@ export type ImageAssetDependencyScope =
   | { readonly type: "pages"; readonly pageIds: readonly number[] }
   | { readonly type: "block"; readonly blockId: number };
 
-export interface ImageAssetDependencyUsage {
-  readonly blockId: number;
-  readonly property: typeof IMAGE_SRC | typeof FILL_IMAGE_SRC;
-}
+export type ImageAssetDependencyUsage =
+  | {
+      readonly blockId: number;
+      readonly property: typeof IMAGE_SRC | typeof FILL_IMAGE_SRC;
+    }
+  | {
+      readonly property: "metadata/preview";
+    };
 
 export type ImageAssetDependency =
   | {

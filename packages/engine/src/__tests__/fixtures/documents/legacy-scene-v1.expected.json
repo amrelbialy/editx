@@ -1,7 +1,7 @@
 {
   "target": { "namespace": "native", "kind": "editx-document", "schemaVersion": 1 },
   "identity": { "mode": "fresh" },
-  "metadata": {},
+  "properties": { "kind": "editx-document", "metadata": {} },
   "scene": {
     "rootSceneId": 0,
     "blocks": [

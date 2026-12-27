@@ -1,5 +1,7 @@
+import { EDITX_TEMPLATE_KIND, type EditxNativeDocument } from "../document-types";
 import type { EngineCore } from "../engine-core";
-import { collectImageDependencies } from "../image-asset-dependencies";
+import { collectImageDependencies, type ImageAssetDependency } from "../image-asset-dependencies";
+import { imageAssetKey } from "../image-asset-key";
 import { collectTypefaceDependencies } from "../typeface-dependencies";
 import { writeArchiveZip } from "./archive-codec";
 import { EDITX_ARCHIVE_LIMITS } from "./archive-limits";
@@ -42,7 +44,7 @@ export async function createPortableArchive(
   const missing: PortableArchiveMissingResource[] = [];
   const members = new Map<string, Uint8Array>();
 
-  for (const dependency of collectImageDependencies(document.scene.blocks)) {
+  for (const dependency of collectPortableImageDependencies(document)) {
     if (dependency.type === "url") {
       const intrinsic = decodeIntrinsicImageData(dependency.url);
       try {
@@ -58,6 +60,7 @@ export async function createPortableArchive(
               : "Only valid intrinsic image data is portable without a resolver",
         });
       }
+
       continue;
     }
     try {
@@ -173,6 +176,37 @@ export async function createPortableArchive(
       : []),
   ];
   return { bytes: writeArchiveZip(entries), report };
+}
+
+function collectPortableImageDependencies(document: EditxNativeDocument): ImageAssetDependency[] {
+  const dependencies = collectImageDependencies(document.scene.blocks);
+  const preview = document.kind === EDITX_TEMPLATE_KIND ? document.metadata.preview : null;
+  if (!preview) return dependencies;
+  const key = imageAssetKey(preview);
+  const existing = dependencies.find(
+    (dependency) => dependency.type === "asset" && imageAssetKey(dependency.reference) === key,
+  );
+  if (existing) {
+    return dependencies.map((dependency) =>
+      dependency === existing
+        ? Object.freeze({
+            ...dependency,
+            usages: Object.freeze([
+              ...dependency.usages,
+              Object.freeze({ property: "metadata/preview" as const }),
+            ]),
+          })
+        : dependency,
+    );
+  }
+  return [
+    ...dependencies,
+    Object.freeze({
+      type: "asset",
+      reference: Object.freeze({ ...preview }),
+      usages: Object.freeze([Object.freeze({ property: "metadata/preview" as const })]),
+    }),
+  ];
 }
 
 function json(value: unknown): Uint8Array {

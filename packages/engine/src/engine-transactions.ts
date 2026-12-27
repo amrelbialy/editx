@@ -7,7 +7,12 @@ import { applyHistoryPatches, enqueueBlockEvents, flushDirtyBlocks } from "./edi
 import type { EngineCallbacks } from "./engine-callbacks";
 import type { EngineCore } from "./engine-core";
 import { EngineNotifications } from "./engine-notifications";
-import { HistoryManager, type Patch } from "./history-manager";
+import {
+  HistoryManager,
+  hasNetPersistedChanges,
+  isBlockPatch,
+  type Patch,
+} from "./history-manager";
 
 interface TransactionEngine extends EngineCore {
   readonly block: Pick<
@@ -59,17 +64,25 @@ export class EngineTransactions {
     this.#batchDepth--;
     try {
       if (this.#batchDepth > 0) return;
-      this.navigation.reconcile(false);
-      this.engine._reconcilePageView();
-      const historyChanged = this.#batchHistoryPatches.length > 0;
+      const hasBlockPatches = this.#batchPatches.some(isBlockPatch);
+      if (hasBlockPatches) {
+        this.navigation.reconcile(false);
+        this.engine._reconcilePageView();
+      }
+      const metadataTouched = this.#batchPatches.some((patch) => !isBlockPatch(patch));
+      const historyChanged =
+        this.#batchHistoryPatches.length > 0 &&
+        (!metadataTouched || hasNetPersistedChanges(this.#batchPatches));
       if (historyChanged) this.#history.push(this.#batchHistoryPatches);
       enqueueBlockEvents(this.#batchPatches, this.engine.event);
       this.#batchPatches = [];
       this.#batchHistoryPatches = [];
-      this.#cleanupSelections();
-      this.navigation.publish();
+      if (hasBlockPatches) {
+        this.#cleanupSelections();
+        this.navigation.publish();
+      }
       if (historyChanged) this.deferNotification(this.#notifyHistory);
-      this.#notifications.render(this.#flush);
+      if (hasBlockPatches) this.#notifications.render(this.#flush);
     } finally {
       if (this.#batchDepth === 0 && this.#documentBatch) {
         const scope = this.#documentBatch;
@@ -83,11 +96,14 @@ export class EngineTransactions {
   exec(command: Command): void {
     this.#run("edit", () => {
       const patches = command.do();
-      this.navigation.applyPatches(patches, this.#batchDepth === 0);
-      this.engine._reconcilePageView();
+      const blockPatches = patches.filter(isBlockPatch);
+      if (blockPatches.length > 0) {
+        this.navigation.applyPatches(blockPatches, this.#batchDepth === 0);
+        this.engine._reconcilePageView();
+      }
       const historyChanged =
         patches.length > 0 && this.#batchDepth === 0 && this.#silentDepth === 0;
-      for (const patch of patches) this.#dirty.add(patch.id);
+      for (const patch of blockPatches) this.#dirty.add(patch.id);
       if (this.#batchDepth > 0) {
         this.#batchPatches.push(...patches);
         if (this.#silentDepth === 0) this.#batchHistoryPatches.push(...patches);
@@ -95,10 +111,13 @@ export class EngineTransactions {
         if (historyChanged) this.#history.push(patches);
         enqueueBlockEvents(patches, this.engine.event);
       }
-      this.#cleanupSelections();
-      this.navigation.publish();
+      if (blockPatches.length > 0) {
+        this.#cleanupSelections();
+        this.navigation.publish();
+      }
       if (historyChanged) this.deferNotification(this.#notifyHistory);
-      if (this.#batchDepth === 0) this.#notifications.render(this.#flush);
+      if (this.#batchDepth === 0 && blockPatches.length > 0)
+        this.#notifications.render(this.#flush);
     });
   }
 
@@ -137,14 +156,17 @@ export class EngineTransactions {
         this.engine._reconcilePageView();
         return;
       }
-      applyHistoryPatches(patches, this.engine._getBlockStore(), this.#dirty, this.engine.event);
-      this.navigation.applyPatches(patches);
-      this.engine._reconcilePageView();
-      this.#cleanupSelections();
-      this.navigation.publish();
+      applyHistoryPatches(patches, this.engine, this.#dirty, this.engine.event);
+      const blockPatches = patches.filter(isBlockPatch);
+      if (blockPatches.length > 0) {
+        this.navigation.applyPatches(blockPatches);
+        this.engine._reconcilePageView();
+        this.#cleanupSelections();
+        this.navigation.publish();
+      }
       this.deferNotification(() => this.engine.emit(`history:${action}`));
       this.deferNotification(this.#notifyHistory);
-      this.#notifications.render(this.#flush);
+      if (blockPatches.length > 0) this.#notifications.render(this.#flush);
     });
   }
 
