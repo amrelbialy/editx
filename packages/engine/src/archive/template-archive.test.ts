@@ -30,10 +30,46 @@ async function templateEngine() {
       preview: { sourceId: "catalog", assetId: "shared" },
     },
   });
+  engine.template.createVariable({
+    type: "image",
+    key: "hero",
+    required: false,
+    defaultValue: { sourceId: "catalog", assetId: "shared" },
+  });
   return { engine, resolver };
 }
 
 describe("template archives", () => {
+  it("saves, reads, and reopens a portable variable-only image resource", async () => {
+    const resolver = vi.fn(() => ({ bytes: imageBytes, mimeType: "image/png" }));
+    const source = new EditxEngine({ imageAssetResolver: resolver });
+    source.document.setProperties({
+      kind: EDITX_TEMPLATE_KIND,
+      metadata: { name: "Variable only", description: "", tags: [], preview: null },
+    });
+    source.template.createVariable({
+      type: "image",
+      key: "hero",
+      required: false,
+      defaultValue: { sourceId: "catalog", assetId: "variable-only" },
+    });
+
+    const result = await source.document.saveToPortableArchive();
+    const archive = readEditxArchive(result.bytes);
+    if (!("resources" in archive)) throw new Error("Expected v2 archive");
+    expect(archive.resources.images).toHaveLength(1);
+    expect(resolver).toHaveBeenCalledOnce();
+
+    const target = new EditxEngine();
+    await target.document.loadFromArchive(result.bytes);
+    expect(target.template.listVariables()).toEqual(source.template.listVariables());
+    const resolved = await target.imageAsset._resolveForArchive({
+      sourceId: "catalog",
+      assetId: "variable-only",
+    });
+    expect(resolved.bytes).toEqual(imageBytes);
+  });
+
   it("round-trips templates through archive v1 with a stable preview dependency", async () => {
     const { engine } = await templateEngine();
     const bytes = engine.document.saveToArchive({ preview: generatedPreview });
@@ -46,13 +82,18 @@ describe("template archives", () => {
         classification: "stable-reference",
         sourceId: "catalog",
         assetId: "shared",
-        locations: [{ property: "metadata/preview" }],
+        locations: expect.arrayContaining([
+          { property: "metadata/preview" },
+          { property: "variables/0/defaultValue" },
+          { property: "variables/0/currentValue" },
+        ]),
       }),
     );
 
     const target = new EditxEngine();
     await target.document.loadFromArchive(bytes);
     expect(target.document.getProperties()).toEqual(engine.document.getProperties());
+    expect(target.template.listVariables()).toEqual(engine.template.listVariables());
   });
 
   it("deduplicates portable preview and scene usage while keeping generated PNG separate", async () => {
@@ -76,6 +117,39 @@ describe("template archives", () => {
     const target = new EditxEngine();
     await target.document.loadFromArchive(result.bytes);
     expect(target.document.getProperties()).toEqual(engine.document.getProperties());
+    expect(target.template.listVariables()).toEqual(engine.template.listVariables());
+  });
+
+  it("reports exact rich-text variable font usage paths in archive v1", async () => {
+    const { engine } = await templateEngine();
+    engine.template.createVariable({
+      type: "rich-text",
+      key: "headline",
+      required: false,
+      defaultValue: [
+        {
+          text: "Hello",
+          style: {
+            fontFamily: "Catalog Sans",
+            fontFace: { sourceId: "fonts", typefaceId: "catalog", faceId: "regular" },
+          },
+        },
+      ],
+    });
+
+    const archive = readEditxArchive(engine.document.saveToArchive());
+    if (!("fonts" in archive)) throw new Error("Expected v1 archive");
+    expect(archive.fonts.dependencies).toContainEqual(
+      expect.objectContaining({
+        sourceId: "fonts",
+        typefaceId: "catalog",
+        faceId: "regular",
+        locations: [
+          { property: "variables/1/defaultValue.style.fontFamily", runIndex: 0 },
+          { property: "variables/1/currentValue.style.fontFamily", runIndex: 0 },
+        ],
+      }),
+    );
   });
 
   it("rejects a hash-valid unusable template preview before document replacement", async () => {

@@ -11,6 +11,7 @@ import {
   validateLegacyScene,
 } from "./document-validation";
 import { hasOwn, isRecord } from "./document-validation-context";
+import type { TemplateVariable } from "./template-variable-types";
 
 const target = Object.freeze({
   namespace: "native" as const,
@@ -26,6 +27,7 @@ export interface PreparedDocumentLoad {
   readonly target: typeof target;
   readonly identity: DocumentIdentityPlan;
   readonly properties: DocumentProperties;
+  readonly variables: readonly TemplateVariable[];
   readonly scene: {
     readonly rootSceneId: number | null;
     readonly blocks: readonly BlockData[];
@@ -59,6 +61,7 @@ export function convertLegacySceneV2ToNativeLoad(
       kind: EDITX_DOCUMENT_KIND,
       metadata: Object.freeze({}),
     }),
+    variables: Object.freeze([]),
     scene: { rootSceneId: sceneId, blocks: source.blocks },
     navigation: {
       sceneId,
@@ -78,6 +81,7 @@ function normalizeNativeDocumentV1(
       source.kind === EDITX_DOCUMENT_KIND
         ? Object.freeze({ kind: EDITX_DOCUMENT_KIND, metadata: source.metadata })
         : Object.freeze({ kind: source.kind, metadata: source.metadata }),
+    variables: source.kind === EDITX_DOCUMENT_KIND ? Object.freeze([]) : source.variables,
     scene: source.scene,
     navigation: {
       sceneId: source.scene.rootSceneId,

@@ -5,6 +5,7 @@
     "kind": "editx-document",
     "metadata": { "title": "Golden document", "nested": { "values": [1, true, null] } }
   },
+  "variables": [],
   "scene": {
     "rootSceneId": 0,
     "blocks": [

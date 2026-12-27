@@ -3,13 +3,13 @@ import type { BlockStore } from "./block/block-store";
 import type { DocumentChangeOrigin } from "./document-change";
 import { samePersistedValue } from "./document-change-equality";
 import type { DocumentImpactIndex } from "./document-impact-index";
+import type { DocumentPersistedState } from "./document-state";
 import { getDocumentRootSceneId, getDocumentState } from "./document-state";
-import type { DocumentProperties } from "./document-types";
 import type { EngineCore } from "./engine-core";
 
 interface ChangeState {
   readonly documentId: string;
-  readonly properties: DocumentProperties;
+  readonly persisted: DocumentPersistedState;
   readonly rootSceneId: number | null;
 }
 
@@ -17,7 +17,7 @@ function readState(engine: EngineCore): ChangeState {
   const state = getDocumentState(engine);
   return {
     documentId: state.id,
-    properties: state.properties,
+    persisted: { properties: state.properties, variables: state.variables },
     rootSceneId: getDocumentRootSceneId(engine),
   };
 }

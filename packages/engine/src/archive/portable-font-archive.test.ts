@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { EDITX_TEMPLATE_KIND } from "../document-types";
 import { EditxEngine } from "../editx-engine";
 import { readEditxArchive } from "./index";
 
@@ -64,5 +65,60 @@ describe("portable font archives", () => {
         },
       },
     });
+  });
+
+  it("deduplicates exact font faces used by rich-text variable defaults and current values", async () => {
+    installFontApi();
+    const definition = {
+      sourceId: "fonts",
+      id: "synthetic",
+      family: "Synthetic",
+      faces: [{ id: "regular", weight: "400", style: "normal" }],
+    } as const;
+    const source = new EditxEngine({
+      typefaces: [definition],
+      typefaceResolver: () => ({
+        bytes: new Uint8Array([0, 1, 0, 0, 0, 0, 0, 0]),
+        embeddingPermission: "allowed",
+      }),
+    });
+    source.document.setProperties({
+      kind: EDITX_TEMPLATE_KIND,
+      metadata: { name: "Fonts", description: "", tags: [], preview: null },
+    });
+    source.template.createVariable({
+      type: "rich-text",
+      key: "headline",
+      required: false,
+      defaultValue: [
+        {
+          text: "Font",
+          style: {
+            fontFace: { sourceId: "fonts", typefaceId: "synthetic", faceId: "regular" },
+          },
+        },
+      ],
+    });
+
+    const result = await source.document.saveToPortableArchive();
+    expect(result.report.resources.fonts).toHaveLength(1);
+    expect(result.report.resources.fonts[0]).toMatchObject({
+      sourceId: "fonts",
+      typefaceId: "synthetic",
+      faceId: "regular",
+    });
+    const archive = readEditxArchive(result.bytes);
+    if (!("resources" in archive)) throw new Error("Expected v2");
+    expect(archive.resources.fonts).toHaveLength(1);
+
+    const target = new EditxEngine();
+    await target.document.loadFromArchive(result.bytes);
+    expect(target.template.listVariables()).toEqual(source.template.listVariables());
+    const resolved = await target.typeface._resolveForArchive({
+      sourceId: "fonts",
+      typefaceId: "synthetic",
+      faceId: "regular",
+    });
+    expect(resolved.bytes).toEqual(new Uint8Array([0, 1, 0, 0, 0, 0, 0, 0]));
   });
 });

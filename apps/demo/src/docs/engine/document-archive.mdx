@@ -2,7 +2,8 @@
 
 An `.editx` file is a versioned ZIP container for an editable native document.
 It is not the rendered-image ZIP produced by multi-page Export Image.
-The canonical JSON schema remains version 1; the archive has its own version.
+Ordinary JSON remains version 1; template JSON writes version 2. The archive has
+its own independent version.
 
 The synchronous B5 writer remains archive version 1 and is never self-contained.
 The asynchronous portable writer creates version 2, embeds exact stable assets and
@@ -46,7 +47,7 @@ contains validated `documentJson`, `manifest`, `assets`, `fonts`, and optional o
 `preview` PNG bytes.
 
 `loadFromArchive()` returns the manifest/dependency information after delegating
-replacement to the existing native loader. Archive documents must be native schema 1;
+replacement to the existing native loader. Archive documents may be ordinary schema 1 or template schema 1/2;
 legacy scene v1/v2 remain supported by `loadFromString()`, not inside archives.
 
 ## Portable version 2
@@ -91,7 +92,7 @@ previews/preview.png     (optional)
 ```
 
 The three manifests are required even when dependency lists are empty.
-`document.json` is the authoritative, unchanged `editx-document` schema-1 envelope.
+`document.json` is the authoritative, unchanged native document/template envelope.
 Preview/dependency metadata cannot replace it.
 
 ```json
@@ -131,12 +132,18 @@ same object-key order.
 
 Repeated references are coalesced with all block/property locations retained.
 Inline payloads are not duplicated into dependency manifests.
+Template image defaults/current values and preview references participate in the
+same deduplication, with `variables/{index}/defaultValue` and
+`variables/{index}/currentValue` usage paths.
 
 `fonts/manifest.json` has kind `editx-fonts-manifest`, schema version 1, and a
 `dependencies` array. It reports persisted `text/fontFamily`, rich-text run families,
 and implicit fallback locations. Every font has `resolution: "unresolved"` in B5.
 An omitted family is represented by `family: null`, not a portability assumption.
 The editor font picker allowlist is not a registry or a guarantee of availability.
+Rich-text variable defaults/current values report exact font-face identities and
+run-indexed variable paths. Portable archives deduplicate those exact faces with
+scene usage and embed them under the same permission and validation rules.
 
 Reports are derived from the saved snapshot and validated against that snapshot
 when reading. No URLs are probed and no font/provider lookup happens in the codec.

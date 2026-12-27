@@ -18,14 +18,10 @@ export function canResizeSelection(
     }
     const block = resolveBlock?.(blockId);
     const allowed =
-      block?.type !== "group" ||
-      block.children.every((childId) => canResizeTree(childId, true));
+      block?.type !== "group" || block.children.every((childId) => canResizeTree(childId, true));
     visiting.delete(blockId);
     return allowed;
   };
 
-  return (
-    blockIds.length > 0 &&
-    blockIds.every((blockId) => canResizeTree(blockId, false))
-  );
+  return blockIds.length > 0 && blockIds.every((blockId) => canResizeTree(blockId, false));
 }

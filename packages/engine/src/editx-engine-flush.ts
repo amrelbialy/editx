@@ -1,6 +1,6 @@
 import type { BlockData } from "./block/block.types";
 import type { BlockStore } from "./block/block-store";
-import { setDocumentProperties } from "./document-state";
+import { setDocumentPersistedState } from "./document-state";
 import type { EngineCore } from "./engine-core";
 import type { BlockEvent, EventAPI } from "./event-api";
 import { isBlockPatch, type Patch } from "./history-manager";
@@ -26,7 +26,7 @@ export function applyHistoryPatches(
   const blockStore = engine._getBlockStore();
   for (const p of patches) {
     if (!isBlockPatch(p)) {
-      setDocumentProperties(engine, p.after);
+      setDocumentPersistedState(engine, p.after);
       continue;
     }
     if (p.after === null) blockStore.destroy(p.id);

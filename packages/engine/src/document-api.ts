@@ -16,6 +16,7 @@ import type { DocumentResourceBundle } from "./document-resources";
 import { loadDocumentFromString, saveDocumentToString } from "./document-serialization";
 import { getDocumentRootSceneId, getDocumentState } from "./document-state";
 import type { DocumentMetadata, DocumentProperties } from "./document-types";
+import { EDITX_DOCUMENT_KIND } from "./document-types";
 import { exportDocumentPreview } from "./editx-engine-export";
 import type { EngineCore } from "./engine-core";
 import { imageAssetKey } from "./image-asset-key";
@@ -73,6 +74,12 @@ export class DocumentAPI {
   /** Replace document/template kind and metadata in one undoable document-state command. */
   setProperties(properties: DocumentProperties): void {
     const validated = cloneDocumentProperties(properties);
+    if (
+      validated.kind === EDITX_DOCUMENT_KIND &&
+      getDocumentState(this.#engine).variables.length > 0
+    ) {
+      throw new TypeError("Remove all template variables before converting to a document");
+    }
     this.#engine.exec(new SetDocumentPropertiesCommand(this.#engine, validated));
   }
 

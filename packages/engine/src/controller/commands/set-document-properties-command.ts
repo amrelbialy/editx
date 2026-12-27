@@ -12,9 +12,16 @@ export class SetDocumentPropertiesCommand implements Command {
   ) {}
 
   do(): Patch[] {
-    const before = getDocumentState(this.engine).properties;
-    if (samePersistedValue(before, this.properties)) return [];
+    const state = getDocumentState(this.engine);
+    if (samePersistedValue(state.properties, this.properties)) return [];
+    const before = { properties: state.properties, variables: state.variables };
     setDocumentProperties(this.engine, this.properties);
-    return [{ document: true, before, after: this.properties }];
+    return [
+      {
+        document: true,
+        before,
+        after: { properties: this.properties, variables: state.variables },
+      },
+    ];
   }
 }

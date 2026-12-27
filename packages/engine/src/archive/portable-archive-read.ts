@@ -21,6 +21,7 @@ import { validIntrinsicImageData } from "./portable-archive";
 import { parsePortableResources } from "./portable-manifest-validation";
 import { validatePortableImageStructure } from "./portable-resource-validation";
 import { sha256 } from "./sha256";
+import { addTemplateImageDependencies } from "./template-variable-dependencies";
 
 export function readPortableArchive(
   entries: ReadonlyMap<string, Uint8Array>,
@@ -106,7 +107,10 @@ function validateInventory(
     accounted.add(`font\0${font.sourceId}\0${font.typefaceId}\0${font.faceId}`);
   for (const item of resources.missing) accounted.add(resourceKey(item.resource));
   const requiredKeys = new Set<string>();
-  for (const dependency of collectImageDependencies(document.scene.blocks)) {
+  for (const dependency of addTemplateImageDependencies(
+    document,
+    collectImageDependencies(document.scene.blocks),
+  )) {
     if (dependency.type === "asset")
       requiredKeys.add(`image\0${dependency.reference.sourceId}\0${dependency.reference.assetId}`);
     else if (!validIntrinsicImageData(dependency.url))
@@ -116,7 +120,10 @@ function validateInventory(
     const { sourceId, assetId } = document.metadata.preview;
     requiredKeys.add(`image\0${sourceId}\0${assetId}`);
   }
-  for (const dependency of collectTypefaceDependencies(document.scene.blocks)) {
+  for (const dependency of collectTypefaceDependencies(
+    document.scene.blocks,
+    document.kind === EDITX_TEMPLATE_KIND && document.schemaVersion === 2 ? document.variables : [],
+  )) {
     requiredKeys.add(
       dependency.type === "exact"
         ? `font\0${dependency.reference.sourceId}\0${dependency.reference.typefaceId}\0${dependency.reference.faceId}`

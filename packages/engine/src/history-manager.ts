@@ -1,6 +1,6 @@
 import type { BlockData } from "./block/block.types";
 import { samePersistedValue } from "./document-change-equality";
-import type { DocumentProperties } from "./document-types";
+import type { DocumentPersistedState } from "./document-state";
 import { invertHistoryPatch } from "./page-history";
 
 export interface BlockPatch {
@@ -11,8 +11,8 @@ export interface BlockPatch {
 
 export interface DocumentPatch {
   readonly document: true;
-  readonly before: DocumentProperties;
-  readonly after: DocumentProperties;
+  readonly before: DocumentPersistedState;
+  readonly after: DocumentPersistedState;
 }
 
 export type Patch = BlockPatch | DocumentPatch;
@@ -23,8 +23,8 @@ export function isBlockPatch(patch: Patch): patch is BlockPatch {
 
 export function hasNetPersistedChanges(patches: readonly Patch[]): boolean {
   const blocks = new Map<number, { before: BlockData | null; after: BlockData | null }>();
-  let documentBefore: DocumentProperties | undefined;
-  let documentAfter: DocumentProperties | undefined;
+  let documentBefore: DocumentPersistedState | undefined;
+  let documentAfter: DocumentPersistedState | undefined;
   for (const patch of patches) {
     if (isBlockPatch(patch)) {
       const current = blocks.get(patch.id);

@@ -1,10 +1,15 @@
 import { createDocumentId } from "./document-id";
 import { type DocumentProperties, EDITX_DOCUMENT_KIND } from "./document-types";
 import type { EngineCore } from "./engine-core";
+import type { TemplateVariable } from "./template-variable-types";
 
-interface DocumentState {
-  readonly id: string;
+export interface DocumentPersistedState {
   readonly properties: DocumentProperties;
+  readonly variables: readonly TemplateVariable[];
+}
+
+export interface DocumentState extends DocumentPersistedState {
+  readonly id: string;
   readonly rootSceneId: number | null;
 }
 
@@ -41,8 +46,9 @@ export function replaceDocumentState(
   id: string,
   properties: DocumentProperties,
   rootSceneId: number | null,
+  variables: readonly TemplateVariable[] = Object.freeze([]),
 ): void {
-  states.set(engine, Object.freeze({ id, properties, rootSceneId }));
+  states.set(engine, Object.freeze({ id, properties, rootSceneId, variables }));
   for (const callback of observers.get(engine) ?? []) callback();
 }
 
@@ -52,15 +58,38 @@ export function resetDocumentState(engine: EngineCore, rootSceneId: number | nul
     createDocumentId(),
     Object.freeze({ kind: EDITX_DOCUMENT_KIND, metadata: Object.freeze({}) }),
     rootSceneId,
+    Object.freeze([]),
   );
 }
 
 export function setDocumentRootSceneId(engine: EngineCore, rootSceneId: number | null): void {
   const state = getDocumentState(engine);
-  replaceDocumentState(engine, state.id, state.properties, rootSceneId);
+  replaceDocumentState(engine, state.id, state.properties, rootSceneId, state.variables);
 }
 
 export function setDocumentProperties(engine: EngineCore, properties: DocumentProperties): void {
   const state = getDocumentState(engine);
-  replaceDocumentState(engine, state.id, properties, state.rootSceneId);
+  replaceDocumentState(engine, state.id, properties, state.rootSceneId, state.variables);
+}
+
+export function setDocumentPersistedState(
+  engine: EngineCore,
+  persisted: DocumentPersistedState,
+): void {
+  const state = getDocumentState(engine);
+  replaceDocumentState(
+    engine,
+    state.id,
+    persisted.properties,
+    state.rootSceneId,
+    persisted.variables,
+  );
+}
+
+export function setTemplateVariables(
+  engine: EngineCore,
+  variables: readonly TemplateVariable[],
+): void {
+  const state = getDocumentState(engine);
+  replaceDocumentState(engine, state.id, state.properties, state.rootSceneId, variables);
 }

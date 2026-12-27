@@ -1,4 +1,13 @@
-import { ChevronDown, ChevronUp, Copy, Lock, LockOpen, Pencil, Replace, Trash2 } from "lucide-react";
+import {
+  ChevronDown,
+  ChevronUp,
+  Copy,
+  Lock,
+  LockOpen,
+  Pencil,
+  Replace,
+  Trash2,
+} from "lucide-react";
 import type React from "react";
 import { useRef } from "react";
 import type { AlignDirection } from "../../hooks/use-block-actions";

@@ -23,4 +23,5 @@ export type { PageMargins } from "./set-page-margins-command";
 export { SetPageMarginsCommand } from "./set-page-margins-command";
 export { SetPropertyCommand } from "./set-property-command";
 export { SetShapeCommand } from "./set-shape-command";
+export { SetTemplateVariablesCommand } from "./set-template-variables-command";
 export { UngroupBlocksCommand } from "./ungroup-blocks-command";

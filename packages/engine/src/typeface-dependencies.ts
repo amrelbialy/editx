@@ -3,6 +3,7 @@ import { FONT_FAMILY, TEXT_RUNS } from "./block/property-keys";
 import { getDocumentRootSceneId } from "./document-state";
 import type { EngineCore } from "./engine-core";
 import { captureRasterExport } from "./raster-export-snapshot";
+import type { TemplateVariable } from "./template-variable-types";
 import type { FontFaceReference } from "./typeface";
 import { fontFaceKey } from "./typeface";
 
@@ -11,10 +12,17 @@ export type TypefaceDependencyScope =
   | { readonly type: "pages"; readonly pageIds: readonly number[] }
   | { readonly type: "block"; readonly blockId: number };
 
-export interface TypefaceDependencyUsage {
-  readonly blockId: number;
-  readonly runIndex: number | null;
-}
+export type TypefaceDependencyUsage =
+  | {
+      readonly blockId: number;
+      readonly runIndex: number | null;
+    }
+  | {
+      readonly property:
+        | `variables/${number}/defaultValue.style.fontFamily`
+        | `variables/${number}/currentValue.style.fontFamily`;
+      readonly runIndex: number;
+    };
 
 export type TypefaceDependency =
   | {
@@ -62,6 +70,7 @@ export interface TypefaceDependencyReport {
 
 export function collectTypefaceDependencies(
   blocks: Iterable<ReadonlyBlockData>,
+  variables: readonly TemplateVariable[] = [],
 ): TypefaceDependency[] {
   const grouped = new Map<string, TypefaceDependency>();
   for (const block of blocks) {
@@ -76,6 +85,17 @@ export function collectTypefaceDependencies(
       if (typeof family === "string" && family) addLegacy(grouped, family, block.id, null);
     }
   }
+  variables.forEach((variable, index) => {
+    if (variable.type !== "rich-text") return;
+    for (const field of ["defaultValue", "currentValue"] as const) {
+      variable[field]?.forEach((run, runIndex) => {
+        addUsage(grouped, run.style, {
+          property: `variables/${index}/${field}.style.fontFamily`,
+          runIndex,
+        });
+      });
+    }
+  });
   return [...grouped.values()].map((dependency) =>
     Object.freeze({ ...dependency, usages: Object.freeze([...dependency.usages]) }),
   );
@@ -163,6 +183,14 @@ function add(
   runIndex: number,
   style: TextRun["style"],
 ): void {
+  addUsage(grouped, style, { blockId, runIndex });
+}
+
+function addUsage(
+  grouped: Map<string, TypefaceDependency>,
+  style: TextRun["style"],
+  usage: TypefaceDependencyUsage,
+): void {
   const family = style.fontFamily ?? "Arial";
   if (style.fontFace) {
     const key = `exact\0${fontFaceKey(style.fontFace)}`;
@@ -172,9 +200,15 @@ function add(
       family,
       usages: [],
     };
-    (dependency.usages as TypefaceDependencyUsage[]).push(Object.freeze({ blockId, runIndex }));
+    (dependency.usages as TypefaceDependencyUsage[]).push(Object.freeze(usage));
     grouped.set(key, dependency);
-  } else addLegacy(grouped, family, blockId, runIndex);
+  } else if ("blockId" in usage) addLegacy(grouped, family, usage.blockId, usage.runIndex);
+  else {
+    const key = `legacy\0${family}`;
+    const dependency = grouped.get(key) ?? { type: "legacy" as const, family, usages: [] };
+    (dependency.usages as TypefaceDependencyUsage[]).push(Object.freeze(usage));
+    grouped.set(key, dependency);
+  }
 }
 
 function addLegacy(

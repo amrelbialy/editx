@@ -2,6 +2,7 @@
   "target": { "namespace": "native", "kind": "editx-document", "schemaVersion": 1 },
   "identity": { "mode": "fresh" },
   "properties": { "kind": "editx-document", "metadata": {} },
+  "variables": [],
   "scene": {
     "rootSceneId": 0,
     "blocks": [

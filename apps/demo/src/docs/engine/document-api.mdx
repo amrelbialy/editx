@@ -38,7 +38,7 @@ Saving does not mutate the document or history. An unchanged document produces
 the same string within an engine. This is not a canonical-JSON hashing standard:
 key sorting or byte equality between independently produced documents is not promised.
 
-## Native JSON schema, version 1
+## Native JSON schemas
 
 A newly constructed, empty engine saves this shape, with its own generated ID:
 
@@ -70,6 +70,36 @@ these types, `EditxDocumentSceneV1`, `DocumentMetadata`, `JsonObject`, `JsonValu
 - **`scene.blocks`** contains the full block snapshots: pages, membership and
   order, dimensions, transforms, content, styles, sub-blocks, and authored visibility.
   The public snapshot type is `ReadonlyBlockData`.
+
+Ordinary documents remain schema version 1. Templates write schema version 2 and
+add a top-level `variables` array. Template schema v1 remains readable and migrates
+to an empty v2 variable array.
+
+```ts
+engine.document.setProperties({
+  kind: "editx-template",
+  metadata: { name: "Card", description: "", tags: [], preview: null },
+});
+const variableId = engine.template.createVariable({
+  type: "text",
+  key: "headline",
+  required: true,
+  defaultValue: "Hello",
+});
+engine.template.setVariableValue(variableId, "Welcome");
+```
+
+Variables support `text`, `rich-text`, `image`, `color`, `number`, `boolean`, and
+`enum`. IDs and types are immutable. Keys are unique and may be renamed explicitly
+with `updateVariable`; definition changes leave the current value unchanged.
+`null` explicitly means missing, including for required variables during authoring.
+An omitted create-time current value is a cloned default, while `0`, `false`, and
+empty strings remain values. Returned snapshots are deeply frozen.
+
+Variable creation, updates, removal, and value writes are undoable document
+changes. They report empty changed-block/affected-page arrays and do not render or
+emit block lifecycle events. `TemplateError` uses `NOT_A_TEMPLATE` and
+`VARIABLE_NOT_FOUND`. Remove all variables before demoting a template.
 
 Metadata supports nested plain objects, arrays, strings, booleans, null, and
 finite numbers. Non-JSON values are not supported. Loaded metadata round-trips;
@@ -112,13 +142,14 @@ does not silently substitute a different authored root.
 
 | Input | `document.loadFromString()` | Deprecated `scene.loadFromString()` |
 |---|---|---|
-| Native `schemaVersion: 1` | Supported | Not supported |
+| Ordinary native `schemaVersion: 1` | Supported | Not supported |
+| Template native `schemaVersion: 1/2` | Supported | Not supported |
 | Legacy scene `version: 1` | Supported | Supported |
 | Legacy scene `version: 2` | Supported | Supported |
 | Other versions | Rejected | Rejected |
 
 Native schema versions and legacy scene versions are separate version families.
-The native schema remains `1`. Legacy v1 advances through an explicit v2 migration,
+The ordinary native schema remains `1`. Legacy scenes advance through an explicit v2 migration,
 then both legacy versions convert to the current native representation.
 Migrations are forward-only; unknown versions are never guessed or downgraded.
 

@@ -94,7 +94,7 @@ root's first page. Identity is stable across saves and canonical loads;
 metadata is JSON-only, read-only, and returned as a deeply frozen defensive snapshot.
 `scene.create()` retains identity/metadata while establishing the authored root.
 
-Templates use a distinct `{ kind: "editx-template", schemaVersion: 1 }` native
+Templates use a distinct `{ kind: "editx-template", schemaVersion: 2 }` native
 envelope with the same `id` and `scene` fields. Convert a document to a template,
 or replace all template metadata, through one undoable document-state command:
 
@@ -110,13 +110,44 @@ engine.document.setProperties({
 });
 ```
 
+Template v2 adds ordered typed variables through `engine.template`. Variables have
+opaque immutable IDs, unique renameable keys, immutable types, required status,
+and explicit default/current values. `null` is the missing value; required
+variables may remain missing while authoring.
+
+```ts
+const id = engine.template.createVariable({
+  type: "text",
+  key: "headline",
+  required: true,
+  defaultValue: "Hello",
+});
+engine.template.setVariableValue(id, "Welcome");
+engine.template.updateVariable(id, {
+  type: "text",
+  key: "campaignHeadline",
+  required: true,
+  defaultValue: "New default",
+});
+```
+
+Supported types are `text`, `rich-text` (`TextRun[]`), `image`
+(`ImageAssetReference`), `color` (`Color`), finite `number`, `boolean`, and
+`enum`. Omitted create-time current values clone the default; changing a
+definition does not change its current value. All snapshots are defensive and
+deeply frozen. Variable writes use document history/change events without block
+lifecycle events or rendering. Remove all variables before converting a template
+back to an ordinary document. Template v1 loads as empty v2; ordinary documents
+continue to write schema v1.
+
 `getProperties()` returns a deeply cloned and frozen discriminated snapshot.
 Template previews are stable image references (`sourceId` + `assetId`), not URLs;
 set `preview: null` when absent. `setProperties()` validates the complete
 replacement before mutation and participates in batching, undo/redo, and document
 change events without refreshing the renderer or emitting block lifecycle events.
 The existing `EditxDocument` type remains the `editx-document` v1 alias;
-`EditxNativeDocument` covers document and template v1 envelopes.
+`EditxTemplateV1` remains available for migration, `EditxTemplate` aliases v2,
+and `EditxNativeDocument` covers all accepted native envelopes.
 
 The canonical loader also reads legacy v1/v2 scenes, assigning a fresh document ID
 and empty metadata while honoring their navigation. Deprecated scene serializers

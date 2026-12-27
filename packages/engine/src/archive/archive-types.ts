@@ -39,6 +39,9 @@ export type EditxArchiveAssetLocationV1 =
     }
   | {
       readonly property: "metadata/preview";
+    }
+  | {
+      readonly property: `variables/${number}/defaultValue` | `variables/${number}/currentValue`;
     };
 
 interface EditxArchiveAssetBaseV1 {
@@ -78,12 +81,21 @@ export type EditxArchiveFontLocationV1 =
       readonly blockId: number;
       readonly property: "text/runs.style.fontFamily";
       readonly runIndex: number | null;
+    }
+  | {
+      readonly property:
+        | `variables/${number}/defaultValue.style.fontFamily`
+        | `variables/${number}/currentValue.style.fontFamily`;
+      readonly runIndex: number;
     };
 
 export interface EditxArchiveFontDependencyV1 {
   readonly family: string | null;
   readonly implicit: boolean;
   readonly resolution: "unresolved";
+  readonly sourceId?: string;
+  readonly typefaceId?: string;
+  readonly faceId?: string;
   readonly locations: readonly EditxArchiveFontLocationV1[];
 }
 

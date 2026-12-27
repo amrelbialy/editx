@@ -19,6 +19,7 @@ import type { PageOrderChangedEvent } from "./page-order";
 import { PageThumbnailExporter } from "./page-thumbnail";
 import type { RendererAdapter } from "./render-adapter";
 import { SceneAPI } from "./scene";
+import { TemplateAPI } from "./template-api";
 import { TypefaceAPI, type TypefaceDefinition, type TypefaceResolver } from "./typeface";
 import { createTypefaceDependencyReporter } from "./typeface-dependencies";
 import { clearImageCache } from "./utils/image-loader";
@@ -31,6 +32,7 @@ export class EditxEngine implements EngineCore {
   readonly scene: SceneAPI;
   readonly imageAsset: ImageAssetAPI;
   readonly typeface: TypefaceAPI;
+  readonly template: TemplateAPI;
 
   #blockStore: BlockStore;
   #events = new EventBus();
@@ -91,6 +93,7 @@ export class EditxEngine implements EngineCore {
     this.block._setGetCropVisualDimensionsHandler(() => this.editor.getCropVisualDimensions());
     initializeDocumentState(this);
     this.document = new DocumentAPI(this);
+    this.template = new TemplateAPI(this);
     this.scene = new SceneAPI(this, this.block);
   }
 

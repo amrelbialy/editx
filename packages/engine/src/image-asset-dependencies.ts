@@ -25,6 +25,9 @@ export type ImageAssetDependencyUsage =
     }
   | {
       readonly property: "metadata/preview";
+    }
+  | {
+      readonly property: `variables/${number}/defaultValue` | `variables/${number}/currentValue`;
     };
 
 export type ImageAssetDependency =

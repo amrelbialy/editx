@@ -30,6 +30,7 @@ export function saveDocumentToString(engine: EngineCore): string {
           schemaVersion: EDITX_TEMPLATE_SCHEMA_VERSION,
           id: state.id,
           metadata: state.properties.metadata,
+          variables: state.variables,
           scene,
         };
   return JSON.stringify(payload);

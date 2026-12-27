@@ -75,6 +75,28 @@ export function collectArchiveAssets(document: EditxNativeDocument): EditxArchiv
     group.locations.push({ property: "metadata/preview" });
     grouped.set(key, group);
   }
+  if (document.kind === EDITX_TEMPLATE_KIND && document.schemaVersion === 2) {
+    document.variables.forEach((variable, index) => {
+      if (variable.type !== "image") return;
+      for (const field of ["defaultValue", "currentValue"] as const) {
+        const reference = variable[field];
+        if (!reference) continue;
+        const key = `stable-reference\0${reference.sourceId}\0${reference.assetId}`;
+        const group = grouped.get(key) ?? {
+          classification: "stable-reference" as const,
+          sourceId: reference.sourceId,
+          assetId: reference.assetId,
+          locations: [],
+        };
+        group.locations.push({
+          property: `variables/${index}/${field}` as
+            | `variables/${number}/defaultValue`
+            | `variables/${number}/currentValue`,
+        });
+        grouped.set(key, group);
+      }
+    });
+  }
 
   const dependencies: EditxArchiveAssetDependencyV1[] = [];
   const ids = new Set<string>();
@@ -117,7 +139,14 @@ function normalizedFamily(value: unknown): string | null {
 export function collectArchiveFonts(document: EditxNativeDocument): EditxArchiveFontsManifestV1 {
   const grouped = new Map<
     string,
-    { family: string | null; implicit: boolean; locations: EditxArchiveFontLocationV1[] }
+    {
+      family: string | null;
+      implicit: boolean;
+      locations: EditxArchiveFontLocationV1[];
+      sourceId?: string;
+      typefaceId?: string;
+      faceId?: string;
+    }
   >();
   const add = (family: string | null, implicit: boolean, location: EditxArchiveFontLocationV1) => {
     const key = `${implicit ? "implicit" : "explicit"}\0${family ?? ""}`;
@@ -148,6 +177,34 @@ export function collectArchiveFonts(document: EditxNativeDocument): EditxArchive
         property: "text/runs.style.fontFamily",
         runIndex,
       });
+    });
+  }
+  if (document.kind === EDITX_TEMPLATE_KIND && document.schemaVersion === 2) {
+    document.variables.forEach((variable, index) => {
+      if (variable.type !== "rich-text") return;
+      for (const field of ["defaultValue", "currentValue"] as const) {
+        variable[field]?.forEach((run, runIndex) => {
+          const family = normalizedFamily(run.style.fontFamily) ?? "Arial";
+          const face = run.style.fontFace;
+          const location = {
+            property: `variables/${index}/${field}.style.fontFamily` as const,
+            runIndex,
+          };
+          if (!face) {
+            add(family, false, location);
+            return;
+          }
+          const key = `exact\0${face.sourceId}\0${face.typefaceId}\0${face.faceId}`;
+          const group = grouped.get(key) ?? {
+            family,
+            implicit: false,
+            locations: [],
+            ...face,
+          };
+          group.locations.push(location);
+          grouped.set(key, group);
+        });
+      }
     });
   }
 

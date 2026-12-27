@@ -116,6 +116,7 @@ export async function loadPreparedDocument(
         prepared.identity.id,
         prepared.properties,
         prepared.scene.rootSceneId,
+        prepared.variables,
       );
     }
   });

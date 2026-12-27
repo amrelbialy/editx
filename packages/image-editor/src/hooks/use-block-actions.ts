@@ -1,8 +1,4 @@
-import {
-  type BlockCapabilities,
-  BlockCapabilityError,
-  type EditxEngine,
-} from "@editx/engine";
+import { type BlockCapabilities, BlockCapabilityError, type EditxEngine } from "@editx/engine";
 import { useCallback, useEffect, useState } from "react";
 
 export type AlignDirection = "left" | "center" | "right" | "top" | "middle" | "bottom";
@@ -75,8 +71,7 @@ export function useBlockActions({
   void revision;
 
   const can = useCallback(
-    (capability: "movable" | "deletable" | "duplicatable") =>
-      capabilities?.[capability] === true,
+    (capability: "movable" | "deletable" | "duplicatable") => capabilities?.[capability] === true,
     [capabilities],
   );
 
