@@ -1,4 +1,4 @@
-import type { TextRun } from "../../block";
+import type { PropertyValue, TextRun } from "../../block";
 import { TEXT_RUNS } from "../../block/property-keys";
 import { getPlainText } from "../../block/text-run-utils";
 import { samePersistedValue } from "../../document-change-equality";
@@ -9,6 +9,7 @@ import {
 } from "../../document-state";
 import type { EngineCore } from "../../engine-core";
 import type { Patch } from "../../history-manager";
+import type { BoundPropertyUpdate } from "../../property-binding-resolution";
 import { cloneTextRunStyle, distributeStylePattern } from "../../template-text-style-pattern";
 import type { Command } from "./commands.types";
 
@@ -23,6 +24,7 @@ export class SetTemplateDataCommand implements Command {
     private readonly engine: EngineCore,
     private readonly persisted: DocumentPersistedState,
     private readonly textUpdates: readonly BoundTextUpdate[] = [],
+    private readonly propertyUpdates: readonly BoundPropertyUpdate[] = [],
   ) {}
 
   do(): Patch[] {
@@ -32,6 +34,7 @@ export class SetTemplateDataCommand implements Command {
       variables: state.variables,
       bindings: state.bindings,
       inlineTextBindings: state.inlineTextBindings,
+      propertyBindings: state.propertyBindings,
     };
     const patches: Patch[] = [];
     if (!samePersistedValue(before, this.persisted)) {
@@ -64,6 +67,14 @@ export class SetTemplateDataCommand implements Command {
         before: block,
         after: store.snapshot(update.blockId),
       });
+    }
+    for (const update of this.propertyUpdates) {
+      const before = store.snapshot(update.blockId);
+      if (!before) continue;
+      const current = before.properties[update.key];
+      if (samePersistedValue(current, update.value)) continue;
+      store.setProperty(update.blockId, update.key, update.value as PropertyValue);
+      patches.push({ id: update.blockId, before, after: store.snapshot(update.blockId) });
     }
     return patches;
   }

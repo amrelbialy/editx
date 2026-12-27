@@ -2,7 +2,7 @@
 
 An `.editx` file is a versioned ZIP container for an editable native document.
 It is not the rendered-image ZIP produced by multi-page Export Image.
-Ordinary JSON remains version 1; template JSON writes version 4. The archive has
+Ordinary JSON remains version 1; template JSON writes version 5. The archive has
 its own independent version.
 
 The synchronous B5 writer remains archive version 1 and is never self-contained.
@@ -48,11 +48,12 @@ contains validated `documentJson`, `manifest`, `assets`, `fonts`, and optional o
 
 `loadFromArchive()` returns the manifest/dependency information after delegating
 replacement to the existing native loader. Archive documents may be ordinary schema
-1 or template schema 1/2/3/4. Older templates migrate to v4: v1/v2 gain empty binding
-collections, while v3 preserves whole-text bindings and gains an empty
-`inlineTextBindings` array. Legacy scene v1/v2 remain supported by `loadFromString()`,
-not inside archives. Variable IDs, whole and inline binding IDs, and authored inline
-sources survive archive round trips unchanged.
+1 or template schema 1/2/3/4/5. Older templates migrate to v5 with an empty
+`propertyBindings` array; existing v1-v4 variable, whole-text, and inline-text migration
+is unchanged. Legacy scene v1/v2 remain supported by `loadFromString()`, not inside
+archives. Variable IDs, whole/inline/property binding IDs, authored inline sources, and
+per-target property-binding `authoredValue` fallbacks survive synchronous and portable
+archive round trips unchanged.
 
 ## Portable version 2
 
@@ -138,10 +139,11 @@ Repeated references are coalesced with all block/property locations retained.
 Inline payloads are not duplicated into dependency manifests.
 Template image defaults/current values and preview references participate in the
 same deduplication, with `variables/{index}/defaultValue` and
-`variables/{index}/currentValue` usage paths. Whole-text and inline text bindings
-add no external dependency. Inline literal text, variable references, and style
-patterns remain in `inlineTextBindings`; resolved block text is also present in
-`document.json`.
+`variables/{index}/currentValue` usage paths. Whole-text, inline-text, and property
+bindings add no external dependency. Property bindings and their materialized values
+remain in `document.json`; color values do not become asset dependencies. Inline literal
+text, variable references, and style patterns remain in `inlineTextBindings`; resolved
+block text is also present in `document.json`.
 
 `fonts/manifest.json` has kind `editx-fonts-manifest`, schema version 1, and a
 `dependencies` array. It reports persisted `text/fontFamily`, rich-text run families,

@@ -101,8 +101,8 @@ Groups store child-local transforms. Initial grouping expects siblings under one
 membership, and bounds-refit commands preserve appearance within that supported hierarchy and
 update nested bounds. Group context navigation does not create history.
 
-Template schema v4 stores typed variables, one-way whole-text bindings, and separate
-`inlineTextBindings` as document state.
+Template schema v5 stores typed variables, E3 one-way whole-text bindings, E3a
+`inlineTextBindings`, and `propertyBindings` as document state.
 Bindings point to immutable variable IDs rather than renameable keys. `TemplateAPI` owns binding
 creation, lookup, listing, and removal; creating a binding immediately resolves its text variable
 into the target. Changing a variable resolves every bound text block in the same command, with
@@ -119,9 +119,21 @@ ties follow original segment order and zero-length segments are omitted. Null/em
 the pattern. Style-only whole-binding target commands patch both the runs and persisted pattern
 atomically. Inline binding removal retains resolved runs; block-tree deletion removes bindings,
 while duplication creates fresh binding IDs and preserves variable references. V1-v3 templates
-migrate to v4 with an empty inline collection when absent. Required-variable discovery treats only
+migrate with an empty inline collection when absent. Required-variable discovery treats only
 `null` as missing, includes unbound required variables, and does not yet gate exports; enforcement
 is deferred to E6.
+
+Property bindings use the exported closed registry: `fillColor`/`strokeColor` require `color`,
+`opacity`/`strokeWidth` require `number`, and `visible` requires `boolean`. Page `fillColor`
+addresses the page background; graphic `fillColor` addresses its current owned color fill.
+Opacity and visibility target page, graphic, text, image, or group; stroke color/width target
+graphics. Each binding captures a per-target authored fallback used when its variable is `null`.
+Opacity is validated in `[0, 1]`, stroke width is finite and nonnegative, and values are never
+coerced or clamped. Variable writes validate all targets before atomically applying document and
+block patches. Direct bound-property writes are rejected (equal writes are no-ops), and a bound
+graphic fill color prevents fill replacement. Deletion cascades bindings; duplication preserves
+the fallback and variable reference with a fresh binding ID. V1-v4 migrate to v5 with an empty
+property-binding collection; E3/E3a text behavior remains compatible.
 
 ### Commands — the only mutation path
 

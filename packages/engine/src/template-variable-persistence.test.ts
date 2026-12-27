@@ -19,10 +19,11 @@ describe("template variable persistence", () => {
     expect(target.template.listVariables()).toEqual([]);
     expect(JSON.parse(target.document.saveToString())).toMatchObject({
       kind: EDITX_TEMPLATE_KIND,
-      schemaVersion: 4,
+      schemaVersion: 5,
       variables: [],
       bindings: [],
       inlineTextBindings: [],
+      propertyBindings: [],
     });
     expect(ordinary.schemaVersion).toBe(1);
   });

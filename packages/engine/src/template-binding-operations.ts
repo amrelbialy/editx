@@ -11,6 +11,7 @@ import { getDocumentState } from "./document-state";
 import { EDITX_TEMPLATE_KIND } from "./document-types";
 import type { EngineCore } from "./engine-core";
 import { cloneInlineTextSource } from "./inline-text-binding-validation";
+import { clonePropertyBinding } from "./property-binding-validation";
 import { captureStylePattern, cloneStylePattern } from "./template-text-style-pattern";
 import { TemplateError } from "./template-variable-types";
 
@@ -85,6 +86,7 @@ export function applyBoundTextRunsMutation(
         variables: state.variables,
         bindings: Object.freeze(bindings),
         inlineTextBindings: state.inlineTextBindings,
+        propertyBindings: state.propertyBindings,
       },
       [{ blockId, runs }],
     ),
@@ -99,9 +101,13 @@ export function removeBindingsForBlocks(engine: EngineCore, blockIds: ReadonlySe
   const inlineTextBindings = state.inlineTextBindings.filter(
     (binding) => !blockIds.has(binding.blockId),
   );
+  const propertyBindings = state.propertyBindings.filter(
+    (binding) => !blockIds.has(binding.blockId),
+  );
   if (
     bindings.length === state.bindings.length &&
-    inlineTextBindings.length === state.inlineTextBindings.length
+    inlineTextBindings.length === state.inlineTextBindings.length &&
+    propertyBindings.length === state.propertyBindings.length
   )
     return;
   engine.exec(
@@ -110,6 +116,7 @@ export function removeBindingsForBlocks(engine: EngineCore, blockIds: ReadonlySe
       variables: state.variables,
       bindings: Object.freeze(bindings),
       inlineTextBindings: Object.freeze(inlineTextBindings),
+      propertyBindings: Object.freeze(propertyBindings),
     }),
   );
 }
@@ -143,13 +150,26 @@ export function duplicateBindings(engine: EngineCore, blockIds: ReadonlyMap<numb
           }),
         ];
   });
-  if (copies.length === 0 && inlineCopies.length === 0) return;
+  const propertyCopies = state.propertyBindings.flatMap((binding) => {
+    const blockId = blockIds.get(binding.blockId);
+    return blockId === undefined
+      ? []
+      : [
+          clonePropertyBinding({
+            ...binding,
+            id: createDocumentId(),
+            blockId,
+          }),
+        ];
+  });
+  if (copies.length === 0 && inlineCopies.length === 0 && propertyCopies.length === 0) return;
   engine.exec(
     new SetTemplateDataCommand(engine, {
       properties: state.properties,
       variables: state.variables,
       bindings: Object.freeze([...state.bindings, ...copies]),
       inlineTextBindings: Object.freeze([...state.inlineTextBindings, ...inlineCopies]),
+      propertyBindings: Object.freeze([...state.propertyBindings, ...propertyCopies]),
     }),
   );
 }

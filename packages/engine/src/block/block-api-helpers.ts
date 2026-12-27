@@ -1,6 +1,7 @@
 import { SetPropertyCommand } from "../controller/commands";
 import { SetTextRunsCommand } from "../controller/commands/set-text-runs-command";
 import type { EngineCore } from "../engine-core";
+import { assertUnboundPropertyMutation } from "../property-binding-operations";
 import {
   applyBoundTextRunsMutation,
   assertUnboundTextMutation,
@@ -33,6 +34,7 @@ export function setProperty(
     return;
   }
   assertUnboundTextMutation(engine, id, key, value);
+  if (assertUnboundPropertyMutation(engine, id, key, value)) return;
   engine.exec(new SetPropertyCommand(engine._getBlockStore(), id, key, value));
   engine.emit("block:stateChanged", [id]);
 }

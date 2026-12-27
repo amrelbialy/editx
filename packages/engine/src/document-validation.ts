@@ -3,12 +3,10 @@ import { readDocumentBlocks } from "./document-block-validation";
 import { validateBlockGraph } from "./document-graph-validation";
 import { cloneDocumentMetadata, cloneTemplateMetadata } from "./document-json";
 import {
-  type DocumentMetadata,
   EDITX_DOCUMENT_KIND,
   EDITX_DOCUMENT_SCHEMA_VERSION,
   EDITX_TEMPLATE_KIND,
   EDITX_TEMPLATE_SCHEMA_VERSION,
-  type TemplateMetadata,
 } from "./document-types";
 import {
   hasOwn,
@@ -17,8 +15,8 @@ import {
   isString,
   ValidationContext,
 } from "./document-validation-context";
-import type { TemplateInlineTextBinding } from "./inline-text-binding-types";
 import { readVersionedInlineTextBindings } from "./inline-text-binding-validation";
+import { readVersionedPropertyBindings } from "./property-binding-validation";
 import type { TemplateBinding } from "./template-binding-types";
 import { readBindings } from "./template-binding-validation";
 import type { TemplateVariable } from "./template-variable-types";
@@ -61,25 +59,6 @@ function readBlocks(value: unknown, context: ValidationContext): BlockData[] {
   return blocks;
 }
 
-type ValidatedDocument =
-  | {
-      readonly kind: typeof EDITX_DOCUMENT_KIND;
-      readonly schemaVersion: typeof EDITX_DOCUMENT_SCHEMA_VERSION;
-      readonly id: string;
-      readonly metadata: DocumentMetadata;
-      readonly scene: { readonly rootSceneId: number | null; readonly blocks: BlockData[] };
-    }
-  | {
-      readonly kind: typeof EDITX_TEMPLATE_KIND;
-      readonly schemaVersion: 1 | 2 | 3 | typeof EDITX_TEMPLATE_SCHEMA_VERSION;
-      readonly id: string;
-      readonly metadata: TemplateMetadata;
-      readonly variables: readonly TemplateVariable[];
-      readonly bindings: readonly TemplateBinding[];
-      readonly inlineTextBindings: readonly TemplateInlineTextBinding[];
-      readonly scene: { readonly rootSceneId: number | null; readonly blocks: BlockData[] };
-    };
-
 function readTemplateVariables(
   payload: Record<string, unknown>,
   context: ValidationContext,
@@ -106,7 +85,7 @@ function readTemplateBindings(
   return Object.freeze([]);
 }
 
-export function validateDocument(payload: Record<string, unknown>): ValidatedDocument {
+export function validateDocument(payload: Record<string, unknown>) {
   const context = new ValidationContext();
   if (!hasOwn(payload, "kind"))
     context.at("kind").fail("MISSING_FIELD", "Document kind is required");
@@ -119,6 +98,7 @@ export function validateDocument(payload: Record<string, unknown>): ValidatedDoc
       ? payload.schemaVersion !== 1 &&
         payload.schemaVersion !== 2 &&
         payload.schemaVersion !== 3 &&
+        payload.schemaVersion !== 4 &&
         payload.schemaVersion !== EDITX_TEMPLATE_SCHEMA_VERSION
       : payload.schemaVersion !== EDITX_DOCUMENT_SCHEMA_VERSION
   )
@@ -166,6 +146,19 @@ export function validateDocument(payload: Record<string, unknown>): ValidatedDoc
     payload.kind === EDITX_TEMPLATE_KIND
       ? readVersionedInlineTextBindings(payload, variables, blocks, bindings, context)
       : Object.freeze([]);
+  const propertyBindings =
+    payload.kind === EDITX_TEMPLATE_KIND
+      ? readVersionedPropertyBindings(
+          payload,
+          variables,
+          blocks,
+          new Set([
+            ...bindings.map((binding) => binding.id),
+            ...inlineTextBindings.map((binding) => binding.id),
+          ]),
+          context,
+        )
+      : Object.freeze([]);
   const candidate = new Map(blocks.map((block) => [block.id, block]));
   validateSceneReference(candidate, rootSceneId, sceneContext.at("rootSceneId"));
   context.throwIfInvalid();
@@ -173,12 +166,18 @@ export function validateDocument(payload: Record<string, unknown>): ValidatedDoc
   return payload.kind === EDITX_TEMPLATE_KIND
     ? {
         kind: EDITX_TEMPLATE_KIND,
-        schemaVersion: payload.schemaVersion as 1 | 2 | 3 | typeof EDITX_TEMPLATE_SCHEMA_VERSION,
+        schemaVersion: payload.schemaVersion as
+          | 1
+          | 2
+          | 3
+          | 4
+          | typeof EDITX_TEMPLATE_SCHEMA_VERSION,
         id: payload.id,
         metadata: metadata as ReturnType<typeof cloneTemplateMetadata>,
         variables,
         bindings,
         inlineTextBindings,
+        propertyBindings,
         scene,
       }
     : {

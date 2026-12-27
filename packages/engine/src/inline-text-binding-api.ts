@@ -64,6 +64,7 @@ export class InlineTextBindingAPI {
           variables: state.variables,
           bindings: state.bindings,
           inlineTextBindings: Object.freeze([...state.inlineTextBindings, binding]),
+          propertyBindings: state.propertyBindings,
         },
         [
           {
@@ -96,6 +97,7 @@ export class InlineTextBindingAPI {
               candidateIndex === index ? binding : candidate,
             ),
           ),
+          propertyBindings: state.propertyBindings,
         },
         [
           {
@@ -121,6 +123,7 @@ export class InlineTextBindingAPI {
           ...state.inlineTextBindings.slice(0, index),
           ...state.inlineTextBindings.slice(index + 1),
         ]),
+        propertyBindings: state.propertyBindings,
       }),
     );
   }

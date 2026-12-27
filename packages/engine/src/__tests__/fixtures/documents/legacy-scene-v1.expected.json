@@ -5,6 +5,7 @@
   "variables": [],
   "bindings": [],
   "inlineTextBindings": [],
+  "propertyBindings": [],
   "scene": {
     "rootSceneId": 0,
     "blocks": [

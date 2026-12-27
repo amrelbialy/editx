@@ -235,6 +235,8 @@ export {
   type RendererPageView,
   type RendererPageViewPage,
 } from "./page-view";
+export type * from "./property-binding-types";
+export { TEMPLATE_BINDABLE_PROPERTIES } from "./property-binding-types";
 export type { RasterExportSnapshot, RendererAdapter } from "./render-adapter";
 export type { StableAssetExportScope } from "./stable-asset-export";
 export { StableAssetExportError } from "./stable-asset-export";

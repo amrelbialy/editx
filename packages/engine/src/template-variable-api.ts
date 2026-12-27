@@ -5,6 +5,7 @@ import { EDITX_TEMPLATE_KIND } from "./document-types";
 import { ValidationContext } from "./document-validation-context";
 import { InlineTextBindingAPI } from "./inline-text-binding-api";
 import { resolveInlineTextSource } from "./inline-text-binding-resolution";
+import { resolvePropertyUpdates } from "./property-binding-resolution";
 import {
   TemplateError,
   type TemplateVariable,
@@ -102,6 +103,9 @@ export class TemplateVariableAPI extends InlineTextBindingAPI {
             ),
           ),
         ),
+        propertyBindings: Object.freeze(
+          state.propertyBindings.filter((binding) => binding.variableId !== id),
+        ),
       }),
     );
   }
@@ -133,6 +137,12 @@ export class TemplateVariableAPI extends InlineTextBindingAPI {
         blockId: binding.blockId,
         runs: resolveInlineTextSource(binding.source, variables),
       }));
+    const propertyBindings = state.propertyBindings.filter((binding) => binding.variableId === id);
+    const propertyUpdates = resolvePropertyUpdates(
+      this.engine._getBlockStore(),
+      propertyBindings,
+      variables,
+    );
     this.engine.exec(
       new SetTemplateDataCommand(
         this.engine,
@@ -141,8 +151,10 @@ export class TemplateVariableAPI extends InlineTextBindingAPI {
           variables: Object.freeze(variables),
           bindings: state.bindings,
           inlineTextBindings: state.inlineTextBindings,
+          propertyBindings: state.propertyBindings,
         },
         [...wholeUpdates, ...inlineUpdates],
+        propertyUpdates,
       ),
     );
   }

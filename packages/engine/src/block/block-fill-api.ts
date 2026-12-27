@@ -5,6 +5,10 @@ import {
   SetFillCommand,
 } from "../controller/commands";
 import type { EngineCore } from "../engine-core";
+import {
+  assertFillReplacementAllowed,
+  assertSubBlockDestructionAllowed,
+} from "../property-binding-operations";
 import type {
   Color,
   FillType,
@@ -57,6 +61,8 @@ export class BlockFillAPI {
 
   setFill(blockId: number, fillId: number): void {
     const store = this.#engine._getBlockStore();
+    if (store.getFill(blockId) === fillId) return;
+    assertFillReplacementAllowed(this.#engine, blockId);
     this.#engine.exec(new SetFillCommand(store, blockId, fillId));
   }
 
@@ -236,6 +242,9 @@ export class BlockFillAPI {
     if (!store.supportsFill(blockId)) return;
 
     const oldFillId = store.getFill(blockId);
+    if (oldFillId !== null && store.getKind(oldFillId) === kind) return;
+    assertFillReplacementAllowed(this.#engine, blockId);
+    if (oldFillId !== null) assertSubBlockDestructionAllowed(this.#engine, oldFillId);
     assertCapability(store, blockId, "styleEditable");
     if (oldFillId != null) assertSubtreeCapability(store, oldFillId, "deletable");
 

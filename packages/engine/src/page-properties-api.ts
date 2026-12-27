@@ -1,3 +1,4 @@
+import { FILL_COLOR } from "./block";
 import { SetPagePropertiesCommand } from "./controller/commands/set-page-properties-command";
 import type { EngineCore } from "./engine-core";
 import {
@@ -6,6 +7,7 @@ import {
   readPageProperties,
   requireScenePage,
 } from "./page-properties";
+import { assertUnboundPropertyMutation } from "./property-binding-operations";
 
 export function getPageProperties(engine: EngineCore, pageId: number): PageProperties {
   return readPageProperties(
@@ -25,6 +27,8 @@ export function setPageProperties(
     update,
   );
   if (!command.hasChanges) return;
+  if (update.backgroundColor !== undefined)
+    assertUnboundPropertyMutation(engine, pageId, FILL_COLOR, update.backgroundColor);
   engine.exec(command);
   engine._deferNotification(() => engine.emit("block:stateChanged", [pageId]));
 }

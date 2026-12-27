@@ -71,11 +71,12 @@ these types, `EditxDocumentSceneV1`, `DocumentMetadata`, `JsonObject`, `JsonValu
   order, dimensions, transforms, content, styles, sub-blocks, and authored visibility.
   The public snapshot type is `ReadonlyBlockData`.
 
-Ordinary documents remain schema version 1. Templates write schema version 4, adding ordered
-`variables`, `bindings`, and `inlineTextBindings` arrays. Template v1 loads with empty variables
-and both binding collections; v2 retains its variables and gains empty binding collections; v3
-retains its whole-text bindings and gains empty inline bindings. The next save writes v4.
-`EditxTemplate` aliases `EditxTemplateV4`; the v1/v2/v3 types remain exported for migration, and
+Ordinary documents remain schema version 1. Templates write schema version 5, adding ordered
+`variables`, `bindings`, `inlineTextBindings`, and `propertyBindings` arrays. Template v1-v4
+load with an empty property-binding collection and save as v5. Existing migration remains
+unchanged: v1 gains variables and both text-binding collections, v2 retains variables, v3
+retains whole-text bindings, and v4 retains whole and inline text bindings.
+`EditxTemplate` aliases `EditxTemplateV5`; the v1-v4 types remain exported for migration, and
 `EditxNativeDocument` covers every accepted native envelope.
 
 ## Variables and one-way text bindings
@@ -193,6 +194,77 @@ variables that are not bound are included with `locations: []`. An empty string 
 value. This is a discovery API, not export enforcement: current render exports do not reject
 unresolved required variables. Final-export enforcement remains deferred to E6.
 
+### Property bindings
+
+Property bindings are one-way E4 bindings from a typed variable to a closed set of visual
+properties. E3 whole-text bindings and E3a inline bindings remain supported with the behavior
+described above; property bindings do not broaden their accepted types or targets.
+
+| Property | Exact variable type | Compatible target | Accepted value |
+|---|---|---|---|
+| `fillColor` | `color` | page; graphic whose current fill is a color fill | `{ r, g, b, a }` with finite channels |
+| `strokeColor` | `color` | graphic | `{ r, g, b, a }` with finite channels |
+| `opacity` | `number` | page, graphic, text, image, group | finite number from `0` through `1` |
+| `strokeWidth` | `number` | graphic | finite number greater than or equal to `0` |
+| `visible` | `boolean` | page, graphic, text, image, group | boolean |
+
+This registry is exhaustive. Enablement properties, transforms, and effect/shadow properties are
+not bindable. A page `fillColor` controls its background. A graphic `fillColor` controls the solid
+color on its owned color-fill sub-block; it neither replaces a fill nor applies to gradient or
+image fills. `listBindableProperties(blockId)` reports structural compatibility, while binding
+creation additionally requires the target's `styleEditable` capability. The root package exports
+`TEMPLATE_BINDABLE_PROPERTIES` for the closed property/type registry and exports
+`TemplateBindableProperty`, `TemplateBindablePropertyInfo`, `TemplatePropertyBinding`, and
+`TemplatePropertyBindingDefinition` types.
+
+```ts
+const opacityId = engine.template.createVariable({
+  type: "number",
+  key: "artworkOpacity",
+  required: false,
+  defaultValue: 0.8,
+});
+const graphicId = engine.block.create("graphic");
+
+const propertyBindingId = engine.template.createPropertyBinding({
+  variableId: opacityId,
+  blockId: graphicId,
+  property: "opacity",
+});
+
+engine.template.listBindableProperties(graphicId);
+engine.template.getPropertyBinding(propertyBindingId);
+engine.template.getPropertyBindingForTarget(graphicId, "opacity");
+engine.template.listPropertyBindings();
+engine.template.setVariableValue(opacityId, 0.5);
+engine.template.removePropertyBinding(propertyBindingId);
+```
+
+Creation captures the target's pre-resolution authored value in `authoredValue`, then immediately
+materializes the variable's current value. If that value is `null`, this binding's captured value
+is used instead. Consequently, several targets bound to one variable can have distinct null
+fallbacks. One block/property target can have only one property binding, while a variable can
+drive multiple compatible targets. Removing the binding or variable retains the last materialized
+property value.
+
+Values are not coerced or clamped. Wrong variable types, non-finite numbers, opacity outside
+`[0, 1]`, and negative stroke width reject with `TemplateError`/`INVALID_BINDING`. Every affected
+target is validated before mutation. A variable change updates its variable state and all affected
+whole-text, inline-text, and property targets atomically in one history entry; undo/redo restores
+the state and materialized blocks together. Changed property targets render and emit their normal
+block lifecycle updates.
+
+Direct mutation of a bound property rejects with `TemplateError`/`BOUND_PROPERTY`; setting the
+already materialized value is a no-op. Bound graphic `fillColor` also prevents replacing or
+changing the fill kind and prevents destroying its fill sub-block. Remove the binding before
+making those authored changes.
+
+Deleting a bound block subtree removes its property bindings in the same undoable operation.
+Duplicating a bound block, subtree, or page retains each variable reference and captured authored
+fallback but assigns fresh block and binding IDs. Removing a referenced variable also removes its
+property bindings. Native JSON, synchronous archives, and portable archives preserve v5 property
+bindings.
+
 Variable and binding changes are undoable. Remove all variables and bindings before converting a
 template back to an ordinary document.
 
@@ -238,7 +310,7 @@ does not silently substitute a different authored root.
 | Input | `document.loadFromString()` | Deprecated `scene.loadFromString()` |
 |---|---|---|
 | Ordinary native `schemaVersion: 1` | Supported | Not supported |
-| Template native `schemaVersion: 1/2/3/4` | Supported | Not supported |
+| Template native `schemaVersion: 1/2/3/4/5` | Supported | Not supported |
 | Legacy scene `version: 1` | Supported | Supported |
 | Legacy scene `version: 2` | Supported | Supported |
 | Other versions | Rejected | Rejected |

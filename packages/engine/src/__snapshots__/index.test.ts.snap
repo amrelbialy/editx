@@ -125,6 +125,7 @@ exports[`@editx/engine public API > exports a stable set of runtime members 1`] 
   "STROKE_GRADIENT_STOPS",
   "STROKE_WIDTH",
   "StableAssetExportError",
+  "TEMPLATE_BINDABLE_PROPERTIES",
   "TEXT_ALIGN",
   "TEXT_AUTO_HEIGHT",
   "TEXT_AUTO_WIDTH",

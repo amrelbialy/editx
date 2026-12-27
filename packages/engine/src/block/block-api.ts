@@ -17,6 +17,7 @@ import {
 } from "../konva/formatted-text-caret";
 import { computeTextLines } from "../konva/formatted-text-layout";
 import type { TextLine } from "../konva/formatted-text-utils";
+import { assertSubBlockDestructionAllowed } from "../property-binding-operations";
 import { collectBlockTreeIds, removeBindingsForBlocks } from "../template-binding-operations";
 import type {
   BlockType,
@@ -257,6 +258,7 @@ export class BlockAPI {
 
   destroy(id: number): void {
     const store = this.#engine._getBlockStore();
+    assertSubBlockDestructionAllowed(this.#engine, id);
     const blockIds = collectBlockTreeIds(this.#engine, id);
     this.#engine.beginBatch();
     try {
@@ -278,6 +280,7 @@ export class BlockAPI {
   }
 
   setKind(id: number, kind: string): void {
+    if (this.getKind(id) !== kind) assertSubBlockDestructionAllowed(this.#engine, id);
     this.#engine.exec(new SetKindCommand(this.#engine._getBlockStore(), id, kind));
   }
 

@@ -94,7 +94,7 @@ root's first page. Identity is stable across saves and canonical loads;
 metadata is JSON-only, read-only, and returned as a deeply frozen defensive snapshot.
 `scene.create()` retains identity/metadata while establishing the authored root.
 
-Templates use a distinct `{ kind: "editx-template", schemaVersion: 4 }` native
+Templates use a distinct `{ kind: "editx-template", schemaVersion: 5 }` native
 envelope with the same `id` and `scene` fields. Convert a document to a template,
 or replace all template metadata, through one undoable document-state command:
 
@@ -110,8 +110,8 @@ engine.document.setProperties({
 });
 ```
 
-Template v4 includes ordered typed variables, one-way whole-field text bindings,
-and separate inline text bindings through `engine.template`. Variables have
+Template v5 includes ordered typed variables, one-way whole-field and inline text
+bindings, and property bindings through `engine.template`. Variables have
 opaque immutable IDs, unique renameable keys, immutable types, required status,
 and explicit default/current values. `null` is the missing value; required
 variables may remain missing while authoring. Text bindings reference immutable
@@ -146,6 +146,58 @@ const bindingId = engine.template.createBinding({
 });
 engine.template.removeBinding(bindingId);
 ```
+
+Property bindings use a closed registry; enablement flags, transforms, and effect
+properties are not supported. The package exports this property/type registry as
+`TEMPLATE_BINDABLE_PROPERTIES`, together with the `TemplateBindableProperty`,
+`TemplateBindablePropertyInfo`, `TemplatePropertyBinding`, and
+`TemplatePropertyBindingDefinition` types.
+
+| Property | Variable type | Targets | Validation |
+|---|---|---|---|
+| `fillColor` | `color` | page background; graphic with a current color fill | finite RGBA channels |
+| `strokeColor` | `color` | graphic | finite RGBA channels |
+| `opacity` | `number` | page, graphic, text, image, group | finite, `0`–`1` |
+| `strokeWidth` | `number` | graphic | finite, `>= 0` |
+| `visible` | `boolean` | page, graphic, text, image, group | boolean |
+
+For a graphic, `fillColor` resolves to the owned color fill's solid color; it does
+not replace the fill or bind a gradient/image color. For a page it resolves the
+page background color directly. `listBindableProperties(blockId)` discovers the
+structurally compatible entries. Creation also requires a style-editable target.
+
+```ts
+const colorId = engine.template.createVariable({
+  type: "color",
+  key: "brandColor",
+  required: false,
+  defaultValue: { r: 0.1, g: 0.4, b: 0.9, a: 1 },
+});
+const graphicBlockId = engine.block.create("graphic");
+const propertyBindingId = engine.template.createPropertyBinding({
+  variableId: colorId,
+  blockId: graphicBlockId,
+  property: "strokeColor",
+});
+
+engine.template.setVariableValue(colorId, { r: 0.9, g: 0.2, b: 0.1, a: 1 });
+engine.template.removePropertyBinding(propertyBindingId);
+```
+
+Each binding captures that target's authored value when created. A `null` variable
+value restores that captured value, independently for every target. Values are
+neither coerced nor clamped: wrong types and out-of-range values reject before any
+target changes. Updating a variable validates and updates all text and property
+targets atomically in one undo step and emits normal lifecycle updates for changed
+blocks. Creation is likewise atomic and immediately materializes the resolved
+value. A block/property target can have only one property binding; one variable can
+drive multiple compatible targets.
+
+Direct changes to a bound property are rejected with `TemplateError` code
+`BOUND_PROPERTY`; assigning its already materialized value is a no-op. A bound
+graphic `fillColor` also prevents replacing/changing/destroying its fill. Remove
+the binding before authoring that target directly. Removing a property binding or
+its variable retains the last materialized value.
 
 Inline text bindings compose authored literal segments and text-variable references
 inside one text block. Literal text and style, variable IDs, and per-reference style
@@ -196,10 +248,11 @@ Supported types are `text`, `rich-text` (`TextRun[]`), `image`
 (`ImageAssetReference`), `color` (`Color`), finite `number`, `boolean`, and
 `enum`. Omitted create-time current values clone the default; changing a
 definition does not change its current value. All snapshots are defensive and
-deeply frozen. Variable writes use document history/change events without block
-lifecycle events or rendering. Remove all variables before converting a template
-back to an ordinary document. Template v1/v2/v3 migrate forward to v4; v3 keeps
-its whole-text bindings and gains an empty `inlineTextBindings` array. Ordinary
+deeply frozen. Unbound variable writes use document history/change events without
+block lifecycle events or rendering; writes with bound targets also update those
+blocks. Remove all variables before converting a template back to an ordinary
+document. Template v1-v4 migrate forward to v5 with an empty `propertyBindings`
+array; the existing v1-v4 text-binding migration behavior is unchanged. Ordinary
 documents continue to write schema v1.
 
 `getProperties()` returns a deeply cloned and frozen discriminated snapshot.
@@ -208,9 +261,9 @@ set `preview: null` when absent. `setProperties()` validates the complete
 replacement before mutation and participates in batching, undo/redo, and document
 change events without refreshing the renderer or emitting block lifecycle events.
 The existing `EditxDocument` type remains the `editx-document` v1 alias;
-`EditxTemplateV1`, `EditxTemplateV2`, and `EditxTemplateV3` remain available for
-migration, `EditxTemplate` aliases v4, and `EditxNativeDocument` covers all
-accepted native envelopes.
+`EditxTemplateV1` through `EditxTemplateV4` remain available for migration,
+`EditxTemplate` aliases v5, and `EditxNativeDocument` covers all accepted native
+envelopes.
 
 The canonical loader also reads legacy v1/v2 scenes, assigning a fresh document ID
 and empty metadata while honoring their navigation. Deprecated scene serializers

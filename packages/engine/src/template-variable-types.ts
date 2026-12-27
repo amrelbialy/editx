@@ -69,7 +69,8 @@ export type TemplateErrorCode =
   | "VARIABLE_NOT_FOUND"
   | "BINDING_NOT_FOUND"
   | "BLOCK_NOT_FOUND"
-  | "INVALID_BINDING";
+  | "INVALID_BINDING"
+  | "BOUND_PROPERTY";
 
 export class TemplateError extends Error {
   constructor(

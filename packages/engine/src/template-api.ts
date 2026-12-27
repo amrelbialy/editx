@@ -3,13 +3,13 @@ import { TEXT_RUNS } from "./block";
 import { SetTemplateDataCommand } from "./controller/commands";
 import { createDocumentId } from "./document-id";
 import { getDocumentState } from "./document-state";
+import { PropertyBindingAPI } from "./property-binding-api";
 import type { TemplateBinding, TemplateBindingDefinition } from "./template-binding-types";
 import { cloneBinding, cloneBindingDefinition } from "./template-binding-validation";
 import { captureStylePattern } from "./template-text-style-pattern";
-import { TemplateVariableAPI } from "./template-variable-api";
 import { TemplateError } from "./template-variable-types";
 
-export class TemplateAPI extends TemplateVariableAPI {
+export class TemplateAPI extends PropertyBindingAPI {
   listBindings(): readonly TemplateBinding[] {
     return Object.freeze(this.templateState().bindings.map(cloneBinding));
   }
@@ -58,6 +58,7 @@ export class TemplateAPI extends TemplateVariableAPI {
             Object.freeze({ id, ...validated, stylePattern }),
           ]),
           inlineTextBindings: state.inlineTextBindings,
+          propertyBindings: state.propertyBindings,
         },
         [{ blockId: validated.blockId, text: variable.currentValue ?? "" }],
       ),
@@ -79,6 +80,7 @@ export class TemplateAPI extends TemplateVariableAPI {
           ...state.bindings.slice(index + 1),
         ]),
         inlineTextBindings: state.inlineTextBindings,
+        propertyBindings: state.propertyBindings,
       }),
     );
   }
