@@ -76,7 +76,7 @@ const stringStyles = new Set([
   "textStrokeColor",
 ]);
 
-function validateStyle(value: unknown, context: ValidationContext): boolean {
+export function validateTextRunStyle(value: unknown, context: ValidationContext): boolean {
   if (!isRecord(value)) return context.fail("INVALID_FIELD", "Text run style must be an object");
   let valid = true;
   for (const [key, item] of Object.entries(value)) {
@@ -153,7 +153,7 @@ export function validateRuns(value: unknown, context: ValidationContext): value 
     if (!hasOwn(run, "style")) {
       item.at("style").fail("MISSING_FIELD", "Text run style is required");
       valid = false;
-    } else if (!validateStyle(run.style, item.at("style"))) valid = false;
+    } else if (!validateTextRunStyle(run.style, item.at("style"))) valid = false;
   });
   return valid;
 }

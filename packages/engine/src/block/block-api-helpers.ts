@@ -1,7 +1,12 @@
 import { SetPropertyCommand } from "../controller/commands";
 import { SetTextRunsCommand } from "../controller/commands/set-text-runs-command";
 import type { EngineCore } from "../engine-core";
+import {
+  applyBoundTextRunsMutation,
+  assertUnboundTextMutation,
+} from "../template-binding-operations";
 import type { Color, PropertyValue, TextRun } from "./block.types";
+import { TEXT_RUNS } from "./property-keys";
 
 /** Shared property-access helpers used by all sub-APIs. */
 
@@ -19,6 +24,15 @@ export function setProperty(
   key: string,
   value: PropertyValue,
 ): void {
+  if (
+    key === TEXT_RUNS &&
+    Array.isArray(value) &&
+    applyBoundTextRunsMutation(engine, id, value as TextRun[], "generic")
+  ) {
+    engine.emit("block:stateChanged", [id]);
+    return;
+  }
+  assertUnboundTextMutation(engine, id, key, value);
   engine.exec(new SetPropertyCommand(engine._getBlockStore(), id, key, value));
   engine.emit("block:stateChanged", [id]);
 }
@@ -61,6 +75,10 @@ export function setTextRuns(
   runs: TextRun[],
   intent: "text" | "style",
 ): void {
+  if (applyBoundTextRunsMutation(engine, id, runs, intent)) {
+    engine.emit("block:stateChanged", [id]);
+    return;
+  }
   engine.exec(new SetTextRunsCommand(engine._getBlockStore(), id, runs, intent));
   engine.emit("block:stateChanged", [id]);
 }

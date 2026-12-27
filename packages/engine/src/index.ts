@@ -229,6 +229,7 @@ export type { RasterExportSnapshot, RendererAdapter } from "./render-adapter";
 export type { StableAssetExportScope } from "./stable-asset-export";
 export { StableAssetExportError } from "./stable-asset-export";
 export { TemplateAPI } from "./template-api";
+export type * from "./template-binding-types";
 export type * from "./template-variable-types";
 export { TemplateError, TemplateVariableError } from "./template-variable-types";
 export type {

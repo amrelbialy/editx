@@ -64,7 +64,12 @@ export type TemplateVariable = {
   >;
 }[TemplateVariableDefinition["type"]];
 
-export type TemplateErrorCode = "NOT_A_TEMPLATE" | "VARIABLE_NOT_FOUND";
+export type TemplateErrorCode =
+  | "NOT_A_TEMPLATE"
+  | "VARIABLE_NOT_FOUND"
+  | "BINDING_NOT_FOUND"
+  | "BLOCK_NOT_FOUND"
+  | "INVALID_BINDING";
 
 export class TemplateError extends Error {
   constructor(

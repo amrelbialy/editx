@@ -1,5 +1,6 @@
 import { DuplicateBlockCommand } from "../controller/commands/duplicate-block-command";
 import type { EngineCore } from "../engine-core";
+import { duplicateBindings } from "../template-binding-operations";
 import type { BlockAPI } from "./block-api";
 import * as H from "./block-api-helpers";
 import { IMAGE_ORIGINAL_HEIGHT, IMAGE_ORIGINAL_WIDTH, IMAGE_SRC } from "./property-keys";
@@ -38,6 +39,7 @@ export function duplicateBlock(api: BlockAPI, engine: EngineCore, blockId: numbe
   engine.beginBatch();
   try {
     engine.exec(command);
+    duplicateBindings(engine, command.getCreatedIds());
     const newId = command.getCreatedId()!;
     api.select(newId);
     return newId;

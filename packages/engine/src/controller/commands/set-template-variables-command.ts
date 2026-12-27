@@ -14,13 +14,21 @@ export class SetTemplateVariablesCommand implements Command {
   do(): Patch[] {
     const state = getDocumentState(this.engine);
     if (samePersistedValue(state.variables, this.variables)) return [];
-    const before = { properties: state.properties, variables: state.variables };
+    const before = {
+      properties: state.properties,
+      variables: state.variables,
+      bindings: state.bindings,
+    };
     setTemplateVariables(this.engine, this.variables);
     return [
       {
         document: true,
         before,
-        after: { properties: state.properties, variables: this.variables },
+        after: {
+          properties: state.properties,
+          variables: this.variables,
+          bindings: state.bindings,
+        },
       },
     ];
   }

@@ -3,6 +3,7 @@
   "identity": { "mode": "fresh" },
   "properties": { "kind": "editx-document", "metadata": {} },
   "variables": [],
+  "bindings": [],
   "scene": {
     "rootSceneId": 0,
     "blocks": [

@@ -17,6 +17,8 @@ import {
   isString,
   ValidationContext,
 } from "./document-validation-context";
+import type { TemplateBinding } from "./template-binding-types";
+import { readBindings } from "./template-binding-validation";
 import type { TemplateVariable } from "./template-variable-types";
 import { readVariables } from "./template-variable-validation";
 
@@ -67,10 +69,11 @@ type ValidatedDocument =
     }
   | {
       readonly kind: typeof EDITX_TEMPLATE_KIND;
-      readonly schemaVersion: 1 | typeof EDITX_TEMPLATE_SCHEMA_VERSION;
+      readonly schemaVersion: 1 | 2 | typeof EDITX_TEMPLATE_SCHEMA_VERSION;
       readonly id: string;
       readonly metadata: TemplateMetadata;
       readonly variables: readonly TemplateVariable[];
+      readonly bindings: readonly TemplateBinding[];
       readonly scene: { readonly rootSceneId: number | null; readonly blocks: BlockData[] };
     };
 
@@ -82,7 +85,21 @@ function readTemplateVariables(
   if (hasOwn(payload, "variables")) {
     return readVariables(payload.variables, context.at("variables"));
   }
+
   context.at("variables").fail("MISSING_FIELD", "Template variables are required");
+  return Object.freeze([]);
+}
+
+function readTemplateBindings(
+  payload: Record<string, unknown>,
+  variables: readonly TemplateVariable[],
+  blocks: readonly BlockData[],
+  context: ValidationContext,
+): readonly TemplateBinding[] {
+  if (payload.schemaVersion === 1 || payload.schemaVersion === 2) return Object.freeze([]);
+  if (hasOwn(payload, "bindings"))
+    return readBindings(payload.bindings, variables, blocks, context.at("bindings"));
+  context.at("bindings").fail("MISSING_FIELD", "Template bindings are required");
   return Object.freeze([]);
 }
 
@@ -96,7 +113,9 @@ export function validateDocument(payload: Record<string, unknown>): ValidatedDoc
     context.at("schemaVersion").fail("MISSING_FIELD", "Document schema version is required");
   else if (
     payload.kind === EDITX_TEMPLATE_KIND
-      ? payload.schemaVersion !== 1 && payload.schemaVersion !== EDITX_TEMPLATE_SCHEMA_VERSION
+      ? payload.schemaVersion !== 1 &&
+        payload.schemaVersion !== 2 &&
+        payload.schemaVersion !== EDITX_TEMPLATE_SCHEMA_VERSION
       : payload.schemaVersion !== EDITX_DOCUMENT_SCHEMA_VERSION
   )
     context.at("schemaVersion").fail("UNSUPPORTED_VERSION", "Unsupported document schema version");
@@ -135,6 +154,10 @@ export function validateDocument(payload: Record<string, unknown>): ValidatedDoc
   context.throwIfInvalid();
   const rootSceneId = readId(payload.scene.rootSceneId, sceneContext.at("rootSceneId"));
   const blocks = readBlocks(payload.scene.blocks, sceneContext.at("blocks"));
+  const bindings =
+    payload.kind === EDITX_TEMPLATE_KIND
+      ? readTemplateBindings(payload, variables, blocks, context)
+      : Object.freeze([]);
   const candidate = new Map(blocks.map((block) => [block.id, block]));
   validateSceneReference(candidate, rootSceneId, sceneContext.at("rootSceneId"));
   context.throwIfInvalid();
@@ -142,10 +165,11 @@ export function validateDocument(payload: Record<string, unknown>): ValidatedDoc
   return payload.kind === EDITX_TEMPLATE_KIND
     ? {
         kind: EDITX_TEMPLATE_KIND,
-        schemaVersion: payload.schemaVersion as 1 | typeof EDITX_TEMPLATE_SCHEMA_VERSION,
+        schemaVersion: payload.schemaVersion as 1 | 2 | typeof EDITX_TEMPLATE_SCHEMA_VERSION,
         id: payload.id,
         metadata: metadata as ReturnType<typeof cloneTemplateMetadata>,
         variables,
+        bindings,
         scene,
       }
     : {

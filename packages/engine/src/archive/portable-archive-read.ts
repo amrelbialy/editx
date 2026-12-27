@@ -122,7 +122,7 @@ function validateInventory(
   }
   for (const dependency of collectTypefaceDependencies(
     document.scene.blocks,
-    document.kind === EDITX_TEMPLATE_KIND && document.schemaVersion === 2 ? document.variables : [],
+    document.kind === EDITX_TEMPLATE_KIND && document.schemaVersion !== 1 ? document.variables : [],
   )) {
     requiredKeys.add(
       dependency.type === "exact"

@@ -1,0 +1,69 @@
+import type { TextRun } from "../../block";
+import { TEXT_RUNS } from "../../block/property-keys";
+import { getPlainText } from "../../block/text-run-utils";
+import { samePersistedValue } from "../../document-change-equality";
+import {
+  type DocumentPersistedState,
+  getDocumentState,
+  setDocumentPersistedState,
+} from "../../document-state";
+import type { EngineCore } from "../../engine-core";
+import type { Patch } from "../../history-manager";
+import { cloneTextRunStyle, distributeStylePattern } from "../../template-text-style-pattern";
+import type { Command } from "./commands.types";
+
+export interface BoundTextUpdate {
+  readonly blockId: number;
+  readonly text?: string;
+  readonly runs?: readonly TextRun[];
+}
+
+export class SetTemplateDataCommand implements Command {
+  constructor(
+    private readonly engine: EngineCore,
+    private readonly persisted: DocumentPersistedState,
+    private readonly textUpdates: readonly BoundTextUpdate[] = [],
+  ) {}
+
+  do(): Patch[] {
+    const state = getDocumentState(this.engine);
+    const before = {
+      properties: state.properties,
+      variables: state.variables,
+      bindings: state.bindings,
+    };
+    const patches: Patch[] = [];
+    if (!samePersistedValue(before, this.persisted)) {
+      setDocumentPersistedState(this.engine, this.persisted);
+      patches.push({ document: true, before, after: this.persisted });
+    }
+    const store = this.engine._getBlockStore();
+    for (const update of this.textUpdates) {
+      const block = store.snapshot(update.blockId);
+      if (!block) continue;
+      const value = block.properties[TEXT_RUNS];
+      const runs = Array.isArray(value) ? (value as TextRun[]) : [];
+      const binding = this.persisted.bindings.find(
+        (candidate) => candidate.blockId === update.blockId,
+      );
+      const nextRuns = update.runs
+        ? update.runs.map((run) => ({
+            text: run.text,
+            style: cloneTextRunStyle(run.style),
+          }))
+        : distributeStylePattern(
+            update.text ?? "",
+            binding?.stylePattern ?? [{ weight: 1, style: {} }],
+          );
+      if (getPlainText(runs) === getPlainText(nextRuns) && samePersistedValue(runs, nextRuns))
+        continue;
+      store.setProperty(update.blockId, TEXT_RUNS, nextRuns);
+      patches.push({
+        id: update.blockId,
+        before: block,
+        after: store.snapshot(update.blockId),
+      });
+    }
+    return patches;
+  }
+}

@@ -101,15 +101,28 @@ Groups store child-local transforms. Initial grouping expects siblings under one
 membership, and bounds-refit commands preserve appearance within that supported hierarchy and
 update nested bounds. Group context navigation does not create history.
 
+Template schema v3 stores typed variables and one-way whole-text bindings as document state.
+Bindings point to immutable variable IDs rather than renameable keys. `TemplateAPI` owns binding
+creation, lookup, listing, and removal; creating a binding immediately resolves its text variable
+into the target. Changing a variable resolves every bound text block in the same command, with
+`null` rendered as empty text. This produces one history entry containing the document-state and
+block patches, so undo/redo, rendering, and lifecycle events observe an atomic update. Direct
+content edits to bound blocks are rejected, but style-only edits are allowed. Inline templated text
+(literal text plus multiple references in one block) is separate E3a work and is not implemented.
+Bindings persist a canonical style/weight pattern whose weights are normalized authored-run
+lengths in UTF-16 code units. New text is split proportionally by largest-remainder allocation;
+ties follow original segment order and zero-length segments are omitted. Null/empty values retain
+the pattern. Style-only target commands patch both the runs and persisted pattern atomically.
+
 ### Commands — the only mutation path
 
 Every document mutation is a `Command` with a single `do(): Patch[]` method (see
 [`commands.types.ts`](./src/controller/commands/commands.types.ts)). A block patch records `{ id, before, after }` snapshots; `after === null` means destroyed and
-`before === null` means created. Document properties and template variables use a
-distinct document-state patch, so document-only history never invents block IDs or
-dirties the renderer. Because commands are the sole writers, history, events, and
-dirty tracking are derived uniformly from the patches they emit. Sub-APIs never write to
-`BlockStore` directly — they construct a command and call `engine.exec(...)`.
+`before === null` means created. Document properties, variables, and bindings use a distinct
+document-state patch. Document-only changes never invent block IDs or dirty the renderer; bound
+variable writes also return block patches for their resolved text targets. Because commands are
+the sole writers, history, events, and dirty tracking derive uniformly from their patches.
+Sub-APIs construct commands and call `engine.exec(...)`; they never write to `BlockStore` directly.
 
 ### EventAPI — committed lifecycle changes
 

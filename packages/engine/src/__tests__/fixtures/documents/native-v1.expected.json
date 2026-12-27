@@ -6,6 +6,7 @@
     "metadata": { "title": "Golden document", "nested": { "values": [1, true, null] } }
   },
   "variables": [],
+  "bindings": [],
   "scene": {
     "rootSceneId": 0,
     "blocks": [

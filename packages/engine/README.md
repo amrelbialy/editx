@@ -94,7 +94,7 @@ root's first page. Identity is stable across saves and canonical loads;
 metadata is JSON-only, read-only, and returned as a deeply frozen defensive snapshot.
 `scene.create()` retains identity/metadata while establishing the authored root.
 
-Templates use a distinct `{ kind: "editx-template", schemaVersion: 2 }` native
+Templates use a distinct `{ kind: "editx-template", schemaVersion: 3 }` native
 envelope with the same `id` and `scene` fields. Convert a document to a template,
 or replace all template metadata, through one undoable document-state command:
 
@@ -110,10 +110,19 @@ engine.document.setProperties({
 });
 ```
 
-Template v2 adds ordered typed variables through `engine.template`. Variables have
+Template v3 includes ordered typed variables and one-way whole-field text bindings
+through `engine.template`. Variables have
 opaque immutable IDs, unique renameable keys, immutable types, required status,
 and explicit default/current values. `null` is the missing value; required
-variables may remain missing while authoring.
+variables may remain missing while authoring. Text bindings reference immutable
+variable IDs, resolve `null` to an empty string, and update every target with the
+variable in one undo step. Creating a binding resolves immediately; removing it
+retains the resolved text. Bound text content cannot be edited directly, while
+style-only edits remain available. Removing variables or bound block subtrees also
+removes affected bindings atomically; duplication copies bindings with fresh IDs.
+Each binding snapshot persists a canonical `stylePattern` captured from the target's
+non-empty text runs. Variable values redistribute that pattern deterministically;
+empty values retain it, and later style-only edits replace it atomically.
 
 ```ts
 const id = engine.template.createVariable({
@@ -129,6 +138,13 @@ engine.template.updateVariable(id, {
   required: true,
   defaultValue: "New default",
 });
+const headlineBlockId = engine.block.create("text");
+const bindingId = engine.template.createBinding({
+  variableId: id,
+  blockId: headlineBlockId,
+  property: "text",
+});
+engine.template.removeBinding(bindingId);
 ```
 
 Supported types are `text`, `rich-text` (`TextRun[]`), `image`
@@ -137,7 +153,7 @@ Supported types are `text`, `rich-text` (`TextRun[]`), `image`
 definition does not change its current value. All snapshots are defensive and
 deeply frozen. Variable writes use document history/change events without block
 lifecycle events or rendering. Remove all variables before converting a template
-back to an ordinary document. Template v1 loads as empty v2; ordinary documents
+back to an ordinary document. Template v1/v2 load as v3 with empty bindings; ordinary documents
 continue to write schema v1.
 
 `getProperties()` returns a deeply cloned and frozen discriminated snapshot.
@@ -146,7 +162,8 @@ set `preview: null` when absent. `setProperties()` validates the complete
 replacement before mutation and participates in batching, undo/redo, and document
 change events without refreshing the renderer or emitting block lifecycle events.
 The existing `EditxDocument` type remains the `editx-document` v1 alias;
-`EditxTemplateV1` remains available for migration, `EditxTemplate` aliases v2,
+`EditxTemplateV1` and `EditxTemplateV2` remain available for migration,
+`EditxTemplate` aliases v3,
 and `EditxNativeDocument` covers all accepted native envelopes.
 
 The canonical loader also reads legacy v1/v2 scenes, assigning a fresh document ID

@@ -2,7 +2,7 @@
 
 An `.editx` file is a versioned ZIP container for an editable native document.
 It is not the rendered-image ZIP produced by multi-page Export Image.
-Ordinary JSON remains version 1; template JSON writes version 2. The archive has
+Ordinary JSON remains version 1; template JSON writes version 3. The archive has
 its own independent version.
 
 The synchronous B5 writer remains archive version 1 and is never self-contained.
@@ -47,8 +47,10 @@ contains validated `documentJson`, `manifest`, `assets`, `fonts`, and optional o
 `preview` PNG bytes.
 
 `loadFromArchive()` returns the manifest/dependency information after delegating
-replacement to the existing native loader. Archive documents may be ordinary schema 1 or template schema 1/2;
-legacy scene v1/v2 remain supported by `loadFromString()`, not inside archives.
+replacement to the existing native loader. Archive documents may be ordinary schema
+1 or template schema 1/2/3; template v1/v2 migrate to v3 with empty bindings. Legacy
+scene v1/v2 remain supported by `loadFromString()`, not inside archives. V3 binding
+and variable IDs survive archive round trips unchanged.
 
 ## Portable version 2
 
@@ -134,7 +136,8 @@ Repeated references are coalesced with all block/property locations retained.
 Inline payloads are not duplicated into dependency manifests.
 Template image defaults/current values and preview references participate in the
 same deduplication, with `variables/{index}/defaultValue` and
-`variables/{index}/currentValue` usage paths.
+`variables/{index}/currentValue` usage paths. Whole-text bindings add no external
+dependency: their resolved block text is already in `document.json`.
 
 `fonts/manifest.json` has kind `editx-fonts-manifest`, schema version 1, and a
 `dependencies` array. It reports persisted `text/fontFamily`, rich-text run families,

@@ -14,13 +14,21 @@ export class SetDocumentPropertiesCommand implements Command {
   do(): Patch[] {
     const state = getDocumentState(this.engine);
     if (samePersistedValue(state.properties, this.properties)) return [];
-    const before = { properties: state.properties, variables: state.variables };
+    const before = {
+      properties: state.properties,
+      variables: state.variables,
+      bindings: state.bindings,
+    };
     setDocumentProperties(this.engine, this.properties);
     return [
       {
         document: true,
         before,
-        after: { properties: this.properties, variables: state.variables },
+        after: {
+          properties: this.properties,
+          variables: state.variables,
+          bindings: state.bindings,
+        },
       },
     ];
   }

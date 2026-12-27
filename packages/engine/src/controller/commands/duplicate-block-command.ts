@@ -7,6 +7,7 @@ import { PatchCommand } from "./patch-command";
 
 export class DuplicateBlockCommand extends PatchCommand {
   #createdId: number | null = null;
+  #createdIds = new Map<number, number>();
 
   constructor(
     private readonly store: BlockStore,
@@ -64,6 +65,7 @@ export class DuplicateBlockCommand extends PatchCommand {
       this.store.moveChildToIndex(parentId, createdId, this.insertionIndex);
     }
     this.#createdId = createdId;
+    this.#createdIds = ids;
 
     return [
       { id: parentId, before: parentBefore, after: this.store.snapshot(parentId) },
@@ -77,6 +79,10 @@ export class DuplicateBlockCommand extends PatchCommand {
 
   getCreatedId(): number | null {
     return this.#createdId;
+  }
+
+  getCreatedIds(): ReadonlyMap<number, number> {
+    return new Map(this.#createdIds);
   }
 
   #snapshotTree(): Map<number, BlockData> {

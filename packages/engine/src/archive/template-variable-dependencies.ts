@@ -6,7 +6,7 @@ export function addTemplateImageDependencies(
   document: EditxNativeDocument,
   dependencies: ImageAssetDependency[],
 ): ImageAssetDependency[] {
-  if (document.kind !== EDITX_TEMPLATE_KIND || document.schemaVersion !== 2) {
+  if (document.kind !== EDITX_TEMPLATE_KIND || document.schemaVersion === 1) {
     return dependencies;
   }
   let result = dependencies;

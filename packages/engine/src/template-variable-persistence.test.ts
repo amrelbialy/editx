@@ -5,7 +5,7 @@ import { EditxEngine } from "./editx-engine";
 const metadata = { name: "Migration", description: "", tags: [], preview: null };
 
 describe("template variable persistence", () => {
-  it("migrates template v1 to empty v2 while ordinary documents remain v1", async () => {
+  it("migrates template v1 to empty v3 while ordinary documents remain v1", async () => {
     const source = new EditxEngine();
     const ordinary = JSON.parse(source.document.saveToString());
     const legacy = {
@@ -19,8 +19,9 @@ describe("template variable persistence", () => {
     expect(target.template.listVariables()).toEqual([]);
     expect(JSON.parse(target.document.saveToString())).toMatchObject({
       kind: EDITX_TEMPLATE_KIND,
-      schemaVersion: 2,
+      schemaVersion: 3,
       variables: [],
+      bindings: [],
     });
     expect(ordinary.schemaVersion).toBe(1);
   });

@@ -71,35 +71,76 @@ these types, `EditxDocumentSceneV1`, `DocumentMetadata`, `JsonObject`, `JsonValu
   order, dimensions, transforms, content, styles, sub-blocks, and authored visibility.
   The public snapshot type is `ReadonlyBlockData`.
 
-Ordinary documents remain schema version 1. Templates write schema version 2 and
-add a top-level `variables` array. Template schema v1 remains readable and migrates
-to an empty v2 variable array.
+Ordinary documents remain schema version 1. Templates write schema version 3, adding ordered
+`variables` and `bindings` arrays. Template v1 loads with empty variables and bindings; template
+v2 retains its variables and gains empty bindings. The next save writes v3. `EditxTemplate`
+aliases `EditxTemplateV3`; the v1/v2 types remain exported for migration, and
+`EditxNativeDocument` covers every accepted native envelope.
+
+## Variables and one-way whole-text bindings
 
 ```ts
 engine.document.setProperties({
   kind: "editx-template",
   metadata: { name: "Card", description: "", tags: [], preview: null },
 });
-const variableId = engine.template.createVariable({
+
+const headlineId = engine.template.createVariable({
   type: "text",
   key: "headline",
   required: true,
   defaultValue: "Hello",
 });
-engine.template.setVariableValue(variableId, "Welcome");
+const textBlockId = engine.block.create("text");
+const bindingId = engine.template.createBinding({
+  variableId: headlineId,
+  blockId: textBlockId,
+  property: "text",
+});
+
+engine.template.getBinding(bindingId);
+engine.template.getBindingForBlock(textBlockId);
+engine.template.listBindings();
+engine.template.setVariableValue(headlineId, "Welcome");
+engine.template.removeBinding(bindingId);
 ```
 
-Variables support `text`, `rich-text`, `image`, `color`, `number`, `boolean`, and
-`enum`. IDs and types are immutable. Keys are unique and may be renamed explicitly
-with `updateVariable`; definition changes leave the current value unchanged.
-`null` explicitly means missing, including for required variables during authoring.
-An omitted create-time current value is a cloned default, while `0`, `false`, and
-empty strings remain values. Returned snapshots are deeply frozen.
+Variables support `text`, `rich-text`, `image`, `color`, `number`, `boolean`, and `enum`. Their
+opaque IDs and types are immutable; unique keys can be renamed with `updateVariable` without
+breaking bindings because bindings store the variable ID. Definition changes retain the current
+value. An omitted create-time value clones the default; `null` means missing, while `0`, `false`,
+and `""` are values. Required variables may remain missing while authoring. Returned snapshots
+are defensive and deeply frozen.
 
-Variable creation, updates, removal, and value writes are undoable document
-changes. They report empty changed-block/affected-page arrays and do not render or
-emit block lifecycle events. `TemplateError` uses `NOT_A_TEMPLATE` and
-`VARIABLE_NOT_FOUND`. Remove all variables before demoting a template.
+E3 bindings accept only a `text` variable, one text block, and the whole `"text"` property. A
+block can have at most one binding; one variable can target multiple blocks. Creation immediately
+resolves the current value. `setVariableValue()` updates the variable and all targets atomically
+in one undo step; `null` resolves to empty text. Removing a binding keeps its last resolved text.
+There is no binding update method: remove and create when retargeting.
+
+Bound text content cannot be edited directly; style-only edits remain supported. Removing a
+variable or bound block subtree removes its bindings in the same undo step. Duplicating a bound
+block or page preserves the variable reference but creates fresh binding IDs. Binding IDs
+otherwise persist through save/load, and variable IDs remain stable when keys are renamed.
+
+Returned binding snapshots include a deeply frozen `stylePattern` of style/weight segments.
+Weights are the normalized UTF-16 lengths of the authored runs. Resolution splits each new string
+proportionally with largest-remainder allocation; remainder ties follow original segment order,
+and segments allocated zero UTF-16 code units are omitted. Null/empty values render no runs but
+retain the pattern. A style-only target edit atomically replaces the persisted pattern, so later
+variable updates retain that edit. `stylePattern` is engine-authored and is not part of the
+`createBinding()` definition.
+
+Binding CRUD uses `createBinding`, `getBinding`, `getBindingForBlock`, `listBindings`, and
+`removeBinding`. Invalid references, target/type combinations, and direct content edits throw
+`TemplateError` with `BINDING_NOT_FOUND`, `BLOCK_NOT_FOUND`, or `INVALID_BINDING`.
+Variable-only writes do not render or emit block lifecycle events; changed bound targets render
+and emit normal block updates as part of the same command.
+
+This is **whole-text replacement**, not inline interpolation. E3a inline templating (literal text
+plus multiple variable references in one block) is not implemented; `"Hello, {{name}}"` has no
+special syntax. Variable and binding changes are undoable. Remove all variables before converting
+a template back to an ordinary document.
 
 Metadata supports nested plain objects, arrays, strings, booleans, null, and
 finite numbers. Non-JSON values are not supported. Loaded metadata round-trips;
@@ -143,7 +184,7 @@ does not silently substitute a different authored root.
 | Input | `document.loadFromString()` | Deprecated `scene.loadFromString()` |
 |---|---|---|
 | Ordinary native `schemaVersion: 1` | Supported | Not supported |
-| Template native `schemaVersion: 1/2` | Supported | Not supported |
+| Template native `schemaVersion: 1/2/3` | Supported | Not supported |
 | Legacy scene `version: 1` | Supported | Supported |
 | Legacy scene `version: 2` | Supported | Supported |
 | Other versions | Rejected | Rejected |

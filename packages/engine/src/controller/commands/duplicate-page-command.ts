@@ -6,6 +6,7 @@ import { PatchCommand } from "./patch-command";
 
 export class DuplicatePageCommand extends PatchCommand {
   #createdId: number | null = null;
+  #createdIds: ReadonlyMap<number, number> = new Map();
 
   constructor(
     private readonly store: BlockStore,
@@ -38,6 +39,7 @@ export class DuplicatePageCommand extends PatchCommand {
     );
     const patches = command.do();
     this.#createdId = command.getCreatedId()!;
+    this.#createdIds = command.getCreatedIds();
     patches[0] = withPageNavigation(
       patches[0],
       { sceneId: this.sceneId, pageId: this.activePageId },
@@ -48,5 +50,9 @@ export class DuplicatePageCommand extends PatchCommand {
 
   getCreatedId(): number | null {
     return this.#createdId;
+  }
+
+  getCreatedIds(): ReadonlyMap<number, number> {
+    return this.#createdIds;
   }
 }

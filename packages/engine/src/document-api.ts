@@ -76,9 +76,12 @@ export class DocumentAPI {
     const validated = cloneDocumentProperties(properties);
     if (
       validated.kind === EDITX_DOCUMENT_KIND &&
-      getDocumentState(this.#engine).variables.length > 0
+      (getDocumentState(this.#engine).variables.length > 0 ||
+        getDocumentState(this.#engine).bindings.length > 0)
     ) {
-      throw new TypeError("Remove all template variables before converting to a document");
+      throw new TypeError(
+        "Remove all template variables and bindings before converting to a document",
+      );
     }
     this.#engine.exec(new SetDocumentPropertiesCommand(this.#engine, validated));
   }

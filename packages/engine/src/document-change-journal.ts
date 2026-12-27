@@ -17,7 +17,11 @@ function readState(engine: EngineCore): ChangeState {
   const state = getDocumentState(engine);
   return {
     documentId: state.id,
-    persisted: { properties: state.properties, variables: state.variables },
+    persisted: {
+      properties: state.properties,
+      variables: state.variables,
+      bindings: state.bindings,
+    },
     rootSceneId: getDocumentRootSceneId(engine),
   };
 }

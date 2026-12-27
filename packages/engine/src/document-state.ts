@@ -1,11 +1,13 @@
 import { createDocumentId } from "./document-id";
 import { type DocumentProperties, EDITX_DOCUMENT_KIND } from "./document-types";
 import type { EngineCore } from "./engine-core";
+import type { TemplateBinding } from "./template-binding-types";
 import type { TemplateVariable } from "./template-variable-types";
 
 export interface DocumentPersistedState {
   readonly properties: DocumentProperties;
   readonly variables: readonly TemplateVariable[];
+  readonly bindings: readonly TemplateBinding[];
 }
 
 export interface DocumentState extends DocumentPersistedState {
@@ -47,8 +49,9 @@ export function replaceDocumentState(
   properties: DocumentProperties,
   rootSceneId: number | null,
   variables: readonly TemplateVariable[] = Object.freeze([]),
+  bindings: readonly TemplateBinding[] = Object.freeze([]),
 ): void {
-  states.set(engine, Object.freeze({ id, properties, rootSceneId, variables }));
+  states.set(engine, Object.freeze({ id, properties, rootSceneId, variables, bindings }));
   for (const callback of observers.get(engine) ?? []) callback();
 }
 
@@ -59,17 +62,32 @@ export function resetDocumentState(engine: EngineCore, rootSceneId: number | nul
     Object.freeze({ kind: EDITX_DOCUMENT_KIND, metadata: Object.freeze({}) }),
     rootSceneId,
     Object.freeze([]),
+    Object.freeze([]),
   );
 }
 
 export function setDocumentRootSceneId(engine: EngineCore, rootSceneId: number | null): void {
   const state = getDocumentState(engine);
-  replaceDocumentState(engine, state.id, state.properties, rootSceneId, state.variables);
+  replaceDocumentState(
+    engine,
+    state.id,
+    state.properties,
+    rootSceneId,
+    state.variables,
+    state.bindings,
+  );
 }
 
 export function setDocumentProperties(engine: EngineCore, properties: DocumentProperties): void {
   const state = getDocumentState(engine);
-  replaceDocumentState(engine, state.id, properties, state.rootSceneId, state.variables);
+  replaceDocumentState(
+    engine,
+    state.id,
+    properties,
+    state.rootSceneId,
+    state.variables,
+    state.bindings,
+  );
 }
 
 export function setDocumentPersistedState(
@@ -83,6 +101,7 @@ export function setDocumentPersistedState(
     persisted.properties,
     state.rootSceneId,
     persisted.variables,
+    persisted.bindings,
   );
 }
 
@@ -91,5 +110,27 @@ export function setTemplateVariables(
   variables: readonly TemplateVariable[],
 ): void {
   const state = getDocumentState(engine);
-  replaceDocumentState(engine, state.id, state.properties, state.rootSceneId, variables);
+  replaceDocumentState(
+    engine,
+    state.id,
+    state.properties,
+    state.rootSceneId,
+    variables,
+    state.bindings,
+  );
+}
+
+export function setTemplateBindings(
+  engine: EngineCore,
+  bindings: readonly TemplateBinding[],
+): void {
+  const state = getDocumentState(engine);
+  replaceDocumentState(
+    engine,
+    state.id,
+    state.properties,
+    state.rootSceneId,
+    state.variables,
+    bindings,
+  );
 }

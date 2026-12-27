@@ -21,6 +21,11 @@ import {
 import { getPageProperties, setPageProperties } from "./page-properties-api";
 import { createScene } from "./scene-create";
 import { loadSceneFromString, saveSceneToString } from "./scene-serialization";
+import {
+  collectBlockTreeIds,
+  duplicateBindings,
+  removeBindingsForBlocks,
+} from "./template-binding-operations";
 
 export class SceneAPI {
   #engine: EngineCore;
@@ -76,7 +81,13 @@ export class SceneAPI {
       pageId,
       this.#engine.getActivePage(),
     );
-    this.#engine.exec(command);
+    this.#engine.beginBatch();
+    try {
+      this.#engine.exec(command);
+      duplicateBindings(this.#engine, command.getCreatedIds());
+    } finally {
+      this.#engine.endBatch();
+    }
     return command.getCreatedId()!;
   }
 
@@ -115,14 +126,21 @@ export class SceneAPI {
   removePage(pageId: number): void {
     const sceneId = this.#engine.getActiveScene();
     if (sceneId === null) throw new Error("No active scene");
-    this.#engine.exec(
-      new RemovePageCommand(
-        this.#engine._getBlockStore(),
-        sceneId,
-        pageId,
-        this.#engine.getActivePage(),
-      ),
-    );
+    const blockIds = collectBlockTreeIds(this.#engine, pageId);
+    this.#engine.beginBatch();
+    try {
+      this.#engine.exec(
+        new RemovePageCommand(
+          this.#engine._getBlockStore(),
+          sceneId,
+          pageId,
+          this.#engine.getActivePage(),
+        ),
+      );
+      removeBindingsForBlocks(this.#engine, blockIds);
+    } finally {
+      this.#engine.endBatch();
+    }
   }
 
   // ── Scene-level page dimensions ──────────────────────

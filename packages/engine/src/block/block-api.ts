@@ -17,6 +17,7 @@ import {
 } from "../konva/formatted-text-caret";
 import { computeTextLines } from "../konva/formatted-text-layout";
 import type { TextLine } from "../konva/formatted-text-utils";
+import { collectBlockTreeIds, removeBindingsForBlocks } from "../template-binding-operations";
 import type {
   BlockType,
   Color,
@@ -256,7 +257,14 @@ export class BlockAPI {
 
   destroy(id: number): void {
     const store = this.#engine._getBlockStore();
-    this.#engine.exec(new DestroyBlockCommand(store, id));
+    const blockIds = collectBlockTreeIds(this.#engine, id);
+    this.#engine.beginBatch();
+    try {
+      this.#engine.exec(new DestroyBlockCommand(store, id));
+      removeBindingsForBlocks(this.#engine, blockIds);
+    } finally {
+      this.#engine.endBatch();
+    }
   }
 
   // ── Type / Kind ───────────────────────────────────

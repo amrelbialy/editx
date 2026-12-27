@@ -75,7 +75,7 @@ export function collectArchiveAssets(document: EditxNativeDocument): EditxArchiv
     group.locations.push({ property: "metadata/preview" });
     grouped.set(key, group);
   }
-  if (document.kind === EDITX_TEMPLATE_KIND && document.schemaVersion === 2) {
+  if (document.kind === EDITX_TEMPLATE_KIND && document.schemaVersion !== 1) {
     document.variables.forEach((variable, index) => {
       if (variable.type !== "image") return;
       for (const field of ["defaultValue", "currentValue"] as const) {
@@ -179,7 +179,7 @@ export function collectArchiveFonts(document: EditxNativeDocument): EditxArchive
       });
     });
   }
-  if (document.kind === EDITX_TEMPLATE_KIND && document.schemaVersion === 2) {
+  if (document.kind === EDITX_TEMPLATE_KIND && document.schemaVersion !== 1) {
     document.variables.forEach((variable, index) => {
       if (variable.type !== "rich-text") return;
       for (const field of ["defaultValue", "currentValue"] as const) {
