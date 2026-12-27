@@ -10,6 +10,8 @@ import {
   OPACITY,
   VISIBLE,
 } from "./block/property-keys";
+import type { DocumentState } from "./document-state";
+import { EDITX_TEMPLATE_KIND } from "./document-types";
 import type { ImageAssetReference } from "./image-asset";
 import { imageAssetKey, tupleKey } from "./image-asset-key";
 
@@ -28,6 +30,9 @@ export type ImageAssetDependencyUsage =
     }
   | {
       readonly property: `variables/${number}/defaultValue` | `variables/${number}/currentValue`;
+    }
+  | {
+      readonly property: `imageBindings/${number}/authoredSource`;
     };
 
 export type ImageAssetDependency =
@@ -81,6 +86,7 @@ export function collectImageDependencies(
     if (block.type === "image" || block.type === "page") {
       addDependency(grouped, block, false);
     }
+
     if (block.type === "fill" && block.kind === "image") addDependency(grouped, block, true);
   }
   return [...grouped.values()].map((dependency) =>
@@ -91,6 +97,79 @@ export function collectImageDependencies(
   );
 }
 
+export function addTemplateStateImageDependencies(
+  dependencies: ImageAssetDependency[],
+  state: DocumentState,
+): ImageAssetDependency[] {
+  if (state.properties.kind !== EDITX_TEMPLATE_KIND) return dependencies;
+  let result = dependencies;
+  const add = (reference: ImageAssetReference, usage: ImageAssetDependencyUsage) => {
+    result = mergeAssetDependency(result, reference, usage);
+  };
+  const preview = state.properties.metadata.preview;
+  if (preview) add(preview, { property: "metadata/preview" });
+  state.variables.forEach((variable, index) => {
+    if (variable.type !== "image") return;
+    for (const field of ["defaultValue", "currentValue"] as const) {
+      const reference = variable[field];
+      if (reference) add(reference, { property: `variables/${index}/${field}` });
+    }
+  });
+  state.imageBindings.forEach((binding, index) => {
+    const source = binding.authoredSource;
+    const usage = { property: `imageBindings/${index}/authoredSource` as const };
+    if (source.type === "asset") add(source, usage);
+    else if (source.type === "url") result = mergeUrlDependency(result, source.url, usage);
+  });
+  return result;
+}
+
+function mergeAssetDependency(
+  dependencies: ImageAssetDependency[],
+  reference: ImageAssetReference,
+  usage: ImageAssetDependencyUsage,
+): ImageAssetDependency[] {
+  const key = imageAssetKey(reference);
+  const existing = dependencies.find(
+    (item) => item.type === "asset" && imageAssetKey(item.reference) === key,
+  );
+  return mergeDependency(
+    dependencies,
+    existing,
+    { type: "asset", reference: Object.freeze({ ...reference }), usages: [] },
+    usage,
+  );
+}
+
+function mergeUrlDependency(
+  dependencies: ImageAssetDependency[],
+  url: string,
+  usage: ImageAssetDependencyUsage,
+): ImageAssetDependency[] {
+  const existing = dependencies.find((item) => item.type === "url" && item.url === url);
+  return mergeDependency(dependencies, existing, { type: "url", url, usages: [] }, usage);
+}
+
+function mergeDependency(
+  dependencies: ImageAssetDependency[],
+  existing: ImageAssetDependency | undefined,
+  created: ImageAssetDependency,
+  usage: ImageAssetDependencyUsage,
+): ImageAssetDependency[] {
+  if (!existing)
+    return [
+      ...dependencies,
+      Object.freeze({ ...created, usages: Object.freeze([Object.freeze(usage)]) }),
+    ];
+  return dependencies.map((item) =>
+    item === existing
+      ? Object.freeze({
+          ...item,
+          usages: Object.freeze([...item.usages, Object.freeze(usage)]),
+        })
+      : item,
+  );
+}
 export function renderingImageReferences(
   blocks: ReadonlyMap<number, BlockData>,
   rootIds: readonly number[],

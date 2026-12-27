@@ -1,6 +1,7 @@
-import { getDocumentRootSceneId } from "./document-state";
+import { getDocumentRootSceneId, getDocumentState } from "./document-state";
 import type { EngineCore } from "./engine-core";
 import {
+  addTemplateStateImageDependencies,
   collectImageDependencies,
   ImageAssetDependencyError,
   type ImageAssetDependencyReport,
@@ -25,9 +26,11 @@ export function createImageDependencyReporter(
           ? [...scope.pageIds]
           : [scope.blockId];
     const store = engine._getBlockStore();
-    const dependencies = collectImageDependencies(
+    let dependencies = collectImageDependencies(
       captureRasterExport(roots, (id) => store.get(id)).blocks.values(),
     );
+    if (scope.type === "document")
+      dependencies = addTemplateStateImageDependencies(dependencies, getDocumentState(engine));
     const results = await Promise.all(
       dependencies.map(async (dependency): Promise<ImageAssetDependencyResult> => {
         let url: string;

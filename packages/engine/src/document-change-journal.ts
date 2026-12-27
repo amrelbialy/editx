@@ -23,6 +23,7 @@ function readState(engine: EngineCore): ChangeState {
       bindings: state.bindings,
       inlineTextBindings: state.inlineTextBindings,
       propertyBindings: state.propertyBindings,
+      imageBindings: state.imageBindings,
     },
     rootSceneId: getDocumentRootSceneId(engine),
   };

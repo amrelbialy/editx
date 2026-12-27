@@ -1,5 +1,6 @@
 import { ReplaceImageSourceCommand } from "../controller/commands";
 import type { EngineCore } from "../engine-core";
+import { assertUnboundImageSourceChange } from "../image-binding-operations";
 import { setPageProperties } from "../page-properties-api";
 import { normalizeRotation } from "../utils/rotation-math";
 import type { Color, ImageSource } from "./block.types";
@@ -54,6 +55,7 @@ export class BlockPageAPI {
   }
 
   setImageSource(id: number, source: ImageSource): void {
+    assertUnboundImageSourceChange(this.#engine, id, source, false);
     const command = new ReplaceImageSourceCommand(this.#engine._getBlockStore(), id, source);
     this.#engine.exec(command);
     if (command.hasChanges) {

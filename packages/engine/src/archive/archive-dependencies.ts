@@ -11,6 +11,7 @@ import type {
   EditxArchiveFontsManifestV1,
 } from "./archive-types";
 import { collectDocumentTypefaceDependencies } from "./template-font-dependencies";
+import { templateArchiveImageDependencies } from "./template-image-archive-dependencies";
 
 const encoder = new TextEncoder();
 
@@ -64,39 +65,16 @@ export function collectArchiveAssets(document: EditxNativeDocument): EditxArchiv
       add(block.id, FILL_IMAGE_SRC, block.properties[FILL_IMAGE_SRC]);
     }
   }
-  if (document.kind === EDITX_TEMPLATE_KIND && document.metadata.preview) {
-    const { sourceId, assetId } = document.metadata.preview;
-    const key = `stable-reference\0${sourceId}\0${assetId}`;
-    const group = grouped.get(key) ?? {
-      classification: "stable-reference" as const,
-      sourceId,
-      assetId,
+  for (const dependency of templateArchiveImageDependencies(document)) {
+    const group = grouped.get(dependency.key) ?? {
+      classification: dependency.classification,
+      source: dependency.source,
+      sourceId: dependency.sourceId,
+      assetId: dependency.assetId,
       locations: [],
     };
-    group.locations.push({ property: "metadata/preview" });
-    grouped.set(key, group);
-  }
-  if (document.kind === EDITX_TEMPLATE_KIND && document.schemaVersion !== 1) {
-    document.variables.forEach((variable, index) => {
-      if (variable.type !== "image") return;
-      for (const field of ["defaultValue", "currentValue"] as const) {
-        const reference = variable[field];
-        if (!reference) continue;
-        const key = `stable-reference\0${reference.sourceId}\0${reference.assetId}`;
-        const group = grouped.get(key) ?? {
-          classification: "stable-reference" as const,
-          sourceId: reference.sourceId,
-          assetId: reference.assetId,
-          locations: [],
-        };
-        group.locations.push({
-          property: `variables/${index}/${field}` as
-            | `variables/${number}/defaultValue`
-            | `variables/${number}/currentValue`,
-        });
-        grouped.set(key, group);
-      }
-    });
+    group.locations.push(dependency.location);
+    grouped.set(dependency.key, group);
   }
 
   const dependencies: EditxArchiveAssetDependencyV1[] = [];
@@ -130,7 +108,7 @@ export function collectArchiveAssets(document: EditxNativeDocument): EditxArchiv
       });
     }
   }
-  return { kind: "editx-assets-manifest", schemaVersion: 1, dependencies };
+  return { kind: "editx-assets-manifest", schemaVersion: 2, dependencies };
 }
 
 function normalizedFamily(value: unknown): string | null {

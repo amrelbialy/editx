@@ -70,7 +70,8 @@ export type TemplateErrorCode =
   | "BINDING_NOT_FOUND"
   | "BLOCK_NOT_FOUND"
   | "INVALID_BINDING"
-  | "BOUND_PROPERTY";
+  | "BOUND_PROPERTY"
+  | "IMAGE_READINESS_REQUIRED";
 
 export class TemplateError extends Error {
   constructor(

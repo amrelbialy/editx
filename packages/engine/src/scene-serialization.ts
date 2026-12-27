@@ -122,6 +122,7 @@ export async function loadPreparedDocument(
         prepared.bindings,
         prepared.inlineTextBindings,
         prepared.propertyBindings,
+        prepared.imageBindings,
       );
       const store = engine._getBlockStore();
       for (const binding of prepared.inlineTextBindings) {

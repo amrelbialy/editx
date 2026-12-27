@@ -65,6 +65,7 @@ export class InlineTextBindingAPI {
           bindings: state.bindings,
           inlineTextBindings: Object.freeze([...state.inlineTextBindings, binding]),
           propertyBindings: state.propertyBindings,
+          imageBindings: state.imageBindings,
         },
         [
           {
@@ -98,6 +99,7 @@ export class InlineTextBindingAPI {
             ),
           ),
           propertyBindings: state.propertyBindings,
+          imageBindings: state.imageBindings,
         },
         [
           {
@@ -124,6 +126,7 @@ export class InlineTextBindingAPI {
           ...state.inlineTextBindings.slice(index + 1),
         ]),
         propertyBindings: state.propertyBindings,
+        imageBindings: state.imageBindings,
       }),
     );
   }
@@ -166,6 +169,18 @@ export class InlineTextBindingAPI {
           );
         }
       });
+    }
+    for (const binding of state.imageBindings) {
+      if (binding.variableId === variableId) {
+        locations.push(
+          Object.freeze({
+            kind: "image-binding",
+            bindingId: binding.id,
+            blockId: binding.blockId,
+            property: binding.property,
+          }),
+        );
+      }
     }
     return Object.freeze(locations);
   }

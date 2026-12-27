@@ -11,6 +11,7 @@ import {
   validateLegacyScene,
 } from "./document-validation";
 import { hasOwn, isRecord } from "./document-validation-context";
+import type { TemplateImageBinding } from "./image-binding-types";
 import type { TemplateInlineTextBinding } from "./inline-text-binding-types";
 import type { TemplatePropertyBinding } from "./property-binding-types";
 import type { TemplateBinding } from "./template-binding-types";
@@ -34,6 +35,7 @@ export interface PreparedDocumentLoad {
   readonly bindings: readonly TemplateBinding[];
   readonly inlineTextBindings: readonly TemplateInlineTextBinding[];
   readonly propertyBindings: readonly TemplatePropertyBinding[];
+  readonly imageBindings: readonly TemplateImageBinding[];
   readonly scene: {
     readonly rootSceneId: number | null;
     readonly blocks: readonly BlockData[];
@@ -71,6 +73,7 @@ export function convertLegacySceneV2ToNativeLoad(
     bindings: Object.freeze([]),
     inlineTextBindings: Object.freeze([]),
     propertyBindings: Object.freeze([]),
+    imageBindings: Object.freeze([]),
     scene: { rootSceneId: sceneId, blocks: source.blocks },
     navigation: {
       sceneId,
@@ -96,6 +99,7 @@ function normalizeNativeDocumentV1(
       source.kind === EDITX_DOCUMENT_KIND ? Object.freeze([]) : source.inlineTextBindings,
     propertyBindings:
       source.kind === EDITX_DOCUMENT_KIND ? Object.freeze([]) : source.propertyBindings,
+    imageBindings: source.kind === EDITX_DOCUMENT_KIND ? Object.freeze([]) : source.imageBindings,
     scene: source.scene,
     navigation: {
       sceneId: source.scene.rootSceneId,

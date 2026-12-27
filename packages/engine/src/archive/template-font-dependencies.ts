@@ -32,7 +32,7 @@ function templateStyles(document: EditxNativeDocument): AuthoredTypefaceStyle[] 
       );
     });
   });
-  if (document.schemaVersion !== 4 && document.schemaVersion !== 5) return result;
+  if (document.schemaVersion === 3) return result;
   document.inlineTextBindings.forEach((binding, bindingIndex) => {
     binding.source.forEach((segment, sourceIndex) => {
       if (segment.kind === "literal") {

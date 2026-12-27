@@ -20,6 +20,7 @@ export class SetTemplateVariablesCommand implements Command {
       bindings: state.bindings,
       inlineTextBindings: state.inlineTextBindings,
       propertyBindings: state.propertyBindings,
+      imageBindings: state.imageBindings,
     };
     setTemplateVariables(this.engine, this.variables);
     return [
@@ -32,6 +33,7 @@ export class SetTemplateVariablesCommand implements Command {
           bindings: state.bindings,
           inlineTextBindings: state.inlineTextBindings,
           propertyBindings: state.propertyBindings,
+          imageBindings: state.imageBindings,
         },
       },
     ];

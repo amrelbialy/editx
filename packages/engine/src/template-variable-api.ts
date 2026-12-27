@@ -1,8 +1,10 @@
 import { SetTemplateDataCommand, SetTemplateVariablesCommand } from "./controller/commands";
+import { samePersistedValue } from "./document-change-equality";
 import { createDocumentId } from "./document-id";
 import { getDocumentState } from "./document-state";
 import { EDITX_TEMPLATE_KIND } from "./document-types";
 import { ValidationContext } from "./document-validation-context";
+import { readTargetSource, validateImageBindingTarget } from "./image-binding-target";
 import { InlineTextBindingAPI } from "./inline-text-binding-api";
 import { resolveInlineTextSource } from "./inline-text-binding-resolution";
 import { resolvePropertyUpdates } from "./property-binding-resolution";
@@ -106,6 +108,9 @@ export class TemplateVariableAPI extends InlineTextBindingAPI {
         propertyBindings: Object.freeze(
           state.propertyBindings.filter((binding) => binding.variableId !== id),
         ),
+        imageBindings: Object.freeze(
+          state.imageBindings.filter((binding) => binding.variableId !== id),
+        ),
       }),
     );
   }
@@ -118,6 +123,18 @@ export class TemplateVariableAPI extends InlineTextBindingAPI {
       state.variables[index],
       new ValidationContext().at("currentValue"),
     );
+    const imageBindings = state.imageBindings.filter((binding) => binding.variableId === id);
+    if (
+      state.variables[index].type === "image" &&
+      currentValue !== null &&
+      imageBindings.length > 0 &&
+      !samePersistedValue(state.variables[index].currentValue, currentValue)
+    )
+      throw new TemplateError(
+        "IMAGE_READINESS_REQUIRED",
+        "Use setImageVariableValue for a bound non-null image value",
+        id,
+      );
     const variables = state.variables.map((variable, variableIndex) =>
       variableIndex === index
         ? createVariableSnapshot(variable, variable.id, currentValue)
@@ -143,6 +160,21 @@ export class TemplateVariableAPI extends InlineTextBindingAPI {
       propertyBindings,
       variables,
     );
+    const imageUpdates =
+      state.variables[index].type === "image" && currentValue === null
+        ? imageBindings
+            .filter(
+              (binding) =>
+                !samePersistedValue(
+                  readTargetSource(this.engine._getBlockStore(), binding),
+                  binding.authoredSource,
+                ),
+            )
+            .map((binding) => ({
+              target: validateImageBindingTarget(this.engine._getBlockStore(), binding),
+              source: binding.authoredSource,
+            }))
+        : [];
     this.engine.exec(
       new SetTemplateDataCommand(
         this.engine,
@@ -152,9 +184,11 @@ export class TemplateVariableAPI extends InlineTextBindingAPI {
           bindings: state.bindings,
           inlineTextBindings: state.inlineTextBindings,
           propertyBindings: state.propertyBindings,
+          imageBindings: state.imageBindings,
         },
         [...wholeUpdates, ...inlineUpdates],
         propertyUpdates,
+        imageUpdates,
       ),
     );
   }

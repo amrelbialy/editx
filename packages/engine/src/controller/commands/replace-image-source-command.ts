@@ -52,7 +52,7 @@ export class ReplaceImageSourceCommand extends PatchCommand {
             [CROP_HEIGHT, 0],
           ] as const)),
     ];
-    assertPropertyMutations(this.store, this.blockId, writes);
+    assertPropertyMutations(this.store, this.blockId, imageSourceValues(source, this.fill));
     const before = this.store.snapshot(this.blockId);
     for (const [key, value] of writes) this.store.setProperty(this.blockId, key, value);
     this.hasChanges = true;

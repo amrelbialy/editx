@@ -100,6 +100,7 @@ export class PropertyBindingAPI extends TemplateVariableAPI {
           bindings: state.bindings,
           inlineTextBindings: state.inlineTextBindings,
           propertyBindings,
+          imageBindings: state.imageBindings,
         },
         [],
         resolvePropertyUpdates(store, [binding], state.variables),
@@ -123,6 +124,7 @@ export class PropertyBindingAPI extends TemplateVariableAPI {
           ...state.propertyBindings.slice(0, index),
           ...state.propertyBindings.slice(index + 1),
         ]),
+        imageBindings: state.imageBindings,
       }),
     );
   }

@@ -94,7 +94,7 @@ root's first page. Identity is stable across saves and canonical loads;
 metadata is JSON-only, read-only, and returned as a deeply frozen defensive snapshot.
 `scene.create()` retains identity/metadata while establishing the authored root.
 
-Templates use a distinct `{ kind: "editx-template", schemaVersion: 5 }` native
+Templates use a distinct `{ kind: "editx-template", schemaVersion: 6 }` native
 envelope with the same `id` and `scene` fields. Convert a document to a template,
 or replace all template metadata, through one undoable document-state command:
 
@@ -110,8 +110,8 @@ engine.document.setProperties({
 });
 ```
 
-Template v5 includes ordered typed variables, one-way whole-field and inline text
-bindings, and property bindings through `engine.template`. Variables have
+Template v6 includes ordered typed variables, one-way whole-field and inline text
+bindings, property bindings, and image bindings through `engine.template`. Variables have
 opaque immutable IDs, unique renameable keys, immutable types, required status,
 and explicit default/current values. `null` is the missing value; required
 variables may remain missing while authoring. Text bindings reference immutable
@@ -199,6 +199,65 @@ graphic `fillColor` also prevents replacing/changing/destroying its fill. Remove
 the binding before authoring that target directly. Removing a property binding or
 its variable retains the last materialized value.
 
+Image bindings have two distinct targets: `"imageSource"` addresses an image
+block, while `"fillImageSource"` addresses the current image fill owned by a
+graphic (pass the public graphic owner ID, not its fill sub-block ID). They accept
+`image` variables only and capture each target's complete authored source as its
+`null` fallback.
+
+```ts
+const productId = engine.template.createVariable({
+  type: "image",
+  key: "product",
+  required: true,
+  defaultValue: null,
+});
+const imageBindingId = await engine.template.createImageBinding({
+  variableId: productId,
+  blockId: imageBlockId,
+  property: "imageSource",
+});
+
+await engine.template.setImageVariableValue(productId, {
+  sourceId: "catalog",
+  assetId: "sku-42",
+});
+engine.template.getImageBinding(imageBindingId);
+engine.template.getImageBindingForTarget(imageBlockId, "imageSource");
+engine.template.listImageBindings();
+engine.template.removeImageBinding(imageBindingId);
+```
+
+Creation is asynchronous because a non-null current value must resolve and decode
+before it can change a bound target. Use the asynchronous
+`setImageVariableValue()` for bound non-null image changes; the generic
+`setVariableValue()` rejects those changes with `IMAGE_READINESS_REQUIRED`.
+Resolution failure leaves variable state, targets, and history untouched. Readiness
+is required only before a bound-target mutation: unbound image values, `null`
+values, and trusted native/archive loads remain allowed without resolving media.
+
+Setting a bound image variable to `null` restores every binding's own
+`authoredSource`; a required variable nevertheless remains unresolved and is
+returned by `listUnresolvedRequiredVariables()`. Stable variable values remain
+`sourceId`/`assetId` references in JSON. Resolver URLs, bytes, and readiness state
+are runtime-only and are never persisted.
+
+Source replacement follows the D4 replacement contract. It resets source-pixel
+crop (`enabled` and crop rectangle for image blocks; offset and scale for image
+fills) while preserving the authored frame, effects, fill mode, alignment,
+rotation, and flips. Direct source edits on either bound target, and replacing or
+changing the kind of (or destroying) a bound graphic's image fill, reject with
+`BOUND_PROPERTY`; equal writes are no-ops. Remove the binding before editing its
+source directly.
+
+Image variable updates and all bound source replacements form one undoable command.
+Changed image blocks (or a graphic's owned fill block) emit normal lifecycle
+updates; undo/redo restores variable and target state together. Removing a
+variable or bound subtree removes affected image bindings atomically. Duplication
+keeps the variable reference and authored fallback while assigning fresh block and
+binding IDs. Removing only an image binding retains its currently materialized
+source.
+
 Inline text bindings compose authored literal segments and text-variable references
 inside one text block. Literal text and style, variable IDs, and per-reference style
 patterns are persisted in `inlineTextBindings`, independently of the resolved
@@ -239,7 +298,7 @@ duplication copy bindings with fresh binding and block IDs while retaining varia
 references. These operations participate in undo/redo.
 
 Use `listUnresolvedRequiredVariables()` to find every required variable whose
-current value is `null`. Results include whole/inline source locations and also
+current value is `null`. Results include whole/inline and image-binding source locations and also
 include unbound required variables with an empty `locations` array. An empty string
 is resolved, not missing. This query is informational: render exports do not yet
 enforce required values; final-export preflight is deferred to E6.
@@ -251,9 +310,9 @@ definition does not change its current value. All snapshots are defensive and
 deeply frozen. Unbound variable writes use document history/change events without
 block lifecycle events or rendering; writes with bound targets also update those
 blocks. Remove all variables before converting a template back to an ordinary
-document. Template v1-v4 migrate forward to v5 with an empty `propertyBindings`
-array; the existing v1-v4 text-binding migration behavior is unchanged. Ordinary
-documents continue to write schema v1.
+document. Template v1-v5 migrate forward to v6 with absent collections added as empty arrays,
+including `imageBindings`; the existing text/property-binding migrations remain
+unchanged. Ordinary documents continue to write schema v1.
 
 `getProperties()` returns a deeply cloned and frozen discriminated snapshot.
 Template previews are stable image references (`sourceId` + `assetId`), not URLs;
@@ -261,8 +320,8 @@ set `preview: null` when absent. `setProperties()` validates the complete
 replacement before mutation and participates in batching, undo/redo, and document
 change events without refreshing the renderer or emitting block lifecycle events.
 The existing `EditxDocument` type remains the `editx-document` v1 alias;
-`EditxTemplateV1` through `EditxTemplateV4` remain available for migration,
-`EditxTemplate` aliases v5, and `EditxNativeDocument` covers all accepted native
+`EditxTemplateV1` through `EditxTemplateV5` remain available for migration,
+`EditxTemplate` aliases v6, and `EditxNativeDocument` covers all accepted native
 envelopes.
 
 The canonical loader also reads legacy v1/v2 scenes, assigning a fresh document ID
@@ -281,7 +340,8 @@ replacement still do not guarantee rollback.
 
 | Input format | `document.loadFromString()` | Deprecated `scene.loadFromString()` |
 |---|---|---|
-| Native schema v1 | Supported | Not supported |
+| Ordinary native schema v1 | Supported | Not supported |
+| Template native schema v1-v6 | Supported | Not supported |
 | Legacy scene v1/v2 | Supported | Supported |
 | Other versions | Rejected | Rejected |
 
@@ -337,7 +397,9 @@ const block = await engine.imageAsset.getDependencyReport({ type: "block", block
 
 Reports deduplicate stable identities and URLs while retaining ordered usage locations.
 `used` contains dependencies that resolved and decoded; `missing` contains typed
-resolution or decode failures, including unavailable direct URLs.
+resolution or decode failures, including unavailable direct URLs. Document-scope
+reports include template image default/current values and every image binding's
+authored fallback as well as currently materialized block sources.
 
 ### Exact typefaces
 

@@ -42,6 +42,9 @@ export type EditxArchiveAssetLocationV1 =
     }
   | {
       readonly property: `variables/${number}/defaultValue` | `variables/${number}/currentValue`;
+    }
+  | {
+      readonly property: `imageBindings/${number}/authoredSource`;
     };
 
 interface EditxArchiveAssetBaseV1 {
@@ -68,7 +71,7 @@ export type EditxArchiveAssetDependencyV1 =
 
 export interface EditxArchiveAssetsManifestV1 {
   readonly kind: "editx-assets-manifest";
-  readonly schemaVersion: 1;
+  readonly schemaVersion: 2;
   readonly dependencies: readonly EditxArchiveAssetDependencyV1[];
 }
 

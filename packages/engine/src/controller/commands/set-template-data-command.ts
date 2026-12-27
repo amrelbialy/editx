@@ -1,4 +1,4 @@
-import type { PropertyValue, TextRun } from "../../block";
+import type { ImageSource, PropertyValue, TextRun } from "../../block";
 import { TEXT_RUNS } from "../../block/property-keys";
 import { getPlainText } from "../../block/text-run-utils";
 import { samePersistedValue } from "../../document-change-equality";
@@ -9,14 +9,21 @@ import {
 } from "../../document-state";
 import type { EngineCore } from "../../engine-core";
 import type { Patch } from "../../history-manager";
+import type { ResolvedImageBindingTarget } from "../../image-binding-target";
 import type { BoundPropertyUpdate } from "../../property-binding-resolution";
 import { cloneTextRunStyle, distributeStylePattern } from "../../template-text-style-pattern";
 import type { Command } from "./commands.types";
+import { ReplaceImageSourceCommand } from "./replace-image-source-command";
 
 export interface BoundTextUpdate {
   readonly blockId: number;
   readonly text?: string;
   readonly runs?: readonly TextRun[];
+}
+
+export interface BoundImageUpdate {
+  readonly target: ResolvedImageBindingTarget;
+  readonly source: ImageSource;
 }
 
 export class SetTemplateDataCommand implements Command {
@@ -25,6 +32,7 @@ export class SetTemplateDataCommand implements Command {
     private readonly persisted: DocumentPersistedState,
     private readonly textUpdates: readonly BoundTextUpdate[] = [],
     private readonly propertyUpdates: readonly BoundPropertyUpdate[] = [],
+    private readonly imageUpdates: readonly BoundImageUpdate[] = [],
   ) {}
 
   do(): Patch[] {
@@ -35,6 +43,7 @@ export class SetTemplateDataCommand implements Command {
       bindings: state.bindings,
       inlineTextBindings: state.inlineTextBindings,
       propertyBindings: state.propertyBindings,
+      imageBindings: state.imageBindings,
     };
     const patches: Patch[] = [];
     if (!samePersistedValue(before, this.persisted)) {
@@ -75,6 +84,16 @@ export class SetTemplateDataCommand implements Command {
       if (samePersistedValue(current, update.value)) continue;
       store.setProperty(update.blockId, update.key, update.value as PropertyValue);
       patches.push({ id: update.blockId, before, after: store.snapshot(update.blockId) });
+    }
+    for (const update of this.imageUpdates) {
+      patches.push(
+        ...new ReplaceImageSourceCommand(
+          store,
+          update.target.targetId,
+          update.source,
+          update.target.fill,
+        ).do(),
+      );
     }
     return patches;
   }

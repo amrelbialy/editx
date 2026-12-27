@@ -9,6 +9,7 @@
   "bindings": [],
   "inlineTextBindings": [],
   "propertyBindings": [],
+  "imageBindings": [],
   "scene": {
     "rootSceneId": 0,
     "blocks": [

@@ -31,9 +31,12 @@ export function assertFillReplacementAllowed(engine: EngineCore, blockId: number
   const state = getDocumentState(engine);
   if (
     state.properties.kind === EDITX_TEMPLATE_KIND &&
-    state.propertyBindings.some(
+    (state.propertyBindings.some(
       (binding) => binding.blockId === blockId && binding.property === "fillColor",
-    )
+    ) ||
+      state.imageBindings.some(
+        (binding) => binding.blockId === blockId && binding.property === "fillImageSource",
+      ))
   )
     throw new TemplateError(
       "BOUND_PROPERTY",
@@ -49,6 +52,17 @@ export function assertSubBlockDestructionAllowed(engine: EngineCore, blockId: nu
     const target = resolvePropertyTarget(store, candidate.blockId, candidate.property);
     return target?.blockId === blockId;
   });
+  const imageOwner = store.getAllBlockIds().find((id) => store.get(id)?.fillId === blockId);
+  if (
+    imageOwner !== undefined &&
+    state.imageBindings.some(
+      (candidate) => candidate.blockId === imageOwner && candidate.property === "fillImageSource",
+    )
+  )
+    throw new TemplateError(
+      "BOUND_PROPERTY",
+      `Fill ${blockId} is targeted by a bound image source on block ${imageOwner}`,
+    );
   if (binding)
     throw new TemplateError(
       "BOUND_PROPERTY",

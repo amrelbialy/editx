@@ -20,6 +20,44 @@ export function addTemplateImageDependencies(
       });
     }
   });
+  if (document.schemaVersion === 6) {
+    document.imageBindings.forEach((binding, index) => {
+      const usage = {
+        property: `imageBindings/${index}/authoredSource`,
+      } as const;
+      if (binding.authoredSource.type === "asset")
+        result = merge(result, binding.authoredSource, usage);
+      else if (binding.authoredSource.type === "url")
+        result = mergeUrl(result, binding.authoredSource.url, usage);
+    });
+  }
+
+  function mergeUrl(
+    dependencies: ImageAssetDependency[],
+    url: string,
+    usage: ImageAssetDependencyUsage,
+  ): ImageAssetDependency[] {
+    const existing = dependencies.find(
+      (dependency) => dependency.type === "url" && dependency.url === url,
+    );
+    if (!existing)
+      return [
+        ...dependencies,
+        Object.freeze({
+          type: "url" as const,
+          url,
+          usages: Object.freeze([Object.freeze(usage)]),
+        }),
+      ];
+    return dependencies.map((dependency) =>
+      dependency === existing
+        ? Object.freeze({
+            ...dependency,
+            usages: Object.freeze([...dependency.usages, Object.freeze(usage)]),
+          })
+        : dependency,
+    );
+  }
   return result;
 }
 

@@ -1,5 +1,6 @@
 import { ReplaceImageSourceCommand } from "../controller/commands";
 import type { EngineCore } from "../engine-core";
+import { assertUnboundImageSourceChange } from "../image-binding-operations";
 import type { Color, PropertyValue } from "./block.types";
 import * as H from "./block-api-helpers";
 import {
@@ -78,10 +79,12 @@ export class BlockPropertyAPI {
   setString(id: number, key: string, value: string): void {
     this.#guardStableSourceWrite(key);
     if (key === IMAGE_SRC || key === FILL_IMAGE_SRC) {
+      const source = value ? { type: "url" as const, url: value } : { type: "none" as const };
+      assertUnboundImageSourceChange(this.#engine, id, source, key === FILL_IMAGE_SRC);
       const command = new ReplaceImageSourceCommand(
         this.#engine._getBlockStore(),
         id,
-        value ? { type: "url", url: value } : { type: "none" },
+        source,
         key === FILL_IMAGE_SRC,
       );
       this.#engine.exec(command);

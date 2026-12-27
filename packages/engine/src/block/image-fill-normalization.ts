@@ -28,6 +28,7 @@ export function normalizeImageFill(options: ImageFillOptions): ResolvedImageFill
   const automatic = isAutomatic(mode);
   return {
     src: options.src,
+    ...(options.source ? { source: options.source } : {}),
     mode,
     alignment: automatic ? (options.alignment ?? "center") : "center",
     offsetX: automatic ? 0 : finiteOr(options.offsetX, 0),

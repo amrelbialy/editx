@@ -212,6 +212,12 @@ export { ImageAssetAPI, ImageAssetError } from "./image-asset";
 export type * from "./image-asset-dependencies";
 export { ImageAssetDependencyError } from "./image-asset-dependencies";
 export type {
+  TemplateImageBinding,
+  TemplateImageBindingDefinition,
+  TemplateImageBindingProperty,
+  TemplateImageBindingTarget,
+} from "./image-binding-types";
+export type {
   TemplateInlineTextBinding,
   TemplateInlineTextBindingDefinition,
   TemplateInlineTextLiteralSegment,

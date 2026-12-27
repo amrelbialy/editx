@@ -2,7 +2,7 @@
 
 An `.editx` file is a versioned ZIP container for an editable native document.
 It is not the rendered-image ZIP produced by multi-page Export Image.
-Ordinary JSON remains version 1; template JSON writes version 5. The archive has
+Ordinary JSON remains version 1; template JSON writes version 6. The archive has
 its own independent version.
 
 The synchronous B5 writer remains archive version 1 and is never self-contained.
@@ -48,12 +48,12 @@ contains validated `documentJson`, `manifest`, `assets`, `fonts`, and optional o
 
 `loadFromArchive()` returns the manifest/dependency information after delegating
 replacement to the existing native loader. Archive documents may be ordinary schema
-1 or template schema 1/2/3/4/5. Older templates migrate to v5 with an empty
-`propertyBindings` array; existing v1-v4 variable, whole-text, and inline-text migration
+1 or template schema 1/2/3/4/5/6. Older templates migrate to v6 with absent binding
+collections initialized empty; existing variable, text, and property-binding migration
 is unchanged. Legacy scene v1/v2 remain supported by `loadFromString()`, not inside
-archives. Variable IDs, whole/inline/property binding IDs, authored inline sources, and
-per-target property-binding `authoredValue` fallbacks survive synchronous and portable
-archive round trips unchanged.
+archives. Variable IDs, whole/inline/property/image binding IDs, authored inline sources,
+per-target property-binding `authoredValue` fallbacks, and image-binding `authoredSource`
+fallbacks survive synchronous and portable archive round trips unchanged.
 
 ## Portable version 2
 
@@ -125,7 +125,7 @@ same object-key order.
 
 ## External dependencies
 
-`assets/manifest.json` has kind `editx-assets-manifest`, schema version 1, and a
+`assets/manifest.json` has kind `editx-assets-manifest`, schema version 2, and a
 `dependencies` array. Known image sources are discovered from `image/src` and
 `fill/image/src` and classified as:
 
@@ -137,13 +137,18 @@ same object-key order.
 
 Repeated references are coalesced with all block/property locations retained.
 Inline payloads are not duplicated into dependency manifests.
-Template image defaults/current values and preview references participate in the
-same deduplication, with `variables/{index}/defaultValue` and
-`variables/{index}/currentValue` usage paths. Whole-text, inline-text, and property
-bindings add no external dependency. Property bindings and their materialized values
-remain in `document.json`; color values do not become asset dependencies. Inline literal
-text, variable references, and style patterns remain in `inlineTextBindings`; resolved
-block text is also present in `document.json`.
+Template image defaults/current values, preview references, and image-binding authored
+fallbacks participate in the same deduplication. Their usage paths are
+`variables/{index}/defaultValue`, `variables/{index}/currentValue`,
+`metadata/preview`, and `imageBindings/{index}/authoredSource`. The currently
+materialized source is also reported from its image block or image-fill location.
+Stable authored fallbacks can therefore share one dependency with default/current/block
+usage; authored URL or `none` fallbacks retain their normal URL/unresolved
+classification. Whole-text, inline-text, and property bindings add no external
+dependency. Property bindings and their materialized values remain in `document.json`;
+color values do not become asset dependencies. Inline literal text, variable references,
+and style patterns remain in `inlineTextBindings`; resolved block text is also present in
+`document.json`.
 
 `fonts/manifest.json` has kind `editx-fonts-manifest`, schema version 1, and a
 `dependencies` array. It reports persisted `text/fontFamily`, rich-text run families,

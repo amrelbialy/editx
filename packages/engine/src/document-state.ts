@@ -1,6 +1,7 @@
 import { createDocumentId } from "./document-id";
 import { type DocumentProperties, EDITX_DOCUMENT_KIND } from "./document-types";
 import type { EngineCore } from "./engine-core";
+import type { TemplateImageBinding } from "./image-binding-types";
 import type { TemplateInlineTextBinding } from "./inline-text-binding-types";
 import type { TemplatePropertyBinding } from "./property-binding-types";
 import type { TemplateBinding } from "./template-binding-types";
@@ -12,6 +13,7 @@ export interface DocumentPersistedState {
   readonly bindings: readonly TemplateBinding[];
   readonly inlineTextBindings: readonly TemplateInlineTextBinding[];
   readonly propertyBindings: readonly TemplatePropertyBinding[];
+  readonly imageBindings: readonly TemplateImageBinding[];
 }
 
 export interface DocumentState extends DocumentPersistedState {
@@ -56,6 +58,7 @@ export function replaceDocumentState(
   bindings: readonly TemplateBinding[] = Object.freeze([]),
   inlineTextBindings: readonly TemplateInlineTextBinding[] = Object.freeze([]),
   propertyBindings: readonly TemplatePropertyBinding[] = Object.freeze([]),
+  imageBindings: readonly TemplateImageBinding[] = Object.freeze([]),
 ): void {
   states.set(
     engine,
@@ -67,6 +70,7 @@ export function replaceDocumentState(
       bindings,
       inlineTextBindings,
       propertyBindings,
+      imageBindings,
     }),
   );
   for (const callback of observers.get(engine) ?? []) callback();
@@ -78,6 +82,7 @@ export function resetDocumentState(engine: EngineCore, rootSceneId: number | nul
     createDocumentId(),
     Object.freeze({ kind: EDITX_DOCUMENT_KIND, metadata: Object.freeze({}) }),
     rootSceneId,
+    Object.freeze([]),
     Object.freeze([]),
     Object.freeze([]),
     Object.freeze([]),
@@ -96,6 +101,7 @@ export function setDocumentRootSceneId(engine: EngineCore, rootSceneId: number |
     state.bindings,
     state.inlineTextBindings,
     state.propertyBindings,
+    state.imageBindings,
   );
 }
 
@@ -110,6 +116,7 @@ export function setDocumentProperties(engine: EngineCore, properties: DocumentPr
     state.bindings,
     state.inlineTextBindings,
     state.propertyBindings,
+    state.imageBindings,
   );
 }
 
@@ -127,6 +134,7 @@ export function setDocumentPersistedState(
     persisted.bindings,
     persisted.inlineTextBindings,
     persisted.propertyBindings,
+    persisted.imageBindings,
   );
 }
 
@@ -144,6 +152,7 @@ export function setTemplateVariables(
     state.bindings,
     state.inlineTextBindings,
     state.propertyBindings,
+    state.imageBindings,
   );
 }
 
@@ -161,5 +170,6 @@ export function setTemplateBindings(
     bindings,
     state.inlineTextBindings,
     state.propertyBindings,
+    state.imageBindings,
   );
 }

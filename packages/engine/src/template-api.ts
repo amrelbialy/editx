@@ -3,13 +3,13 @@ import { TEXT_RUNS } from "./block";
 import { SetTemplateDataCommand } from "./controller/commands";
 import { createDocumentId } from "./document-id";
 import { getDocumentState } from "./document-state";
-import { PropertyBindingAPI } from "./property-binding-api";
+import { ImageBindingAPI } from "./image-binding-api";
 import type { TemplateBinding, TemplateBindingDefinition } from "./template-binding-types";
 import { cloneBinding, cloneBindingDefinition } from "./template-binding-validation";
 import { captureStylePattern } from "./template-text-style-pattern";
 import { TemplateError } from "./template-variable-types";
 
-export class TemplateAPI extends PropertyBindingAPI {
+export class TemplateAPI extends ImageBindingAPI {
   listBindings(): readonly TemplateBinding[] {
     return Object.freeze(this.templateState().bindings.map(cloneBinding));
   }
@@ -59,6 +59,7 @@ export class TemplateAPI extends PropertyBindingAPI {
           ]),
           inlineTextBindings: state.inlineTextBindings,
           propertyBindings: state.propertyBindings,
+          imageBindings: state.imageBindings,
         },
         [{ blockId: validated.blockId, text: variable.currentValue ?? "" }],
       ),
@@ -81,6 +82,7 @@ export class TemplateAPI extends PropertyBindingAPI {
         ]),
         inlineTextBindings: state.inlineTextBindings,
         propertyBindings: state.propertyBindings,
+        imageBindings: state.imageBindings,
       }),
     );
   }

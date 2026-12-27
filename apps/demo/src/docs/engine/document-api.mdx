@@ -71,12 +71,12 @@ these types, `EditxDocumentSceneV1`, `DocumentMetadata`, `JsonObject`, `JsonValu
   order, dimensions, transforms, content, styles, sub-blocks, and authored visibility.
   The public snapshot type is `ReadonlyBlockData`.
 
-Ordinary documents remain schema version 1. Templates write schema version 5, adding ordered
-`variables`, `bindings`, `inlineTextBindings`, and `propertyBindings` arrays. Template v1-v4
-load with an empty property-binding collection and save as v5. Existing migration remains
-unchanged: v1 gains variables and both text-binding collections, v2 retains variables, v3
-retains whole-text bindings, and v4 retains whole and inline text bindings.
-`EditxTemplate` aliases `EditxTemplateV5`; the v1-v4 types remain exported for migration, and
+Ordinary documents remain schema version 1. Templates write schema version 6, adding ordered
+`variables`, `bindings`, `inlineTextBindings`, `propertyBindings`, and `imageBindings` arrays.
+Template v1-v5 load with missing collections initialized empty and save as v6. Existing migration
+remains additive: v1 gains variables and all binding collections, v2 retains variables, v3 retains
+whole-text bindings, v4 retains whole and inline text bindings, and v5 retains property bindings.
+`EditxTemplate` aliases `EditxTemplateV6`; the v1-v5 types remain exported for migration, and
 `EditxNativeDocument` covers every accepted native envelope.
 
 ## Variables and one-way text bindings
@@ -189,7 +189,7 @@ bound subtree or page preserves source and variable references, while assigning 
 binding IDs. Undo/redo restores the corresponding bindings and text.
 
 `listUnresolvedRequiredVariables()` returns required variables whose current value is `null`, in
-variable order. Each result includes the variable and all whole/inline source locations; required
+variable order. Each result includes the variable and all whole/inline/image-binding source locations; required
 variables that are not bound are included with `locations: []`. An empty string is a resolved
 value. This is a discovery API, not export enforcement: current render exports do not reject
 unresolved required variables. Final-export enforcement remains deferred to E6.
@@ -262,11 +262,79 @@ making those authored changes.
 Deleting a bound block subtree removes its property bindings in the same undoable operation.
 Duplicating a bound block, subtree, or page retains each variable reference and captured authored
 fallback but assigns fresh block and binding IDs. Removing a referenced variable also removes its
-property bindings. Native JSON, synchronous archives, and portable archives preserve v5 property
+property bindings. Native JSON, synchronous archives, and portable archives preserve property
 bindings.
 
 Variable and binding changes are undoable. Remove all variables and bindings before converting a
 template back to an ordinary document.
+
+### Image bindings
+
+E5 image bindings are separate from the E4 property registry. `"imageSource"` targets an image
+block. `"fillImageSource"` targets a graphic whose current owned fill is an image fill; always
+pass the graphic owner ID, never the fill sub-block ID. Both require an `image` variable and the
+target's `contentReplaceable` capability.
+
+```ts
+const productId = engine.template.createVariable({
+  type: "image",
+  key: "product",
+  required: true,
+  defaultValue: null,
+});
+
+const imageBindingId = await engine.template.createImageBinding({
+  variableId: productId,
+  blockId: imageBlockId,
+  property: "imageSource",
+});
+const fillBindingId = await engine.template.createImageBinding({
+  variableId: productId,
+  blockId: graphicWithImageFillId,
+  property: "fillImageSource",
+});
+
+await engine.template.setImageVariableValue(productId, {
+  sourceId: "catalog",
+  assetId: "sku-42",
+});
+
+engine.template.getImageBinding(imageBindingId);
+engine.template.getImageBindingForTarget(graphicWithImageFillId, "fillImageSource");
+engine.template.listImageBindings();
+engine.template.removeImageBinding(fillBindingId);
+```
+
+Each binding captures the target's complete source in `authoredSource`. A `null` current value
+materializes that per-target fallback, so several targets can restore different sources. `null`
+still means missing: a required image variable remains in `listUnresolvedRequiredVariables()`.
+Removing a binding retains the last materialized source.
+
+Binding creation returns a promise because a differing non-null current value resolves and
+decodes before target mutation. Use the asynchronous `setImageVariableValue()` for non-null
+changes that have bound targets. The synchronous `setVariableValue()` rejects such changes with
+`TemplateError`/`IMAGE_READINESS_REQUIRED`. Resolution failure leaves variable state, target
+sources, and history unchanged. Readiness is required only before mutating a bound target:
+unbound image values can use `setVariableValue()`, `null` needs no readiness check, and trusted
+native/archive loads do not resolve media while loading.
+
+Only stable `{ sourceId, assetId }` references are stored as image variable values and
+materialized asset sources. Resolver URLs, bytes, and readiness state are runtime-only and never
+enter native JSON. An explicitly authored URL may still be persisted as an `authoredSource`
+fallback.
+
+Replacing a bound source uses the same D4 behavior as direct source replacement. Image-block
+source crop is reset (`enabled` and crop rectangle); image-fill offset and scale are reset. The
+block/graphic frame, effects, fill mode, alignment, rotation, and horizontal/vertical flips are
+preserved. Direct source edits reject with `TemplateError`/`BOUND_PROPERTY`; a bound graphic also
+rejects replacing its fill, changing the fill kind, or destroying the owned fill. Assigning the
+already materialized source is a no-op. Remove the binding before authoring its source directly.
+
+One image-variable write and all target replacements are one undoable command. A changed image
+block, or the owned fill block for a graphic target, emits its normal block lifecycle update;
+undo/redo restores variable and target state together. Removing a variable or bound subtree
+removes affected bindings atomically. Subtree/page duplication keeps the variable reference and
+authored fallback, but creates fresh block and binding IDs.
 
 Metadata supports nested plain objects, arrays, strings, booleans, null, and
 finite numbers. Non-JSON values are not supported. Loaded metadata round-trips;
@@ -310,7 +378,7 @@ does not silently substitute a different authored root.
 | Input | `document.loadFromString()` | Deprecated `scene.loadFromString()` |
 |---|---|---|
 | Ordinary native `schemaVersion: 1` | Supported | Not supported |
-| Template native `schemaVersion: 1/2/3/4/5` | Supported | Not supported |
+| Template native `schemaVersion: 1/2/3/4/5/6` | Supported | Not supported |
 | Legacy scene `version: 1` | Supported | Supported |
 | Legacy scene `version: 2` | Supported | Supported |
 | Other versions | Rejected | Rejected |

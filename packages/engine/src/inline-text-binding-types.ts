@@ -41,6 +41,12 @@ export type TemplateVariableSourceLocation =
       readonly bindingId: string;
       readonly blockId: number;
       readonly segmentIndex: number;
+    }
+  | {
+      readonly kind: "image-binding";
+      readonly bindingId: string;
+      readonly blockId: number;
+      readonly property: "imageSource" | "fillImageSource";
     };
 
 export interface UnresolvedRequiredVariable {

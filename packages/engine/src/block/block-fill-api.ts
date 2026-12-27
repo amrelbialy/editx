@@ -24,14 +24,15 @@ import type {
 } from "./block.types";
 import * as H from "./block-api-helpers";
 import { assertCapability, assertSubtreeCapability } from "./block-capabilities";
+import {
+  getFillGradient as readFillGradient,
+  setFillGradient as writeFillGradient,
+} from "./block-fill-gradient";
 import { assertPropertyMutations } from "./block-mutation-capabilities";
 import { normalizeImageFill, normalizeImageFillUpdate } from "./image-fill-normalization";
 import { imageSourceValues, readImageSource } from "./image-source";
 import {
   FILL_ENABLED,
-  FILL_GRADIENT_ANGLE,
-  FILL_GRADIENT_STOPS,
-  FILL_GRADIENT_TYPE,
   FILL_IMAGE_ALIGNMENT,
   FILL_IMAGE_FLIP_HORIZONTAL,
   FILL_IMAGE_FLIP_VERTICAL,
@@ -44,7 +45,6 @@ import {
   FILL_SOLID_COLOR,
 } from "./property-keys";
 
-/** Fill sub-block CRUD — create, attach, enable/disable fills on graphic blocks. */
 export class BlockFillAPI {
   #engine: EngineCore;
 
@@ -98,8 +98,6 @@ export class BlockFillAPI {
     return H.getColor(this.#engine, fillId, FILL_SOLID_COLOR);
   }
 
-  // ── Gradient fill ─────────────────────────────────
-
   /** Set gradient properties. No-op unless the block's fill sub-block kind is "gradient". */
   setFillGradient(
     blockId: number,
@@ -109,21 +107,7 @@ export class BlockFillAPI {
     const fillId = this.getFill(blockId);
     if (fillId == null || store.getKind(fillId) !== "gradient") return;
 
-    assertPropertyMutations(store, fillId, [
-      [FILL_GRADIENT_TYPE, g.type],
-      [FILL_GRADIENT_STOPS, g.stops.map((s) => ({ offset: s.offset, color: s.color }))],
-      [FILL_GRADIENT_ANGLE, g.angle ?? 0],
-    ]);
-    this.#engine.beginBatch();
-    H.setString(this.#engine, fillId, FILL_GRADIENT_TYPE, g.type);
-    H.setProperty(
-      this.#engine,
-      fillId,
-      FILL_GRADIENT_STOPS,
-      g.stops.map((s) => ({ offset: s.offset, color: s.color })),
-    );
-    H.setFloat(this.#engine, fillId, FILL_GRADIENT_ANGLE, g.angle ?? 0);
-    this.#engine.endBatch();
+    writeFillGradient(this.#engine, fillId, g);
   }
 
   getFillGradient(blockId: number): GradientFill | null {
@@ -131,16 +115,8 @@ export class BlockFillAPI {
     const fillId = this.getFill(blockId);
     if (fillId == null || store.getKind(fillId) !== "gradient") return null;
 
-    const type = (store.getProperty(fillId, FILL_GRADIENT_TYPE) as GradientType) ?? "linear";
-    const angle = store.getFloat(fillId, FILL_GRADIENT_ANGLE);
-    const raw = store.getProperty(fillId, FILL_GRADIENT_STOPS);
-    const stops = Array.isArray(raw)
-      ? (raw as GradientStop[]).map((s) => ({ offset: s.offset, color: s.color }))
-      : [];
-    return { type, angle, stops };
+    return readFillGradient(this.#engine, fillId);
   }
-
-  // ── Image fill ────────────────────────────────────
 
   /** Set image-fill properties. No-op unless the block's fill sub-block kind is "image". */
   setFillImage(blockId: number, img: ImageFillOptions): void {
@@ -150,9 +126,13 @@ export class BlockFillAPI {
 
     const normalized = normalizeImageFill(img);
     const currentSource = readImageSource(store, fillId, true);
-    const nextSource = normalized.src
-      ? ({ type: "url", url: normalized.src } as const)
-      : ({ type: "none" } as const);
+    const nextSource =
+      normalized.source ??
+      (normalized.src
+        ? ({ type: "url", url: normalized.src } as const)
+        : ({ type: "none" } as const));
+    if (JSON.stringify(currentSource) !== JSON.stringify(nextSource))
+      assertFillReplacementAllowed(this.#engine, blockId);
     const sourceChanged =
       currentSource.type !== "none" && JSON.stringify(currentSource) !== JSON.stringify(nextSource);
     const applied = sourceChanged
@@ -189,7 +169,12 @@ export class BlockFillAPI {
   updateFillImage(blockId: number, update: ImageFillUpdate): void {
     const current = this.getFillImage(blockId);
     if (!current) return;
-    this.setFillImage(blockId, normalizeImageFillUpdate(current, update));
+    const normalized = normalizeImageFillUpdate(current, update);
+    const source = this.getFillImageSource(blockId);
+    this.setFillImage(
+      blockId,
+      update.src === undefined && source ? { ...normalized, source } : normalized,
+    );
   }
 
   getFillImage(blockId: number): ResolvedImageFill | null {
@@ -214,6 +199,8 @@ export class BlockFillAPI {
     const store = this.#engine._getBlockStore();
     const fillId = this.getFill(blockId);
     if (fillId == null || store.getKind(fillId) !== "image") return;
+    if (JSON.stringify(readImageSource(store, fillId, true)) !== JSON.stringify(source))
+      assertFillReplacementAllowed(this.#engine, blockId);
     const command = new ReplaceImageSourceCommand(store, fillId, source, true);
     this.#engine.exec(command);
     if (command.hasChanges) {
@@ -228,8 +215,6 @@ export class BlockFillAPI {
       ? null
       : readImageSource(store, fillId, true);
   }
-
-  // ── Fill kind switching ───────────────────────────
 
   /**
    * Replace the block's fill sub-block with a fresh one of `kind`. Composed as

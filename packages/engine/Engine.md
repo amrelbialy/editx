@@ -101,8 +101,8 @@ Groups store child-local transforms. Initial grouping expects siblings under one
 membership, and bounds-refit commands preserve appearance within that supported hierarchy and
 update nested bounds. Group context navigation does not create history.
 
-Template schema v5 stores typed variables, E3 one-way whole-text bindings, E3a
-`inlineTextBindings`, and `propertyBindings` as document state.
+Template schema v6 stores typed variables, E3 one-way whole-text bindings, E3a
+`inlineTextBindings`, E4 `propertyBindings`, and E5 `imageBindings` as document state.
 Bindings point to immutable variable IDs rather than renameable keys. `TemplateAPI` owns binding
 creation, lookup, listing, and removal; creating a binding immediately resolves its text variable
 into the target. Changing a variable resolves every bound text block in the same command, with
@@ -132,8 +132,23 @@ Opacity is validated in `[0, 1]`, stroke width is finite and nonnegative, and va
 coerced or clamped. Variable writes validate all targets before atomically applying document and
 block patches. Direct bound-property writes are rejected (equal writes are no-ops), and a bound
 graphic fill color prevents fill replacement. Deletion cascades bindings; duplication preserves
-the fallback and variable reference with a fresh binding ID. V1-v4 migrate to v5 with an empty
-property-binding collection; E3/E3a text behavior remains compatible.
+the fallback and variable reference with a fresh binding ID. During the v1-v5 migration chain,
+templates predating v5 gain an empty property-binding collection; E3/E3a text behavior remains
+compatible.
+
+Image bindings separately address an image block's `imageSource` or a graphic
+owner's `fillImageSource`; the latter resolves internally to its owned image-fill
+sub-block. Each binding captures an authored source fallback. A null variable
+materializes that fallback but remains unresolved when required. Non-null bound
+changes resolve and decode before one command mutates document and block state;
+failure leaves both untouched. The async setter is required only for bound-target
+mutations, so unbound values and trusted loads do not perform readiness work.
+Source replacement uses D4 semantics: source crop/offset/scale resets while frame,
+effects, fill mode, alignment, rotation, and flips remain authored. Direct bound
+source/fill replacement is rejected. Deletion cascades bindings, duplication
+retains variable/fallback identity with fresh binding IDs, and undo/redo restores
+binding and target state atomically. V1-v5 templates migrate to v6 with an empty
+image-binding collection.
 
 ### Commands — the only mutation path
 

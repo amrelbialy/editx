@@ -87,6 +87,7 @@ export function applyBoundTextRunsMutation(
         bindings: Object.freeze(bindings),
         inlineTextBindings: state.inlineTextBindings,
         propertyBindings: state.propertyBindings,
+        imageBindings: state.imageBindings,
       },
       [{ blockId, runs }],
     ),
@@ -104,10 +105,12 @@ export function removeBindingsForBlocks(engine: EngineCore, blockIds: ReadonlySe
   const propertyBindings = state.propertyBindings.filter(
     (binding) => !blockIds.has(binding.blockId),
   );
+  const imageBindings = state.imageBindings.filter((binding) => !blockIds.has(binding.blockId));
   if (
     bindings.length === state.bindings.length &&
     inlineTextBindings.length === state.inlineTextBindings.length &&
-    propertyBindings.length === state.propertyBindings.length
+    propertyBindings.length === state.propertyBindings.length &&
+    imageBindings.length === state.imageBindings.length
   )
     return;
   engine.exec(
@@ -117,6 +120,7 @@ export function removeBindingsForBlocks(engine: EngineCore, blockIds: ReadonlySe
       bindings: Object.freeze(bindings),
       inlineTextBindings: Object.freeze(inlineTextBindings),
       propertyBindings: Object.freeze(propertyBindings),
+      imageBindings: Object.freeze(imageBindings),
     }),
   );
 }
@@ -162,7 +166,26 @@ export function duplicateBindings(engine: EngineCore, blockIds: ReadonlyMap<numb
           }),
         ];
   });
-  if (copies.length === 0 && inlineCopies.length === 0 && propertyCopies.length === 0) return;
+  const imageCopies = state.imageBindings.flatMap((binding) => {
+    const blockId = blockIds.get(binding.blockId);
+    return blockId === undefined
+      ? []
+      : [
+          Object.freeze({
+            ...binding,
+            id: createDocumentId(),
+            blockId,
+            authoredSource: Object.freeze({ ...binding.authoredSource }),
+          }),
+        ];
+  });
+  if (
+    copies.length === 0 &&
+    inlineCopies.length === 0 &&
+    propertyCopies.length === 0 &&
+    imageCopies.length === 0
+  )
+    return;
   engine.exec(
     new SetTemplateDataCommand(engine, {
       properties: state.properties,
@@ -170,6 +193,7 @@ export function duplicateBindings(engine: EngineCore, blockIds: ReadonlyMap<numb
       bindings: Object.freeze([...state.bindings, ...copies]),
       inlineTextBindings: Object.freeze([...state.inlineTextBindings, ...inlineCopies]),
       propertyBindings: Object.freeze([...state.propertyBindings, ...propertyCopies]),
+      imageBindings: Object.freeze([...state.imageBindings, ...imageCopies]),
     }),
   );
 }
