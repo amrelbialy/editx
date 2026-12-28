@@ -2,6 +2,9 @@
 
 ## 0.1.0-alpha.0
 
+- Add a page strip with undoable page management and a layers panel synchronized with canvas
+  selection.
+
 - Add the F2 Konva canvas shell with loading and normalized initialization-error surfaces.
 - Add a top toolbar with zoom percentage/reset, zoom, fit, undo, and redo controls backed by
   engine notifications.

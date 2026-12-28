@@ -1,4 +1,4 @@
-import type { ComponentType } from "react";
+import { type ComponentType, lazy, Suspense } from "react";
 import { Navigate, Route, Routes } from "react-router";
 import App from "./app";
 import { EditorPlayground } from "./components/editor-playground";
@@ -46,6 +46,10 @@ import { DocsPage } from "./pages/docs-page";
 import { LandingPage } from "./pages/landing";
 import { NotFoundPage } from "./pages/not-found";
 import { PagePlayground } from "./pages/page-playground";
+
+const TemplateEditorPreview = import.meta.env.DEV
+  ? lazy(() => import("./pages/template-editor-preview"))
+  : null;
 
 const DOC_ROUTES: { path: string; component: ComponentType }[] = [
   { path: "/docs/image-editor/getting-started", component: IeGettingStarted },
@@ -108,6 +112,16 @@ export function Site() {
         <Route path="/" element={<LandingPage />} />
         <Route path="/playground" element={<EditorPlayground />} />
         <Route path="/playground/pages" element={<PagePlayground />} />
+        {TemplateEditorPreview && (
+          <Route
+            path="/playground/template-editor"
+            element={
+              <Suspense fallback={<p role="status">Loading preview...</p>}>
+                <TemplateEditorPreview />
+              </Suspense>
+            }
+          />
+        )}
         <Route path="/demo" element={<App />} />
         <Route path="/docs" element={<DocsIndex />} />
         {DOC_ROUTES.map(({ path, component }) => (

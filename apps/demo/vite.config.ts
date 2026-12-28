@@ -53,6 +53,7 @@ export default defineConfig({
     alias: {
       "@editx/engine": path.resolve(__dirname, "../../packages/engine/src"),
       "@editx/image-editor": path.resolve(__dirname, "../../packages/image-editor/src"),
+      "@editx/template-editor": path.resolve(__dirname, "../../packages/template-editor/src"),
       "@editx/ui": path.resolve(__dirname, "../../packages/ui/src"),
     },
   },

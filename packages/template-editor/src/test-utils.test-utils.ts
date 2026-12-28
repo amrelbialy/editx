@@ -36,6 +36,7 @@ export function createMockEngine(
     for (const listener of zoomListeners) listener(nextZoom);
   };
   const editor = {
+    setPageViewMode: vi.fn(),
     getZoom: vi.fn(() => zoom),
     zoomIn: vi.fn(() => emitZoom(zoom + 0.1)),
     zoomOut: vi.fn(() => emitZoom(zoom - 0.1)),
@@ -46,7 +47,15 @@ export function createMockEngine(
   };
   const engine = {
     editor,
-    scene: { create: sceneCreate },
+    scene: {
+      create: sceneCreate,
+      getPages: () => [],
+      getCurrentPage: () => null,
+      onActivePageChanged: () => () => {},
+      onPageOrderChanged: () => () => {},
+    },
+    document: { onChanged: () => () => {} },
+    block: { findAllSelected: () => [], onSelectionChanged: () => () => {} },
     canUndo: vi.fn(() => canUndo),
     canRedo: vi.fn(() => canRedo),
     clearHistory: vi.fn(() => emitHistory(false, false)),

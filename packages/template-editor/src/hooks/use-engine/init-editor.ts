@@ -1,7 +1,10 @@
 import type { EditxEngine } from "@editx/engine";
 import { createEngine } from "@editx/engine/konva";
 import type { RefObject } from "react";
-import type { TemplateEditorHandle, TemplateEditorLifecycleOptions } from "./template-editor.types";
+import type {
+  TemplateEditorHandle,
+  TemplateEditorLifecycleOptions,
+} from "../../template-editor.types";
 
 export interface EditorSnapshot {
   canRedo: boolean;
@@ -20,7 +23,7 @@ export interface TemplateEditorGeneration {
   cancel(): void;
 }
 
-export function normalizeError(error: unknown): Error {
+function normalizeError(error: unknown): Error {
   if (error instanceof Error) return error;
   return new Error(typeof error === "string" ? error : "Template editor initialization failed.");
 }
@@ -87,6 +90,7 @@ export function createTemplateEditorGeneration(
         return;
       }
 
+      createdEngine.editor.setPageViewMode("active-page");
       createdEngine.clearHistory();
       const snapshot = readSnapshot(createdEngine);
       initialized = true;

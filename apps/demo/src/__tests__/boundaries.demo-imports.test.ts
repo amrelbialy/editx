@@ -3,10 +3,7 @@ import { describe, expect, it } from "vitest";
 /**
  * Architecture guard: demo dependency policy.
  *
- * The demo consumes the two published packages through their public entry
- * points only. Deep engine subpaths, `@editx/image-editor/src/*` internals, and
- * relative reach-arounds into `packages/{engine,image-editor}/src` are all
- * forbidden.
+ * The demo consumes workspace packages through their public entry points only.
  *
  * Note: the bare `@editx/engine` barrel IS allowed in the demo. It is a declared
  * workspace dependency (apps/demo/package.json) and `guide-custom-tool.tsx`
@@ -16,7 +13,8 @@ import { describe, expect, it } from "vitest";
  * Allowed public entry points (for reference, not asserted):
  *  `@editx/engine`, `@editx/engine/konva`, `@editx/image-editor`,
  *  `@editx/image-editor/vanilla`, `@editx/image-editor/element`,
- *  `@editx/image-editor/presets`, `@editx/image-editor/styles.css`.
+ *  `@editx/image-editor/presets`, `@editx/image-editor/styles.css`,
+ *  `@editx/template-editor`, `@editx/template-editor/styles.css`.
  */
 
 // Scan every source file under apps/demo/src, excluding tests.
@@ -33,8 +31,9 @@ const FORBIDDEN_PATTERNS: RegExp[] = [
   // Reaching into image-editor internals.
   // biome-ignore lint/complexity/noUselessEscapeInRegex: regex copied verbatim from the ratified boundary spec
   /@editx\/image-editor\/src[\/"']/,
+  /^@editx\/template-editor\/(?!styles\.css$|vanilla$)/,
   // Relative reach-around into a package source tree.
-  /\.\.\/.*packages\/(engine|image-editor)\/src/,
+  /\.\.\/.*packages\/(engine|image-editor|template-editor)\/src/,
 ];
 
 function isScannedSource(path: string): boolean {

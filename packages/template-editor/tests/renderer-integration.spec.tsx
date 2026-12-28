@@ -58,3 +58,46 @@ test("vanilla destroy removes the real renderer", async ({ mount }) => {
   await expect(component.locator(".te-mount")).toHaveCount(0);
   await expect(component.locator(".konvajs-content")).toHaveCount(0);
 });
+
+test("page actions and layer selection follow the engine through undo and page switches", async ({
+  mount,
+  page,
+}) => {
+  const component = await mount(<StrictRendererFixture />);
+  const pages = component.getByRole("navigation", { name: "Pages" });
+  const layers = component.getByRole("region", { name: "Layers" });
+  await expect(pages.getByRole("button", { name: "Delete page" })).toBeDisabled();
+
+  const { first, text } = await page.evaluate(() => {
+    const engine = window.__templateEditorEngine!;
+    const first = engine.scene.getCurrentPage()!;
+    engine.scene.setPageProperties(first, { name: "Cover" });
+    const text = engine.block.addText(first, 100, 100, 400, 100, "Sample");
+    engine.block.setName(text, "Headline");
+    engine.block.deselectAll();
+    return { first, text };
+  });
+  const layer = layers.getByRole("button", { name: "Headline" });
+  await layer.click();
+  await expect.poll(() => page.evaluate(() => window.__templateEditorEngine!.block.findAllSelected())).toEqual([text]);
+  await page.evaluate(() => window.__templateEditorEngine!.block.deselectAll());
+  await expect(layer).toHaveAttribute("aria-pressed", "false");
+  await page.evaluate((id) => window.__templateEditorEngine!.block.select(id), text);
+  await expect(layer).toHaveAttribute("aria-pressed", "true");
+
+  await pages.getByRole("button", { name: "Add page" }).click();
+  await expect(layer).toHaveCount(0);
+  const second = await page.evaluate(() => window.__templateEditorEngine!.scene.getCurrentPage());
+  expect(second).not.toBe(first);
+  await pages.getByRole("button", { name: "Move page left" }).click();
+  await expect.poll(() => page.evaluate(() => window.__templateEditorEngine!.scene.getPages())).toEqual([second, first]);
+  await pages.getByRole("button", { name: "Delete page" }).click();
+  await expect(layer).toBeVisible();
+  await component.getByRole("button", { name: "Undo", exact: true }).click();
+  await expect(layer).toHaveCount(0);
+  await pages.getByRole("button", { name: "Cover", exact: true }).click();
+  await expect(layer).toBeVisible();
+  await pages.getByRole("button", { name: "Duplicate page" }).click();
+  await expect.poll(() => page.evaluate(() => window.__templateEditorEngine!.scene.getPages().length)).toBe(3);
+  await expect(layer).toBeVisible();
+});

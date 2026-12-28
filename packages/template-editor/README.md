@@ -2,9 +2,11 @@
 
 Alpha React and vanilla template editor SDK with a Konva-backed canvas.
 
-> **F2 scope:** one empty 1080×1080 Konva page, loading/error surfaces, and a top toolbar with
-> zoom, fit, undo, and redo. Page strips, pages/layers UI, and selection synchronization are not
-> included.
+The editor opens on one empty 1080×1080 Konva page. The page strip switches the canvas to the
+active page and lets you add, duplicate, reorder, and delete pages. Page edits are undoable;
+the strip keeps at least one page. The Layers panel lists the active page's artwork from front to
+back, including nested group members. Selecting a layer updates engine selection, and canvas
+selection updates the panel.
 
 ## Install
 
@@ -106,3 +108,9 @@ stylesheet, so consumers should not import `@editx/ui/styles.css` separately.
 | `@editx/template-editor` | `TemplateEditor`, `EditxEngine`, component/lifecycle types, and shared theme types |
 | `@editx/template-editor/vanilla` | `createTemplateEditor`, `CreateTemplateEditorOptions`, and `TemplateEditorInstance` |
 | `@editx/template-editor/styles.css` | Shared token mappings and scoped template-editor styles |
+
+## Local preview
+
+Run `pnpm --filter demo dev` from the workspace root and open
+<http://localhost:4000/playground/template-editor>. Add a text layer to try selection, or use
+the page strip and color buttons to try undoable page edits. This route is development-only.

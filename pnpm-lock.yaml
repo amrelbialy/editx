@@ -68,6 +68,12 @@ importers:
       '@editx/image-editor':
         specifier: workspace:*
         version: link:../../packages/image-editor
+      '@editx/template-editor':
+        specifier: workspace:*
+        version: link:../../packages/template-editor
+      '@editx/ui':
+        specifier: workspace:*
+        version: link:../../packages/ui
       '@mdx-js/react':
         specifier: ^3.1.1
         version: 3.1.1(@types/react@19.2.6)(react@19.2.0)

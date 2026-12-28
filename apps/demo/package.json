@@ -11,6 +11,8 @@
   "dependencies": {
     "@editx/engine": "workspace:*",
     "@editx/image-editor": "workspace:*",
+    "@editx/template-editor": "workspace:*",
+    "@editx/ui": "workspace:*",
     "@mdx-js/react": "^3.1.1",
     "@mdx-js/rollup": "^3.1.1",
     "lucide-react": "^0.577.0",

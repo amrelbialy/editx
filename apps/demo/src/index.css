@@ -8,6 +8,7 @@
 
 /* Ensure Tailwind scans all workspace package source files */
 @source "../../../packages/image-editor/src";
+@source "../../../packages/template-editor/src";
 @source "../../../packages/engine/src";
 @source "../../../packages/ui/src";
 
