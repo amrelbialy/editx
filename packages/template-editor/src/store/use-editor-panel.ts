@@ -5,6 +5,7 @@ export function useEditorPanel() {
   const [panel, setPanel] = useState<DockEntry["id"] | null>(null);
   return {
     panel,
+    setPanel,
     togglePanel: (id: DockEntry["id"]) => setPanel((current) => (current === id ? null : id)),
   };
 }

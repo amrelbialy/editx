@@ -9,10 +9,9 @@ import {
 } from "@editx/ui";
 import { SlidersHorizontal } from "lucide-react";
 import type React from "react";
-import { useContextualActions } from "../../../hooks/use-contextual-actions";
 import type { LayerRow } from "../../../hooks/use-document-navigation";
 import { en } from "../../../i18n/en";
-import { BlockActionControls } from "./block-action-controls.component";
+import type { TemplateEditorMode } from "../../../template-editor.types";
 import { BlockLayoutControls } from "./block-layout-controls.component";
 import { BlockStyleControls } from "./block-style-controls.component";
 import { PagePropertiesControls } from "./page-properties-controls.component";
@@ -22,12 +21,12 @@ interface ContextualPropertiesBarProps {
   layers: readonly LayerRow[];
   run: (action: () => void) => void;
   onOpenInspector: () => void;
+  mode: TemplateEditorMode;
 }
 
 export const ContextualPropertiesBar: React.FC<ContextualPropertiesBarProps> = (props) => {
-  const { engine, layers, run, onOpenInspector } = props;
-  const actions = useContextualActions(engine, layers, run);
-  const blockId = actions.primary?.id;
+  const { engine, layers, run, onOpenInspector, mode } = props;
+  const blockId = layers.find(({ selected }) => selected)?.id;
   const blockType = blockId ? engine.block.getType(blockId) : undefined;
   const capabilities = blockId ? engine.block.getEffectiveCapabilities(blockId) : null;
   const pageId = engine.scene.getCurrentPage();
@@ -65,16 +64,17 @@ export const ContextualPropertiesBar: React.FC<ContextualPropertiesBarProps> = (
             rotatable={capabilities.rotatable}
             run={run}
           />
-          <BlockActionControls actions={actions} onOpenInspector={onOpenInspector} />
           {restricted && (
             <span className="text-muted-foreground text-xs" role="note">
               {en.restrictedControls}
             </span>
           )}
         </>
-      ) : pageId !== null ? (
+      ) : mode === "creator" && pageId !== null ? (
+        <PagePropertiesControls engine={engine} pageId={pageId} run={run} />
+      ) : null}
+      {mode === "creator" && (blockId !== undefined || pageId !== null) && (
         <>
-          <PagePropertiesControls engine={engine} pageId={pageId} run={run} />
           <Separator orientation="vertical" className="mx-0.5 h-5" />
           <TooltipProvider>
             <Tooltip>
@@ -94,7 +94,7 @@ export const ContextualPropertiesBar: React.FC<ContextualPropertiesBarProps> = (
             </Tooltip>
           </TooltipProvider>
         </>
-      ) : null}
+      )}
     </section>
   );
 };

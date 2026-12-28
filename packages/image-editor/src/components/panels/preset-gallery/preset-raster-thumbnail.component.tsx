@@ -2,7 +2,17 @@ import type React from "react";
 import type { ShapePreset, TextPreset } from "../../../config/config.types";
 import { usePresetThumbnail } from "../../preset-thumbnail-provider";
 import { Skeleton } from "../../ui";
-import type { GalleryPreset } from "./preset-category-row.component";
+
+export interface GalleryPreset {
+  id: string;
+  label: string;
+  shape?: ShapePreset["shape"];
+  fill?: ShapePreset["fill"];
+  stroke?: ShapePreset["stroke"];
+  blocks?: TextPreset["blocks"];
+  group?: TextPreset["group"];
+  composition?: TextPreset["composition"];
+}
 
 interface PresetRasterThumbnailProps {
   preset: GalleryPreset;

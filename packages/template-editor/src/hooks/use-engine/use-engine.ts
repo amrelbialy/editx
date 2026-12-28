@@ -1,13 +1,13 @@
 import type { EditxEngine } from "@editx/engine";
 import { useEffect, useRef, useState } from "react";
-import type { TemplateEditorLifecycleOptions } from "../../template-editor.types";
+import type { TemplateEditorProps } from "../../template-editor.types";
 import { createTemplateEditorGeneration, type EditorSnapshot } from "./init-editor";
 
 type EditorStatus = "loading" | "ready" | "error";
 
 const initialSnapshot: EditorSnapshot = { canRedo: false, canUndo: false, zoom: 1 };
 
-export function useEngine(options: TemplateEditorLifecycleOptions) {
+export function useEngine(options: TemplateEditorProps) {
   const callbacks = useRef(options);
   const canvasRef = useRef<HTMLElement>(null);
   const engineRef = useRef<EditxEngine | null>(null);

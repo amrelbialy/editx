@@ -46,6 +46,66 @@ describe("createTemplateEditor", () => {
     instance.destroy();
   });
 
+  it("updates the controlled mode without recreating the engine", async () => {
+    const target = document.createElement("div");
+    document.body.append(target);
+    const mock = createMockEngine();
+    createEngineMock.mockResolvedValue(mock.engine);
+    const instance = createTemplateEditor(target, { mode: "creator" });
+
+    await waitFor(() => expect(instance.engine).not.toBeNull());
+    instance.update({ mode: "preview" });
+
+    expect(instance.engine).toBe(mock.engine);
+    await waitFor(() =>
+      expect(mock.engine.editor.setCanvasInteractionEnabled).toHaveBeenLastCalledWith(false),
+    );
+    instance.update({ mode: "personalization" });
+    await waitFor(() =>
+      expect(mock.engine.editor.setCanvasInteractionEnabled).toHaveBeenLastCalledWith(true),
+    );
+    instance.destroy();
+  });
+
+  it("forwards vanilla source registries to engine dispatchers", async () => {
+    const target = document.createElement("div");
+    document.body.append(target);
+    const mock = createMockEngine();
+    createEngineMock.mockResolvedValue(mock.engine);
+    const assetSource = {
+      id: "media",
+      label: "Media",
+      list: () => ({ items: [] }),
+      resolve: vi.fn(() => ({ url: "asset.png" })),
+    };
+    const typefaceSource = {
+      id: "fonts",
+      label: "Fonts",
+      list: () => ({ items: [] }),
+      resolve: vi.fn(() => ({ fallbackFamily: "Arial" })),
+    };
+    const instance = createTemplateEditor(target, {
+      assetSources: [assetSource],
+      typefaceSources: [typefaceSource],
+    });
+
+    await waitFor(() => expect(instance.engine).not.toBeNull());
+    const options = createEngineMock.mock.calls[0]?.[0];
+    await options.imageAssetResolver(
+      { sourceId: "media", assetId: "hero" },
+      new AbortController().signal,
+      { purpose: "render" },
+    );
+    await options.typefaceResolver(
+      { sourceId: "fonts", typefaceId: "inter", faceId: "regular" },
+      new AbortController().signal,
+      { purpose: "render" },
+    );
+    expect(assetSource.resolve).toHaveBeenCalledOnce();
+    expect(typefaceSource.resolve).toHaveBeenCalledOnce();
+    instance.destroy();
+  });
+
   it("stays null and suppresses readiness when destroyed during initialization", async () => {
     let resolveFactory: ((engine: unknown) => void) | undefined;
     createEngineMock.mockImplementation(

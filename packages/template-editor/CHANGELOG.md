@@ -2,6 +2,18 @@
 
 ## 0.1.0-alpha.0
 
+- Add creator, personalization, and preview modes with React-controlled mode transitions,
+  vanilla `update()`, capability-aware content controls, placeholder replacement, and
+  required-content preflight feedback.
+- Initialize template documents before readiness and add the Variables dock, current content
+  record and preflight validation previews, Inspector property/text/image binding controls, and
+  image-placeholder policy editing.
+- Add the active-page Document panel with local px/in/cm/mm display conversion, resize presets,
+  undoable dimensions, and background editing.
+- Add Text, Shapes, Images, and Uploads dock panels, typeface browsing, and optional abortable
+  React/vanilla `assetSources` and `typefaceSources` registries with stable engine references.
+- Add categorized text and shape preset galleries with previews, styled and curved text, text
+  combinations, image fills backed by asset references, and a 5 MB upload limit.
 - Restyle the editor shell, dock, panels, contextual controls, and Inspector with the shared
   image-editor visual vocabulary and accessible Lucide icon actions.
 - Add the docked Inspector with alignment, transform, opacity, image flip, shape, fill, stroke,

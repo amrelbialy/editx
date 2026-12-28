@@ -204,4 +204,21 @@ describe("image placeholders", () => {
       engine.template.replaceImagePlaceholder(`photo-${image}`, null),
     ).rejects.toMatchObject({ code: "REPLACEMENT_NOT_ALLOWED" });
   });
+
+  it("rejects placeholder replacement when the effective content capability denies it", async () => {
+    const engine = setup();
+    const image = engine.block.create("image");
+    engine.template.createImagePlaceholder(definition(image));
+    engine.block.setCapabilities(image, { contentReplaceable: false });
+    engine.clearHistory();
+
+    await expect(
+      engine.template.replaceImagePlaceholder(`photo-${image}`, {
+        sourceId: "catalog",
+        assetId: "blocked",
+      }),
+    ).rejects.toMatchObject({ capability: "contentReplaceable" });
+    expect(engine.canUndo()).toBe(false);
+    expect(engine.template.getPreflightReport().unresolvedImagePlaceholders).toHaveLength(1);
+  });
 });

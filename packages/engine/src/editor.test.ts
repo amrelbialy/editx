@@ -321,6 +321,23 @@ describe("EditorAPI — Edit Mode Management", () => {
       expect(store.getFloat(blockId, CROP_X)).toBe(0);
       expect(store.getFloat(blockId, CROP_WIDTH)).toBe(0);
     });
+
+    it("disables canvas manipulation and clears selection without changing document history", () => {
+      const image = block.create("image");
+      block.select(image);
+      const canUndo = engine.canUndo();
+
+      editor.setCanvasInteractionEnabled(false);
+
+      expect(editor.isCanvasInteractionEnabled()).toBe(false);
+      expect(renderer.setInteractionEnabled).toHaveBeenCalledWith(false);
+      expect(block.findAllSelected()).toEqual([]);
+      expect(engine.canUndo()).toBe(canUndo);
+
+      editor.setCanvasInteractionEnabled(true);
+      expect(editor.isCanvasInteractionEnabled()).toBe(true);
+      expect(renderer.setInteractionEnabled).toHaveBeenLastCalledWith(true);
+    });
   });
 });
 

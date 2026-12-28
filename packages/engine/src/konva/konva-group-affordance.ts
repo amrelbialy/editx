@@ -5,6 +5,7 @@ export interface GroupContextVisualDeps {
   nodeMap: Map<number, Konva.Node>;
   contentLayer: Konva.Container;
   outline: Konva.Rect;
+  interactionEnabled?: boolean;
   canMove?: (blockId: number) => boolean;
   getSelectedBlockIds?: () => number[];
 }
@@ -20,6 +21,7 @@ export function applyGroupContext(deps: GroupContextVisualDeps): void {
     nodeMap,
     contentLayer,
     outline,
+    interactionEnabled = true,
     canMove = () => true,
     getSelectedBlockIds = () => [],
   } = deps;
@@ -43,6 +45,7 @@ export function applyGroupContext(deps: GroupContextVisualDeps): void {
       selectedCanMove;
     node.draggable(
       (typeof blockId !== "number" || canMove(blockId)) &&
+        interactionEnabled &&
         selectionAllowsMove &&
         (parent === activeContainer || topLevelPageChild),
     );

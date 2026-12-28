@@ -74,6 +74,21 @@ For advanced setups you can construct the adapter yourself with `KonvaRendererAd
 - **Viewport & transform callbacks** — Typed subscriptions for viewport/interaction: `onZoomChanged`, `onPanChanged`, and the live (pre-commit) `onBlockTransform`. Camera zoom/pan is always clamped (`MIN_ZOOM`–`MAX_ZOOM`).
 - **Properties** — Typed property keys (`POSITION_X`, `SIZE_WIDTH`, `FILL_COLOR`, etc.) for reading/writing block state.
 
+### Temporarily disabling canvas interactions
+
+Render-only experiences can disable pointer selection, block dragging/transforms, crop gestures,
+group entry, and double-click editing without blocking viewport zoom or page navigation:
+
+```ts
+engine.editor.setCanvasInteractionEnabled(false);
+// Restore canvas selection and manipulation:
+engine.editor.setCanvasInteractionEnabled(true);
+```
+
+Disabling interactions cancels an active crop, stops an in-progress canvas transform, and clears
+selection and group context. This is a renderer interaction setting, not a document capability or
+authorization boundary; direct engine commands remain callable by the host.
+
 ### Native document persistence
 
 Use `engine.document` for new editable project storage:

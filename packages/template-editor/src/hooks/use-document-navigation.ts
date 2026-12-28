@@ -22,7 +22,8 @@ export interface LayerRow {
 function readNavigation(engine: EditxEngine) {
   const pages = engine.scene.getPages().map((id, index) => {
     const { name } = engine.scene.getPageProperties(id);
-    return { id, name: name || en.pageName(index + 1) };
+    const ordinalLabel = en.pageName(index + 1);
+    return { id, ordinalLabel, name: !name || name === `page-${id}` ? ordinalLabel : name };
   });
   const activePageId = engine.scene.getCurrentPage();
   const selected = new Set(engine.block.findAllSelected());

@@ -4,8 +4,9 @@ Alpha React and vanilla template editor SDK with a Konva-backed canvas.
 
 The editor opens on one empty 1080×1080 Konva page. Open **Pages** or **Layers** from the icon dock
 for page management or the active page's layers. You can add, switch, duplicate, reorder, and delete pages
-without deleting the last page. The canvas also has an **Add page** button. Layers are listed
-front to back, including group members, and stay in sync with canvas selection. Layer controls
+without deleting the last page. Scroll over the canvas to move through the numbered pages,
+or select a page in **Pages** to jump directly to it. The canvas also has an **Add page** button.
+Layers are listed front to back, including group members, and stay in sync with canvas selection. Layer controls
 support visibility, locking, duplication, and deletion; edits go through engine history.
 
 The dock moves to the bottom in narrow editor containers. Only one side panel is open at a time.
@@ -13,13 +14,54 @@ The contextual bar follows the selected layer type and exposes text formatting, 
 image source/crop controls, position, size, rotation, opacity, ordering, grouping, and layer
 actions where the engine supports them. With no layer selected it exposes page background and
 dimensions. Like the image editor properties toolbar, it stays compact and groups detailed
-controls into popovers. Engine capability restrictions disable controls and are explained beside
+controls into popovers. Layer ordering, duplicate, delete, and lock sit in a separate toolbar
+next to the selection. Engine capability restrictions disable controls and are explained beside
 the bar.
 The trailing **Advanced** button opens the side-panel Inspector. Select one layer to edit alignment,
 transform, opacity, image flip, shape geometry, fill, stroke, shadow, and template permissions.
 Controls are limited by the selected layer's capabilities; parent restrictions still apply even
 if the layer allows an action.
-Document and Save are placeholders for later increments.
+The **Document** panel edits the active page width, height, resize presets, and background.
+These page properties are also available in the **Inspector** when no layer is selected.
+Dimensions can be entered in px, in, cm, or mm using a local 96 px/in conversion; changing the
+display unit does not edit the document. **Text**, **Shapes**, **Images**, and **Uploads** insert
+one selected, undoable layer. Text and Shapes use searchable, categorized galleries with expandable
+thumbnail rows. Text includes plain styles, rich run styles, multi-layer combinations, and curved
+text. Shapes include filled, outlined, gradient, and abstract geometry; image-filled shapes use the
+selected asset source and preserve stable asset references. Host typefaces and images use the same
+expandable cards with source-driven search. Upload accepts drag-and-drop or file-picker images up
+to 5 MB when the source supports uploads. Save remains a placeholder.
+
+The editor initializes an `editx-template` document with default metadata before `onReady`, so
+the public `engine.template` APIs are immediately available. The **Variables** dock creates,
+edits, types, and removes template variables, edits current values, previews the current
+key-addressed content record, and reports required variable or image-placeholder validation
+errors. These edits are undoable.
+
+The editor starts in **Creator** mode. **Personalize** reduces the dock to content fields and
+image placeholders, allows capability-permitted changes to existing layers, and reports required
+content errors. **Preview** removes editing chrome and disables canvas selection/manipulation while
+keeping zoom and page navigation. Mode changes reuse the same engine and do not clear history.
+Use `mode` and `onModeChange` to control the React editor:
+
+```tsx
+const [mode, setMode] = useState<"creator" | "personalization" | "preview">("creator");
+<TemplateEditor mode={mode} onModeChange={setMode} />;
+```
+
+The vanilla instance accepts the same initial `mode` and can be changed without remounting with
+`editor.update({ mode: "preview" })`. When `mode` is omitted, the topbar manages modes internally.
+These are presentation and interaction policies, not authorization boundaries: a host retaining the
+engine handle can still invoke engine commands directly. Final export and its preflight guard are
+covered by F11; F10 surfaces the current readiness report before that export flow exists.
+
+For one selected layer, the Inspector's **Data binding** controls bind compatible color, number,
+boolean, image, and text properties to variables. **Whole-field text** replaces all authored text
+from one text variable; **Inline variable references** instead preserve authored runs and append
+references within that text source. Image layers and image-filled graphics also expose placeholder
+policy for accepted MIME types, minimum pixel dimensions, required state, replacement, and crop
+permissions. Binding, unbinding, inline-source, and placeholder changes use the public
+`engine.template` command-backed APIs.
 
 When adding controls, compare the image editor's layout and interactions first. Keep primary
 actions on one compact row, move detailed controls into popovers or panels, and flag intentional
@@ -51,6 +93,25 @@ import "@editx/template-editor/styles.css";
 export function App() {
   return (
     <TemplateEditor
+      assetSources={[
+        {
+          id: "media",
+          label: "Media",
+          list: ({ query, signal }) => media.list({ query, signal }),
+          resolve: (reference, signal, context) =>
+            media.resolve(reference, signal, context),
+          upload: (file, signal) => media.upload(file, signal),
+        },
+      ]}
+      typefaceSources={[
+        {
+          id: "brand-fonts",
+          label: "Brand fonts",
+          list: ({ query, cursor, signal }) => fonts.list({ query, cursor, signal }),
+          resolve: (reference, signal, context) =>
+            fonts.resolve(reference, signal, context),
+        },
+      ]}
       style={{ minHeight: 480 }}
       theme={{
         colors: { primary: "rebeccapurple" },
@@ -66,6 +127,14 @@ export function App() {
   );
 }
 ```
+
+`assetSources` and `typefaceSources` are optional in both React and vanilla mounts. Each source
+has a stable `id`, display `label`, abortable `list` function, and the corresponding public engine
+resolver. Asset sources may also provide abortable `upload`. Catalog requests receive `query`,
+optional `cursor`, and `signal`; list failures and empty results are shown in the panel. The editor
+dispatches resolution by `sourceId`, stores image and font references rather than resolved URLs,
+and aborts stale catalog or upload work. Source IDs must therefore remain stable for the lifetime
+of saved designs.
 
 `onReady` runs after the renderer and initial page are initialized and history is cleared.
 Consequently, undo and redo are initially unavailable. The zoom percentage follows engine zoom
@@ -125,8 +194,8 @@ stylesheet, so consumers should not import `@editx/ui/styles.css` separately.
 
 | Entry point | Exports |
 |---|---|
-| `@editx/template-editor` | `TemplateEditor`, `EditxEngine`, component/lifecycle types, and shared theme types |
-| `@editx/template-editor/vanilla` | `createTemplateEditor`, `CreateTemplateEditorOptions`, and `TemplateEditorInstance` |
+| `@editx/template-editor` | `TemplateEditor`, `EditxEngine`, `TemplateEditorMode`, component/lifecycle, source registry, and shared theme types |
+| `@editx/template-editor/vanilla` | `createTemplateEditor`, `CreateTemplateEditorOptions`, and `TemplateEditorInstance` (`update()` supports partial options) |
 | `@editx/template-editor/styles.css` | Shared token mappings and scoped template-editor styles |
 
 ## Local preview

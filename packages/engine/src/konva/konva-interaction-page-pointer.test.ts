@@ -37,6 +37,7 @@ function setup(mode = "vertical-pages", enabled = true) {
     callbacks: {
       onPagePointerDown: (id) => order.push(`page:${id}`),
       onBlockClick: (id) => order.push(`block:${id}`),
+      onBlockDblClick: (id) => order.push(`double:${id}`),
       onStageClick: () => order.push("stage"),
       getOwningPageId: () => 7,
     },
@@ -129,5 +130,11 @@ describe("continuous page pointer activation", () => {
     handlers.get("click tap")?.({ target: background, evt: { button: 0 } });
     expect(order).toEqual([]);
     expect(selectionRect.visible()).toBe(false);
+  });
+
+  it("ignores double-click editing when canvas interactions are disabled", () => {
+    const { handlers, artwork, order } = setup("vertical-pages", false);
+    handlers.get("dblclick dbltap")?.({ target: artwork, evt: { button: 0 } });
+    expect(order).toEqual([]);
   });
 });

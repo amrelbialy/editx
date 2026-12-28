@@ -1,25 +1,19 @@
 import { useEffect, useMemo, useState } from "react";
-import type { PresetGroup } from "../config/config.types";
+import type { PresetGalleryGroup, PresetGalleryItem } from "./preset-gallery.types.js";
 
 /** Delay before a typed query takes effect, in ms. */
 const DEBOUNCE_MS = 150;
 
-interface PresetSearchResult<T> {
-  /** Categories with at least one matching preset (empty categories dropped). */
-  groups: PresetGroup<T>[];
-  /** False when the (debounced) query matches nothing. */
-  hasResults: boolean;
-}
-
 /**
  * Debounced, case-insensitive preset search. Matches a query against each
  * preset's `label` and its category `label`; a category-label match keeps all
- * of that category's presets. An empty query returns every group unchanged.
+ * of that category's presets. Empty categories are not shown.
  */
-export function usePresetSearch<T extends { id: string; label: string }>(
-  groups: PresetGroup<T>[],
+export function usePresetSearch<T extends PresetGalleryItem>(
+  groups: readonly PresetGalleryGroup<T>[],
   query: string,
-): PresetSearchResult<T> {
+  searchable: boolean = true,
+) {
   const [debounced, setDebounced] = useState(query);
 
   useEffect(() => {
@@ -28,12 +22,11 @@ export function usePresetSearch<T extends { id: string; label: string }>(
   }, [query]);
 
   return useMemo(() => {
-    const needle = debounced.trim().toLowerCase();
-    if (!needle) return { groups, hasResults: groups.length > 0 };
-
-    const filtered: PresetGroup<T>[] = [];
+    const needle = searchable ? debounced.trim().toLowerCase() : "";
+    const filtered: PresetGalleryGroup<T>[] = [];
     for (const group of groups) {
-      if (group.label.toLowerCase().includes(needle)) {
+      if (group.presets.length === 0) continue;
+      if (!needle || group.label.toLowerCase().includes(needle)) {
         filtered.push(group);
         continue;
       }
@@ -42,5 +35,5 @@ export function usePresetSearch<T extends { id: string; label: string }>(
     }
 
     return { groups: filtered, hasResults: filtered.length > 0 };
-  }, [groups, debounced]);
+  }, [groups, debounced, searchable]);
 }

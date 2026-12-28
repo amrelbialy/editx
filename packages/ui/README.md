@@ -6,6 +6,8 @@ The package exports Button, IconButton, Input, Slider, SegmentedControl, SwitchF
 
 Design controls include ColorPicker, ColorSwatch, ColorPalette, SearchInput, SelectionGrid, CarouselRow, PresetCard, Section, and SliderField. Supply accessible labels and editor-specific handlers via props.
 
+`PresetGallery` displays labeled groups of cards in expandable carousel rows. Pass localized `labels`, a `renderThumbnail` callback, and an `onSelect` callback that receives the selected item. Local search matches both group and item labels; use `searchable={false}` when your catalog source already filters the results.
+
 For embedded UIs, pass a mounted theme container to `PopoverContainerProvider` so DialogContent, DropdownMenuContent, PopoverContent, SelectContent, and TooltipContent render inside it. Without a container, they use Radix's default portal target.
 
 ```ts

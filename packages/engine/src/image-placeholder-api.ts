@@ -1,3 +1,4 @@
+import { assertCapability } from "./block/block-capabilities";
 import { SetTemplateDataCommand } from "./controller/commands";
 import { createDocumentId } from "./document-id";
 import { getDocumentState } from "./document-state";
@@ -120,6 +121,7 @@ export class ImagePlaceholderAPI extends ImageBindingAPI {
     const value = readReference(reference);
     const store = this.engine._getBlockStore();
     const selectedTarget = validateImageBindingTarget(store, selected);
+    assertCapability(store, selectedTarget.targetId, "contentReplaceable");
     const selectedSource = readTargetSource(store, selected);
     const binding = state.imageBindings.find((item) =>
       sameTarget(resolveImageBindingTarget(store, item), selectedTarget),

@@ -12,6 +12,7 @@ import { exportBlockSnapshot, exportSceneSnapshot } from "./konva-export-snapsho
 import { KonvaRendererBlocks } from "./konva-renderer-blocks";
 import { KonvaRendererContext } from "./konva-renderer-context";
 import { KonvaRendererControls } from "./konva-renderer-controls";
+import { setCanvasInteractionEnabled } from "./konva-renderer-interaction-gate";
 import { KonvaRendererScene } from "./konva-renderer-scene";
 
 export class KonvaRendererAdapter implements RendererAdapter {
@@ -63,6 +64,15 @@ export class KonvaRendererAdapter implements RendererAdapter {
 
   setGroupContext(stack: number[]): void {
     this.#blocks.setGroupContext(stack);
+  }
+
+  setInteractionEnabled(enabled: boolean): void {
+    setCanvasInteractionEnabled(
+      this.#context,
+      enabled,
+      (id, block) => this.#blocks.syncBlock(id, block),
+      () => this.#blocks.applyGroupContext(),
+    );
   }
 
   syncChildOrder(childIds: number[]): void {

@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Added a runtime canvas interaction gate for read-only rendering modes while preserving
+  viewport navigation; image-placeholder replacement now respects effective
+  `contentReplaceable` capabilities.
+- Added `imageAssetResolver` to the public Konva `createEngine` factory options.
 - Added the `editx-template` schema-v1 envelope, stable template preview metadata,
   undoable `document.getProperties()`/`setProperties()`, and JSON/v1/v2 archive support.
 - Added scoped image dependency reports and snapshot-safe stable-asset raster exports.

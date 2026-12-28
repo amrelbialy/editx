@@ -1,8 +1,35 @@
 import { type EditxEngine, hexToColor } from "@editx/engine";
-import { TemplateEditor } from "@editx/template-editor";
+import { type AssetSource, TemplateEditor, type TypefaceSource } from "@editx/template-editor";
 import { Button, defaultDarkTheme } from "@editx/ui";
 import { useState } from "react";
 import "@editx/template-editor/styles.css";
+
+const previewAssets: readonly AssetSource[] = [
+  {
+    id: "preview",
+    label: "Preview images",
+    list: () => ({ items: [] }),
+    resolve: ({ assetId }) => ({ url: assetId }),
+  },
+];
+
+const previewTypefaces: readonly TypefaceSource[] = [
+  {
+    id: "system",
+    label: "System typefaces",
+    list: () => ({
+      items: [
+        {
+          sourceId: "system",
+          id: "serif",
+          family: "Georgia",
+          faces: [{ id: "regular", weight: "400", style: "normal" }],
+        },
+      ],
+    }),
+    resolve: () => ({ fallbackFamily: "Georgia" }),
+  },
+];
 
 export default function TemplateEditorPreview() {
   const [engine, setEngine] = useState<EditxEngine | null>(null);
@@ -58,7 +85,9 @@ export default function TemplateEditorPreview() {
       {error && <p role="alert">{error}</p>}
       <div className="h-[70dvh] min-h-80 overflow-hidden rounded-lg border">
         <TemplateEditor
+          assetSources={previewAssets}
           theme={dark ? { colors: defaultDarkTheme } : undefined}
+          typefaceSources={previewTypefaces}
           onReady={({ engine }) => setEngine(engine)}
         />
       </div>

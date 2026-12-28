@@ -55,8 +55,9 @@ export class KonvaRendererBlocks {
     let node = context.nodeMap.get(id);
     const callbacks = {
       onDragEnd: (blockId: number, x: number, y: number) =>
-        context.callbacks.onBlockDragEnd?.(blockId, x, y),
+        context.canvasInteractionEnabled && context.callbacks.onBlockDragEnd?.(blockId, x, y),
       onTransformEnd: (blockId: number, transform: BlockTransform) => {
+        if (!context.canvasInteractionEnabled) return;
         if (context.imageFillCrop?.captureTransform(blockId, transform)) return;
         const anchor = context.transformer?.getActiveAnchor?.() ?? "";
         context.callbacks.onBlockTransformEnd?.(blockId, transform, anchor);
@@ -137,6 +138,7 @@ export class KonvaRendererBlocks {
       nodeMap: context.nodeMap,
       contentLayer: context.contentLayer,
       outline: context.groupOutline,
+      interactionEnabled: context.canvasInteractionEnabled,
       canMove: (id) => context.callbacks?.resolveCapabilities?.(id)?.movable !== false,
       getSelectedBlockIds: context.callbacks.getSelectedBlockIds,
     });
@@ -238,7 +240,7 @@ export class KonvaRendererBlocks {
 
   #renderTransformerSelection(): void {
     const context = this.context;
-    if (context.imageFillCrop?.isActive()) {
+    if (!context.canvasInteractionEnabled || context.imageFillCrop?.isActive()) {
       context.transformer.nodes([]);
       context.uiLayer.batchDraw();
       return;

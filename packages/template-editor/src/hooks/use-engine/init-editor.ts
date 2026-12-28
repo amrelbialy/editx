@@ -1,10 +1,8 @@
 import type { EditxEngine } from "@editx/engine";
+import { EDITX_TEMPLATE_KIND } from "@editx/engine";
 import { createEngine } from "@editx/engine/konva";
 import type { RefObject } from "react";
-import type {
-  TemplateEditorHandle,
-  TemplateEditorLifecycleOptions,
-} from "../../template-editor.types";
+import type { TemplateEditorHandle, TemplateEditorProps } from "../../template-editor.types";
 
 export interface EditorSnapshot {
   canRedo: boolean;
@@ -46,7 +44,7 @@ function readSnapshot(engine: EditxEngine): EditorSnapshot {
 
 export function createTemplateEditorGeneration(
   canvasElement: HTMLElement,
-  callbacks: RefObject<TemplateEditorLifecycleOptions>,
+  callbacks: RefObject<TemplateEditorProps>,
   observer: TemplateEditorGenerationObserver,
 ): TemplateEditorGeneration {
   let engine: EditxEngine | undefined;
@@ -70,7 +68,23 @@ export function createTemplateEditorGeneration(
   };
 
   observer.loading();
-  void createEngine({ container: canvasElement })
+  void createEngine({
+    container: canvasElement,
+    imageAssetResolver: (reference, signal, context) => {
+      const source = callbacks.current.assetSources?.find(
+        (candidate) => candidate.id === reference.sourceId,
+      );
+      if (!source) throw new Error(`Unknown asset source "${reference.sourceId}".`);
+      return source.resolve(reference, signal, context);
+    },
+    typefaceResolver: (reference, signal, context) => {
+      const source = callbacks.current.typefaceSources?.find(
+        (candidate) => candidate.id === reference.sourceId,
+      );
+      if (!source) throw new Error(`Unknown typeface source "${reference.sourceId}".`);
+      return source.resolve(reference, signal, context);
+    },
+  })
     .then(async (createdEngine) => {
       engine = createdEngine;
       if (canceled) {
@@ -90,7 +104,11 @@ export function createTemplateEditorGeneration(
         return;
       }
 
-      createdEngine.editor.setPageViewMode("active-page");
+      createdEngine.document.setProperties({
+        kind: EDITX_TEMPLATE_KIND,
+        metadata: { name: "Untitled template", description: "", tags: [], preview: null },
+      });
+      createdEngine.editor.setPageViewMode("vertical-pages");
       createdEngine.clearHistory();
       const snapshot = readSnapshot(createdEngine);
       initialized = true;

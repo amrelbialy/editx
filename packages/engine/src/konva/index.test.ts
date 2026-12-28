@@ -29,6 +29,22 @@ describe("createEngine typeface options", () => {
   });
 });
 
+describe("createEngine image asset options", () => {
+  it("forwards the image asset resolver", async () => {
+    const resolver = vi.fn(() => ({ url: "data:image/png;base64,AA==" }));
+    const engine = await createEngine({
+      container: {} as unknown as HTMLElement,
+      imageAssetResolver: resolver,
+    });
+
+    await expect(
+      engine.imageAsset.resolve({ sourceId: "images", assetId: "hero" }),
+    ).resolves.toContain("data:image/png");
+    expect(resolver).toHaveBeenCalled();
+    engine.dispose();
+  });
+});
+
 /**
  * WI-4: marquee selection must be *additive*, never toggling. These tests drive
  * the real `onBlockClick` wiring installed by {@link createEngine} (index.ts),

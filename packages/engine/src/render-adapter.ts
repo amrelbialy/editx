@@ -33,6 +33,8 @@ export interface BlockTransform {
 }
 
 export interface RendererAdapter {
+  /** Enable or disable direct canvas manipulation without disabling viewport navigation. */
+  setInteractionEnabled?(enabled: boolean): void;
   /** Optional runtime-only stable asset resolution hook installed by the engine. */
   resolveImageAsset?: (reference: ImageAssetReference) => Promise<string>;
   /** Optional runtime-only notification that stable asset pixels must be resolved again. */

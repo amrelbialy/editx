@@ -5,12 +5,13 @@ import { en } from "../../i18n/en";
 
 interface SidePanelProps {
   children: React.ReactNode;
+  actions?: React.ReactNode;
   title: string;
   onClose: () => void;
 }
 
 export const SidePanel: React.FC<SidePanelProps> = (props) => {
-  const { children, title, onClose } = props;
+  const { children, actions, title, onClose } = props;
   return (
     <aside
       aria-label={title}
@@ -18,12 +19,15 @@ export const SidePanel: React.FC<SidePanelProps> = (props) => {
     >
       <header className="flex h-9 shrink-0 items-center justify-between border-border border-b px-3 @5xl/editor:h-10">
         <h2 className="font-medium text-sm">{title}</h2>
-        <IconButton
-          label={en.close}
-          icon={<X className="h-4 w-4" />}
-          className="h-7 w-7"
-          onClick={onClose}
-        />
+        <div className="flex items-center gap-1.5">
+          {actions}
+          <IconButton
+            label={en.close}
+            icon={<X className="h-4 w-4" />}
+            className="h-7 w-7"
+            onClick={onClose}
+          />
+        </div>
       </header>
       <div className="min-h-0 flex-1 overflow-y-auto">{children}</div>
     </aside>

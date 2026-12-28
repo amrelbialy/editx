@@ -5,6 +5,7 @@ export interface MockEngine {
   engine: EditxEngine;
   dispose: ReturnType<typeof vi.fn>;
   sceneCreate: ReturnType<typeof vi.fn>;
+  documentSetProperties: ReturnType<typeof vi.fn>;
   subscriptions: {
     historyRemoved: ReturnType<typeof vi.fn>;
     zoomRemoved: ReturnType<typeof vi.fn>;
@@ -22,6 +23,7 @@ export function createMockEngine(
   const zoomRemoved = vi.fn();
   const dispose = vi.fn();
   const sceneCreate = vi.fn(createPage);
+  const documentSetProperties = vi.fn();
   let canUndo = false;
   let canRedo = false;
   let zoom = 1;
@@ -37,6 +39,8 @@ export function createMockEngine(
   };
   const editor = {
     setPageViewMode: vi.fn(),
+    setCanvasInteractionEnabled: vi.fn(),
+    isCanvasInteractionEnabled: vi.fn(() => true),
     getZoom: vi.fn(() => zoom),
     zoomIn: vi.fn(() => emitZoom(zoom + 0.1)),
     zoomOut: vi.fn(() => emitZoom(zoom - 0.1)),
@@ -54,7 +58,12 @@ export function createMockEngine(
       onActivePageChanged: () => () => {},
       onPageOrderChanged: () => () => {},
     },
-    document: { onChanged: () => () => {} },
+    document: { onChanged: () => () => {}, setProperties: documentSetProperties },
+    template: {
+      listVariables: () => [],
+      listImagePlaceholders: () => [],
+      getPreflightReport: () => ({ ready: true, errors: [] }),
+    },
     block: { findAllSelected: () => [], onSelectionChanged: () => () => {} },
     canUndo: vi.fn(() => canUndo),
     canRedo: vi.fn(() => canRedo),
@@ -80,6 +89,7 @@ export function createMockEngine(
     engine,
     dispose,
     sceneCreate,
+    documentSetProperties,
     subscriptions: { historyRemoved, zoomRemoved },
     emitHistory,
     emitZoom,

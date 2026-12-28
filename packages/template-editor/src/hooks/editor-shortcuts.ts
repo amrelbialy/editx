@@ -1,5 +1,6 @@
 import type { EditxEngine } from "@editx/engine";
 import type { KeyboardEvent } from "react";
+import type { TemplateEditorMode } from "../template-editor.types";
 import { performLayerAction } from "./layer-actions";
 import type { LayerRow } from "./use-document-navigation";
 
@@ -8,6 +9,7 @@ export function handleEditorShortcut(
   engine: EditxEngine,
   layers: readonly LayerRow[] | undefined,
   run: (action: () => void) => void,
+  mode: TemplateEditorMode = "creator",
 ) {
   const { target } = event;
   if (
@@ -27,9 +29,9 @@ export function handleEditorShortcut(
   const key = event.key.toLowerCase();
   const modified = event.ctrlKey || event.metaKey;
   const action =
-    modified && key === "d"
+    mode === "creator" && modified && key === "d"
       ? "duplicate"
-      : !modified && (key === "delete" || key === "backspace")
+      : mode === "creator" && !modified && (key === "delete" || key === "backspace")
         ? "delete"
         : null;
   if (action) {
@@ -39,7 +41,7 @@ export function handleEditorShortcut(
     if (!ids.length) return;
     event.preventDefault();
     if (!event.repeat) run(() => performLayerAction(engine, action, ids));
-  } else if (modified && (key === "z" || key === "y")) {
+  } else if (mode !== "preview" && modified && (key === "z" || key === "y")) {
     event.preventDefault();
     run(() => {
       if (key === "y" || event.shiftKey) engine.editor.redo();

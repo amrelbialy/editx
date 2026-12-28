@@ -61,6 +61,7 @@ export class KonvaRendererContext {
   updateAccentColor?: (color: string) => void;
   groupContext: number[] = [];
   cropPageOffset = { x: 0, y: 0 };
+  canvasInteractionEnabled = true;
 
   constructor(readonly callbacks: KonvaRendererCallbacks) {}
 

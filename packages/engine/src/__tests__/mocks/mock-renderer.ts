@@ -7,6 +7,7 @@ import type { RendererAdapter } from "../../render-adapter";
  */
 export function createMockRenderer(): RendererAdapter {
   return {
+    setInteractionEnabled: vi.fn(),
     init: vi.fn().mockResolvedValue(undefined),
     createScene: vi.fn().mockResolvedValue(undefined),
     syncBlock: vi.fn(),

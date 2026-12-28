@@ -1,2 +1,2 @@
-export type { GalleryPreset } from "./preset-category-row.component";
 export { PresetGallery } from "./preset-gallery.component";
+export type { GalleryPreset } from "./preset-raster-thumbnail.component";

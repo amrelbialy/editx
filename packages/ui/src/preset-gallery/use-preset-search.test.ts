@@ -1,14 +1,16 @@
-import { act, renderHook } from "@testing-library/react";
+// @vitest-environment happy-dom
+
+import { act, cleanup, renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { PresetGroup } from "../config/config.types";
-import { usePresetSearch } from "./use-preset-search";
+import type { PresetGalleryGroup } from "./preset-gallery.types.js";
+import { usePresetSearch } from "./use-preset-search.js";
 
 interface Item {
   id: string;
   label: string;
 }
 
-const GROUPS: PresetGroup<Item>[] = [
+const GROUPS: PresetGalleryGroup<Item>[] = [
   {
     id: "cat-a",
     label: "Bold Titles",
@@ -29,7 +31,10 @@ const GROUPS: PresetGroup<Item>[] = [
 
 describe("usePresetSearch", () => {
   beforeEach(() => vi.useFakeTimers());
-  afterEach(() => vi.useRealTimers());
+  afterEach(() => {
+    cleanup();
+    vi.useRealTimers();
+  });
 
   it("returns all groups for an empty query", () => {
     const { result } = renderHook(() => usePresetSearch(GROUPS, ""));

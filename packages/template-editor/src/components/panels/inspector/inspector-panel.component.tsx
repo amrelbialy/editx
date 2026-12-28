@@ -4,6 +4,8 @@ import { Group, Image, Shapes, Type } from "lucide-react";
 import type React from "react";
 import type { LayerRow } from "../../../hooks/use-document-navigation";
 import { en } from "../../../i18n/en";
+import { PagePropertiesFields } from "../page-properties-fields.component";
+import { BindingSection } from "./binding-section.component";
 import { FillSection } from "./fill-section.component";
 import { LayerControls } from "./layer-controls.component";
 import { OpacitySection } from "./opacity-section.component";
@@ -15,12 +17,13 @@ import { TransformFields } from "./transform-fields.component";
 
 interface InspectorPanelProps {
   engine: EditxEngine;
+  activePageId: number | null;
   layers: readonly LayerRow[];
   run: (action: () => void) => void;
 }
 
 export const InspectorPanel: React.FC<InspectorPanelProps> = (props) => {
-  const { engine, layers, run } = props;
+  const { engine, activePageId, layers, run } = props;
   const selected = layers.filter(({ selected }) => selected);
   const layer = selected.length === 1 ? selected[0] : undefined;
   const effective = layer ? engine.block.getEffectiveCapabilities(layer.id) : undefined;
@@ -99,8 +102,13 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = (props) => {
             styleEditable={effective.styleEditable}
             run={run}
           />
+          <BindingSection engine={engine} blockId={layer.id} blockType={blockType} run={run} />
           <TemplateConstraints engine={engine} layer={layer} run={run} />
         </>
+      ) : selected.length === 0 && activePageId !== null ? (
+        <Section label={en.pageProperties}>
+          <PagePropertiesFields engine={engine} pageId={activePageId} run={run} />
+        </Section>
       ) : (
         <p className="text-muted-foreground text-sm">{en.inspectorSelectLayer}</p>
       )}

@@ -71,6 +71,7 @@ export function setupInteraction(deps: InteractionDeps): void {
 
   // Live drag/resize — fires every frame while a block is moved or transformed.
   stage.on("dragmove transform", (e) => {
+    if (!isEnabled()) return;
     const r = resolveHit(e.target as Konva.Node, getGroupContext());
     if (!r || r.node.getAttr("isPage") || callbacks.canSelect?.(r.blockId) === false) return;
     callbacks.onBlockTransform?.(r.blockId, e.type === "dragmove" ? "drag" : "resize");
@@ -78,6 +79,7 @@ export function setupInteraction(deps: InteractionDeps): void {
 
   // Double-click → enter a group (first) or edit its member (second).
   stage.on("dblclick dbltap", (e) => {
+    if (!isEnabled()) return;
     const stack = getGroupContext();
     let r = resolveHit(e.target as Konva.Node, stack);
     const pointer = stage.getPointerPosition();

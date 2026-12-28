@@ -71,7 +71,8 @@ export class KonvaRendererScene {
       getPageViewMode: () => context.pageView.mode,
       getActivePageId: () =>
         context.pageView.mode === "all-pages" ? null : context.pageView.activePageId,
-      isInteractionEnabled: () => !context.imageFillCrop?.isActive(),
+      isInteractionEnabled: () =>
+        context.canvasInteractionEnabled && !context.imageFillCrop?.isActive(),
       resolveImageAsset: callbacks.resolveImageAsset,
       resolveTypeface: callbacks.resolveTypeface,
     });
@@ -100,7 +101,7 @@ export class KonvaRendererScene {
       context.camera,
       () => context.groupContext,
       "#4971FF",
-      () => !context.imageFillCrop?.isActive(),
+      () => context.canvasInteractionEnabled && !context.imageFillCrop?.isActive(),
     );
     context.imageFillCrop = new KonvaImageFillCrop(
       context.stage,

@@ -20,6 +20,7 @@ export class EditorAPI extends EditorCropAPI {
   // ── Edit-mode state (cross-cuts crop & cursor) ─────────
   #editMode: EditMode = "Transform";
   #editModeConfig: EditModeConfig = EDIT_MODE_DEFAULTS.Transform;
+  #canvasInteractionEnabled = true;
 
   constructor(engine: EngineCore) {
     super(engine);
@@ -46,6 +47,26 @@ export class EditorAPI extends EditorCropAPI {
 
   setPageViewMode(mode: PageViewMode): void {
     this.#pageView.setMode(mode);
+  }
+
+  setCanvasInteractionEnabled(enabled: boolean): void {
+    if (this.#canvasInteractionEnabled === enabled) return;
+    this.#canvasInteractionEnabled = enabled;
+    this.ctx.renderer?.setInteractionEnabled?.(enabled);
+    if (enabled) return;
+
+    if (
+      this.#editMode !== "Transform" ||
+      this.getCropBlockId() !== null ||
+      this.imageFillCrop.get() !== null
+    )
+      this.cancelCrop();
+    this.ctx.block?.deselectAll();
+    this.ctx.block?._clearGroupContext();
+  }
+
+  isCanvasInteractionEnabled(): boolean {
+    return this.#canvasInteractionEnabled;
   }
 
   getPageViewBounds(pageId: number): PageViewBounds | null {

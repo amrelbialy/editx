@@ -46,6 +46,13 @@ export {
 } from "./popover-container-context/popover-container-context.component.js";
 export { PresetCard } from "./preset-card/preset-card.component.js";
 export type { PresetCardProps } from "./preset-card/preset-card.types.js";
+export { PresetGallery } from "./preset-gallery/preset-gallery.component.js";
+export type {
+  PresetGalleryGroup,
+  PresetGalleryItem,
+  PresetGalleryLabels,
+  PresetGalleryProps,
+} from "./preset-gallery/preset-gallery.types.js";
 export { ScrollArea, ScrollBar } from "./scroll-area/scroll-area.component.js";
 export { SearchInput } from "./search-input/search-input.component.js";
 export type { SearchInputProps } from "./search-input/search-input.types.js";

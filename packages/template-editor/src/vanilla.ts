@@ -3,14 +3,11 @@ import { createRoot, type Root } from "react-dom/client";
 import { TemplateEditor } from "./template-editor";
 import type { TemplateEditorHandle, TemplateEditorProps } from "./template-editor.types";
 
-export interface CreateTemplateEditorOptions {
-  onReady?: (handle: TemplateEditorHandle) => void;
-  onError?: (error: Error) => void;
-  theme?: TemplateEditorProps["theme"];
-}
+export type CreateTemplateEditorOptions = Omit<TemplateEditorProps, "className" | "style">;
 
 export interface TemplateEditorInstance {
   readonly engine: TemplateEditorHandle["engine"] | null;
+  update(options: Partial<CreateTemplateEditorOptions>): void;
   destroy(): void;
 }
 
@@ -37,26 +34,34 @@ export function createTemplateEditor(
   options: CreateTemplateEditorOptions = {},
 ): TemplateEditorInstance {
   const root: Root = createRoot(resolveTarget(target));
+  let currentOptions = { ...options };
   let engine: TemplateEditorHandle["engine"] | null = null;
   let destroyed = false;
 
-  root.render(
-    createElement(TemplateEditor, {
-      theme: options.theme,
-      onReady(handle) {
-        if (destroyed) return;
-        engine = handle.engine;
-        options.onReady?.(handle);
-      },
-      onError(error) {
-        if (!destroyed) options.onError?.(error);
-      },
-    }),
-  );
+  const render = () =>
+    root.render(
+      createElement(TemplateEditor, {
+        ...currentOptions,
+        onReady(handle) {
+          if (destroyed) return;
+          engine = handle.engine;
+          currentOptions.onReady?.(handle);
+        },
+        onError(error) {
+          if (!destroyed) currentOptions.onError?.(error);
+        },
+      }),
+    );
+  render();
 
   return {
     get engine() {
       return engine;
+    },
+    update(nextOptions) {
+      if (destroyed) return;
+      currentOptions = { ...currentOptions, ...nextOptions };
+      render();
     },
     destroy() {
       if (destroyed) return;

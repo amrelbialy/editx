@@ -36,8 +36,12 @@ describe("TemplateEditor", () => {
 
     const mount = view.container.firstElementChild;
     const canvas = screen.getByTestId("canvas-viewport");
-    expect(createEngineMock).toHaveBeenCalledWith({ container: canvas });
+    expect(createEngineMock).toHaveBeenCalledWith(expect.objectContaining({ container: canvas }));
     expect(mock.sceneCreate).toHaveBeenCalledWith({ width: 1080, height: 1080 });
+    expect(mock.documentSetProperties).toHaveBeenCalledWith({
+      kind: "editx-template",
+      metadata: { name: "Untitled template", description: "", tags: [], preview: null },
+    });
     expect(mount).toHaveClass("te-theme", "te-mount", "host-class");
     expect(mount).toHaveStyle({ minHeight: "120px", "--primary": "rebeccapurple" });
     expect(screen.queryByRole("status")).not.toBeInTheDocument();
