@@ -76,9 +76,9 @@ describe("two-way image bindings", () => {
       type: "asset",
       assetId: "new",
     });
-    expect(engine.block.getBool(first, CROP_ENABLED)).toBe(false);
-    expect(engine.block.getFloat(first, CROP_X)).toBe(0);
-    expect(engine.block.getFloat(fill, FILL_IMAGE_OFFSET_X)).toBe(0);
+    expect(engine.block.getBool(first, CROP_ENABLED)).toBe(true);
+    expect(engine.block.getFloat(first, CROP_X)).toBe(12);
+    expect(engine.block.getFloat(fill, FILL_IMAGE_OFFSET_X)).toBe(9);
     engine.undo();
     expect(engine.block.getImageSource(first)).toEqual({ type: "url", url: "first.png" });
     engine.redo();

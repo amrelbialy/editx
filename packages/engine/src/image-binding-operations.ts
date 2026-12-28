@@ -4,6 +4,7 @@ import { getDocumentState } from "./document-state";
 import { EDITX_TEMPLATE_KIND } from "./document-types";
 import type { EngineCore } from "./engine-core";
 import { resolveImageBindingTarget } from "./image-binding-target";
+import { ImagePlaceholderError } from "./image-placeholder-types";
 import { TemplateError } from "./template-variable-types";
 
 export function assertUnboundImageSourceChange(
@@ -13,13 +14,20 @@ export function assertUnboundImageSourceChange(
   fill: boolean,
 ): void {
   const binding = bindingForTargetId(engine, targetId, fill);
-  if (!binding) return;
+  const placeholder = placeholderForTargetId(engine, targetId, fill);
+  if (!binding && !placeholder) return;
   if (
     JSON.stringify(readImageSource(engine._getBlockStore(), targetId, fill)) ===
     JSON.stringify(normalizeImageSource(source))
   )
     return;
-  throw boundError(binding.blockId);
+  if (placeholder)
+    throw new ImagePlaceholderError(
+      "REPLACEMENT_NOT_ALLOWED",
+      `Placeholder ${placeholder.key} must be replaced through replaceImagePlaceholder`,
+      placeholder.key,
+    );
+  throw boundError(binding!.blockId);
 }
 
 export function assertUnboundImageProperty(
@@ -31,8 +39,16 @@ export function assertUnboundImageProperty(
   for (const fill of [false, true]) {
     if (!Object.values(imageSourceKeys(fill)).includes(key)) continue;
     const binding = bindingForTargetId(engine, targetId, fill);
-    if (!binding || engine._getBlockStore().getProperty(targetId, key) === value) return;
-    throw boundError(binding.blockId);
+    const placeholder = placeholderForTargetId(engine, targetId, fill);
+    if ((!binding && !placeholder) || engine._getBlockStore().getProperty(targetId, key) === value)
+      return;
+    if (placeholder)
+      throw new ImagePlaceholderError(
+        "REPLACEMENT_NOT_ALLOWED",
+        `Placeholder ${placeholder.key} must be replaced through replaceImagePlaceholder`,
+        placeholder.key,
+      );
+    throw boundError(binding!.blockId);
   }
 }
 
@@ -43,6 +59,19 @@ function bindingForTargetId(engine: EngineCore, targetId: number, fill: boolean)
     if ((binding.property === "fillImageSource") !== fill) return false;
     try {
       return resolveImageBindingTarget(engine._getBlockStore(), binding).targetId === targetId;
+    } catch {
+      return false;
+    }
+  });
+}
+
+function placeholderForTargetId(engine: EngineCore, targetId: number, fill: boolean) {
+  const state = getDocumentState(engine);
+  if (state.properties.kind !== EDITX_TEMPLATE_KIND) return undefined;
+  return state.imagePlaceholders.find((placeholder) => {
+    if ((placeholder.property === "fillImageSource") !== fill) return false;
+    try {
+      return resolveImageBindingTarget(engine._getBlockStore(), placeholder).targetId === targetId;
     } catch {
       return false;
     }

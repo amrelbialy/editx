@@ -61,14 +61,15 @@ function asVersion(payload: Record<string, unknown>, version: number) {
   return legacy;
 }
 
-describe("template schema v8", () => {
-  it("migrates v1-v7 and writes explicit one-way direction in v8", async () => {
+describe("template schema v9", () => {
+  it("migrates v1-v7 and writes explicit one-way direction in v9", async () => {
     const payload = await templatePayload();
     for (let version = 1; version <= 7; version++) {
       const engine = new EditxEngine();
       await engine.document.loadFromString(JSON.stringify(asVersion(payload, version)));
       const saved = JSON.parse(engine.document.saveToString());
-      expect(saved.schemaVersion).toBe(8);
+      expect(saved.schemaVersion).toBe(9);
+      expect(saved.imagePlaceholders).toEqual([]);
       if (version >= 3) expect(saved.bindings[0].direction).toBe("one-way");
       if (version >= 5) expect(saved.propertyBindings[0].direction).toBe("one-way");
       if (version >= 6) expect(saved.imageBindings[0].direction).toBe("one-way");

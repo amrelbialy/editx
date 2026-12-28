@@ -192,6 +192,7 @@ export function readVersionedPropertyBindings(
     payload.schemaVersion !== 5 &&
     payload.schemaVersion !== 6 &&
     payload.schemaVersion !== 7 &&
+    payload.schemaVersion !== 8 &&
     payload.schemaVersion !== EDITX_TEMPLATE_SCHEMA_VERSION
   )
     return Object.freeze([]);

@@ -110,8 +110,8 @@ engine.document.setProperties({
 });
 ```
 
-Template v8 includes ordered typed variables; directional whole-field, property, and image
-bindings; and one-way inline text bindings through `engine.template`. Variables have
+Template v9 includes ordered typed variables; directional whole-field, property, and image
+bindings; one-way inline text bindings; and image placeholders through `engine.template`. Variables have
 opaque immutable IDs, unique renameable keys, immutable types, required status,
 and explicit default/current values. `null` is the missing value; required
 variables may remain missing while authoring. Text bindings reference immutable
@@ -153,8 +153,8 @@ engine.template.setBindingDirection(bindingId, "one-way");
 engine.template.removeBinding(bindingId);
 ```
 
-Direction setters are undoable and preserve binding IDs. V1-v7 templates migrate to v8 with
-omitted directions defaulted to `"one-way"` for whole-text, property, and image bindings; v8 JSON
+Direction setters are undoable and preserve binding IDs. V1-v8 templates migrate to v9 with
+omitted directions defaulted to `"one-way"` for whole-text, property, and image bindings; v9 JSON
 requires explicit valid directions. Create definitions also default an omitted direction to
 `"one-way"`.
 
@@ -279,6 +279,20 @@ keeps the variable reference and authored fallback while assigning fresh block a
 binding IDs. Removing only an image binding retains its currently materialized
 source.
 
+Image placeholders add stable keyed replacement policy to an image block or a graphic's image
+fill. Create, update, remove, and discover them with `createImagePlaceholder()`,
+`updateImagePlaceholder()`, `removeImagePlaceholder()`, `listImagePlaceholders()`, and the ID/key
+getters. Keys and targets are immutable. Accepted media supports image MIME lists (or
+`"image/*"`) and decoded minimum pixel dimensions; permissions independently control dedicated
+replacement and public crop APIs.
+
+`replaceImagePlaceholder(key, referenceOrNull)` accepts a stable asset reference or `null`. It
+resolves non-null media asynchronously and preserves crop/fill configuration. A bound replacement
+sets the image variable and fans out atomically after validating every affected placeholder;
+an unbound null replacement writes a `none` source. Required null/empty slots appear in the
+explicit `getPreflightReport()`, which does not gate save or export. Template v9 and native
+archives persist placeholder policy; target deletion removes it and duplication does not copy it.
+
 Inline text bindings compose authored literal segments and text-variable references
 inside one text block. Literal text and style, variable IDs, and per-reference style
 patterns are persisted in `inlineTextBindings`, independently of the resolved
@@ -342,7 +356,7 @@ definition does not change its current value. All snapshots are defensive and
 deeply frozen. Unbound variable writes use document history/change events without
 block lifecycle events or rendering; writes with bound targets also update those
 blocks. Remove all variables before converting a template back to an ordinary
-document. Template v1-v7 migrate forward to v8 with absent collections added as empty arrays and omitted
+document. Template v1-v8 migrate forward to v9 with absent collections added as empty arrays and omitted
 binding directions defaulted to `"one-way"`. Ordinary documents continue to write schema v1.
 
 `getProperties()` returns a deeply cloned and frozen discriminated snapshot.
@@ -351,8 +365,8 @@ set `preview: null` when absent. `setProperties()` validates the complete
 replacement before mutation and participates in batching, undo/redo, and document
 change events without refreshing the renderer or emitting block lifecycle events.
 The existing `EditxDocument` type remains the `editx-document` v1 alias;
-`EditxTemplateV1` through `EditxTemplateV7` remain available for migration,
-`EditxTemplate` aliases v8, and `EditxNativeDocument` covers all accepted native
+`EditxTemplateV1` through `EditxTemplateV8` remain available for migration,
+`EditxTemplate` aliases v9, and `EditxNativeDocument` covers all accepted native
 envelopes.
 
 The canonical loader also reads legacy v1/v2 scenes, assigning a fresh document ID

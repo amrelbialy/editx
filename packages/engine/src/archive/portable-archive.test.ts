@@ -1,5 +1,6 @@
 import { unzipSync, zipSync } from "fflate";
 import { describe, expect, it, vi } from "vitest";
+import { EDITX_TEMPLATE_KIND } from "../document-types";
 import { EditxEngine } from "../editx-engine";
 import { PortableArchiveDependencyError, readEditxArchive } from "./index";
 
@@ -106,6 +107,7 @@ describe("portable archive v2", () => {
       sourceId: "source",
       assetId: "different",
     });
+
     const result = await engine.document.saveToPortableArchive();
     const archive = readEditxArchive(result.bytes);
     if (!("resources" in archive)) throw new Error("Expected v2");
@@ -114,6 +116,46 @@ describe("portable archive v2", () => {
     expect(
       Object.keys(unzipSync(result.bytes)).filter((path) => path.startsWith("assets/")),
     ).toHaveLength(1);
+  });
+
+  it("packages v9 image-binding authored fallbacks while a variable override is active", async () => {
+    const engine = new EditxEngine({
+      imageAssetResolver: () => ({ bytes: imageBytes, mimeType: "image/png" }),
+    });
+    await engine.scene.create();
+    engine.document.setProperties({
+      kind: EDITX_TEMPLATE_KIND,
+      metadata: { name: "Fallback", description: "", tags: [], preview: null },
+    });
+    const image = engine.block.create("image");
+    engine.block.appendChild(engine.getActivePage()!, image);
+    engine.block.setImageSource(image, {
+      type: "asset",
+      sourceId: "catalog",
+      assetId: "fallback",
+    });
+    const variableId = engine.template.createVariable({
+      type: "image",
+      key: "photo",
+      required: false,
+      defaultValue: null,
+    });
+    await engine.template.createImageBinding({
+      variableId,
+      blockId: image,
+      property: "imageSource",
+    });
+    const payload = JSON.parse(engine.document.saveToString());
+    payload.variables[0].currentValue = { sourceId: "catalog", assetId: "override" };
+    await engine.document.loadFromString(JSON.stringify(payload));
+    const archive = readEditxArchive((await engine.document.saveToPortableArchive()).bytes);
+    if (!("resources" in archive)) throw new Error("Expected v2");
+    expect(archive.resources.images).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ sourceId: "catalog", assetId: "fallback" }),
+        expect.objectContaining({ sourceId: "catalog", assetId: "override" }),
+      ]),
+    );
   });
 
   it("captures JSON before awaiting without touching navigation or history", async () => {

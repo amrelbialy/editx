@@ -66,6 +66,7 @@ export class InlineTextBindingAPI {
           inlineTextBindings: Object.freeze([...state.inlineTextBindings, binding]),
           propertyBindings: state.propertyBindings,
           imageBindings: state.imageBindings,
+          imagePlaceholders: state.imagePlaceholders,
         },
         [
           {
@@ -100,6 +101,7 @@ export class InlineTextBindingAPI {
           ),
           propertyBindings: state.propertyBindings,
           imageBindings: state.imageBindings,
+          imagePlaceholders: state.imagePlaceholders,
         },
         [
           {
@@ -127,6 +129,7 @@ export class InlineTextBindingAPI {
         ]),
         propertyBindings: state.propertyBindings,
         imageBindings: state.imageBindings,
+        imagePlaceholders: state.imagePlaceholders,
       }),
     );
   }

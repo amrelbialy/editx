@@ -111,6 +111,7 @@ export class TemplateVariableAPI extends InlineTextBindingAPI {
         imageBindings: Object.freeze(
           state.imageBindings.filter((binding) => binding.variableId !== id),
         ),
+        imagePlaceholders: state.imagePlaceholders,
       }),
     );
   }
@@ -185,6 +186,7 @@ export class TemplateVariableAPI extends InlineTextBindingAPI {
           inlineTextBindings: state.inlineTextBindings,
           propertyBindings: state.propertyBindings,
           imageBindings: state.imageBindings,
+          imagePlaceholders: state.imagePlaceholders,
         },
         [...wholeUpdates, ...inlineUpdates],
         propertyUpdates,

@@ -12,6 +12,7 @@ import {
 } from "./document-validation";
 import { hasOwn, isRecord } from "./document-validation-context";
 import type { TemplateImageBinding } from "./image-binding-types";
+import type { ImagePlaceholder } from "./image-placeholder-types";
 import type { TemplateInlineTextBinding } from "./inline-text-binding-types";
 import type { TemplatePropertyBinding } from "./property-binding-types";
 import type { TemplateBinding } from "./template-binding-types";
@@ -36,6 +37,7 @@ export interface PreparedDocumentLoad {
   readonly inlineTextBindings: readonly TemplateInlineTextBinding[];
   readonly propertyBindings: readonly TemplatePropertyBinding[];
   readonly imageBindings: readonly TemplateImageBinding[];
+  readonly imagePlaceholders: readonly ImagePlaceholder[];
   readonly scene: {
     readonly rootSceneId: number | null;
     readonly blocks: readonly BlockData[];
@@ -74,6 +76,7 @@ export function convertLegacySceneV2ToNativeLoad(
     inlineTextBindings: Object.freeze([]),
     propertyBindings: Object.freeze([]),
     imageBindings: Object.freeze([]),
+    imagePlaceholders: Object.freeze([]),
     scene: { rootSceneId: sceneId, blocks: source.blocks },
     navigation: {
       sceneId,
@@ -100,6 +103,8 @@ function normalizeNativeDocumentV1(
     propertyBindings:
       source.kind === EDITX_DOCUMENT_KIND ? Object.freeze([]) : source.propertyBindings,
     imageBindings: source.kind === EDITX_DOCUMENT_KIND ? Object.freeze([]) : source.imageBindings,
+    imagePlaceholders:
+      source.kind === EDITX_DOCUMENT_KIND ? Object.freeze([]) : source.imagePlaceholders,
     scene: source.scene,
     navigation: {
       sceneId: source.scene.rootSceneId,

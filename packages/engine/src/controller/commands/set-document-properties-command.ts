@@ -21,6 +21,7 @@ export class SetDocumentPropertiesCommand implements Command {
       inlineTextBindings: state.inlineTextBindings,
       propertyBindings: state.propertyBindings,
       imageBindings: state.imageBindings,
+      imagePlaceholders: state.imagePlaceholders,
     };
     setDocumentProperties(this.engine, this.properties);
     return [
@@ -34,6 +35,7 @@ export class SetDocumentPropertiesCommand implements Command {
           inlineTextBindings: state.inlineTextBindings,
           propertyBindings: state.propertyBindings,
           imageBindings: state.imageBindings,
+          imagePlaceholders: state.imagePlaceholders,
         },
       },
     ];

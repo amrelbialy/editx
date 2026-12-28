@@ -93,6 +93,7 @@ export function applyBoundTextRunsMutation(
         inlineTextBindings: state.inlineTextBindings,
         propertyBindings: state.propertyBindings,
         imageBindings: state.imageBindings,
+        imagePlaceholders: state.imagePlaceholders,
       },
       [{ blockId, runs }],
     ),
@@ -111,11 +112,15 @@ export function removeBindingsForBlocks(engine: EngineCore, blockIds: ReadonlySe
     (binding) => !blockIds.has(binding.blockId),
   );
   const imageBindings = state.imageBindings.filter((binding) => !blockIds.has(binding.blockId));
+  const imagePlaceholders = state.imagePlaceholders.filter(
+    (placeholder) => !blockIds.has(placeholder.blockId),
+  );
   if (
     bindings.length === state.bindings.length &&
     inlineTextBindings.length === state.inlineTextBindings.length &&
     propertyBindings.length === state.propertyBindings.length &&
-    imageBindings.length === state.imageBindings.length
+    imageBindings.length === state.imageBindings.length &&
+    imagePlaceholders.length === state.imagePlaceholders.length
   )
     return;
   engine.exec(
@@ -126,6 +131,7 @@ export function removeBindingsForBlocks(engine: EngineCore, blockIds: ReadonlySe
       inlineTextBindings: Object.freeze(inlineTextBindings),
       propertyBindings: Object.freeze(propertyBindings),
       imageBindings: Object.freeze(imageBindings),
+      imagePlaceholders: Object.freeze(imagePlaceholders),
     }),
   );
 }
@@ -199,6 +205,7 @@ export function duplicateBindings(engine: EngineCore, blockIds: ReadonlyMap<numb
       inlineTextBindings: Object.freeze([...state.inlineTextBindings, ...inlineCopies]),
       propertyBindings: Object.freeze([...state.propertyBindings, ...propertyCopies]),
       imageBindings: Object.freeze([...state.imageBindings, ...imageCopies]),
+      imagePlaceholders: state.imagePlaceholders,
     }),
   );
 }

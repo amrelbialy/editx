@@ -71,14 +71,14 @@ these types, `EditxDocumentSceneV1`, `DocumentMetadata`, `JsonObject`, `JsonValu
   order, dimensions, transforms, content, styles, sub-blocks, and authored visibility.
   The public snapshot type is `ReadonlyBlockData`.
 
-Ordinary documents remain schema version 1. Templates write schema version 8, adding ordered
-`variables`, `bindings`, `inlineTextBindings`, `propertyBindings`, and `imageBindings` arrays.
-Template v1-v7 load and next save as v8. Migration remains additive: versions gain the collections
+Ordinary documents remain schema version 1. Templates write schema version 9, adding ordered
+`variables`, `bindings`, `inlineTextBindings`, `propertyBindings`, `imageBindings`, and
+`imagePlaceholders` arrays. Template v1-v8 load and next save as v9. Migration remains additive: versions gain the collections
 introduced after them, and an omitted direction on a legacy whole-text, property, or image binding
-becomes `"one-way"`. Schema v8 requires every persisted binding to contain a valid `direction`;
-only color property bindings may use `"two-way"`. `EditxTemplate` aliases `EditxTemplateV8`;
-the v1-v7 types remain exported for migration, and `EditxNativeDocument` covers every accepted
-native envelope through v8.
+becomes `"one-way"`. Schema v9 requires every persisted binding to contain a valid `direction`;
+only color property bindings may use `"two-way"`. `EditxTemplate` aliases `EditxTemplateV9`;
+the v1-v8 types remain exported for migration, and `EditxNativeDocument` covers every accepted
+native envelope through v9.
 
 ## Variables and directional whole-text bindings
 
@@ -354,10 +354,9 @@ physical targets, existing sources, and capabilities before one atomic command. 
 concurrent incompatible change leaves the variable, targets, and history untouched. Passing
 `null` restores every target's own `authoredSource`.
 
-Replacing a bound source uses the same D4 behavior as direct source replacement. Image-block
-source crop is reset (`enabled` and crop rectangle); image-fill offset and scale are reset. The
-block/graphic frame, effects, fill mode, alignment, rotation, and horizontal/vertical flips are
-preserved. Direct source edits reject with `TemplateError`/`BOUND_PROPERTY`; a bound graphic also
+Replacing a bound source changes source identity only. Image-block crop and image-fill crop,
+offset, scale, frame, effects, mode, alignment, rotation, and flips are preserved. Direct source
+edits reject with `TemplateError`/`BOUND_PROPERTY`; a bound graphic also
 rejects replacing its fill, changing the fill kind, or destroying the owned fill. Assigning the
 already materialized source is a no-op. Remove the binding before authoring its source directly.
 
@@ -366,6 +365,76 @@ block, or the owned fill block for a graphic target, emits its normal block life
 undo/redo restores variable and target state together. Removing a variable or bound subtree
 removes affected bindings atomically. Subtree/page duplication keeps the variable reference and
 authored fallback, but creates fresh block and binding IDs.
+
+### Image placeholders
+
+Image placeholders are template policy metadata, separate from image bindings. A placeholder
+targets either an image block's `imageSource` or a public graphic owner's `fillImageSource`:
+
+```ts
+const placeholderId = engine.template.createImagePlaceholder({
+  key: "hero-image",
+  blockId: imageBlockId,
+  property: "imageSource",
+  required: true,
+  acceptedMedia: {
+    mimeTypes: ["image/png", "image/webp"],
+    minPixelWidth: 1200,
+    minPixelHeight: 630,
+  },
+  permissions: { replace: true, crop: false },
+});
+
+const placeholder = engine.template.getImagePlaceholder(placeholderId);
+engine.template.getImagePlaceholderByKey("hero-image");
+engine.template.listImagePlaceholders();
+
+engine.template.updateImagePlaceholder(placeholderId, {
+  permissions: { replace: true, crop: true },
+});
+
+await engine.template.replaceImagePlaceholder("hero-image", {
+  sourceId: "catalog",
+  assetId: "campaign-42",
+});
+
+engine.template.removeImagePlaceholder(placeholderId);
+```
+
+Keys are non-empty, unique, stable replacement/discovery identifiers. A physical image target can
+have only one placeholder. The key, block, and property are immutable; updates can change only
+`required`, `acceptedMedia`, and `permissions`. CRUD operations are undoable and return immutable
+snapshots. Destroying the target removes its placeholder, undo restores it, and duplicating a
+block or page does not copy placeholder policy.
+
+Replacement accepts only a stable `{ sourceId, assetId }` reference or `null`. It is asynchronous:
+the registered image asset resolver supplies the runtime URL and optional MIME, then the engine
+decodes the image to inspect its dimensions. Exact MIME lists require trustworthy resolver MIME
+metadata; `"image/*"` accepts any decoded image without MIME metadata. Minimum width and height
+are positive pixel counts. Resolution, MIME, dimension, or stale-state failure leaves the
+document and history unchanged.
+
+`permissions.replace` authorizes the selected placeholder's dedicated replacement API. Direct
+source setters remain blocked for every placeholder, even when replacement is allowed.
+`permissions.crop` gates public image-block and image-fill crop APIs; it does not reset crop
+during replacement. Placeholder replacement changes source identity only and preserves the E5
+image/fill crop, offset, scale, frame, effects, mode, alignment, rotation, and flips.
+
+For a bound target, replacement writes the image variable and fans out to every target of that
+variable in one undoable operation. Every placeholder reached by that fan-out must accept the
+media, including placeholders whose own `replace` permission is false. For an unbound target,
+passing `null` writes a `none` source. For a bound target it writes a null variable and restores
+each target's authored fallback.
+
+`getPreflightReport()` explicitly reports a required unbound placeholder when its source is
+`none`. A required bound placeholder is unresolved whenever its image variable is `null`, even
+if its authored fallback is visible. Optional placeholders are omitted. The report is
+informational: save and rendered export do not call it or gate on `ready`; hosts must invoke and
+enforce preflight when their workflow requires it.
+
+Template schema v9 persists placeholder IDs, keys, targets, and policy. V1-v8 templates migrate
+with an empty `imagePlaceholders` collection. Native JSON and `.editx` archives preserve the
+collection; placeholder policy contains no resolver URL or media bytes.
 
 Two-way color and image edits emit settled variable-change events with typed before/after values,
 the stable variable ID and current key, `source: "direct"`, and the same transaction ID as the

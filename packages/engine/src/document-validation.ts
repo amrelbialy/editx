@@ -16,6 +16,7 @@ import {
   ValidationContext,
 } from "./document-validation-context";
 import { collectBindingIds, readVersionedImageBindings } from "./image-binding-validation";
+import { readImagePlaceholders } from "./image-placeholder-validation";
 import { readVersionedInlineTextBindings } from "./inline-text-binding-validation";
 import { readVersionedPropertyBindings } from "./property-binding-validation";
 import { readTemplateBindings, readTemplateVariables } from "./template-document-validation";
@@ -74,6 +75,7 @@ export function validateDocument(payload: Record<string, unknown>) {
         payload.schemaVersion !== 5 &&
         payload.schemaVersion !== 6 &&
         payload.schemaVersion !== 7 &&
+        payload.schemaVersion !== 8 &&
         payload.schemaVersion !== EDITX_TEMPLATE_SCHEMA_VERSION
       : payload.schemaVersion !== EDITX_DOCUMENT_SCHEMA_VERSION
   )
@@ -144,6 +146,10 @@ export function validateDocument(payload: Record<string, unknown>) {
           context,
         )
       : Object.freeze([]);
+  const imagePlaceholders =
+    payload.kind === EDITX_TEMPLATE_KIND && payload.schemaVersion === EDITX_TEMPLATE_SCHEMA_VERSION
+      ? readImagePlaceholders(payload.imagePlaceholders, blocks, context.at("imagePlaceholders"))
+      : Object.freeze([]);
   const candidate = new Map(blocks.map((block) => [block.id, block]));
   validateSceneReference(candidate, rootSceneId, sceneContext.at("rootSceneId"));
   context.throwIfInvalid();
@@ -159,6 +165,7 @@ export function validateDocument(payload: Record<string, unknown>) {
           | 5
           | 6
           | 7
+          | 8
           | typeof EDITX_TEMPLATE_SCHEMA_VERSION,
         id: payload.id,
         metadata: metadata as ReturnType<typeof cloneTemplateMetadata>,
@@ -167,6 +174,7 @@ export function validateDocument(payload: Record<string, unknown>) {
         inlineTextBindings,
         propertyBindings,
         imageBindings,
+        imagePlaceholders,
         scene,
       }
     : {

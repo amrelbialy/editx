@@ -23,7 +23,8 @@ export function addTemplateImageDependencies(
   if (
     document.schemaVersion === 6 ||
     document.schemaVersion === 7 ||
-    document.schemaVersion === 8
+    document.schemaVersion === 8 ||
+    document.schemaVersion === 9
   ) {
     document.imageBindings.forEach((binding, index) => {
       const usage = {

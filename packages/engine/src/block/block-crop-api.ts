@@ -1,4 +1,5 @@
 import type { EngineCore } from "../engine-core";
+import { assertImagePlaceholderCropAllowed } from "../image-placeholder-permissions";
 import * as H from "./block-api-helpers";
 import { assertPropertyMutations } from "./block-mutation-capabilities";
 import {
@@ -66,6 +67,7 @@ export class BlockCropAPI {
   // ── Crop scale/translation ────────────────────────
 
   setCropScaleX(id: number, scaleX: number): void {
+    assertImagePlaceholderCropAllowed(this.#engine, id);
     H.setFloat(this.#engine, id, CROP_SCALE_X, scaleX);
   }
   getCropScaleX(id: number): number {
@@ -73,6 +75,7 @@ export class BlockCropAPI {
   }
 
   setCropScaleY(id: number, scaleY: number): void {
+    assertImagePlaceholderCropAllowed(this.#engine, id);
     H.setFloat(this.#engine, id, CROP_SCALE_Y, scaleY);
   }
   getCropScaleY(id: number): number {
@@ -80,6 +83,7 @@ export class BlockCropAPI {
   }
 
   setCropRotation(id: number, rotation: number): void {
+    assertImagePlaceholderCropAllowed(this.#engine, id);
     H.setFloat(this.#engine, id, CROP_ROTATION, rotation);
   }
   getCropRotation(id: number): number {
@@ -87,6 +91,7 @@ export class BlockCropAPI {
   }
 
   setCropScaleRatio(id: number, scaleRatio: number): void {
+    assertImagePlaceholderCropAllowed(this.#engine, id);
     H.setFloat(this.#engine, id, CROP_SCALE_RATIO, scaleRatio);
   }
   getCropScaleRatio(id: number): number {
@@ -94,6 +99,7 @@ export class BlockCropAPI {
   }
 
   setCropTranslationX(id: number, translationX: number): void {
+    assertImagePlaceholderCropAllowed(this.#engine, id);
     H.setFloat(this.#engine, id, CROP_X, translationX);
   }
   getCropTranslationX(id: number): number {
@@ -101,6 +107,7 @@ export class BlockCropAPI {
   }
 
   setCropTranslationY(id: number, translationY: number): void {
+    assertImagePlaceholderCropAllowed(this.#engine, id);
     H.setFloat(this.#engine, id, CROP_Y, translationY);
   }
   getCropTranslationY(id: number): number {
@@ -110,6 +117,7 @@ export class BlockCropAPI {
   // ── Crop flip & aspect ratio ──────────────────────
 
   flipCropHorizontal(id: number): void {
+    assertImagePlaceholderCropAllowed(this.#engine, id);
     H.setBool(
       this.#engine,
       id,
@@ -122,6 +130,7 @@ export class BlockCropAPI {
   }
 
   flipCropVertical(id: number): void {
+    assertImagePlaceholderCropAllowed(this.#engine, id);
     H.setBool(
       this.#engine,
       id,
@@ -137,6 +146,7 @@ export class BlockCropAPI {
     return H.getBool(this.#engine, id, CROP_ASPECT_RATIO_LOCKED);
   }
   setCropAspectRatioLocked(id: number, locked: boolean): void {
+    assertImagePlaceholderCropAllowed(this.#engine, id);
     H.setBool(this.#engine, id, CROP_ASPECT_RATIO_LOCKED, locked);
   }
 
@@ -144,6 +154,7 @@ export class BlockCropAPI {
 
   /** Resets crop to defaults. For page blocks, restores PAGE_WIDTH/HEIGHT. Single undo batch. */
   resetCrop(id: number): void {
+    assertImagePlaceholderCropAllowed(this.#engine, id);
     const writes: Array<readonly [string, number | boolean]> = [
       [CROP_X, 0],
       [CROP_Y, 0],
@@ -190,10 +201,12 @@ export class BlockCropAPI {
   }
 
   applyCropRatio(_id: number, ratio: number | null): void {
+    assertImagePlaceholderCropAllowed(this.#engine, _id);
     this.#applyCropRatioHandler?.(ratio);
   }
 
   applyCropDimensions(_id: number, width: number, height: number): void {
+    assertImagePlaceholderCropAllowed(this.#engine, _id);
     this.#applyCropDimensionsHandler?.(width, height);
   }
 
@@ -202,6 +215,7 @@ export class BlockCropAPI {
   }
 
   adjustCropToFillFrame(id: number): void {
+    assertImagePlaceholderCropAllowed(this.#engine, id);
     const w = H.getFloat(this.#engine, id, "transform/size/width");
     const h = H.getFloat(this.#engine, id, "transform/size/height");
     assertPropertyMutations(this.#engine._getBlockStore(), id, [

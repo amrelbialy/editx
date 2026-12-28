@@ -3,7 +3,9 @@ import { TEXT_RUNS } from "./block";
 import { SetTemplateDataCommand } from "./controller/commands";
 import { createDocumentId } from "./document-id";
 import { getDocumentState } from "./document-state";
-import { ImageBindingAPI } from "./image-binding-api";
+import { readTargetSource, resolveImageBindingTarget } from "./image-binding-target";
+import { ImagePlaceholderAPI } from "./image-placeholder-api";
+import { cloneImagePlaceholder } from "./image-placeholder-validation";
 import type {
   TemplateBinding,
   TemplateBindingDefinition,
@@ -24,7 +26,7 @@ import type {
 import { captureStylePattern } from "./template-text-style-pattern";
 import { TemplateError } from "./template-variable-types";
 
-export class TemplateAPI extends ImageBindingAPI {
+export class TemplateAPI extends ImagePlaceholderAPI {
   async applyData(
     record: TemplateDataRecord,
     options: { readonly mode?: ApplyDataMode } = {},
@@ -34,19 +36,49 @@ export class TemplateAPI extends ImageBindingAPI {
 
   getPreflightReport(): TemplatePreflightReport {
     const unresolvedRequiredVariables = this.listUnresolvedRequiredVariables();
-    const errors = Object.freeze(
-      unresolvedRequiredVariables.map(({ variable }) =>
+    const state = this.templateState();
+    const store = this.engine._getBlockStore();
+    const unresolvedImagePlaceholders = Object.freeze(
+      state.imagePlaceholders
+        .filter((placeholder) => {
+          if (!placeholder.required) return false;
+          const placeholderTarget = resolveImageBindingTarget(store, placeholder);
+          const binding = state.imageBindings.find((item) => {
+            const target = resolveImageBindingTarget(store, item);
+            return (
+              target.targetId === placeholderTarget.targetId &&
+              target.fill === placeholderTarget.fill
+            );
+          });
+          if (binding) {
+            const variable = state.variables.find((item) => item.id === binding.variableId);
+            return variable?.type !== "image" || variable.currentValue === null;
+          }
+          return readTargetSource(store, placeholder).type === "none";
+        })
+        .map(cloneImagePlaceholder),
+    );
+    const errors = Object.freeze([
+      ...unresolvedRequiredVariables.map(({ variable }) =>
         Object.freeze({
           key: variable.key,
           code: "REQUIRED_VALUE" as const,
           message: "Required variable is null",
         }),
       ),
-    );
+      ...unresolvedImagePlaceholders.map((placeholder) =>
+        Object.freeze({
+          key: placeholder.key,
+          code: "REQUIRED_VALUE" as const,
+          message: "Required image placeholder is unfilled",
+        }),
+      ),
+    ]);
     return Object.freeze({
       ready: errors.length === 0,
       errors,
       unresolvedRequiredVariables,
+      unresolvedImagePlaceholders,
     });
   }
 
@@ -105,6 +137,7 @@ export class TemplateAPI extends ImageBindingAPI {
           inlineTextBindings: state.inlineTextBindings,
           propertyBindings: state.propertyBindings,
           imageBindings: state.imageBindings,
+          imagePlaceholders: state.imagePlaceholders,
         },
         [{ blockId: validated.blockId, text: variable.currentValue ?? "" }],
       ),
@@ -131,6 +164,7 @@ export class TemplateAPI extends ImageBindingAPI {
         inlineTextBindings: state.inlineTextBindings,
         propertyBindings: state.propertyBindings,
         imageBindings: state.imageBindings,
+        imagePlaceholders: state.imagePlaceholders,
       }),
     );
   }
@@ -151,6 +185,7 @@ export class TemplateAPI extends ImageBindingAPI {
         inlineTextBindings: state.inlineTextBindings,
         propertyBindings: state.propertyBindings,
         imageBindings: state.imageBindings,
+        imagePlaceholders: state.imagePlaceholders,
       }),
     );
   }

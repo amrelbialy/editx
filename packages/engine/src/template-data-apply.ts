@@ -70,6 +70,7 @@ export async function applyTemplateData(
         inlineTextBindings: state.inlineTextBindings,
         propertyBindings: state.propertyBindings,
         imageBindings: state.imageBindings,
+        imagePlaceholders: state.imagePlaceholders,
       },
       plan.text,
       plan.properties,

@@ -17,6 +17,7 @@ interface Entry {
   pending?: Promise<string>;
   controller?: AbortController;
   ownedUrl?: string;
+  mimeType?: string;
   leases: number;
   invalidated?: boolean;
 }
@@ -136,6 +137,7 @@ export class ImageAssetAPI {
     let released = false;
     return Object.freeze({
       url,
+      ...(entry.mimeType ? { mimeType: entry.mimeType } : {}),
       release: () => {
         if (released) return;
         released = true;
@@ -183,6 +185,7 @@ export class ImageAssetAPI {
           : new Blob([bytes], { type: result.mimeType ?? "application/octet-stream" });
       url = URL.createObjectURL(blob);
       entry.ownedUrl = url;
+      if (typeof result.mimeType === "string" && result.mimeType) entry.mimeType = result.mimeType;
     } else {
       throw new ImageAssetError("INVALID_RESULT", reference, "resolver returned no URL or bytes");
     }

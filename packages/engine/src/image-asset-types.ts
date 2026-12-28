@@ -42,5 +42,7 @@ export type ImageAssetState =
 
 export interface ImageAssetLease {
   readonly url: string;
+  /** Trustworthy resolver/archive MIME metadata, when supplied with bytes. */
+  readonly mimeType?: string;
   release(): void;
 }

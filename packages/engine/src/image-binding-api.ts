@@ -207,9 +207,24 @@ function samePhysicalTarget(
 }
 
 function persisted(state: ReturnType<ImageBindingAPI["templateState"]>) {
-  const { properties, variables, bindings, inlineTextBindings, propertyBindings, imageBindings } =
-    state;
-  return { properties, variables, bindings, inlineTextBindings, propertyBindings, imageBindings };
+  const {
+    properties,
+    variables,
+    bindings,
+    inlineTextBindings,
+    propertyBindings,
+    imageBindings,
+    imagePlaceholders,
+  } = state;
+  return {
+    properties,
+    variables,
+    bindings,
+    inlineTextBindings,
+    propertyBindings,
+    imageBindings,
+    imagePlaceholders,
+  };
 }
 
 function sameSource(a: ImageSource, b: ImageSource): boolean {

@@ -5,6 +5,7 @@ import {
   SetFillCommand,
 } from "../controller/commands";
 import type { EngineCore } from "../engine-core";
+import { assertImageFillCropUpdateAllowed } from "../image-placeholder-permissions";
 import {
   assertFillReplacementAllowed,
   assertSubBlockDestructionAllowed,
@@ -135,6 +136,8 @@ export class BlockFillAPI {
       assertFillReplacementAllowed(this.#engine, blockId);
     const sourceChanged =
       currentSource.type !== "none" && JSON.stringify(currentSource) !== JSON.stringify(nextSource);
+    const current = this.getFillImage(blockId);
+    if (current) assertImageFillCropUpdateAllowed(this.#engine, blockId, current, normalized);
     const applied = sourceChanged
       ? { ...normalized, offsetX: 0, offsetY: 0, scale: 1 }
       : normalized;
@@ -216,12 +219,7 @@ export class BlockFillAPI {
       : readImageSource(store, fillId, true);
   }
 
-  /**
-   * Replace the block's fill sub-block with a fresh one of `kind`. Composed as
-   * one batch (create + set + destroy-old) so it is a single undo entry and the
-   * orphaned old fill is destroyed in the same batch (no leak). Undo restores
-   * the previous fill wholesale.
-   */
+  /** Atomically replace the owned fill; undo restores the previous fill wholesale. */
   changeFillKind(blockId: number, kind: FillType): void {
     const store = this.#engine._getBlockStore();
     if (!store.supportsFill(blockId)) return;

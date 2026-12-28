@@ -80,6 +80,7 @@ exports[`@editx/engine public API > exports a stable set of runtime members 1`] 
   "ImageAssetAPI",
   "ImageAssetDependencyError",
   "ImageAssetError",
+  "ImagePlaceholderError",
   "OPACITY",
   "PAGE_HEIGHT",
   "PAGE_MARGIN_BOTTOM",

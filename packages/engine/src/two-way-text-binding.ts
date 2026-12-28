@@ -72,6 +72,7 @@ export function applyTwoWayTextMutation(
         inlineTextBindings: state.inlineTextBindings,
         propertyBindings: state.propertyBindings,
         imageBindings: state.imageBindings,
+        imagePlaceholders: state.imagePlaceholders,
       },
       updates,
     ),

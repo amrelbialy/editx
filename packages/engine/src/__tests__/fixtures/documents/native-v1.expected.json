@@ -10,6 +10,7 @@
   "inlineTextBindings": [],
   "propertyBindings": [],
   "imageBindings": [],
+  "imagePlaceholders": [],
   "scene": {
     "rootSceneId": 0,
     "blocks": [

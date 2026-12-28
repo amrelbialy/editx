@@ -12,7 +12,7 @@ import {
 } from "./property-keys";
 
 describe("stable image sources", () => {
-  it("replaces URL and asset identities atomically and restores crop on undo", () => {
+  it("replaces URL and asset identities atomically while preserving crop", () => {
     const engine = new EditxEngine({ renderer: undefined });
     const image = engine.block.create("image");
     engine.block.setString(image, IMAGE_SRC, "before.png");
@@ -35,8 +35,8 @@ describe("stable image sources", () => {
       assetId: "sku-1",
     });
     expect(engine.block.getString(image, IMAGE_SRC)).toBe("");
-    expect(engine.block.getBool(image, CROP_ENABLED)).toBe(false);
-    expect(engine.block.getFloat(image, CROP_WIDTH)).toBe(0);
+    expect(engine.block.getBool(image, CROP_ENABLED)).toBe(true);
+    expect(engine.block.getFloat(image, CROP_WIDTH)).toBe(20);
 
     engine.undo();
     expect(engine.block.getImageSource(image)).toEqual({ type: "url", url: "before.png" });

@@ -1,6 +1,7 @@
 import { ReplaceImageSourceCommand } from "../controller/commands";
 import type { EngineCore } from "../engine-core";
 import { assertUnboundImageSourceChange } from "../image-binding-operations";
+import { assertImagePlaceholderCropAllowed } from "../image-placeholder-permissions";
 import type { Color, PropertyValue } from "./block.types";
 import * as H from "./block-api-helpers";
 import {
@@ -68,11 +69,13 @@ export class BlockPropertyAPI {
       return;
     }
     this.#guardSourceWrite(key);
+    this.#guardPlaceholderCropWrite(id, key, value);
     H.setProperty(this.#engine, id, key, value);
   }
 
   setFloat(id: number, key: string, value: number): void {
     this.#guardSourceWrite(key);
+    this.#guardPlaceholderCropWrite(id, key, value);
     H.setFloat(this.#engine, id, key, value);
   }
 
@@ -93,11 +96,13 @@ export class BlockPropertyAPI {
       }
       return;
     }
+    this.#guardPlaceholderCropWrite(id, key, value);
     H.setString(this.#engine, id, key, value);
   }
 
   setBool(id: number, key: string, value: boolean): void {
     this.#guardSourceWrite(key);
+    this.#guardPlaceholderCropWrite(id, key, value);
     H.setBool(this.#engine, id, key, value);
   }
 
@@ -120,5 +125,14 @@ export class BlockPropertyAPI {
     if (SOURCE_KEYS.has(key)) {
       throw new TypeError("Image source properties must be written with a typed source API");
     }
+  }
+
+  #guardPlaceholderCropWrite(id: number, key: string, value: PropertyValue): void {
+    if (
+      !SOURCE_KEYS.has(key) &&
+      (key.startsWith("crop/") || key.startsWith("fill/image/")) &&
+      this.#engine._getBlockStore().getProperty(id, key) !== value
+    )
+      assertImagePlaceholderCropAllowed(this.#engine, id);
   }
 }

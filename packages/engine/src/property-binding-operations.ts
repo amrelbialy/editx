@@ -75,6 +75,7 @@ export function prepareBoundPropertyMutation(
           inlineTextBindings: state.inlineTextBindings,
           propertyBindings: state.propertyBindings,
           imageBindings: state.imageBindings,
+          imagePlaceholders: state.imagePlaceholders,
         },
         [],
         updates,
@@ -105,10 +106,18 @@ export function assertFillReplacementAllowed(engine: EngineCore, blockId: number
       return false;
     }
   });
-  if (propertyBinding || imageBinding)
+  const imagePlaceholder = state.imagePlaceholders.find((placeholder) => {
+    if (placeholder.property !== "fillImageSource") return false;
+    try {
+      return resolveImageBindingTarget(store, placeholder).targetId === fillId;
+    } catch {
+      return false;
+    }
+  });
+  if (propertyBinding || imageBinding || imagePlaceholder)
     throw new TemplateError(
       "BOUND_PROPERTY",
-      `Bound fill on block ${propertyBinding?.blockId ?? imageBinding?.blockId} prevents fill replacement`,
+      `Template fill on block ${propertyBinding?.blockId ?? imageBinding?.blockId ?? imagePlaceholder?.blockId} prevents fill replacement`,
     );
 }
 
@@ -128,6 +137,19 @@ export function assertSubBlockDestructionAllowed(engine: EngineCore, blockId: nu
       return false;
     }
   });
+  const imagePlaceholder = state.imagePlaceholders.find((candidate) => {
+    if (candidate.property !== "fillImageSource") return false;
+    try {
+      return resolveImageBindingTarget(store, candidate).targetId === blockId;
+    } catch {
+      return false;
+    }
+  });
+  if (imagePlaceholder)
+    throw new TemplateError(
+      "BOUND_PROPERTY",
+      `Fill ${blockId} is targeted by placeholder ${imagePlaceholder.key}`,
+    );
   if (imageBinding)
     throw new TemplateError(
       "BOUND_PROPERTY",
@@ -160,7 +182,15 @@ export function assertBoundTargetsOutsideDestroyedTree(
       return false;
     }
   });
-  const binding = propertyBinding ?? imageBinding;
+  const imagePlaceholder = state.imagePlaceholders.find((placeholder) => {
+    if (blockIds.has(placeholder.blockId)) return false;
+    try {
+      return blockIds.has(resolveImageBindingTarget(store, placeholder).targetId);
+    } catch {
+      return false;
+    }
+  });
+  const binding = propertyBinding ?? imageBinding ?? imagePlaceholder;
   if (binding)
     throw new TemplateError(
       "BOUND_PROPERTY",

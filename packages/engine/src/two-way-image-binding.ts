@@ -77,6 +77,7 @@ export async function replaceTwoWayBoundImage(
         inlineTextBindings: state.inlineTextBindings,
         propertyBindings: state.propertyBindings,
         imageBindings: state.imageBindings,
+        imagePlaceholders: state.imagePlaceholders,
       },
       [],
       [],

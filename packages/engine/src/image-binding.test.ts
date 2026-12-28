@@ -73,8 +73,8 @@ describe("template image bindings", () => {
       type: "asset",
       assetId: "sku",
     });
-    expect(engine.block.getBool(image, CROP_ENABLED)).toBe(false);
-    expect(engine.block.getFloat(image, CROP_X)).toBe(0);
+    expect(engine.block.getBool(image, CROP_ENABLED)).toBe(true);
+    expect(engine.block.getFloat(image, CROP_X)).toBe(12);
     expect(engine.block.getFloat(image, POSITION_X)).toBe(44);
     engine.template.setVariableValue(variableId, null);
     expect(engine.block.getImageSource(image)).toEqual({
@@ -151,7 +151,7 @@ describe("template image bindings", () => {
     });
     const json = engine.document.saveToString();
     expect(JSON.parse(json)).toMatchObject({
-      schemaVersion: 8,
+      schemaVersion: 9,
       imageBindings: [
         {
           blockId: image,

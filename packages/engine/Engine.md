@@ -101,7 +101,7 @@ Groups store child-local transforms. Initial grouping expects siblings under one
 membership, and bounds-refit commands preserve appearance within that supported hierarchy and
 update nested bounds. Group context navigation does not create history.
 
-Template schema v8 stores typed variables, directional whole-text, color, and image bindings, E3a
+Template schema v9 stores typed variables, directional whole-text, color, and image bindings, E3a
 `inlineTextBindings`, E4 `propertyBindings`, and E5 `imageBindings` as document state.
 Bindings point to immutable variable IDs rather than renameable keys. `TemplateAPI` owns binding
 creation, lookup, listing, and removal; creating a binding immediately resolves its text variable
@@ -122,8 +122,8 @@ ties follow original segment order and zero-length segments are omitted. Null/em
 the pattern. Style-only whole-binding target commands patch both the runs and persisted pattern
 atomically. Inline binding removal retains resolved runs; block-tree deletion removes bindings,
 while duplication creates fresh binding IDs and preserves variable references and direction.
-V1-v7 whole-text, property, and image bindings with omitted directions migrate to one-way; create
-definitions also default to one-way, while v8 persists and requires explicit directions.
+V1-v8 whole-text, property, and image bindings with omitted directions migrate to one-way; create
+definitions also default to one-way, while v9 persists and requires explicit directions.
 Older schemas also receive empty collections for
 features they predate. Required-variable discovery treats only
 `null` as missing, includes unbound required variables, and does not yet gate exports; enforcement
@@ -155,13 +155,24 @@ asset references, requires a two-way binding, and revalidates document, physical
 and capabilities after readiness. Synchronous source setters remain blocked. The async variable
 setter is required only for bound-target
 mutations, so unbound values and trusted loads do not perform readiness work.
-Source replacement uses D4 semantics: image-block crop enablement and rectangle reset, while
-image-fill offset and scale reset; frame,
-effects, fill mode, alignment, rotation, and flips remain authored. Direct bound
+Source replacement changes source identity only. Image and fill crop, frame, effects, mode,
+alignment, offsets, scale, rotation, and flips remain authored. Direct bound
 source/fill replacement is rejected. Deletion cascades bindings, duplication
 retains variable/fallback identity with fresh binding IDs, and undo/redo restores
-binding and target state atomically. V1-v7 templates migrate to v8; versions before v6 gain an
+binding and target state atomically. V1-v8 templates migrate to v9; versions before v6 gain an
 empty image-binding collection and legacy image bindings default to one-way.
+
+Image placeholders are independent v9 policy metadata for public `imageSource` and
+`fillImageSource` owner targets. Stable immutable keys support discovery and replacement;
+accepted media can constrain image MIME types and decoded minimum pixel dimensions. Replace and
+crop permissions are enforced by engine APIs; direct source setters cannot bypass the dedicated
+replacement API. `replaceImagePlaceholder()` asynchronously resolves and decodes a stable asset
+before one undoable source-only replacement, or accepts `null` without media probing. A bound
+placeholder updates its image variable and all same-variable targets, validating every affected
+placeholder first; an unbound null replacement writes a `none` source. Required placeholders are
+reported by explicit informational preflight, and save/export remain ungated. V1-v8 templates
+migrate with an empty placeholder collection. Native archives retain the metadata, deletion
+removes it, and duplication omits it.
 
 `TemplateAPI.applyData()` validates partial or complete key-addressed records and
 resolves whole text, inline text, properties, and images in one command. It

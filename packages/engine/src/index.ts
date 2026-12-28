@@ -217,6 +217,7 @@ export type {
   TemplateImageBindingProperty,
   TemplateImageBindingTarget,
 } from "./image-binding-types";
+export * from "./image-placeholder-types";
 export type {
   TemplateInlineTextBinding,
   TemplateInlineTextBindingDefinition,

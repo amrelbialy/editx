@@ -50,6 +50,7 @@ pnpm add @editx/image-editor
 | 🖼️ | **Image Overlays** | Add and position images on top of the canvas |
 | 💾 | **Export** | PNG, JPEG, or WebP with quality control |
 | ↩️ | **Undo / Redo** | Full command-based history with keyboard shortcuts |
+| 🧱 | **Template Engine** | Typed variables, bindings, and validated image placeholders with stable asset references |
 | 🎨 | **Theming** | Built-in dark & light presets, fully customizable via CSS variables |
 | 📐 | **Responsive** | CSS Container Queries — adapts to its container, not the viewport |
 | 🌍 | **i18n** | Built-in translations with custom-locale support |

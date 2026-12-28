@@ -60,6 +60,7 @@ export class SetTemplateDataCommand implements Command {
       inlineTextBindings: state.inlineTextBindings,
       propertyBindings: state.propertyBindings,
       imageBindings: state.imageBindings,
+      imagePlaceholders: state.imagePlaceholders,
     };
     const store = this.engine._getBlockStore();
     if (this.variableChangeSource === "apply-data") {

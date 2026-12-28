@@ -33,6 +33,7 @@ export interface TemplatePreflightReport {
   readonly ready: boolean;
   readonly errors: readonly ApplyDataError[];
   readonly unresolvedRequiredVariables: readonly import("./inline-text-binding-types").UnresolvedRequiredVariable[];
+  readonly unresolvedImagePlaceholders: readonly import("./image-placeholder-types").ImagePlaceholder[];
 }
 
 type VariableChangeFor<T extends TemplateVariable> = {

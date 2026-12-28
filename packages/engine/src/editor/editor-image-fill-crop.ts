@@ -1,5 +1,6 @@
 import { normalizeImageFillUpdate } from "../block/image-fill-normalization";
 import type { ImageFillCrop, ImageFillCropChange, ImageFillCropUpdate } from "../editor-types";
+import { assertImagePlaceholderCropAllowed } from "../image-placeholder-permissions";
 import type { CropRect } from "../utils/crop-math";
 import type { EditorContext } from "./editor-context";
 
@@ -94,6 +95,7 @@ export class EditorImageFillCrop {
 
   update(update: ImageFillCropUpdate): ImageFillCrop | null {
     if (!this.#session) return null;
+    assertImagePlaceholderCropAllowed(this.#ctx.engine, this.#session.blockId);
     const normalized = normalizeUpdate(this.#session.value, update);
     this.#session.value = this.#ctx.renderer?.setImageFillCropPreview?.(normalized) ?? normalized;
     this.#notify();
@@ -102,6 +104,7 @@ export class EditorImageFillCrop {
 
   reset(): ImageFillCrop | null {
     if (!this.#session) return null;
+    assertImagePlaceholderCropAllowed(this.#ctx.engine, this.#session.blockId);
     const { initial } = this.#session;
     return this.update({
       x: initial.x,
@@ -122,6 +125,7 @@ export class EditorImageFillCrop {
   applyRatio(ratio: number | null): CropRect | null {
     const current = this.#session?.value;
     if (!current) return null;
+    assertImagePlaceholderCropAllowed(this.#ctx.engine, this.#session!.blockId);
     if (ratio === null || !Number.isFinite(ratio) || ratio <= 0) {
       this.#ctx.renderer?.setImageFillCropPreview?.(current, null);
       return this.#toRect(current);
@@ -140,6 +144,7 @@ export class EditorImageFillCrop {
   applyDimensions(width: number, height: number): CropRect | null {
     const current = this.#session?.value;
     if (!current || width <= 0 || height <= 0) return current ? this.#toRect(current) : null;
+    assertImagePlaceholderCropAllowed(this.#ctx.engine, this.#session!.blockId);
     return this.#toRect(
       this.update({
         x: current.x + (current.width - width) / 2,
@@ -161,6 +166,7 @@ export class EditorImageFillCrop {
   }
 
   #commit(session: CropSession): void {
+    assertImagePlaceholderCropAllowed(this.#ctx.engine, session.blockId);
     const block = this.#ctx.block;
     const fill = block?.getFillImage(session.blockId);
     if (!block || !fill) return;

@@ -104,6 +104,7 @@ export class PropertyBindingAPI extends TemplateVariableAPI {
           inlineTextBindings: state.inlineTextBindings,
           propertyBindings,
           imageBindings: state.imageBindings,
+          imagePlaceholders: state.imagePlaceholders,
         },
         [],
         resolvePropertyUpdates(store, [binding], state.variables),
@@ -141,6 +142,7 @@ export class PropertyBindingAPI extends TemplateVariableAPI {
           ),
         ),
         imageBindings: state.imageBindings,
+        imagePlaceholders: state.imagePlaceholders,
       }),
     );
   }
@@ -161,6 +163,7 @@ export class PropertyBindingAPI extends TemplateVariableAPI {
           ...state.propertyBindings.slice(index + 1),
         ]),
         imageBindings: state.imageBindings,
+        imagePlaceholders: state.imagePlaceholders,
       }),
     );
   }
