@@ -70,4 +70,12 @@
   .te-error {
     color: var(--destructive);
   }
+
+  .te-scrollbar-none {
+    scrollbar-width: none;
+  }
+
+  .te-scrollbar-none::-webkit-scrollbar {
+    display: none;
+  }
 }

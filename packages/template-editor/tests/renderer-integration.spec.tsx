@@ -70,10 +70,11 @@ test("page actions and layer selection follow the engine through undo and page s
   const component = await mount(<StrictRendererFixture />);
   const dock = component.getByRole("navigation", { name: "Editor panels" });
   const layersToggle = dock.getByRole("button", { name: "Layers" });
-  await layersToggle.click();
+  await dock.getByRole("button", { name: "Pages" }).click();
   const pages = component.getByRole("navigation", { name: "Pages" });
-  const layers = component.getByRole("region", { name: "Layers" });
   await expect(pages.getByRole("button", { name: "Delete page" })).toBeDisabled();
+  await layersToggle.click();
+  const layers = component.getByRole("region", { name: "Layers" });
 
   const { first, text } = await page.evaluate(() => {
     const engine = window.__templateEditorEngine!;
@@ -96,15 +97,25 @@ test("page actions and layer selection follow the engine through undo and page s
   await expect(layer).toHaveCount(0);
   const second = await page.evaluate(() => window.__templateEditorEngine!.scene.getCurrentPage());
   expect(second).not.toBe(first);
-  await pages.getByRole("button", { name: "Move page earlier" }).click();
+  await dock.getByRole("button", { name: "Pages" }).click();
+  await pages.getByRole("button", { name: "Move page earlier" }).last().click();
   await expect.poll(() => page.evaluate(() => window.__templateEditorEngine!.scene.getPages())).toEqual([second, first]);
-  await pages.getByRole("button", { name: "Delete page" }).click();
+  await pages.getByRole("button", { name: "Delete page" }).first().click();
+  await layersToggle.click();
   await expect(layer).toBeVisible();
   await component.getByRole("button", { name: "Undo", exact: true }).click();
   await expect(layer).toHaveCount(0);
+  await dock.getByRole("button", { name: "Pages" }).click();
   await pages.getByRole("button", { name: "Cover", exact: true }).click();
+  await layersToggle.click();
   await expect(layer).toBeVisible();
-  await pages.getByRole("button", { name: "Duplicate page" }).click();
+  await dock.getByRole("button", { name: "Pages" }).click();
+  await pages
+    .getByRole("listitem")
+    .filter({ hasText: "Cover" })
+    .getByRole("button", { name: "Duplicate page" })
+    .click();
+  await layersToggle.click();
   await expect.poll(() => page.evaluate(() => window.__templateEditorEngine!.scene.getPages().length)).toBe(3);
   await expect(layer).toBeVisible();
 });

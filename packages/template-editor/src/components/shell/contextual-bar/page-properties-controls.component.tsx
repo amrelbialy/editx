@@ -1,5 +1,6 @@
 import { colorToHex, type EditxEngine, hexToColor } from "@editx/engine";
 import { ColorSwatch, Input } from "@editx/ui";
+import { PaintBucket, Ruler } from "lucide-react";
 import type React from "react";
 import { en } from "../../../i18n/en";
 import { PropertyPopover } from "./property-popover.component";
@@ -31,7 +32,8 @@ export const PagePropertiesControls: React.FC<PagePropertiesControlsProps> = (pr
 
   return (
     <>
-      <div className="flex items-center gap-1.5 text-xs">
+      <div className="flex h-8 items-center gap-1.5 px-2.5 text-muted-foreground text-xs">
+        <PaintBucket className="h-4 w-4" />
         {en.pageBackground}
         <ColorSwatch
           aria-label={en.pageBackground}
@@ -45,7 +47,7 @@ export const PagePropertiesControls: React.FC<PagePropertiesControlsProps> = (pr
           }
         />
       </div>
-      <PropertyPopover label={en.pageSize}>
+      <PropertyPopover label={en.pageSize} icon={<Ruler className="h-4 w-4" />}>
         {pageDimension(en.pageWidth, page.width, (width) =>
           run(() => engine.block.setPageDimensions(pageId, width, page.height)),
         )}

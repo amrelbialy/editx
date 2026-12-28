@@ -1,4 +1,5 @@
 import { Button, cn, focusRing } from "@editx/ui";
+import { Plus } from "lucide-react";
 import type React from "react";
 import { en } from "../../i18n/en";
 
@@ -15,7 +16,11 @@ export const CanvasArea: React.FC<CanvasAreaProps> = (props) => {
   const { canvasRef, pageName, onAddPage, status, error, contextualBar } = props;
   return (
     <div className="relative flex min-h-0 min-w-0 flex-1 flex-col bg-muted">
-      {pageName && <p className="truncate px-3 py-1 text-center text-sm">{pageName}</p>}
+      {pageName && (
+        <p className="truncate px-3 pt-12 pb-1 text-center text-muted-foreground text-xs">
+          {pageName}
+        </p>
+      )}
       {contextualBar}
       <section
         ref={canvasRef}
@@ -32,6 +37,7 @@ export const CanvasArea: React.FC<CanvasAreaProps> = (props) => {
       {onAddPage && (
         <div className="flex justify-center p-2">
           <Button size="sm" variant="outline" onClick={onAddPage}>
+            <Plus className="h-4 w-4" />
             {en.addPage}
           </Button>
         </div>

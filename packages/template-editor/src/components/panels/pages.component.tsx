@@ -1,4 +1,5 @@
-import { Button } from "@editx/ui";
+import { Button, IconButton } from "@editx/ui";
+import { ChevronDown, ChevronUp, Copy, Plus, Trash2 } from "lucide-react";
 import type React from "react";
 import { en } from "../../i18n/en";
 
@@ -14,60 +15,62 @@ interface PageNavigationProps {
 
 export const Pages: React.FC<PageNavigationProps> = (props) => {
   const { pages, activePageId, onNavigate, onAdd, onDuplicate, onMove, onDelete } = props;
-  const activeIndex = pages.findIndex(({ id }) => id === activePageId);
-  const active = pages[activeIndex];
-
   return (
-    <nav aria-label={en.pages} className="flex flex-col gap-2 border-border border-b p-3">
-      <h2 className="font-semibold text-sm">{en.pages}</h2>
-      <div className="flex flex-col gap-1.5">
-        {pages.map(({ id, name }) => (
-          <Button
-            key={id}
-            size="sm"
-            variant={id === activePageId ? "default" : "outline"}
-            className="justify-start"
-            aria-current={id === activePageId ? "page" : undefined}
-            onClick={() => onNavigate(id)}
-          >
-            <span className="truncate">{name}</span>
-          </Button>
-        ))}
+    <nav aria-label={en.pages} className="flex flex-col gap-2 p-3">
+      <div className="flex justify-end">
+        <IconButton
+          label={en.addPage}
+          icon={<Plus className="h-4 w-4" />}
+          className="h-8 w-8"
+          onClick={onAdd}
+        />
       </div>
-      <Button size="sm" variant="outline" onClick={onAdd}>
-        {en.addPage}
-      </Button>
-      {active && (
-        <div className="flex flex-wrap gap-1.5">
-          <Button size="sm" variant="outline" onClick={() => onDuplicate(active.id)}>
-            {en.duplicatePage}
-          </Button>
-          <Button
-            size="sm"
-            variant="outline"
-            disabled={activeIndex === 0}
-            onClick={() => onMove(active.id, activeIndex - 1)}
-          >
-            {en.movePageEarlier}
-          </Button>
-          <Button
-            size="sm"
-            variant="outline"
-            disabled={activeIndex === pages.length - 1}
-            onClick={() => onMove(active.id, activeIndex + 1)}
-          >
-            {en.movePageLater}
-          </Button>
-          <Button
-            size="sm"
-            variant="outline"
-            disabled={pages.length === 1}
-            onClick={() => onDelete(active.id)}
-          >
-            {en.deletePage}
-          </Button>
-        </div>
-      )}
+      <ul className="flex flex-col gap-1">
+        {pages.map(({ id, name }, index) => (
+          <li key={id} className="flex min-w-0 items-center gap-0.5">
+            <Button
+              size="sm"
+              variant="ghost"
+              className={
+                id === activePageId
+                  ? "min-w-0 flex-1 justify-start bg-primary/12 text-primary"
+                  : "min-w-0 flex-1 justify-start"
+              }
+              aria-current={id === activePageId ? "page" : undefined}
+              onClick={() => onNavigate(id)}
+            >
+              <span className="truncate">{name}</span>
+            </Button>
+            <IconButton
+              label={en.duplicatePage}
+              icon={<Copy className="h-3.5 w-3.5" />}
+              className="h-7 w-7"
+              onClick={() => onDuplicate(id)}
+            />
+            <IconButton
+              label={en.movePageEarlier}
+              icon={<ChevronUp className="h-3.5 w-3.5" />}
+              className="h-7 w-7"
+              disabled={index === 0}
+              onClick={() => onMove(id, index - 1)}
+            />
+            <IconButton
+              label={en.movePageLater}
+              icon={<ChevronDown className="h-3.5 w-3.5" />}
+              className="h-7 w-7"
+              disabled={index === pages.length - 1}
+              onClick={() => onMove(id, index + 1)}
+            />
+            <IconButton
+              label={en.deletePage}
+              icon={<Trash2 className="h-3.5 w-3.5" />}
+              className="h-7 w-7 text-destructive hover:bg-destructive/10 hover:text-destructive"
+              disabled={pages.length === 1}
+              onClick={() => onDelete(id)}
+            />
+          </li>
+        ))}
+      </ul>
     </nav>
   );
 };

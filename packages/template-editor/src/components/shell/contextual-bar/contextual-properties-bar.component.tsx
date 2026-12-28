@@ -1,5 +1,13 @@
 import type { EditxEngine } from "@editx/engine";
-import { Button } from "@editx/ui";
+import {
+  Button,
+  Separator,
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@editx/ui";
+import { SlidersHorizontal } from "lucide-react";
 import type React from "react";
 import { useContextualActions } from "../../../hooks/use-contextual-actions";
 import type { LayerRow } from "../../../hooks/use-document-navigation";
@@ -36,7 +44,7 @@ export const ContextualPropertiesBar: React.FC<ContextualPropertiesBarProps> = (
   return (
     <section
       aria-label={en.contextualProperties}
-      className="absolute inset-x-2 top-2 z-10 mx-auto flex h-10 w-fit max-w-[calc(100%-1rem)] flex-nowrap items-center gap-1 overflow-x-auto rounded-2xl border border-border bg-card/95 px-3 shadow-lg backdrop-blur-sm"
+      className="te-scrollbar-none absolute inset-x-2 top-2 z-10 mx-auto flex h-10 w-fit max-w-[calc(100%-1rem)] flex-nowrap items-center gap-1 overflow-x-auto rounded-2xl border border-border bg-card/95 px-3 shadow-lg backdrop-blur-sm [&>*]:shrink-0"
       onPointerDown={(event) => event.stopPropagation()}
     >
       {blockId && capabilities ? (
@@ -67,9 +75,24 @@ export const ContextualPropertiesBar: React.FC<ContextualPropertiesBarProps> = (
       ) : pageId !== null ? (
         <>
           <PagePropertiesControls engine={engine} pageId={pageId} run={run} />
-          <Button size="sm" variant="ghost" onClick={onOpenInspector} aria-label={en.openInspector}>
-            {en.more}
-          </Button>
+          <Separator orientation="vertical" className="mx-0.5 h-5" />
+          <TooltipProvider>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  className="h-8 gap-1.5 px-2.5 text-muted-foreground text-xs"
+                  onClick={onOpenInspector}
+                  aria-label={en.openInspector}
+                >
+                  <SlidersHorizontal className="h-4 w-4" />
+                  <span className="hidden @6xl/editor:inline">{en.advanced}</span>
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent side="bottom">{en.advanced}</TooltipContent>
+            </Tooltip>
+          </TooltipProvider>
         </>
       ) : null}
     </section>

@@ -1,8 +1,8 @@
 import type { EditxEngine } from "@editx/engine";
 import { Input } from "@editx/ui";
 import type React from "react";
-import { replaceGraphicImageFill } from "../../../hooks/image-fill-actions";
-import { en } from "../../../i18n/en";
+import { replaceGraphicImageFill } from "../../hooks/image-fill-actions";
+import { en } from "../../i18n/en";
 
 interface GraphicImageFillProps {
   engine: EditxEngine;

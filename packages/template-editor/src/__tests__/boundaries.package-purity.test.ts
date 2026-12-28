@@ -12,6 +12,7 @@ const allowedPackages = new Set([
   "@editx/engine/konva",
   "@editx/ui",
   "@editx/ui/styles.css",
+  "lucide-react",
   "react",
   "react-dom/client",
 ]);
@@ -50,6 +51,7 @@ describe("@editx/template-editor package boundary", () => {
       "@editx/engine",
       "@editx/ui",
       "konva",
+      "lucide-react",
     ]);
     expect(Object.keys(manifest.peerDependencies ?? {}).sort()).toEqual(["react", "react-dom"]);
   });

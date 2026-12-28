@@ -2,6 +2,10 @@
 
 ## 0.1.0-alpha.0
 
+- Restyle the editor shell, dock, panels, contextual controls, and Inspector with the shared
+  image-editor visual vocabulary and accessible Lucide icon actions.
+- Add the docked Inspector with alignment, transform, opacity, image flip, shape, fill, stroke,
+  shadow, and template permission controls.
 - Add a responsive editor dock, combined Pages and Layers panel, undoable layer actions,
   a zoom menu, and editor-scoped keyboard shortcuts.
 - Add a selection-aware contextual bar for text, shapes, images, and page properties, with

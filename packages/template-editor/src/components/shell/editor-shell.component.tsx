@@ -9,6 +9,7 @@ import { en } from "../../i18n/en";
 import { useEditorPanel } from "../../store/use-editor-panel";
 import type { TemplateEditorProps } from "../../template-editor.types";
 import { useEditorTheme } from "../../theme/use-editor-theme";
+import { InspectorPanel } from "../panels/inspector/inspector-panel.component";
 import { LayersPanel } from "../panels/layers-panel.component";
 import { Pages } from "../panels/pages.component";
 import { CanvasArea } from "./canvas-area.component";
@@ -34,6 +35,14 @@ export const EditorShell: React.FC<TemplateEditorProps> = (props) => {
   const pageName = navigation?.pages.find(({ id }) => id === navigation.activePageId)?.name;
   const addPage =
     engine && navigation ? () => runDocument(() => engine.scene.addPage()) : undefined;
+  const panelTitle =
+    panel === "pages"
+      ? en.pages
+      : panel === "layers"
+        ? en.layers
+        : panel === "document"
+          ? en.document
+          : en.inspector;
 
   return (
     // biome-ignore lint/a11y/noStaticElementInteractions: Delegate shortcuts only from focused editor descendants.
@@ -64,30 +73,25 @@ export const EditorShell: React.FC<TemplateEditorProps> = (props) => {
         <div className="te-workspace flex-col @3xl/editor:flex-row">
           <Dock entries={dockEntries} active={panel} disabled={disabled} onToggle={togglePanel} />
           {engine && navigation && addPage && panel && (
-            <SidePanel>
-              {panel === "layers" ? (
-                <>
-                  <Pages
-                    pages={navigation.pages}
-                    activePageId={navigation.activePageId}
-                    onNavigate={(id) => runDocument(() => engine.scene.setActivePage(id))}
-                    onAdd={addPage}
-                    onDuplicate={(id) => runDocument(() => engine.scene.duplicatePage(id))}
-                    onMove={(id, index) => runDocument(() => engine.scene.movePage(id, index))}
-                    onDelete={(id) => runDocument(() => engine.scene.removePage(id))}
-                  />
-                  <LayersPanel layers={navigation.layers} engine={engine} run={runDocument} />
-                </>
+            <SidePanel title={panelTitle} onClose={() => togglePanel(panel)}>
+              {panel === "pages" ? (
+                <Pages
+                  pages={navigation.pages}
+                  activePageId={navigation.activePageId}
+                  onNavigate={(id) => runDocument(() => engine.scene.setActivePage(id))}
+                  onAdd={addPage}
+                  onDuplicate={(id) => runDocument(() => engine.scene.duplicatePage(id))}
+                  onMove={(id, index) => runDocument(() => engine.scene.movePage(id, index))}
+                  onDelete={(id) => runDocument(() => engine.scene.removePage(id))}
+                />
+              ) : panel === "layers" ? (
+                <LayersPanel layers={navigation.layers} engine={engine} run={runDocument} />
               ) : panel === "document" ? (
                 <section aria-label={en.document} className="flex flex-col gap-2 p-3">
-                  <h2 className="font-semibold text-sm">{en.document}</h2>
                   <p className="text-muted-foreground text-sm">{en.documentPending}</p>
                 </section>
               ) : (
-                <section aria-label={en.inspector} className="flex flex-col gap-2 p-3">
-                  <h2 className="font-semibold text-sm">{en.inspector}</h2>
-                  <p className="text-muted-foreground text-sm">{en.inspectorPending}</p>
-                </section>
+                <InspectorPanel engine={engine} layers={navigation.layers} run={runDocument} />
               )}
             </SidePanel>
           )}

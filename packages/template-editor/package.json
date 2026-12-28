@@ -45,7 +45,8 @@
   "dependencies": {
     "@editx/engine": "workspace:*",
     "@editx/ui": "workspace:*",
-    "konva": "^10.0.12"
+    "konva": "^10.0.12",
+    "lucide-react": "^0.577.0"
   },
   "devDependencies": {
     "tailwindcss": "^4.1.17",

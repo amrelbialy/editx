@@ -2,8 +2,8 @@
 
 Alpha React and vanilla template editor SDK with a Konva-backed canvas.
 
-The editor opens on one empty 1080×1080 Konva page. Open **Layers** in the dock for the Pages
-section and the active page's layers. You can add, switch, duplicate, reorder, and delete pages
+The editor opens on one empty 1080×1080 Konva page. Open **Pages** or **Layers** from the icon dock
+for page management or the active page's layers. You can add, switch, duplicate, reorder, and delete pages
 without deleting the last page. The canvas also has an **Add page** button. Layers are listed
 front to back, including group members, and stay in sync with canvas selection. Layer controls
 support visibility, locking, duplication, and deletion; edits go through engine history.
@@ -15,7 +15,10 @@ actions where the engine supports them. With no layer selected it exposes page b
 dimensions. Like the image editor properties toolbar, it stays compact and groups detailed
 controls into popovers. Engine capability restrictions disable controls and are explained beside
 the bar.
-The trailing **More** button opens the Inspector panel; its advanced controls are part of F6.
+The trailing **Advanced** button opens the side-panel Inspector. Select one layer to edit alignment,
+transform, opacity, image flip, shape geometry, fill, stroke, shadow, and template permissions.
+Controls are limited by the selected layer's capabilities; parent restrictions still apply even
+if the layer allows an action.
 Document and Save are placeholders for later increments.
 
 When adding controls, compare the image editor's layout and interactions first. Keep primary

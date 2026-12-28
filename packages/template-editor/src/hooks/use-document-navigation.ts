@@ -5,6 +5,7 @@ import { readLayerLock } from "./layer-lock";
 
 export interface LayerRow {
   id: number;
+  type: "graphic" | "text" | "group" | "image";
   label: string;
   depth: number;
   selected: boolean;
@@ -34,6 +35,7 @@ function readNavigation(engine: EditxEngine) {
         engine.block.getEffectiveCapabilities(id);
       layers.push({
         id,
+        type,
         label: engine.block.getName(id) || type,
         depth,
         selected: selected.has(id),

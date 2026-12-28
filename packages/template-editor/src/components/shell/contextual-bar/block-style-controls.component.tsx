@@ -9,9 +9,10 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@editx/ui";
+import { Image, Palette } from "lucide-react";
 import type React from "react";
 import { en } from "../../../i18n/en";
-import { GraphicImageFill } from "./graphic-image-fill.component";
+import { GraphicImageFill } from "../../panels/graphic-image-fill.component";
 import { ImageControls } from "./image-controls.component";
 import { PropertyPopover } from "./property-popover.component";
 import { TextFormatControls } from "./text-format-controls.component";
@@ -60,7 +61,7 @@ export const BlockStyleControls: React.FC<BlockStyleControlsProps> = (props) => 
         <Select
           value={engine.block.getKind(blockId) || "rect"}
           disabled={!styleEditable}
-          onValueChange={(value) =>
+          onValueChange={(value: string) =>
             run(() =>
               engine.block.setShapeGeometry(
                 blockId,
@@ -94,7 +95,12 @@ export const BlockStyleControls: React.FC<BlockStyleControlsProps> = (props) => 
         </Select>
       )}
       {(blockType === "graphic" || blockType === "image") && (
-        <PropertyPopover label={blockType === "image" ? en.imageOptions : en.appearance}>
+        <PropertyPopover
+          label={blockType === "image" ? en.imageOptions : en.appearance}
+          icon={
+            blockType === "image" ? <Image className="h-4 w-4" /> : <Palette className="h-4 w-4" />
+          }
+        >
           {blockType === "graphic" && (
             <>
               <GraphicImageFill

@@ -1,12 +1,13 @@
+import { Files, Layers, type LucideIcon } from "lucide-react";
 import { en } from "../i18n/en";
 
 export interface DockEntry {
-  readonly id: "document" | "layers" | "inspector";
+  readonly id: "pages" | "layers" | "document" | "inspector";
   readonly label: string;
-  readonly pinned?: boolean;
+  readonly icon: LucideIcon;
 }
 
 export const dockEntries: readonly DockEntry[] = [
-  { id: "document", label: en.document },
-  { id: "layers", label: en.layers, pinned: true },
+  { id: "pages", label: en.pages, icon: Files },
+  { id: "layers", label: en.layers, icon: Layers },
 ];

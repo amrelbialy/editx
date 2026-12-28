@@ -2,6 +2,7 @@ import { colorToHex, type EditxEngine } from "@editx/engine";
 import {
   Button,
   ColorSwatch,
+  IconButton,
   Input,
   Select,
   SelectContent,
@@ -9,6 +10,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@editx/ui";
+import { AlignCenter, AlignJustify, AlignLeft, AlignRight, Bold, Italic, Type } from "lucide-react";
 import type React from "react";
 import { en } from "../../../i18n/en";
 import { PropertyPopover } from "./property-popover.component";
@@ -35,26 +37,30 @@ export const TextFormatControls: React.FC<TextFormatControlsProps> = (props) => 
 
   return (
     <div className="flex shrink-0 items-center gap-1">
-      <Button
-        size="sm"
-        variant={style.fontWeight === "bold" ? "default" : "outline"}
-        aria-label={en.bold}
+      <IconButton
+        label={en.bold}
+        icon={<Bold className="h-4 w-4" />}
+        className={
+          style.fontWeight === "bold"
+            ? "h-8 w-8 bg-primary/20 text-primary ring-1 ring-primary/30"
+            : "h-8 w-8 text-muted-foreground"
+        }
         aria-pressed={style.fontWeight === "bold"}
         disabled={disabled}
         onClick={() => run(() => engine.block.toggleBoldText(blockId, 0, length))}
-      >
-        B
-      </Button>
-      <Button
-        size="sm"
-        variant={style.fontStyle === "italic" ? "default" : "outline"}
-        aria-label={en.italic}
+      />
+      <IconButton
+        label={en.italic}
+        icon={<Italic className="h-4 w-4" />}
+        className={
+          style.fontStyle === "italic"
+            ? "h-8 w-8 bg-primary/20 text-primary ring-1 ring-primary/30"
+            : "h-8 w-8 text-muted-foreground"
+        }
         aria-pressed={style.fontStyle === "italic"}
         disabled={disabled}
         onClick={() => run(() => engine.block.toggleItalicText(blockId, 0, length))}
-      >
-        I
-      </Button>
+      />
       <Input
         type="number"
         aria-label={en.fontSize}
@@ -71,24 +77,24 @@ export const TextFormatControls: React.FC<TextFormatControlsProps> = (props) => 
           }
         }}
       />
-      <Select
-        value={engine.block.getString(blockId, "text/align") || "left"}
-        disabled={!styleEditable}
-        onValueChange={(align) => run(() => engine.block.setTextAlign(blockId, align))}
-      >
-        <SelectTrigger className="h-8 w-28" aria-label={en.alignment}>
-          <SelectValue />
-        </SelectTrigger>
-        <SelectContent>
-          {["left", "center", "right", "justify"].map((align) => (
-            <SelectItem key={align} value={align}>
-              {en.alignmentName(align)}
-            </SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
+      {[
+        ["left", en.alignLeft, AlignLeft],
+        ["center", en.alignCenter, AlignCenter],
+        ["right", en.alignRight, AlignRight],
+        ["justify", en.alignmentName("justify"), AlignJustify],
+      ].map(([align, label, Icon]) => (
+        <IconButton
+          key={align as string}
+          label={label as string}
+          icon={<Icon className="h-4 w-4" />}
+          className="h-8 w-8 text-muted-foreground"
+          aria-pressed={engine.block.getString(blockId, "text/align") === align}
+          disabled={!styleEditable}
+          onClick={() => run(() => engine.block.setTextAlign(blockId, align as string))}
+        />
+      ))}
       <div className="flex items-center gap-1.5 text-xs">
-        {en.textColor}
+        <span className="hidden @6xl/editor:inline">{en.textColor}</span>
         <ColorSwatch
           aria-label={en.textColor}
           value={/^#[0-9a-f]{6}$/i.test(textColor) ? textColor : "#000000"}
@@ -98,7 +104,7 @@ export const TextFormatControls: React.FC<TextFormatControlsProps> = (props) => 
           }
         />
       </div>
-      <PropertyPopover label={en.textOptions}>
+      <PropertyPopover label={en.textOptions} icon={<Type className="h-4 w-4" />}>
         <Input
           type="text"
           aria-label={en.fontFamily}
@@ -114,7 +120,7 @@ export const TextFormatControls: React.FC<TextFormatControlsProps> = (props) => 
         <Select
           value={style.textTransform ?? "none"}
           disabled={disabled}
-          onValueChange={(value) => {
+          onValueChange={(value: string) => {
             if (isTextTransform(value))
               run(() => engine.block.setTextTransform(blockId, 0, length, value));
           }}

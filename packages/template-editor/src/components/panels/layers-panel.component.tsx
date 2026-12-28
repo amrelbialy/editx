@@ -5,7 +5,19 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
+  IconButton,
 } from "@editx/ui";
+import {
+  Eye,
+  EyeOff,
+  Group,
+  Image,
+  Lock,
+  LockOpen,
+  MoreHorizontal,
+  Shapes,
+  Type,
+} from "lucide-react";
 import type React from "react";
 import { performLayerAction } from "../../hooks/layer-actions";
 import { toggleLayerLock } from "../../hooks/layer-lock";
@@ -23,7 +35,6 @@ export const LayersPanel: React.FC<LayersPanelProps> = (props) => {
 
   return (
     <section aria-label={en.layers} className="p-3">
-      <h2 className="mb-2 font-semibold text-sm">{en.layers}</h2>
       {layers.length === 0 ? (
         <p className="text-muted-foreground text-sm">{en.noLayers}</p>
       ) : (
@@ -31,6 +42,7 @@ export const LayersPanel: React.FC<LayersPanelProps> = (props) => {
           {layers.map(
             ({
               id,
+              type,
               label,
               depth,
               selected,
@@ -54,36 +66,43 @@ export const LayersPanel: React.FC<LayersPanelProps> = (props) => {
                   disabled={!selectable}
                   onClick={() => run(() => engine.block.select(id))}
                 >
+                  {type === "text" ? (
+                    <Type className="h-4 w-4 shrink-0" />
+                  ) : type === "image" ? (
+                    <Image className="h-4 w-4 shrink-0" />
+                  ) : type === "group" ? (
+                    <Group className="h-4 w-4 shrink-0" />
+                  ) : (
+                    <Shapes className="h-4 w-4 shrink-0" />
+                  )}
                   <span className="truncate">{label}</span>
                 </Button>
-                <Button
-                  size="sm"
-                  variant="ghost"
-                  aria-label={visible ? en.hideLayer(label) : en.showLayer(label)}
+                <IconButton
+                  label={visible ? en.hideLayer(label) : en.showLayer(label)}
+                  icon={visible ? <Eye className="h-4 w-4" /> : <EyeOff className="h-4 w-4" />}
+                  className="h-7 w-7"
                   onClick={() => run(() => engine.block.setVisible(id, !visible))}
-                >
-                  <span aria-hidden="true">{visible ? "◉" : "○"}</span>
-                </Button>
-                <Button
-                  size="sm"
-                  variant="ghost"
-                  aria-label={
+                />
+                <IconButton
+                  label={
                     canUnlock
                       ? en.unlockLayer(label)
                       : locked
                         ? en.lockedLayer(label)
                         : en.lockLayer(label)
                   }
+                  icon={locked ? <Lock className="h-4 w-4" /> : <LockOpen className="h-4 w-4" />}
+                  className="h-7 w-7"
                   disabled={locked && !canUnlock}
                   onClick={() => run(() => toggleLayerLock(engine, id))}
-                >
-                  <span aria-hidden="true">{locked ? "🔒" : "🔓"}</span>
-                </Button>
+                />
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
-                    <Button size="sm" variant="ghost" aria-label={en.layerOptions(label)}>
-                      <span aria-hidden="true">⋯</span>
-                    </Button>
+                    <IconButton
+                      label={en.layerOptions(label)}
+                      icon={<MoreHorizontal className="h-4 w-4" />}
+                      className="h-7 w-7"
+                    />
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="end">
                     <DropdownMenuItem
