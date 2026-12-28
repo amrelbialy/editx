@@ -182,7 +182,7 @@ describe("inline text bindings", () => {
       ],
     });
     const payload = JSON.parse(engine.document.saveToString());
-    expect(payload.schemaVersion).toBe(7);
+    expect(payload.schemaVersion).toBe(8);
     const targetBlock = payload.scene.blocks.find(({ id }: { id: number }) => id === blockId);
     targetBlock.properties[TEXT_RUNS] = [{ text: "stale", style: {} }];
 

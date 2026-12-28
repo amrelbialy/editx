@@ -17,6 +17,8 @@ import {
   clonePropertyBinding,
   clonePropertyBindingDefinition,
 } from "./property-binding-validation";
+import type { TemplateBindingDirection } from "./template-binding-types";
+import { readBindingDirection } from "./template-binding-validation";
 import { TemplateVariableAPI } from "./template-variable-api";
 import { TemplateError } from "./template-variable-types";
 
@@ -88,6 +90,7 @@ export class PropertyBindingAPI extends TemplateVariableAPI {
     const binding = clonePropertyBinding({
       id: createDocumentId(),
       ...validated,
+      direction: validated.direction ?? "one-way",
       authoredValue,
     } as TemplatePropertyBinding);
     const propertyBindings = Object.freeze([...state.propertyBindings, binding]);
@@ -107,6 +110,39 @@ export class PropertyBindingAPI extends TemplateVariableAPI {
       ),
     );
     return binding.id;
+  }
+
+  setPropertyBindingDirection(id: string, direction: TemplateBindingDirection): void {
+    const state = this.templateState();
+    const index = state.propertyBindings.findIndex((binding) => binding.id === id);
+    if (index < 0)
+      throw new TemplateError("BINDING_NOT_FOUND", `Property binding ${id} was not found`);
+    const validated = readBindingDirection(direction);
+    const binding = state.propertyBindings[index];
+    if (
+      validated === "two-way" &&
+      binding.property !== "fillColor" &&
+      binding.property !== "strokeColor"
+    )
+      throw new TemplateError(
+        "INVALID_BINDING",
+        "Two-way direction is supported only for color properties",
+      );
+    if (binding.direction === validated) return;
+    this.engine.exec(
+      new SetTemplateDataCommand(this.engine, {
+        properties: state.properties,
+        variables: state.variables,
+        bindings: state.bindings,
+        inlineTextBindings: state.inlineTextBindings,
+        propertyBindings: Object.freeze(
+          state.propertyBindings.map((item, itemIndex) =>
+            itemIndex === index ? Object.freeze({ ...item, direction: validated }) : item,
+          ),
+        ),
+        imageBindings: state.imageBindings,
+      }),
+    );
   }
 
   removePropertyBinding(id: string): void {

@@ -15,6 +15,7 @@ import type {
   TemplatePropertyBinding,
   TemplatePropertyBindingDefinition,
 } from "./property-binding-types";
+import { readBindingDirection } from "./template-binding-validation";
 import type { TemplateVariable } from "./template-variable-types";
 
 const properties = new Set<TemplateBindableProperty>([
@@ -71,11 +72,17 @@ export function clonePropertyBindingDefinition(
       typeof item === "string" && properties.has(item as TemplateBindableProperty),
     "Unsupported bindable property",
   );
+  const direction = readBindingDirection(value.direction, context.at("direction"), false);
+  if (direction === "two-way" && value.property !== "fillColor" && value.property !== "strokeColor")
+    context
+      .at("direction")
+      .fail("INVALID_FIELD", "Two-way direction is supported only for color properties");
   context.throwIfInvalid();
   return Object.freeze({
     variableId: value.variableId as string,
     blockId: value.blockId as number,
     property: value.property as TemplateBindableProperty,
+    direction,
   }) as TemplatePropertyBindingDefinition;
 }
 
@@ -111,6 +118,7 @@ export function readPropertyBindings(
   blocks: readonly BlockData[],
   usedIds: ReadonlySet<string>,
   context: ValidationContext,
+  requireDirection = true,
 ): readonly TemplatePropertyBinding[] {
   if (!Array.isArray(value)) {
     context.fail("INVALID_FIELD", "Template propertyBindings must be an array");
@@ -147,6 +155,11 @@ export function readPropertyBindings(
       definition.property,
       item.at("authoredValue"),
     );
+    const direction = readBindingDirection(
+      isRecord(candidate) ? candidate.direction : undefined,
+      item.at("direction"),
+      requireDirection,
+    );
     if (variable && target) {
       const materialized = blocks.find((block) => block.id === target.blockId)?.properties[
         target.key
@@ -157,7 +170,12 @@ export function readPropertyBindings(
       if (!isTargetValueValid(definition.property, expected as PropertyValue))
         item.at("variableId").fail("INVALID_FIELD", "Resolved property value is out of range");
     }
-    return clonePropertyBinding({ id, ...definition, authoredValue } as TemplatePropertyBinding);
+    return clonePropertyBinding({
+      id,
+      ...definition,
+      direction,
+      authoredValue,
+    } as TemplatePropertyBinding);
   });
   context.throwIfInvalid();
   return Object.freeze(result);
@@ -173,6 +191,7 @@ export function readVersionedPropertyBindings(
   if (
     payload.schemaVersion !== 5 &&
     payload.schemaVersion !== 6 &&
+    payload.schemaVersion !== 7 &&
     payload.schemaVersion !== EDITX_TEMPLATE_SCHEMA_VERSION
   )
     return Object.freeze([]);
@@ -183,6 +202,7 @@ export function readVersionedPropertyBindings(
       blocks,
       usedIds,
       context.at("propertyBindings"),
+      payload.schemaVersion === EDITX_TEMPLATE_SCHEMA_VERSION,
     );
   context.at("propertyBindings").fail("MISSING_FIELD", "Template propertyBindings are required");
   return Object.freeze([]);

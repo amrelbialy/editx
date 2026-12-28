@@ -94,7 +94,7 @@ root's first page. Identity is stable across saves and canonical loads;
 metadata is JSON-only, read-only, and returned as a deeply frozen defensive snapshot.
 `scene.create()` retains identity/metadata while establishing the authored root.
 
-Templates use a distinct `{ kind: "editx-template", schemaVersion: 7 }` native
+Templates use a distinct `{ kind: "editx-template", schemaVersion: 8 }` native
 envelope with the same `id` and `scene` fields. Convert a document to a template,
 or replace all template metadata, through one undoable document-state command:
 
@@ -110,8 +110,8 @@ engine.document.setProperties({
 });
 ```
 
-Template v7 includes ordered typed variables, directional whole-field and one-way inline text
-bindings, property bindings, and image bindings through `engine.template`. Variables have
+Template v8 includes ordered typed variables; directional whole-field, property, and image
+bindings; and one-way inline text bindings through `engine.template`. Variables have
 opaque immutable IDs, unique renameable keys, immutable types, required status,
 and explicit default/current values. `null` is the missing value; required
 variables may remain missing while authoring. Text bindings reference immutable
@@ -153,9 +153,10 @@ engine.template.setBindingDirection(bindingId, "one-way");
 engine.template.removeBinding(bindingId);
 ```
 
-`setBindingDirection()` is undoable and preserves the binding ID. V1-v6 templates migrate to v7
-with existing whole-field bindings set to `"one-way"`; v7 JSON requires an explicit valid
-direction.
+Direction setters are undoable and preserve binding IDs. V1-v7 templates migrate to v8 with
+omitted directions defaulted to `"one-way"` for whole-text, property, and image bindings; v8 JSON
+requires explicit valid directions. Create definitions also default an omitted direction to
+`"one-way"`.
 
 Property bindings use a closed registry; enablement flags, transforms, and effect
 properties are not supported. The package exports this property/type registry as
@@ -188,9 +189,11 @@ const propertyBindingId = engine.template.createPropertyBinding({
   variableId: colorId,
   blockId: graphicBlockId,
   property: "strokeColor",
+  direction: "two-way",
 });
 
-engine.template.setVariableValue(colorId, { r: 0.9, g: 0.2, b: 0.1, a: 1 });
+engine.block.setStrokeColor(graphicBlockId, { r: 0.9, g: 0.2, b: 0.1, a: 1 });
+engine.template.setPropertyBindingDirection(propertyBindingId, "one-way");
 engine.template.removePropertyBinding(propertyBindingId);
 ```
 
@@ -203,8 +206,10 @@ blocks. Creation is likewise atomic and immediately materializes the resolved
 value. A block/property target can have only one property binding; one variable can
 drive multiple compatible targets.
 
-Direct changes to a bound property are rejected with `TemplateError` code
-`BOUND_PROPERTY`; assigning its already materialized value is a no-op. A bound
+Direct changes to a one-way bound property are rejected with `TemplateError` code
+`BOUND_PROPERTY`; assigning its already materialized value is a no-op. Two-way
+`fillColor` and `strokeColor` edits update the color variable and every target atomically.
+Opacity, stroke width, and visibility remain one-way. A bound
 graphic `fillColor` also prevents replacing/changing/destroying its fill. Remove
 the binding before authoring that target directly. Removing a property binding or
 its variable retains the last materialized value.
@@ -226,12 +231,14 @@ const imageBindingId = await engine.template.createImageBinding({
   variableId: productId,
   blockId: imageBlockId,
   property: "imageSource",
+  direction: "two-way",
 });
 
-await engine.template.setImageVariableValue(productId, {
+await engine.template.replaceBoundImage(imageBindingId, {
   sourceId: "catalog",
   assetId: "sku-42",
 });
+engine.template.setImageBindingDirection(imageBindingId, "one-way");
 engine.template.getImageBinding(imageBindingId);
 engine.template.getImageBindingForTarget(imageBlockId, "imageSource");
 engine.template.listImageBindings();
@@ -252,7 +259,11 @@ returned by `listUnresolvedRequiredVariables()`. Stable variable values remain
 `sourceId`/`assetId` references in JSON. Resolver URLs, bytes, and readiness state
 are runtime-only and are never persisted.
 
-Source replacement follows the D4 replacement contract. It resets source-pixel
+`replaceBoundImage()` accepts only a stable `ImageAssetReference` or `null`, requires a two-way
+binding, and resolves media before revalidating the document, targets, existing sources, and
+capabilities and applying one atomic command. Failure leaves variable state, targets, and history
+untouched. Synchronous source setters remain blocked for every bound image. Source replacement
+follows the D4 replacement contract. It resets source-pixel
 crop (`enabled` and crop rectangle for image blocks; offset and scale for image
 fills) while preserving the authored frame, effects, fill mode, alignment,
 rotation, and flips. Direct source edits on either bound target, and replacing or
@@ -331,9 +342,8 @@ definition does not change its current value. All snapshots are defensive and
 deeply frozen. Unbound variable writes use document history/change events without
 block lifecycle events or rendering; writes with bound targets also update those
 blocks. Remove all variables before converting a template back to an ordinary
-document. Template v1-v5 migrate forward to v6 with absent collections added as empty arrays,
-including `imageBindings`; the existing text/property-binding migrations remain
-unchanged. Ordinary documents continue to write schema v1.
+document. Template v1-v7 migrate forward to v8 with absent collections added as empty arrays and omitted
+binding directions defaulted to `"one-way"`. Ordinary documents continue to write schema v1.
 
 `getProperties()` returns a deeply cloned and frozen discriminated snapshot.
 Template previews are stable image references (`sourceId` + `assetId`), not URLs;
@@ -341,8 +351,8 @@ set `preview: null` when absent. `setProperties()` validates the complete
 replacement before mutation and participates in batching, undo/redo, and document
 change events without refreshing the renderer or emitting block lifecycle events.
 The existing `EditxDocument` type remains the `editx-document` v1 alias;
-`EditxTemplateV1` through `EditxTemplateV5` remain available for migration,
-`EditxTemplate` aliases v6, and `EditxNativeDocument` covers all accepted native
+`EditxTemplateV1` through `EditxTemplateV7` remain available for migration,
+`EditxTemplate` aliases v8, and `EditxNativeDocument` covers all accepted native
 envelopes.
 
 The canonical loader also reads legacy v1/v2 scenes, assigning a fresh document ID

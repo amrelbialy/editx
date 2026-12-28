@@ -9,7 +9,8 @@ export interface TemplateTextStylePatternSegment {
 
 export type TemplateTextStylePattern = readonly TemplateTextStylePatternSegment[];
 
-export type TemplateTextBindingDirection = "one-way" | "two-way";
+export type TemplateBindingDirection = "one-way" | "two-way";
+export type TemplateTextBindingDirection = TemplateBindingDirection;
 
 export interface TemplateBindingDefinition {
   readonly variableId: string;

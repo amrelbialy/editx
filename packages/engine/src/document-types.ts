@@ -8,7 +8,7 @@ import type { TemplateVariable } from "./template-variable-types";
 export const EDITX_DOCUMENT_KIND = "editx-document" as const;
 export const EDITX_DOCUMENT_SCHEMA_VERSION = 1 as const;
 export const EDITX_TEMPLATE_KIND = "editx-template" as const;
-export const EDITX_TEMPLATE_SCHEMA_VERSION = 7 as const;
+export const EDITX_TEMPLATE_SCHEMA_VERSION = 8 as const;
 
 export type JsonPrimitive = string | number | boolean | null;
 
@@ -137,6 +137,19 @@ export interface EditxTemplateV6 {
 
 export interface EditxTemplateV7 {
   readonly kind: typeof EDITX_TEMPLATE_KIND;
+  readonly schemaVersion: 7;
+  readonly id: string;
+  readonly metadata: TemplateMetadata;
+  readonly variables: readonly TemplateVariable[];
+  readonly bindings: readonly TemplateBinding[];
+  readonly inlineTextBindings: readonly TemplateInlineTextBinding[];
+  readonly propertyBindings: readonly TemplatePropertyBinding[];
+  readonly imageBindings: readonly TemplateImageBinding[];
+  readonly scene: EditxDocumentSceneV1;
+}
+
+export interface EditxTemplateV8 {
+  readonly kind: typeof EDITX_TEMPLATE_KIND;
   readonly schemaVersion: typeof EDITX_TEMPLATE_SCHEMA_VERSION;
   readonly id: string;
   readonly metadata: TemplateMetadata;
@@ -148,7 +161,7 @@ export interface EditxTemplateV7 {
   readonly scene: EditxDocumentSceneV1;
 }
 
-export type EditxTemplate = EditxTemplateV7;
+export type EditxTemplate = EditxTemplateV8;
 export type EditxNativeDocument =
   | EditxDocumentV1
   | EditxTemplateV1
@@ -157,4 +170,5 @@ export type EditxNativeDocument =
   | EditxTemplateV4
   | EditxTemplateV5
   | EditxTemplateV6
-  | EditxTemplateV7;
+  | EditxTemplateV7
+  | EditxTemplateV8;

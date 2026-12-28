@@ -19,6 +19,7 @@ import {
   validatePageDimensions,
 } from "./page-properties";
 import { getPageProperties, setPageProperties } from "./page-properties-api";
+import { assertBoundTargetsOutsideDestroyedTree } from "./property-binding-operations";
 import { createScene } from "./scene-create";
 import { loadSceneFromString, saveSceneToString } from "./scene-serialization";
 import {
@@ -127,6 +128,7 @@ export class SceneAPI {
     const sceneId = this.#engine.getActiveScene();
     if (sceneId === null) throw new Error("No active scene");
     const blockIds = collectBlockTreeIds(this.#engine, pageId);
+    assertBoundTargetsOutsideDestroyedTree(this.#engine, blockIds);
     this.#engine.beginBatch();
     try {
       this.#engine.exec(

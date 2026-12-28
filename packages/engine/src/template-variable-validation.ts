@@ -19,6 +19,10 @@ function validateImage(value: unknown, context: ValidationContext): boolean {
   if (!isRecord(value))
     return context.fail("INVALID_FIELD", "Image value must be an asset reference");
   let valid = true;
+  if (Object.keys(value).some((key) => key !== "sourceId" && key !== "assetId")) {
+    context.fail("INVALID_FIELD", "Image value must contain only sourceId and assetId");
+    valid = false;
+  }
   for (const key of ["sourceId", "assetId"]) {
     if (
       !context.field(

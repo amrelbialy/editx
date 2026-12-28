@@ -18,10 +18,7 @@ import {
 import { collectBindingIds, readVersionedImageBindings } from "./image-binding-validation";
 import { readVersionedInlineTextBindings } from "./inline-text-binding-validation";
 import { readVersionedPropertyBindings } from "./property-binding-validation";
-import type { TemplateBinding } from "./template-binding-types";
-import { readBindings } from "./template-binding-validation";
-import type { TemplateVariable } from "./template-variable-types";
-import { readVariables } from "./template-variable-validation";
+import { readTemplateBindings, readTemplateVariables } from "./template-document-validation";
 
 interface LegacySceneFields {
   readonly blocks: BlockData[];
@@ -60,38 +57,6 @@ function readBlocks(value: unknown, context: ValidationContext): BlockData[] {
   return blocks;
 }
 
-function readTemplateVariables(
-  payload: Record<string, unknown>,
-  context: ValidationContext,
-): readonly TemplateVariable[] {
-  if (payload.schemaVersion === 1) return Object.freeze([]);
-  if (hasOwn(payload, "variables")) {
-    return readVariables(payload.variables, context.at("variables"));
-  }
-
-  context.at("variables").fail("MISSING_FIELD", "Template variables are required");
-  return Object.freeze([]);
-}
-
-function readTemplateBindings(
-  payload: Record<string, unknown>,
-  variables: readonly TemplateVariable[],
-  blocks: readonly BlockData[],
-  context: ValidationContext,
-): readonly TemplateBinding[] {
-  if (payload.schemaVersion === 1 || payload.schemaVersion === 2) return Object.freeze([]);
-  if (hasOwn(payload, "bindings"))
-    return readBindings(
-      payload.bindings,
-      variables,
-      blocks,
-      context.at("bindings"),
-      payload.schemaVersion === EDITX_TEMPLATE_SCHEMA_VERSION,
-    );
-  context.at("bindings").fail("MISSING_FIELD", "Template bindings are required");
-  return Object.freeze([]);
-}
-
 export function validateDocument(payload: Record<string, unknown>) {
   const context = new ValidationContext();
   if (!hasOwn(payload, "kind"))
@@ -108,6 +73,7 @@ export function validateDocument(payload: Record<string, unknown>) {
         payload.schemaVersion !== 4 &&
         payload.schemaVersion !== 5 &&
         payload.schemaVersion !== 6 &&
+        payload.schemaVersion !== 7 &&
         payload.schemaVersion !== EDITX_TEMPLATE_SCHEMA_VERSION
       : payload.schemaVersion !== EDITX_DOCUMENT_SCHEMA_VERSION
   )
@@ -192,6 +158,7 @@ export function validateDocument(payload: Record<string, unknown>) {
           | 4
           | 5
           | 6
+          | 7
           | typeof EDITX_TEMPLATE_SCHEMA_VERSION,
         id: payload.id,
         metadata: metadata as ReturnType<typeof cloneTemplateMetadata>,

@@ -2,6 +2,7 @@ import type { ImageSource } from "./block";
 import { SetTemplateDataCommand } from "./controller/commands";
 import { createDocumentId } from "./document-id";
 import { ValidationContext } from "./document-validation-context";
+import type { ImageAssetReference } from "./image-asset";
 import { assertImageSourceReady } from "./image-binding-readiness";
 import {
   type ResolvedImageBindingTarget,
@@ -12,8 +13,11 @@ import {
 import type { TemplateImageBinding, TemplateImageBindingDefinition } from "./image-binding-types";
 import { cloneImageBinding, cloneImageBindingDefinition } from "./image-binding-validation";
 import { PropertyBindingAPI } from "./property-binding-api";
+import type { TemplateBindingDirection } from "./template-binding-types";
+import { readBindingDirection } from "./template-binding-validation";
 import { TemplateError } from "./template-variable-types";
 import { cloneVariableValue, createVariableSnapshot } from "./template-variable-validation";
+import { replaceTwoWayBoundImage } from "./two-way-image-binding";
 
 export class ImageBindingAPI extends PropertyBindingAPI {
   listImageBindings(): readonly TemplateImageBinding[] {
@@ -36,24 +40,29 @@ export class ImageBindingAPI extends PropertyBindingAPI {
     return binding ? cloneImageBinding(binding) : null;
   }
 
+  async replaceBoundImage(bindingId: string, reference: ImageAssetReference | null): Promise<void> {
+    return replaceTwoWayBoundImage(this.engine, this.templateState(), bindingId, reference);
+  }
+
   async createImageBinding(definition: TemplateImageBindingDefinition): Promise<string> {
     const state = this.templateState();
     const validated = cloneImageBindingDefinition(definition);
     const variable = this.findVariable(validated.variableId);
     if (variable.type !== "image")
       throw new TemplateError("INVALID_BINDING", "Image bindings require an image variable");
-    if (
-      state.imageBindings.some(
-        (item) => item.blockId === validated.blockId && item.property === validated.property,
-      )
-    )
-      throw new TemplateError("INVALID_BINDING", "Image target is already bound");
     const store = this.engine._getBlockStore();
     const target = validateImageBindingTarget(store, validated);
+    if (
+      state.imageBindings.some((item) =>
+        samePhysicalTarget(resolveImageBindingTarget(store, item), target),
+      )
+    )
+      throw new TemplateError("INVALID_BINDING", "Physical image target is already bound");
     const authoredSource = readTargetSource(store, validated);
     const binding = cloneImageBinding({
       id: createDocumentId(),
       ...validated,
+      direction: validated.direction ?? "one-way",
       authoredSource,
     });
     const source = variable.currentValue
@@ -100,6 +109,25 @@ export class ImageBindingAPI extends PropertyBindingAPI {
           ...state.imageBindings.slice(0, index),
           ...state.imageBindings.slice(index + 1),
         ]),
+      }),
+    );
+  }
+
+  setImageBindingDirection(id: string, direction: TemplateBindingDirection): void {
+    const state = this.templateState();
+    const index = state.imageBindings.findIndex((binding) => binding.id === id);
+    if (index < 0)
+      throw new TemplateError("BINDING_NOT_FOUND", `Image binding ${id} was not found`);
+    const validated = readBindingDirection(direction);
+    if (state.imageBindings[index].direction === validated) return;
+    this.engine.exec(
+      new SetTemplateDataCommand(this.engine, {
+        ...persisted(state),
+        imageBindings: Object.freeze(
+          state.imageBindings.map((binding, bindingIndex) =>
+            bindingIndex === index ? Object.freeze({ ...binding, direction: validated }) : binding,
+          ),
+        ),
       }),
     );
   }
@@ -169,6 +197,13 @@ function sameTarget(
     first.targetId === second.targetId &&
     first.fill === second.fill
   );
+}
+
+function samePhysicalTarget(
+  first: ResolvedImageBindingTarget,
+  second: ResolvedImageBindingTarget,
+): boolean {
+  return first.targetId === second.targetId && first.fill === second.fill;
 }
 
 function persisted(state: ReturnType<ImageBindingAPI["templateState"]>) {

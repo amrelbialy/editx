@@ -1,4 +1,5 @@
 import type { Color } from "./block";
+import type { TemplateBindingDirection } from "./template-binding-types";
 
 export type TemplateBindableProperty =
   | "fillColor"
@@ -13,6 +14,7 @@ interface PropertyBindingBase<P extends TemplateBindableProperty, V> {
   readonly blockId: number;
   readonly property: P;
   readonly authoredValue: V;
+  readonly direction: TemplateBindingDirection;
 }
 
 export type TemplatePropertyBinding =
@@ -25,7 +27,7 @@ export type TemplatePropertyBinding =
 export type TemplatePropertyBindingDefinition = Pick<
   TemplatePropertyBinding,
   "variableId" | "blockId" | "property"
->;
+> & { readonly direction?: TemplateBindingDirection };
 
 export interface TemplateBindablePropertyInfo {
   readonly property: TemplateBindableProperty;

@@ -168,6 +168,7 @@ export function readVersionedInlineTextBindings(
     payload.schemaVersion !== 4 &&
     payload.schemaVersion !== 5 &&
     payload.schemaVersion !== 6 &&
+    payload.schemaVersion !== 7 &&
     payload.schemaVersion !== EDITX_TEMPLATE_SCHEMA_VERSION
   )
     return Object.freeze([]);

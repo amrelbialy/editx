@@ -3,6 +3,7 @@ import { normalizeImageSource } from "./block/image-source";
 import { EDITX_TEMPLATE_SCHEMA_VERSION } from "./document-types";
 import { hasOwn, isRecord, isString, ValidationContext } from "./document-validation-context";
 import type { TemplateImageBinding, TemplateImageBindingDefinition } from "./image-binding-types";
+import { readBindingDirection } from "./template-binding-validation";
 import type { TemplateVariable } from "./template-variable-types";
 
 export function collectBindingIds(
@@ -34,11 +35,13 @@ export function cloneImageBindingDefinition(
     context.at("blockId").fail("INVALID_FIELD", "Image binding blockId is invalid");
   if (value.property !== "imageSource" && value.property !== "fillImageSource")
     context.at("property").fail("INVALID_FIELD", "Unsupported image binding property");
+  const direction = readBindingDirection(value.direction, context.at("direction"), false);
   context.throwIfInvalid();
   return Object.freeze({
     variableId: value.variableId as string,
     blockId: value.blockId as number,
     property: value.property as TemplateImageBindingDefinition["property"],
+    direction,
   });
 }
 
@@ -48,6 +51,7 @@ export function readImageBindings(
   blocks: readonly BlockData[],
   usedIds: ReadonlySet<string>,
   context: ValidationContext,
+  requireDirection = true,
 ): readonly TemplateImageBinding[] {
   if (!Array.isArray(value)) {
     context.fail("INVALID_FIELD", "Template imageBindings must be an array");
@@ -75,11 +79,20 @@ export function readImageBindings(
       if (block.type !== "graphic" || fill?.type !== "fill" || fill.kind !== "image")
         item.at("blockId").fail("INVALID_BLOCK_TYPE", "fillImageSource requires an image fill");
     }
-    const target = `${definition.blockId}/${definition.property}`;
-    if (targets.has(target)) item.at("blockId").fail("INVALID_FIELD", "Target is already bound");
+    const target =
+      definition.property === "fillImageSource" && block && block.fillId !== null
+        ? `fill/${block.fillId}`
+        : `image/${definition.blockId}`;
+    if (targets.has(target))
+      item.at("blockId").fail("INVALID_FIELD", "Physical image target is already bound");
     targets.add(target);
     const source = readSource(candidate, item.at("authoredSource"));
-    return Object.freeze({ id, ...definition, authoredSource: source });
+    const direction = readBindingDirection(
+      isRecord(candidate) ? candidate.direction : undefined,
+      item.at("direction"),
+      requireDirection,
+    );
+    return Object.freeze({ id, ...definition, direction, authoredSource: source });
   });
   context.throwIfInvalid();
   return Object.freeze(result);
@@ -92,7 +105,11 @@ export function readVersionedImageBindings(
   usedIds: ReadonlySet<string>,
   context: ValidationContext,
 ): readonly TemplateImageBinding[] {
-  if (payload.schemaVersion !== 6 && payload.schemaVersion !== EDITX_TEMPLATE_SCHEMA_VERSION)
+  if (
+    payload.schemaVersion !== 6 &&
+    payload.schemaVersion !== 7 &&
+    payload.schemaVersion !== EDITX_TEMPLATE_SCHEMA_VERSION
+  )
     return Object.freeze([]);
   if (hasOwn(payload, "imageBindings"))
     return readImageBindings(
@@ -101,6 +118,7 @@ export function readVersionedImageBindings(
       blocks,
       usedIds,
       context.at("imageBindings"),
+      payload.schemaVersion === EDITX_TEMPLATE_SCHEMA_VERSION,
     );
   context.at("imageBindings").fail("MISSING_FIELD", "Image bindings are required");
   return Object.freeze([]);

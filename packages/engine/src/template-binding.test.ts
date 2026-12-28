@@ -193,7 +193,7 @@ describe("one-way text bindings", () => {
     engine.template.createBinding({ variableId, blockId, property: "text" });
     const payload = JSON.parse(engine.document.saveToString());
     expect(payload).toMatchObject({
-      schemaVersion: 7,
+      schemaVersion: 8,
       bindings: [{ variableId, blockId }],
       inlineTextBindings: [],
       propertyBindings: [],

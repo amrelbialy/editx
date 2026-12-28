@@ -101,7 +101,7 @@ Groups store child-local transforms. Initial grouping expects siblings under one
 membership, and bounds-refit commands preserve appearance within that supported hierarchy and
 update nested bounds. Group context navigation does not create history.
 
-Template schema v7 stores typed variables, directional whole-text bindings, E3a
+Template schema v8 stores typed variables, directional whole-text, color, and image bindings, E3a
 `inlineTextBindings`, E4 `propertyBindings`, and E5 `imageBindings` as document state.
 Bindings point to immutable variable IDs rather than renameable keys. `TemplateAPI` owns binding
 creation, lookup, listing, and removal; creating a binding immediately resolves its text variable
@@ -122,7 +122,9 @@ ties follow original segment order and zero-length segments are omitted. Null/em
 the pattern. Style-only whole-binding target commands patch both the runs and persisted pattern
 atomically. Inline binding removal retains resolved runs; block-tree deletion removes bindings,
 while duplication creates fresh binding IDs and preserves variable references and direction.
-V1-v6 bindings migrate to one-way direction; older schemas also receive empty collections for
+V1-v7 whole-text, property, and image bindings with omitted directions migrate to one-way; create
+definitions also default to one-way, while v8 persists and requires explicit directions.
+Older schemas also receive empty collections for
 features they predate. Required-variable discovery treats only
 `null` as missing, includes unbound required variables, and does not yet gate exports; enforcement
 is deferred to E6.
@@ -134,7 +136,10 @@ Opacity and visibility target page, graphic, text, image, or group; stroke color
 graphics. Each binding captures a per-target authored fallback used when its variable is `null`.
 Opacity is validated in `[0, 1]`, stroke width is finite and nonnegative, and values are never
 coerced or clamped. Variable writes validate all targets before atomically applying document and
-block patches. Direct bound-property writes are rejected (equal writes are no-ops), and a bound
+block patches. Direct one-way bound-property writes are rejected (equal writes are no-ops).
+Two-way fill/stroke color edits update their variable and all targets atomically; page name plus
+background updates remain one history command. Opacity, stroke width, and visibility cannot be
+two-way. A bound
 graphic fill color prevents fill replacement. Deletion cascades bindings; duplication preserves
 the fallback and variable reference with a fresh binding ID. During the v1-v5 migration chain,
 templates predating v5 gain an empty property-binding collection; E3/E3a text behavior remains
@@ -145,14 +150,18 @@ owner's `fillImageSource`; the latter resolves internally to its owned image-fil
 sub-block. Each binding captures an authored source fallback. A null variable
 materializes that fallback but remains unresolved when required. Non-null bound
 changes resolve and decode before one command mutates document and block state;
-failure leaves both untouched. The async setter is required only for bound-target
+failure leaves both untouched. `replaceBoundImage(bindingId, referenceOrNull)` accepts only stable
+asset references, requires a two-way binding, and revalidates document, physical target, source,
+and capabilities after readiness. Synchronous source setters remain blocked. The async variable
+setter is required only for bound-target
 mutations, so unbound values and trusted loads do not perform readiness work.
-Source replacement uses D4 semantics: source crop/offset/scale resets while frame,
+Source replacement uses D4 semantics: image-block crop enablement and rectangle reset, while
+image-fill offset and scale reset; frame,
 effects, fill mode, alignment, rotation, and flips remain authored. Direct bound
 source/fill replacement is rejected. Deletion cascades bindings, duplication
 retains variable/fallback identity with fresh binding IDs, and undo/redo restores
-binding and target state atomically. V1-v5 templates migrate to v6 with an empty
-image-binding collection.
+binding and target state atomically. V1-v7 templates migrate to v8; versions before v6 gain an
+empty image-binding collection and legacy image bindings default to one-way.
 
 `TemplateAPI.applyData()` validates partial or complete key-addressed records and
 resolves whole text, inline text, properties, and images in one command. It

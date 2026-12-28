@@ -71,13 +71,14 @@ these types, `EditxDocumentSceneV1`, `DocumentMetadata`, `JsonObject`, `JsonValu
   order, dimensions, transforms, content, styles, sub-blocks, and authored visibility.
   The public snapshot type is `ReadonlyBlockData`.
 
-Ordinary documents remain schema version 1. Templates write schema version 7, adding ordered
+Ordinary documents remain schema version 1. Templates write schema version 8, adding ordered
 `variables`, `bindings`, `inlineTextBindings`, `propertyBindings`, and `imageBindings` arrays.
-Template v1-v6 load and save as v7. Migration remains additive: versions gain the collections
-introduced after them, and every whole-text binding loaded from v1-v6 becomes `"one-way"`.
-Schema v7 requires each persisted whole-text binding to contain a valid `direction`. `EditxTemplate`
-aliases `EditxTemplateV7`; the v1-v6 types remain exported for migration, and
-`EditxNativeDocument` covers every accepted native envelope through v7.
+Template v1-v7 load and next save as v8. Migration remains additive: versions gain the collections
+introduced after them, and an omitted direction on a legacy whole-text, property, or image binding
+becomes `"one-way"`. Schema v8 requires every persisted binding to contain a valid `direction`;
+only color property bindings may use `"two-way"`. `EditxTemplate` aliases `EditxTemplateV8`;
+the v1-v7 types remain exported for migration, and `EditxNativeDocument` covers every accepted
+native envelope through v8.
 
 ## Variables and directional whole-text bindings
 
@@ -209,11 +210,11 @@ variables that are not bound are included with `locations: []`. An empty string 
 value. This is a discovery API, not export enforcement: current render exports do not reject
 unresolved required variables. Final-export enforcement remains deferred to E6.
 
-### Property bindings
+### Directional property bindings
 
-Property bindings are one-way E4 bindings from a typed variable to a closed set of visual
-properties. E3 whole-text bindings and E3a inline bindings remain supported with the behavior
-described above; property bindings do not broaden their accepted types or targets.
+Property bindings connect a typed variable to a closed set of visual properties. E3 whole-text
+bindings and E3a inline bindings remain supported with the behavior described above; property
+bindings do not broaden their accepted types or targets.
 
 | Property | Exact variable type | Compatible target | Accepted value |
 |---|---|---|---|
@@ -233,25 +234,27 @@ creation additionally requires the target's `styleEditable` capability. The root
 `TemplatePropertyBindingDefinition` types.
 
 ```ts
-const opacityId = engine.template.createVariable({
-  type: "number",
-  key: "artworkOpacity",
+const colorId = engine.template.createVariable({
+  type: "color",
+  key: "brandColor",
   required: false,
-  defaultValue: 0.8,
+  defaultValue: { r: 0.1, g: 0.4, b: 0.9, a: 1 },
 });
 const graphicId = engine.block.create("graphic");
 
 const propertyBindingId = engine.template.createPropertyBinding({
-  variableId: opacityId,
+  variableId: colorId,
   blockId: graphicId,
-  property: "opacity",
+  property: "strokeColor",
+  direction: "two-way",
 });
 
 engine.template.listBindableProperties(graphicId);
 engine.template.getPropertyBinding(propertyBindingId);
-engine.template.getPropertyBindingForTarget(graphicId, "opacity");
+engine.template.getPropertyBindingForTarget(graphicId, "strokeColor");
 engine.template.listPropertyBindings();
-engine.template.setVariableValue(opacityId, 0.5);
+engine.block.setStrokeColor(graphicId, { r: 0.9, g: 0.2, b: 0.1, a: 1 });
+engine.template.setPropertyBindingDirection(propertyBindingId, "one-way");
 engine.template.removePropertyBinding(propertyBindingId);
 ```
 
@@ -269,10 +272,13 @@ whole-text, inline-text, and property targets atomically in one history entry; u
 the state and materialized blocks together. Changed property targets render and emit their normal
 block lifecycle updates.
 
-Direct mutation of a bound property rejects with `TemplateError`/`BOUND_PROPERTY`; setting the
-already materialized value is a no-op. Bound graphic `fillColor` also prevents replacing or
-changing the fill kind and prevents destroying its fill sub-block. Remove the binding before
-making those authored changes.
+Omitting `direction` defaults to `"one-way"`. Direct mutation of a one-way bound property rejects
+with `TemplateError`/`BOUND_PROPERTY`; setting the already materialized value is a no-op.
+`fillColor` and `strokeColor` alone support `"two-way"`: editing such a target writes the color to
+the variable and updates every target for that variable atomically. Opacity, stroke width, and
+visibility cannot be made two-way. Direction changes are undoable and preserve the binding ID.
+A bound graphic `fillColor` also prevents replacing or changing the fill kind and prevents
+destroying its fill sub-block. Remove the binding before making those authored changes.
 
 Deleting a bound block subtree removes its property bindings in the same undoable operation.
 Duplicating a bound block, subtree, or page retains each variable reference and captured authored
@@ -302,6 +308,7 @@ const imageBindingId = await engine.template.createImageBinding({
   variableId: productId,
   blockId: imageBlockId,
   property: "imageSource",
+  direction: "two-way",
 });
 const fillBindingId = await engine.template.createImageBinding({
   variableId: productId,
@@ -309,10 +316,11 @@ const fillBindingId = await engine.template.createImageBinding({
   property: "fillImageSource",
 });
 
-await engine.template.setImageVariableValue(productId, {
+await engine.template.replaceBoundImage(imageBindingId, {
   sourceId: "catalog",
   assetId: "sku-42",
 });
+engine.template.setImageBindingDirection(imageBindingId, "one-way");
 
 engine.template.getImageBinding(imageBindingId);
 engine.template.getImageBindingForTarget(graphicWithImageFillId, "fillImageSource");
@@ -338,6 +346,14 @@ materialized asset sources. Resolver URLs, bytes, and readiness state are runtim
 enter native JSON. An explicitly authored URL may still be persisted as an `authoredSource`
 fallback.
 
+Image binding creation also defaults to `"one-way"`. `replaceBoundImage(bindingId, reference)` is
+the two-way source-edit API: it requires the selected binding to be two-way and accepts only an
+exact stable `{ sourceId, assetId }` reference or `null`, never a URL, bytes, or resolver result.
+For a changed non-null reference it resolves media asynchronously, then revalidates the document,
+physical targets, existing sources, and capabilities before one atomic command. A failure or
+concurrent incompatible change leaves the variable, targets, and history untouched. Passing
+`null` restores every target's own `authoredSource`.
+
 Replacing a bound source uses the same D4 behavior as direct source replacement. Image-block
 source crop is reset (`enabled` and crop rectangle); image-fill offset and scale are reset. The
 block/graphic frame, effects, fill mode, alignment, rotation, and horizontal/vertical flips are
@@ -350,6 +366,18 @@ block, or the owned fill block for a graphic target, emits its normal block life
 undo/redo restores variable and target state together. Removing a variable or bound subtree
 removes affected bindings atomically. Subtree/page duplication keeps the variable reference and
 authored fallback, but creates fresh block and binding IDs.
+
+Two-way color and image edits emit settled variable-change events with typed before/after values,
+the stable variable ID and current key, `source: "direct"`, and the same transaction ID as the
+document change. Undo and redo emit corresponding `"undo"` and `"redo"` origins:
+
+```ts
+const unsubscribe = engine.event.subscribeVariableChanges((event) => {
+  for (const change of event.changes) {
+    console.info(event.origin, event.source, change.key, change.before, change.after);
+  }
+});
+```
 
 Metadata supports nested plain objects, arrays, strings, booleans, null, and
 finite numbers. Non-JSON values are not supported. Loaded metadata round-trips;
@@ -393,7 +421,7 @@ does not silently substitute a different authored root.
 | Input | `document.loadFromString()` | Deprecated `scene.loadFromString()` |
 |---|---|---|
 | Ordinary native `schemaVersion: 1` | Supported | Not supported |
-| Template native `schemaVersion: 1/2/3/4/5/6` | Supported | Not supported |
+| Template native `schemaVersion: 1` through `8` | Supported | Not supported |
 | Legacy scene `version: 1` | Supported | Supported |
 | Legacy scene `version: 2` | Supported | Supported |
 | Other versions | Rejected | Rejected |
