@@ -7,6 +7,7 @@ import {
   EDITX_ARCHIVE_KIND,
   EDITX_ARCHIVE_PATHS,
   EDITX_ARCHIVE_SCHEMA_VERSION,
+  type EditxArchiveAssetsManifestV1,
   type EditxArchiveInfo,
   type EditxArchiveManifestV1,
   type ReadEditxArchiveResult,
@@ -68,6 +69,19 @@ function validateReport(bytes: Uint8Array, path: string, expected: unknown): voi
       { entryPath: path },
     );
   }
+}
+
+// Asset manifest v2 only added image-binding locations, so v1 archives stay verifiable without them.
+function expectedAssetsReport(bytes: Uint8Array, assets: EditxArchiveAssetsManifestV1): unknown {
+  const stored = parseJsonMember(bytes, EDITX_ARCHIVE_PATHS.assetsManifest);
+  const legacy =
+    stored !== null &&
+    typeof stored === "object" &&
+    (stored as Record<string, unknown>).schemaVersion === 1 &&
+    !assets.dependencies.some((dependency) =>
+      dependency.locations.some((location) => location.property.startsWith("imageBindings/")),
+    );
+  return legacy ? { ...assets, schemaVersion: 1 } : assets;
 }
 
 export function createEditxArchive(input: CreateEditxArchiveInput): Uint8Array {
@@ -136,10 +150,11 @@ export function readEditxArchive(bytes: Uint8Array): ReadEditxArchiveResult {
   );
   const assets = deepFreeze(collectArchiveAssets(document));
   const fonts = deepFreeze(collectArchiveFonts(document));
+  const assetsBytes = required(entries, EDITX_ARCHIVE_PATHS.assetsManifest);
   validateReport(
-    required(entries, EDITX_ARCHIVE_PATHS.assetsManifest),
+    assetsBytes,
     EDITX_ARCHIVE_PATHS.assetsManifest,
-    assets,
+    expectedAssetsReport(assetsBytes, assets),
   );
   validateReport(
     required(entries, EDITX_ARCHIVE_PATHS.fontsManifest),

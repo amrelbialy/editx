@@ -6,6 +6,10 @@ export interface MockEngine {
   dispose: ReturnType<typeof vi.fn>;
   sceneCreate: ReturnType<typeof vi.fn>;
   documentSetProperties: ReturnType<typeof vi.fn>;
+  documentSaveToString: ReturnType<typeof vi.fn>;
+  documentLoadFromString: ReturnType<typeof vi.fn>;
+  documentLoadFromArchive: ReturnType<typeof vi.fn>;
+  emitDocumentChanged(): void;
   subscriptions: {
     historyRemoved: ReturnType<typeof vi.fn>;
     zoomRemoved: ReturnType<typeof vi.fn>;
@@ -24,6 +28,10 @@ export function createMockEngine(
   const dispose = vi.fn();
   const sceneCreate = vi.fn(createPage);
   const documentSetProperties = vi.fn();
+  const documentSaveToString = vi.fn(() => '{"kind":"editx-document","schemaVersion":1}');
+  const documentLoadFromString = vi.fn(() => Promise.resolve());
+  const documentLoadFromArchive = vi.fn(() => Promise.resolve({}));
+  const documentListeners = new Set<() => void>();
   let canUndo = false;
   let canRedo = false;
   let zoom = 1;
@@ -58,7 +66,24 @@ export function createMockEngine(
       onActivePageChanged: () => () => {},
       onPageOrderChanged: () => () => {},
     },
-    document: { onChanged: () => () => {}, setProperties: documentSetProperties },
+    document: {
+      onChanged: (listener: () => void) => {
+        documentListeners.add(listener);
+        return () => documentListeners.delete(listener);
+      },
+      getId: () => "test-document",
+      getMetadata: () => ({ name: "Test template", description: "", tags: [], preview: null }),
+      saveToString: documentSaveToString,
+      loadFromString: documentLoadFromString,
+      loadFromArchive: documentLoadFromArchive,
+      saveToPortableArchive: vi.fn(() =>
+        Promise.resolve({
+          bytes: new Uint8Array([1, 2]),
+          report: { selfContained: true, resources: { missing: [] } },
+        }),
+      ),
+      setProperties: documentSetProperties,
+    },
     template: {
       listVariables: () => [],
       listImagePlaceholders: () => [],
@@ -90,6 +115,12 @@ export function createMockEngine(
     dispose,
     sceneCreate,
     documentSetProperties,
+    documentSaveToString,
+    documentLoadFromString,
+    documentLoadFromArchive,
+    emitDocumentChanged() {
+      for (const listener of documentListeners) listener();
+    },
     subscriptions: { historyRemoved, zoomRemoved },
     emitHistory,
     emitZoom,

@@ -50,6 +50,7 @@ describe("@editx/template-editor package boundary", () => {
     expect(Object.keys(manifest.dependencies ?? {}).sort()).toEqual([
       "@editx/engine",
       "@editx/ui",
+      "fflate",
       "konva",
       "lucide-react",
     ]);

@@ -7,6 +7,7 @@ import { handleEditorShortcut } from "../../hooks/editor-shortcuts";
 import { useDocumentNavigation } from "../../hooks/use-document-navigation";
 import { useEngine } from "../../hooks/use-engine";
 import { useTemplateEditorMode } from "../../hooks/use-template-editor-mode";
+import { useTemplateFileActions } from "../../hooks/use-template-file-actions";
 import { en } from "../../i18n/en";
 import { useEditorPanel } from "../../store/use-editor-panel";
 import type { TemplateEditorProps } from "../../template-editor.types";
@@ -40,6 +41,7 @@ export const EditorShell: React.FC<TemplateEditorProps> = (props) => {
   } = props;
   const { canvasRef, engine, error, run, snapshot, status } = useEngine({
     assetSources,
+    initialDocument: props.initialDocument,
     typefaceSources,
     onReady,
     onError,
@@ -52,6 +54,7 @@ export const EditorShell: React.FC<TemplateEditorProps> = (props) => {
   const { panel, setPanel, togglePanel } = useEditorPanel();
   const themeStyle = useEditorTheme(theme);
   const { mode, onModeChange: requestModeChange } = useTemplateEditorMode(props, engine, setPanel);
+  const fileActions = useTemplateFileActions(engine, props);
 
   const [portalContainer, setPortalContainer] = useState<HTMLDivElement | null>(null);
 
@@ -116,6 +119,7 @@ export const EditorShell: React.FC<TemplateEditorProps> = (props) => {
           onFit={() => run((engine) => engine.editor.fitToScreen(0))}
           onUndo={() => run((engine) => engine.editor.undo())}
           onRedo={() => run((engine) => engine.editor.redo())}
+          fileActions={fileActions}
         />
         <div className="te-workspace flex-col @3xl/editor:flex-row">
           {mode !== "preview" && (
@@ -220,9 +224,9 @@ export const EditorShell: React.FC<TemplateEditorProps> = (props) => {
             }
           />
         </div>
-        {actionError && (
+        {(actionError || fileActions.error) && (
           <p role="alert" className="px-3 py-1 text-destructive text-sm">
-            {actionError}
+            {actionError || fileActions.error?.message}
           </p>
         )}
       </PopoverContainerProvider>

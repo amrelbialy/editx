@@ -10,6 +10,7 @@ import {
 } from "@editx/ui";
 import { FileText, Redo2, Undo2, ZoomIn, ZoomOut } from "lucide-react";
 import type React from "react";
+import type { useTemplateFileActions } from "../../hooks/use-template-file-actions";
 import { en } from "../../i18n/en";
 import type { TemplateEditorMode } from "../../template-editor.types";
 import { SaveMenu } from "./save-menu.component";
@@ -27,6 +28,7 @@ interface TopbarProps extends React.ComponentProps<typeof ZoomMenu> {
   onPageChange?: (pageId: number) => void;
   onUndo: () => void;
   onRedo: () => void;
+  fileActions: ReturnType<typeof useTemplateFileActions>;
 }
 
 export const Topbar: React.FC<TopbarProps> = (props) => {
@@ -42,6 +44,7 @@ export const Topbar: React.FC<TopbarProps> = (props) => {
     onPageChange,
     onUndo,
     onRedo,
+    fileActions,
     ...zoom
   } = props;
   const groupClass =
@@ -140,7 +143,21 @@ export const Topbar: React.FC<TopbarProps> = (props) => {
         {mode === "creator" && (
           <>
             <Separator orientation="vertical" className="mx-1 h-6" />
-            <SaveMenu disabled={zoom.disabled} />
+            <SaveMenu
+              disabled={zoom.disabled}
+              canSave={fileActions.canSave}
+              busy={fileActions.busy}
+              pages={pages}
+              activePageId={activePageId ?? null}
+              archiveMissing={fileActions.archiveReview?.missing ?? null}
+              onSave={() => void fileActions.save()}
+              onExportDesign={fileActions.exportDesign}
+              onExportArchive={() => void fileActions.exportArchive()}
+              onExportImages={fileActions.exportImages}
+              onImportFile={(file) => void fileActions.importFile(file)}
+              onConfirmPartialArchive={fileActions.confirmPartialArchive}
+              onCancelArchive={fileActions.cancelArchive}
+            />
           </>
         )}
       </div>

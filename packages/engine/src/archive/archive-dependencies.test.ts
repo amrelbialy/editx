@@ -95,4 +95,24 @@ describe("archive dependency reports", () => {
       expect.objectContaining({ code: "INVALID_MANIFEST" }),
     );
   });
+
+  it("reads archives written with the v1 assets manifest", async () => {
+    const archive = createEditxArchive({ documentJson: await dependencyDocument() });
+    const entries = unzipSync(archive);
+    const assets = JSON.parse(new TextDecoder().decode(entries["assets/manifest.json"]));
+    entries["assets/manifest.json"] = new TextEncoder().encode(
+      JSON.stringify({ ...assets, schemaVersion: 1 }),
+    );
+    const legacy = zipSync(entries, { mtime: new Date(1980, 0, 1), attrs: 0, os: 0 });
+
+    expect(readEditxArchive(legacy).assets).toEqual(assets);
+
+    entries["assets/manifest.json"] = new TextEncoder().encode(
+      JSON.stringify({ ...assets, schemaVersion: 1, dependencies: [] }),
+    );
+    const tampered = zipSync(entries, { mtime: new Date(1980, 0, 1), attrs: 0, os: 0 });
+    expect(() => readEditxArchive(tampered)).toThrowError(
+      expect.objectContaining({ code: "INVALID_MANIFEST" }),
+    );
+  });
 });

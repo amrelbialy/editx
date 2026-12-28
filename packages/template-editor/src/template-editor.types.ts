@@ -11,6 +11,20 @@ export interface TemplateEditorHandle {
   readonly engine: EditxEngine;
 }
 
+export type TemplateEditorInitialDocument =
+  | { readonly type: "json"; readonly json: string }
+  | { readonly type: "archive"; readonly bytes: Uint8Array };
+
+export interface TemplateEditorSavePayload {
+  readonly kind: "editx-document-json";
+  readonly documentId: string;
+  readonly json: string;
+}
+
+export type TemplateEditorSaveCallback = (
+  payload: TemplateEditorSavePayload,
+) => void | Promise<void>;
+
 export type TemplateEditorMode = "creator" | "personalization" | "preview";
 
 export interface TemplateEditorLifecycleOptions {
@@ -59,8 +73,10 @@ export interface TypefaceSource {
 export interface TemplateEditorProps extends TemplateEditorLifecycleOptions {
   assetSources?: readonly AssetSource[];
   className?: string;
+  initialDocument?: TemplateEditorInitialDocument;
   mode?: TemplateEditorMode;
   onModeChange?: (mode: TemplateEditorMode) => void;
+  onSave?: TemplateEditorSaveCallback;
   style?: CSSProperties;
   theme?: ThemeOptions;
   typefaceSources?: readonly TypefaceSource[];

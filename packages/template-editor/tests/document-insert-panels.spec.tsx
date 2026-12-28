@@ -122,7 +122,7 @@ test("insert panels create one selected undoable block with stable resources", a
     .poll(() => page.evaluate(() => window.__templateResolvedAssets ?? []))
     .toContain("uploaded");
 
-  await component.locator('input[type="file"]').setInputFiles({
+  await component.getByRole("region", { name: "Uploads" }).locator('input[type="file"]').setInputFiles({
     name: "too-large.png",
     mimeType: "image/png",
     buffer: Buffer.alloc(5 * 1024 * 1024 + 1),

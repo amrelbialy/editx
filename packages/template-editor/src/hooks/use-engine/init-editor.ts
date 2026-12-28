@@ -47,6 +47,7 @@ export function createTemplateEditorGeneration(
   callbacks: RefObject<TemplateEditorProps>,
   observer: TemplateEditorGenerationObserver,
 ): TemplateEditorGeneration {
+  const initialDocument = callbacks.current.initialDocument;
   let engine: EditxEngine | undefined;
   let canceled = false;
   let disposed = false;
@@ -109,6 +110,15 @@ export function createTemplateEditorGeneration(
         metadata: { name: "Untitled template", description: "", tags: [], preview: null },
       });
       createdEngine.editor.setPageViewMode("vertical-pages");
+      if (initialDocument?.type === "json") {
+        await createdEngine.document.loadFromString(initialDocument.json);
+      } else if (initialDocument?.type === "archive") {
+        await createdEngine.document.loadFromArchive(initialDocument.bytes);
+      }
+      if (canceled) {
+        dispose();
+        return;
+      }
       createdEngine.clearHistory();
       const snapshot = readSnapshot(createdEngine);
       initialized = true;

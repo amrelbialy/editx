@@ -30,7 +30,7 @@ thumbnail rows. Text includes plain styles, rich run styles, multi-layer combina
 text. Shapes include filled, outlined, gradient, and abstract geometry; image-filled shapes use the
 selected asset source and preserve stable asset references. Host typefaces and images use the same
 expandable cards with source-driven search. Upload accepts drag-and-drop or file-picker images up
-to 5 MB when the source supports uploads. Save remains a placeholder.
+to 5 MB when the source supports uploads.
 
 The editor initializes an `editx-template` document with default metadata before `onReady`, so
 the public `engine.template` APIs are immediately available. The **Variables** dock creates,
@@ -53,7 +53,35 @@ The vanilla instance accepts the same initial `mode` and can be changed without 
 `editor.update({ mode: "preview" })`. When `mode` is omitted, the topbar manages modes internally.
 These are presentation and interaction policies, not authorization boundaries: a host retaining the
 engine handle can still invoke engine commands directly. Final export and its preflight guard are
-covered by F11; F10 surfaces the current readiness report before that export flow exists.
+available in the Save options menu.
+
+## Save, import, and export
+
+The **Save** button calls the host's `onSave` with a synchronous JSON snapshot and document ID.
+It is disabled when no callback is supplied; a successful callback does not change undo history or
+mark the document clean. `initialDocument` can load a validated `.editx.json` document or `.editx`
+archive before `onReady` runs:
+
+```tsx
+<TemplateEditor
+  initialDocument={{ type: "json", json: storedDesign }}
+  onSave={async ({ documentId, json }) => {
+    await projects.save(documentId, json);
+  }}
+/>
+```
+
+`initialDocument` is creation-only. Remount the React component to replace its initial document;
+the vanilla `update()` method intentionally does not accept it. React and vanilla both accept the
+same `onSave` callback.
+
+The **Save options** menu exports design JSON, portable `.editx` archives, or page images in PNG,
+JPEG, or WebP. Current-page export downloads one image; selected and all-page exports download an
+ordered ZIP. Final image export is blocked until required template content passes preflight.
+Portable archive export reviews resources that could not be embedded and requires an explicit
+confirmation before downloading a clearly labeled non-portable archive. JSON design export remains
+available for drafts. Import accepts `.editx` and `.editx.json`, uses the engine's validated loaders,
+and asks before replacing a document with unsaved edits.
 
 For one selected layer, the Inspector's **Data binding** controls bind compatible color, number,
 boolean, image, and text properties to variables. **Whole-field text** replaces all authored text
@@ -136,7 +164,8 @@ dispatches resolution by `sourceId`, stores image and font references rather tha
 and aborts stale catalog or upload work. Source IDs must therefore remain stable for the lifetime
 of saved designs.
 
-`onReady` runs after the renderer and initial page are initialized and history is cleared.
+`onReady` runs after the renderer and either the default page or a validated `initialDocument` are
+initialized and history is cleared.
 Consequently, undo and redo are initially unavailable. The zoom percentage follows engine zoom
 notifications. Open the Zoom menu for presets, zoom in/out, and fit-to-page actions. While focus
 is in the editor (outside editable fields and menus), use Ctrl/Command+Z to undo, Ctrl/Command+Shift+Z

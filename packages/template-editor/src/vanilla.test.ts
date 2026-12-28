@@ -67,6 +67,48 @@ describe("createTemplateEditor", () => {
     instance.destroy();
   });
 
+  it("loads the initial native JSON document before notifying the host", async () => {
+    const target = document.createElement("div");
+    document.body.append(target);
+    const mock = createMockEngine();
+    const order: string[] = [];
+    mock.documentLoadFromString.mockImplementation(() => {
+      order.push("load");
+      return Promise.resolve();
+    });
+    createEngineMock.mockResolvedValue(mock.engine);
+    const instance = createTemplateEditor(target, {
+      initialDocument: { type: "json", json: '{"kind":"editx-document"}' },
+      onReady: () => order.push("ready"),
+    });
+
+    await waitFor(() => expect(instance.engine).not.toBeNull());
+
+    expect(order).toEqual(["load", "ready"]);
+    expect(mock.documentLoadFromString).toHaveBeenCalledWith('{"kind":"editx-document"}');
+    instance.destroy();
+  });
+
+  it("reports invalid initial documents and suppresses readiness", async () => {
+    const target = document.createElement("div");
+    document.body.append(target);
+    const mock = createMockEngine();
+    mock.documentLoadFromString.mockRejectedValue(new Error("Invalid document"));
+    createEngineMock.mockResolvedValue(mock.engine);
+    const onReady = vi.fn();
+    const onError = vi.fn();
+    createTemplateEditor(target, {
+      initialDocument: { type: "json", json: "invalid" },
+      onReady,
+      onError,
+    });
+
+    await waitFor(() => expect(onError).toHaveBeenCalledOnce());
+    expect(onError.mock.calls[0]?.[0]).toMatchObject({ message: "Invalid document" });
+    expect(onReady).not.toHaveBeenCalled();
+    expect(mock.dispose).toHaveBeenCalledOnce();
+  });
+
   it("forwards vanilla source registries to engine dispatchers", async () => {
     const target = document.createElement("div");
     document.body.append(target);

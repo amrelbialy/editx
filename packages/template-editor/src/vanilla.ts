@@ -4,10 +4,13 @@ import { TemplateEditor } from "./template-editor";
 import type { TemplateEditorHandle, TemplateEditorProps } from "./template-editor.types";
 
 export type CreateTemplateEditorOptions = Omit<TemplateEditorProps, "className" | "style">;
+export type UpdateTemplateEditorOptions = Partial<
+  Omit<CreateTemplateEditorOptions, "initialDocument">
+>;
 
 export interface TemplateEditorInstance {
   readonly engine: TemplateEditorHandle["engine"] | null;
-  update(options: Partial<CreateTemplateEditorOptions>): void;
+  update(options: UpdateTemplateEditorOptions): void;
   destroy(): void;
 }
 

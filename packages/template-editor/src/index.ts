@@ -7,8 +7,11 @@ export type {
   SourceListRequest,
   SourceListResult,
   TemplateEditorHandle,
+  TemplateEditorInitialDocument,
   TemplateEditorLifecycleOptions,
   TemplateEditorMode,
   TemplateEditorProps,
+  TemplateEditorSaveCallback,
+  TemplateEditorSavePayload,
   TypefaceSource,
 } from "./template-editor.types";

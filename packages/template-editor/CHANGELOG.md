@@ -2,6 +2,9 @@
 
 ## 0.1.0-alpha.0
 
+- Add host-backed JSON save, validated initial-document loading and import, preflight-gated
+  current/selected/all page image export, JSON design export, and portable archive export with
+  explicit missing-resource review.
 - Add creator, personalization, and preview modes with React-controlled mode transitions,
   vanilla `update()`, capability-aware content controls, placeholder replacement, and
   required-content preflight feedback.

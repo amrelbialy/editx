@@ -45,6 +45,7 @@
   "dependencies": {
     "@editx/engine": "workspace:*",
     "@editx/ui": "workspace:*",
+    "fflate": "^0.8.3",
     "konva": "^10.0.12",
     "lucide-react": "^0.577.0"
   },
