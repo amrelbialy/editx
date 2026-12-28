@@ -1,56 +1,117 @@
-import { EditxEngine } from "@editx/engine";
-import { render, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { StrictMode } from "react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { TemplateEditor } from "./template-editor";
-import type { TemplateEditorHandle } from "./template-editor.types";
+import { createMockEngine } from "./test-utils.test-utils";
+
+const { createEngineMock } = vi.hoisted(() => ({ createEngineMock: vi.fn() }));
+vi.mock("@editx/engine/konva", () => ({ createEngine: createEngineMock }));
+
+beforeEach(() => {
+  createEngineMock.mockReset();
+});
 
 afterEach(() => {
+  cleanup();
   vi.restoreAllMocks();
 });
 
 describe("TemplateEditor", () => {
-  it("creates a headless empty page before firing onReady", async () => {
-    const onReady = vi.fn<(handle: TemplateEditorHandle) => void>();
+  it("renders loading, initializes the dedicated canvas, then exposes enabled controls", async () => {
+    const mock = createMockEngine();
+    createEngineMock.mockResolvedValue(mock.engine);
+    const onReady = vi.fn();
     const view = render(
-      <TemplateEditor className="host-class" style={{ minHeight: 120 }} onReady={onReady} />,
+      <TemplateEditor
+        className="host-class"
+        style={{ minHeight: 120 }}
+        theme={{ colors: { primary: "rebeccapurple" } }}
+        onReady={onReady}
+      />,
     );
 
+    expect(screen.getByRole("status")).toHaveTextContent("Loading template editor");
+    expect(screen.getByRole("button", { name: "Zoom in" })).toBeDisabled();
     await waitFor(() => expect(onReady).toHaveBeenCalledOnce());
-    const { engine } = onReady.mock.calls[0][0];
-    const page = engine.scene.getCurrentPage();
 
-    expect(engine).toBeInstanceOf(EditxEngine);
-    expect(engine.getRenderer()).toBeNull();
-    expect(engine.scene.getPages()).toEqual([page]);
-    expect(engine.scene.getPageProperties(page!)).toMatchObject({ width: 1080, height: 1080 });
-    expect(engine.canUndo()).toBe(false);
-    expect(engine.canRedo()).toBe(false);
-    expect(view.container.firstElementChild).toHaveClass("te-theme", "te-mount", "host-class");
-    expect(view.container.firstElementChild).toHaveStyle({ minHeight: "120px" });
+    const mount = view.container.firstElementChild;
+    const canvas = screen.getByTestId("canvas-viewport");
+    expect(createEngineMock).toHaveBeenCalledWith({ container: canvas });
+    expect(mock.sceneCreate).toHaveBeenCalledWith({ width: 1080, height: 1080 });
+    expect(mount).toHaveClass("te-theme", "te-mount", "host-class");
+    expect(mount).toHaveStyle({ minHeight: "120px", "--primary": "rebeccapurple" });
+    expect(screen.queryByRole("status")).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Zoom in" })).toBeEnabled();
+    expect(screen.getByRole("button", { name: "Undo" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Redo" })).toBeDisabled();
   });
 
-  it("does not recreate the engine or refire readiness when callbacks change", async () => {
-    const first = vi.fn<(handle: TemplateEditorHandle) => void>();
-    const second = vi.fn<(handle: TemplateEditorHandle) => void>();
+  it("drives zoom and history from engine notifications without local prediction", async () => {
+    const mock = createMockEngine();
+    createEngineMock.mockResolvedValue(mock.engine);
+    render(<TemplateEditor />);
+    await waitFor(() => expect(screen.queryByRole("status")).not.toBeInTheDocument());
+
+    fireEvent.click(screen.getByRole("button", { name: "Zoom in" }));
+    expect(mock.engine.editor.zoomIn).toHaveBeenCalledOnce();
+    expect(screen.getByRole("button", { name: "Reset zoom" })).toHaveTextContent("110%");
+
+    fireEvent.click(screen.getByRole("button", { name: "Zoom out" }));
+    fireEvent.click(screen.getByRole("button", { name: "Reset zoom" }));
+    fireEvent.click(screen.getByRole("button", { name: "Fit" }));
+    expect(mock.engine.editor.zoomOut).toHaveBeenCalledOnce();
+    expect(mock.engine.editor.resetZoom).toHaveBeenCalledOnce();
+    expect(mock.engine.editor.fitToScreen).toHaveBeenCalledOnce();
+
+    act(() => mock.emitHistory(true, false));
+    expect(screen.getByRole("button", { name: "Undo" })).toBeEnabled();
+    fireEvent.click(screen.getByRole("button", { name: "Undo" }));
+    expect(mock.engine.editor.undo).toHaveBeenCalledOnce();
+    expect(screen.getByRole("button", { name: "Redo" })).toBeEnabled();
+    fireEvent.click(screen.getByRole("button", { name: "Redo" }));
+    expect(mock.engine.editor.redo).toHaveBeenCalledOnce();
+  });
+
+  it("does not recreate or refire readiness when callback identities change", async () => {
+    const mock = createMockEngine();
+    createEngineMock.mockResolvedValue(mock.engine);
+    const first = vi.fn();
+    const second = vi.fn();
     const view = render(<TemplateEditor onReady={first} />);
 
     await waitFor(() => expect(first).toHaveBeenCalledOnce());
     view.rerender(<TemplateEditor onReady={second} />);
-    await Promise.resolve();
 
-    expect(first).toHaveBeenCalledOnce();
+    expect(createEngineMock).toHaveBeenCalledOnce();
     expect(second).not.toHaveBeenCalled();
   });
 
-  it("isolates StrictMode generations and disposes every engine once", async () => {
-    const disposals = new Map<EditxEngine, number>();
-    const originalDispose = EditxEngine.prototype.dispose;
-    vi.spyOn(EditxEngine.prototype, "dispose").mockImplementation(function (this: EditxEngine) {
-      disposals.set(this, (disposals.get(this) ?? 0) + 1);
-      originalDispose.call(this);
-    });
-    const onReady = vi.fn<(handle: TemplateEditorHandle) => void>();
+  it("uses the latest readiness callback while initialization is pending", async () => {
+    let resolveScene: (() => void) | undefined;
+    const mock = createMockEngine(
+      () =>
+        new Promise<void>((resolve) => {
+          resolveScene = resolve;
+        }),
+    );
+    createEngineMock.mockResolvedValue(mock.engine);
+    const first = vi.fn();
+    const second = vi.fn();
+    const view = render(<TemplateEditor onReady={first} />);
+
+    await waitFor(() => expect(resolveScene).toBeTypeOf("function"));
+    view.rerender(<TemplateEditor onReady={second} />);
+    resolveScene?.();
+    await waitFor(() => expect(second).toHaveBeenCalledOnce());
+
+    expect(first).not.toHaveBeenCalled();
+    expect(createEngineMock).toHaveBeenCalledOnce();
+  });
+
+  it("keeps StrictMode generations independent and disposes each once", async () => {
+    const mocks = [createMockEngine(), createMockEngine()];
+    createEngineMock.mockResolvedValueOnce(mocks[0].engine).mockResolvedValueOnce(mocks[1].engine);
+    const onReady = vi.fn();
 
     const view = render(
       <StrictMode>
@@ -60,7 +121,7 @@ describe("TemplateEditor", () => {
     await waitFor(() => expect(onReady).toHaveBeenCalledOnce());
     view.unmount();
 
-    expect(disposals.size).toBe(2);
-    expect([...disposals.values()]).toEqual([1, 1]);
+    expect(mocks[0].dispose).toHaveBeenCalledOnce();
+    expect(mocks[1].dispose).toHaveBeenCalledOnce();
   });
 });

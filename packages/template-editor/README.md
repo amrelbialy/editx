@@ -1,25 +1,25 @@
 # @editx/template-editor
 
-Headless lifecycle scaffold for the Editx template editor SDK.
+Alpha React and vanilla template editor SDK with a Konva-backed canvas.
 
-> **F1 scope:** this alpha creates a package-owned engine and an empty page. It does not yet render
-> a canvas, loading/error UI, or editor controls. Those belong to the future F2 editor shell.
+> **F2 scope:** one empty 1080×1080 Konva page, loading/error surfaces, and a top toolbar with
+> zoom, fit, undo, and redo. Page strips, pages/layers UI, and selection synchronization are not
+> included.
 
 ## Install
 
-React 19.2 and React DOM 19.2 are peer dependencies:
+React 19.2 and React DOM 19.2 are peer dependencies. Konva is installed as a runtime dependency.
 
 ```bash
 pnpm add @editx/template-editor react react-dom
 ```
 
-## Public exports
+Import the package stylesheet once and give the editor a height:
 
-| Entry point | Exports |
-|---|---|
-| `@editx/template-editor` | `TemplateEditor`, the exact `EditxEngine` class from `@editx/engine`, and the `TemplateEditorProps`, `TemplateEditorHandle`, and `TemplateEditorLifecycleOptions` types |
-| `@editx/template-editor/vanilla` | `createTemplateEditor` and the `CreateTemplateEditorOptions` and `TemplateEditorInstance` types |
-| `@editx/template-editor/styles.css` | Shared theme baseline and scoped template-editor mount styles |
+```css
+@import "tailwindcss";
+@import "@editx/template-editor/styles.css";
+```
 
 ## React
 
@@ -30,10 +30,12 @@ import "@editx/template-editor/styles.css";
 export function App() {
   return (
     <TemplateEditor
-      className="template-host"
       style={{ minHeight: 480 }}
+      theme={{
+        colors: { primary: "rebeccapurple" },
+        borderRadius: "0.75rem",
+      }}
       onReady={({ engine }) => {
-        // The initialized engine is ready for public @editx/engine operations.
         console.info(engine.scene.getCurrentPage());
       }}
       onError={(error) => {
@@ -44,21 +46,25 @@ export function App() {
 }
 ```
 
-`TemplateEditor` renders an empty host `div` and accepts `className` and `style`. Initialization is
-asynchronous:
+`onReady` runs after the renderer and initial page are initialized and history is cleared.
+Consequently, undo and redo are initially unavailable. The zoom percentage follows engine zoom
+notifications; its button resets zoom, while the adjacent controls zoom in, zoom out, or fit the
+page. All toolbar controls are unavailable until initialization succeeds, and undo/redo availability
+continues to follow engine history.
 
-- `onReady` runs once after one empty 1080×1080 page exists and initialization history has been
-  cleared, so `canUndo()` and `canRedo()` are initially `false`.
-- The engine has no renderer in F1. The host remains visually empty.
-- `onError` runs with an `Error` only if engine/page initialization fails. The failed engine is
-  disposed before the callback.
-- Callbacks run asynchronously. If callback props change while initialization is pending, the
-  latest callbacks are used without creating another engine or repeating `onReady`.
-- Errors thrown by consumer callbacks are isolated and are not forwarded to `onError`.
-- Unmounting before initialization finishes suppresses both callbacks.
+The component preserves the F1 lifecycle contract:
 
-The component owns its engine. Unmounting disposes it; consumers should not dispose the exposed
-engine themselves.
+- It creates and owns the engine. Do not dispose the engine received by `onReady`; unmounting
+  disposes it exactly once, and retained handles must not be used afterward.
+- Changing callback props does not recreate the engine or repeat `onReady`. The latest callback is
+  used while initialization is pending.
+- Initialization failures are normalized to `Error`, shown in the error surface, and passed to
+  `onError`. A failed engine is disposed before the callback.
+- Consumer callback errors are isolated. Unmounting while initialization is pending suppresses
+  late callbacks and disposes any late engine result.
+
+The Konva canvas owns its viewport sizing. It can initialize in a zero-sized or hidden container
+and will fit when the engine's existing resize observer later sees a visible size.
 
 ## Vanilla
 
@@ -67,34 +73,36 @@ import { createTemplateEditor } from "@editx/template-editor/vanilla";
 import "@editx/template-editor/styles.css";
 
 const editor = createTemplateEditor("#editor", {
-  onReady: ({ engine }) => {
-    // editor.engine now refers to this engine.
-    console.info(engine.scene.getCurrentPage());
-  },
-  onError: (error) => {
-    console.error("Template editor initialization failed", error);
-  },
+  theme: { colors: { primary: "rebeccapurple" } },
+  onReady: ({ engine }) => console.info(engine.scene.getCurrentPage()),
 });
 
-// Later:
-editor.destroy(); // Safe to call more than once.
+editor.engine; // null until ready
+editor.destroy(); // Idempotent; engine becomes null immediately
 ```
 
-The target can be an `HTMLElement` or a CSS selector. Target validation is synchronous:
+The target can be an `HTMLElement` or a CSS selector. Invalid selectors, missing targets, and
+non-element targets throw synchronously. `destroy()` unmounts React; lifecycle cleanup owns engine
+disposal, including when initialization is pending. Repeated calls are no-ops. Do not use an engine
+handle retained from `onReady` after destruction.
 
-- A syntactically invalid selector throws `createTemplateEditor: invalid selector "<selector>".`
-- A selector that does not resolve to an HTML element throws
-  `createTemplateEditor: target element not found for selector "<selector>".`
-- Any other target throws
-  `createTemplateEditor: target must be an HTMLElement or CSS selector.`
+## Theme contract
 
-`editor.engine` is `null` until initialization succeeds. `destroy()` immediately resets it to
-`null`, unmounts the React root, and disposes the package-owned engine. Destroying during
-initialization suppresses later callbacks. Repeated `destroy()` calls are no-ops. Do not keep using
-an engine handle retained from `onReady` after destruction.
+`theme` accepts shared `ThemeOptions` from `@editx/ui`: optional semantic `colors`,
+`borderRadius`, and `fontFamily`. Missing colors use `defaultLightTheme`; the other defaults are
+`0.5rem` and `Inter, system-ui, sans-serif`. Pass partial color overrides, or pass
+`defaultDarkTheme` as `colors` for the shared dark palette. The related `ThemeColorKey`,
+`ThemeValues`, and `ThemeOptions` types are re-exported from this package. `@editx/ui` exports both
+default palettes and `themeToCssVariables` for other portable UI surfaces.
 
-## Styles
+The shared `@editx/ui/styles.css` remains a token mapping only. Template-editor resets and layout
+are scoped to `.te-theme` and `.te-mount`. The template-editor stylesheet imports the shared UI
+stylesheet, so consumers should not import `@editx/ui/styles.css` separately.
 
-Import `@editx/template-editor/styles.css` once in your application. It includes the shared
-`@editx/ui` stylesheet and applies the `.te-theme` and `.te-mount` baseline to the generated host.
-The mount fills its containing block, so give the target or component a height when needed.
+## Public exports
+
+| Entry point | Exports |
+|---|---|
+| `@editx/template-editor` | `TemplateEditor`, `EditxEngine`, component/lifecycle types, and shared theme types |
+| `@editx/template-editor/vanilla` | `createTemplateEditor`, `CreateTemplateEditorOptions`, and `TemplateEditorInstance` |
+| `@editx/template-editor/styles.css` | Shared token mappings and scoped template-editor styles |

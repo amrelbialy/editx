@@ -1,10 +1,16 @@
-import { waitFor } from "@testing-library/react";
+import { cleanup, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { createMockEngine } from "./test-utils.test-utils";
 import { createTemplateEditor } from "./vanilla";
 
+const { createEngineMock } = vi.hoisted(() => ({ createEngineMock: vi.fn() }));
+vi.mock("@editx/engine/konva", () => ({ createEngine: createEngineMock }));
+
 afterEach(() => {
+  cleanup();
   document.body.replaceChildren();
   vi.restoreAllMocks();
+  createEngineMock.mockReset();
 });
 
 describe("createTemplateEditor", () => {
@@ -13,28 +19,54 @@ describe("createTemplateEditor", () => {
     target.id = "editor";
     document.body.append(target);
     const onReady = vi.fn();
+    const mock = createMockEngine();
+    createEngineMock.mockResolvedValue(mock.engine);
 
     const instance = createTemplateEditor("#editor", { onReady });
     expect(instance.engine).toBeNull();
     await waitFor(() => expect(instance.engine).not.toBeNull());
     expect(onReady).toHaveBeenCalledOnce();
 
-    const dispose = vi.spyOn(instance.engine!, "dispose");
     instance.destroy();
     expect(instance.engine).toBeNull();
-    expect(dispose).toHaveBeenCalledOnce();
+    expect(mock.dispose).toHaveBeenCalledOnce();
     instance.destroy();
-    expect(dispose).toHaveBeenCalledOnce();
+    expect(mock.dispose).toHaveBeenCalledOnce();
   });
 
   it("accepts an HTMLElement target", async () => {
     const target = document.createElement("section");
     document.body.append(target);
+    const mock = createMockEngine();
+    createEngineMock.mockResolvedValue(mock.engine);
     const instance = createTemplateEditor(target);
 
     await waitFor(() => expect(instance.engine).not.toBeNull());
     expect(target.querySelector(".te-mount")).not.toBeNull();
     instance.destroy();
+  });
+
+  it("stays null and suppresses readiness when destroyed during initialization", async () => {
+    let resolveFactory: ((engine: unknown) => void) | undefined;
+    createEngineMock.mockImplementation(
+      () =>
+        new Promise((resolve) => {
+          resolveFactory = resolve;
+        }),
+    );
+    const mock = createMockEngine();
+    const target = document.createElement("div");
+    document.body.append(target);
+    const onReady = vi.fn();
+    const instance = createTemplateEditor(target, { onReady });
+
+    await waitFor(() => expect(resolveFactory).toBeTypeOf("function"));
+    instance.destroy();
+    resolveFactory?.(mock.engine);
+    await waitFor(() => expect(mock.dispose).toHaveBeenCalledOnce());
+
+    expect(instance.engine).toBeNull();
+    expect(onReady).not.toHaveBeenCalled();
   });
 
   it("throws clear errors for missing, invalid, and non-element targets", () => {

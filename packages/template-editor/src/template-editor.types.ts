@@ -1,4 +1,5 @@
 import type { EditxEngine } from "@editx/engine";
+import type { ThemeOptions } from "@editx/ui";
 import type { CSSProperties } from "react";
 
 export interface TemplateEditorHandle {
@@ -13,4 +14,5 @@ export interface TemplateEditorLifecycleOptions {
 export interface TemplateEditorProps extends TemplateEditorLifecycleOptions {
   className?: string;
   style?: CSSProperties;
+  theme?: ThemeOptions;
 }

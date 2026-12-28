@@ -39,13 +39,16 @@
     "dev": "tsc --watch",
     "clean": "node -e \"require('node:fs').rmSync('dist', { recursive: true, force: true })\"",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "test:e2e": "playwright test -c playwright-ct.config.cjs"
   },
   "dependencies": {
     "@editx/engine": "workspace:*",
-    "@editx/ui": "workspace:*"
+    "@editx/ui": "workspace:*",
+    "konva": "^10.0.12"
   },
   "devDependencies": {
+    "tailwindcss": "^4.1.17",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
     "typescript": "^5.6.0"

@@ -1,11 +1,12 @@
 import { createElement } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { TemplateEditor } from "./template-editor";
-import type { TemplateEditorHandle } from "./template-editor.types";
+import type { TemplateEditorHandle, TemplateEditorProps } from "./template-editor.types";
 
 export interface CreateTemplateEditorOptions {
   onReady?: (handle: TemplateEditorHandle) => void;
   onError?: (error: Error) => void;
+  theme?: TemplateEditorProps["theme"];
 }
 
 export interface TemplateEditorInstance {
@@ -41,6 +42,7 @@ export function createTemplateEditor(
 
   root.render(
     createElement(TemplateEditor, {
+      theme: options.theme,
       onReady(handle) {
         if (destroyed) return;
         engine = handle.engine;

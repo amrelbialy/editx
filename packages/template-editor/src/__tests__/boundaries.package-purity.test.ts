@@ -9,6 +9,8 @@ const modules = import.meta.glob<string>(
 );
 const allowedPackages = new Set([
   "@editx/engine",
+  "@editx/engine/konva",
+  "@editx/ui",
   "@editx/ui/styles.css",
   "react",
   "react-dom/client",
@@ -44,7 +46,11 @@ describe("@editx/template-editor package boundary", () => {
       peerDependencies?: Record<string, string>;
     };
 
-    expect(Object.keys(manifest.dependencies ?? {}).sort()).toEqual(["@editx/engine", "@editx/ui"]);
+    expect(Object.keys(manifest.dependencies ?? {}).sort()).toEqual([
+      "@editx/engine",
+      "@editx/ui",
+      "konva",
+    ]);
     expect(Object.keys(manifest.peerDependencies ?? {}).sort()).toEqual(["react", "react-dom"]);
   });
 });

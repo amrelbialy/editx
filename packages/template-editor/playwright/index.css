@@ -1,0 +1,9 @@
+@import "tailwindcss";
+@import "../src/styles.css";
+
+@source "../src";
+@source "../../ui/src";
+
+body {
+  margin: 0;
+}

@@ -82,6 +82,13 @@ export { Spinner } from "./spinner/spinner.component.js";
 export { controlBase, focusRing, focusWithinRing, interactiveBase } from "./styles.js";
 export { SwitchField } from "./switch-field/switch-field.component.js";
 export type { SwitchFieldProps } from "./switch-field/switch-field.types.js";
+export type { ThemeColorKey, ThemeOptions, ThemeValues } from "./theme.js";
+export {
+  defaultDarkTheme,
+  defaultLightTheme,
+  themeColorKeys,
+  themeToCssVariables,
+} from "./theme.js";
 export {
   Tooltip,
   TooltipContent,

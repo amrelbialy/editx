@@ -11,5 +11,68 @@
     box-sizing: border-box;
     width: 100%;
     height: 100%;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .te-mount *,
+  .te-mount *::before,
+  .te-mount *::after {
+    box-sizing: border-box;
+  }
+
+  .te-topbar {
+    z-index: 1;
+    display: flex;
+    min-height: 3rem;
+    flex: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    border-bottom: 1px solid var(--border);
+    padding: 0.5rem 0.75rem;
+    background: var(--card);
+  }
+
+  .te-title {
+    white-space: nowrap;
+    font-size: 0.875rem;
+  }
+
+  .te-controls {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .te-workspace {
+    position: relative;
+    display: flex;
+    min-height: 0;
+    flex: 1;
+  }
+
+  .te-canvas-viewport {
+    min-width: 0;
+    min-height: 0;
+    flex: 1;
+    overflow: hidden;
+    background: var(--muted);
+  }
+
+  .te-surface {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    padding: 0.75rem;
+    color: var(--muted-foreground);
+    background: var(--background);
+  }
+
+  .te-error {
+    color: var(--destructive);
   }
 }

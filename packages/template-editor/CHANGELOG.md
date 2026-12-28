@@ -2,6 +2,14 @@
 
 ## 0.1.0-alpha.0
 
-- Add the public React and vanilla template editor lifecycle scaffold.
-- Create a package-owned headless engine with an empty 1080×1080 page.
-- Add scoped baseline styles and re-export `EditxEngine`.
+- Add the F2 Konva canvas shell with loading and normalized initialization-error surfaces.
+- Add a top toolbar with zoom percentage/reset, zoom, fit, undo, and redo controls backed by
+  engine notifications.
+- Add portable shared theme options for React and vanilla mounts, with light defaults and
+  customizable semantic colors, radius, and font.
+- Preserve the F1 React and vanilla lifecycle: the package owns and disposes the engine, clears
+  initial history before readiness, isolates consumer callbacks, and suppresses callbacks after
+  unmount or destruction.
+- Create the package-owned engine with an empty 1080×1080 page.
+- Add a stylesheet entry containing shared UI token mappings and scoped template-editor styles,
+  and re-export `EditxEngine`.
