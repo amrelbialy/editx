@@ -11,16 +11,19 @@ Thanks for your interest in improving Editx! This project is open source under t
 
 ## Project layout
 
-This is a pnpm + Turborepo monorepo with three packages and one demo app:
+This is a pnpm + Turborepo monorepo with four packages and one demo app:
 
 ```
 packages/engine        → @editx/engine — framework-agnostic core (pure TypeScript, no React)
 packages/ui            → @editx/ui — shared design tokens and UI utilities
 packages/image-editor  → @editx/image-editor — editor UI (React 19, bundled)
+packages/template-editor → @editx/template-editor — template editor SDK (React 19)
 apps/demo              → Vite demo site & documentation
 ```
 
-`image-editor` depends on `engine` and `ui` via `workspace:*`. Keep the dependency direction one-way: **neither engine nor shared UI may depend on an editor or the demo, and shared UI must not depend on engine.**
+Both editors depend on `engine` and `ui` via `workspace:*`. Keep the dependency direction one-way:
+**neither engine nor shared UI may depend on an editor or the demo, and shared UI must not depend
+on engine.**
 
 ## Development setup
 

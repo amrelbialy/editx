@@ -1,0 +1,15 @@
+@import "@editx/ui/styles.css";
+
+@layer base {
+  .te-theme {
+    color: var(--foreground);
+    background: var(--background);
+    font-family: var(--font-sans, sans-serif);
+  }
+
+  .te-mount {
+    box-sizing: border-box;
+    width: 100%;
+    height: 100%;
+  }
+}

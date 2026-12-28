@@ -204,6 +204,31 @@ importers:
         specifier: ^5.6.0
         version: 5.9.3
 
+  packages/template-editor:
+    dependencies:
+      '@editx/engine':
+        specifier: workspace:*
+        version: link:../engine
+      '@editx/ui':
+        specifier: workspace:*
+        version: link:../ui
+      react:
+        specifier: ^19.2.0
+        version: 19.2.0
+      react-dom:
+        specifier: ^19.2.0
+        version: 19.2.0(react@19.2.0)
+    devDependencies:
+      '@types/react':
+        specifier: ^19.0.0
+        version: 19.2.6
+      '@types/react-dom':
+        specifier: ^19.0.0
+        version: 19.2.3(@types/react@19.2.6)
+      typescript:
+        specifier: ^5.6.0
+        version: 5.9.3
+
   packages/ui:
     dependencies:
       '@base-ui-components/react':

@@ -61,8 +61,14 @@ pnpm add @editx/image-editor
 |---|---|---|
 | [`@editx/engine`](./packages/engine) | **Framework-agnostic** headless block engine (pure TypeScript, no React) — Konva renderer, command pattern, undo/redo, EventAPI | [![npm](https://img.shields.io/npm/v/@editx/engine.svg)](https://www.npmjs.com/package/@editx/engine) |
 | [`@editx/image-editor`](./packages/image-editor) | Ready-made editor UI on top of the engine — ships as a Web Component, vanilla-JS mount, and React component | [![npm](https://img.shields.io/npm/v/@editx/image-editor.svg)](https://www.npmjs.com/package/@editx/image-editor) |
+| [`@editx/template-editor`](./packages/template-editor) | Alpha headless lifecycle scaffold with React and vanilla mounts; no template-editor canvas or shell yet | [![npm](https://img.shields.io/npm/v/@editx/template-editor.svg)](https://www.npmjs.com/package/@editx/template-editor) |
 
 ## Quick Start
+
+> **Template editor status:** the current F1 alpha initializes an empty 1080×1080 engine page and
+> exposes the package-owned engine. It is intentionally headless. The canvas, shell, loading/error
+> surfaces, and editing controls are future F2 scope. See the
+> [`@editx/template-editor` README](./packages/template-editor) for its React and vanilla APIs.
 
 ### 1. Install
 
@@ -198,7 +204,9 @@ pnpm check
 
 ```
 packages/engine          → @editx/engine (headless, no React)
+packages/ui              → @editx/ui (shared React controls and styles)
 packages/image-editor    → @editx/image-editor (React 19 component)
+packages/template-editor → @editx/template-editor (headless React/vanilla scaffold)
 apps/demo                → Demo site & documentation
 ```
 

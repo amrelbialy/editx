@@ -2,11 +2,12 @@
 
 ## Overview
 
-Monorepo for a block-based creative/image editor. Three packages + one demo app.
+Monorepo for block-based creative editors. Four packages + one demo app.
 
 - **`packages/engine`** — Core block-based engine. Konva 10 renderer, command pattern for undo/redo, EventAPI (Block Lifecycle).
 - **`packages/ui`** — Shared React controls, Tailwind style tokens, and UI utilities. No engine or editor dependencies.
 - **`packages/image-editor`** — React 19 image editor component. Tailwind CSS 4, Radix UI primitives, Zustand, Lexical for rich text.
+- **`packages/template-editor`** — React 19 template editor SDK. Depends only on public engine and UI package roots.
 - **`apps/demo`** — Vite dev app that consumes image-editor.
 
 ## Commands
@@ -36,6 +37,7 @@ pnpm --filter @editx/image-editor test:e2e # Playwright CT (when set up)
 packages/engine → pure TypeScript, no React dependency
 packages/ui → shared React controls and style utilities, no engine or editor dependency
 packages/image-editor → depends on engine and ui (workspace:*), React 19
+packages/template-editor → depends on engine and ui (workspace:*), React 19
 apps/demo → depends on image-editor, Vite
 ```
 
@@ -47,6 +49,7 @@ The one-directional dependency graph above is enforced by automated tests. Viola
 
 - **Engine stays React-free** — `packages/engine` must not import or depend on `react`/`react-dom`. Enforced by [`packages/engine/src/__tests__/boundaries.react-free.test.ts`](packages/engine/src/__tests__/boundaries.react-free.test.ts) and a Biome `noRestrictedImports` rule scoped to `packages/engine/src/**` in root `biome.json`.
 - **Import the engine via its public barrel** — `packages/image-editor` may only reach the engine through `@editx/engine` (or `@editx/engine/konva`), never deep internals or relative reach-arounds. Enforced by [`packages/image-editor/src/__tests__/boundaries.engine-imports.test.ts`](packages/image-editor/src/__tests__/boundaries.engine-imports.test.ts).
+- **Template editor stays package-pure** — `packages/template-editor` may depend only on the public engine and UI package roots plus React peers, and must not import image-editor. Enforced by [`packages/template-editor/src/__tests__/boundaries.package-purity.test.ts`](packages/template-editor/src/__tests__/boundaries.package-purity.test.ts).
 - **Shared UI stays editor-independent** — `packages/ui` must not depend on or import the engine, an editor, or app-layer config, stores, or i18n. Enforced by [`boundaries.ui-purity.test.ts`](packages/ui/src/__tests__/boundaries.ui-purity.test.ts).
 - **UI primitives stay pure** — `packages/image-editor/src/components/ui/` must not import `@editx/engine`, `i18n/`, `config/`, `store/`, or `hooks/`. Enforced by [`packages/image-editor/src/components/ui/__tests__/boundaries.ui-purity.test.ts`](packages/image-editor/src/components/ui/__tests__/boundaries.ui-purity.test.ts).
 - **Demo uses only public entry points** — `apps/demo` may import `@editx/image-editor` (root, `/vanilla`, `/element`, `/presets`, `/styles.css`) and the bare `@editx/engine` root barrel (a documented exception: the demo declares it as a direct dependency and `guide-custom-tool.tsx` demonstrates the public engine API), but never deep engine subpaths, deep image-editor `/src` internals, or relative reach-arounds into package source. Enforced by [`apps/demo/src/__tests__/boundaries.demo-imports.test.ts`](apps/demo/src/__tests__/boundaries.demo-imports.test.ts).
