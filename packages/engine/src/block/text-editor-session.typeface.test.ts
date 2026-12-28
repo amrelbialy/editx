@@ -19,7 +19,7 @@ describe("TextEditorSession exact font metadata", () => {
     const page = engine.block.create("page");
     const text = engine.block.addText(page, 0, 0, 100, 40, "abc");
     engine.block.setTextFontFace(text, 0, 3, reference);
-    engine.block.beginTextEditing(text);
+    const session = engine.block.beginTextEditing(text);
 
     engine.block.toggleBoldText(text, 0, 3);
     expect(engine.block.getTextRuns(text)[0].style.fontFace).toBeUndefined();
@@ -30,9 +30,11 @@ describe("TextEditorSession exact font metadata", () => {
     expect(engine.block.getTextRuns(text)[0].style.fontStyle).toBe("italic");
 
     engine.block.setTextFontFace(text, 0, 3, reference);
+    const acceptedRuns = editorStateToRuns(session.editor.getEditorState());
     engine.block.setCapabilities(text, { styleEditable: false });
     expect(() => engine.block.toggleBoldText(text, 0, 3)).toThrow();
     expect(engine.block.getTextRuns(text)[0].style.fontFace).toEqual(reference);
+    expect(editorStateToRuns(session.editor.getEditorState())).toEqual(acceptedRuns);
   });
 
   it("inherits an adjacent later run's exact identity when Enter creates a node", () => {

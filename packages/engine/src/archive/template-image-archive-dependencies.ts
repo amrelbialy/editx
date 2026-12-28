@@ -38,7 +38,7 @@ export function templateArchiveImageDependencies(
       }
     });
   }
-  if (document.schemaVersion === 6) {
+  if (document.schemaVersion === 6 || document.schemaVersion === 7) {
     document.imageBindings.forEach((binding, index) => {
       const location = { property: `imageBindings/${index}/authoredSource` as const };
       const source = binding.authoredSource;

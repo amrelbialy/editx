@@ -92,7 +92,8 @@ export function readVersionedImageBindings(
   usedIds: ReadonlySet<string>,
   context: ValidationContext,
 ): readonly TemplateImageBinding[] {
-  if (payload.schemaVersion !== EDITX_TEMPLATE_SCHEMA_VERSION) return Object.freeze([]);
+  if (payload.schemaVersion !== 6 && payload.schemaVersion !== EDITX_TEMPLATE_SCHEMA_VERSION)
+    return Object.freeze([]);
   if (hasOwn(payload, "imageBindings"))
     return readImageBindings(
       payload.imageBindings,

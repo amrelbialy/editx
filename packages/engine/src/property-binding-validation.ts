@@ -170,7 +170,12 @@ export function readVersionedPropertyBindings(
   usedIds: ReadonlySet<string>,
   context: ValidationContext,
 ): readonly TemplatePropertyBinding[] {
-  if (payload.schemaVersion !== EDITX_TEMPLATE_SCHEMA_VERSION) return Object.freeze([]);
+  if (
+    payload.schemaVersion !== 5 &&
+    payload.schemaVersion !== 6 &&
+    payload.schemaVersion !== EDITX_TEMPLATE_SCHEMA_VERSION
+  )
+    return Object.freeze([]);
   if (hasOwn(payload, "propertyBindings"))
     return readPropertyBindings(
       payload.propertyBindings,

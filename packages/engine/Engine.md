@@ -101,15 +101,18 @@ Groups store child-local transforms. Initial grouping expects siblings under one
 membership, and bounds-refit commands preserve appearance within that supported hierarchy and
 update nested bounds. Group context navigation does not create history.
 
-Template schema v6 stores typed variables, E3 one-way whole-text bindings, E3a
+Template schema v7 stores typed variables, directional whole-text bindings, E3a
 `inlineTextBindings`, E4 `propertyBindings`, and E5 `imageBindings` as document state.
 Bindings point to immutable variable IDs rather than renameable keys. `TemplateAPI` owns binding
 creation, lookup, listing, and removal; creating a binding immediately resolves its text variable
 into the target. Changing a variable resolves every bound text block in the same command, with
 `null` rendered as empty text. This produces one history entry containing the document-state and
 block patches, so undo/redo, rendering, and lifecycle events observe an atomic update. Direct
-content edits to whole-bound blocks are rejected, but style-only edits are allowed. Inline
-templated text persists literal styles, variable IDs, and per-reference style patterns
+content edits to one-way whole-bound blocks are rejected, but style-only edits are allowed.
+Two-way whole-field edits update the text variable and every whole/inline target atomically while
+keeping the edited runs and retaining every other target's local style pattern. Creation defaults
+to one-way when direction is omitted; `setBindingDirection` changes it undoably without changing
+the binding ID. Inline templated text persists literal styles, variable IDs, and per-reference style patterns
 independently of derived text runs. It supports text variables only, resolves one-way, rejects
 generic text/style edits, and exposes `setInlineTextBindingSource` as the explicit authored-source
 mutation.
@@ -118,8 +121,9 @@ lengths in UTF-16 code units. New text is split proportionally by largest-remain
 ties follow original segment order and zero-length segments are omitted. Null/empty values retain
 the pattern. Style-only whole-binding target commands patch both the runs and persisted pattern
 atomically. Inline binding removal retains resolved runs; block-tree deletion removes bindings,
-while duplication creates fresh binding IDs and preserves variable references. V1-v3 templates
-migrate with an empty inline collection when absent. Required-variable discovery treats only
+while duplication creates fresh binding IDs and preserves variable references and direction.
+V1-v6 bindings migrate to one-way direction; older schemas also receive empty collections for
+features they predate. Required-variable discovery treats only
 `null` as missing, includes unbound required variables, and does not yet gate exports; enforcement
 is deferred to E6.
 

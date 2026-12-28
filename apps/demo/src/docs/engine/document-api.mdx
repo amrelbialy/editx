@@ -71,15 +71,15 @@ these types, `EditxDocumentSceneV1`, `DocumentMetadata`, `JsonObject`, `JsonValu
   order, dimensions, transforms, content, styles, sub-blocks, and authored visibility.
   The public snapshot type is `ReadonlyBlockData`.
 
-Ordinary documents remain schema version 1. Templates write schema version 6, adding ordered
+Ordinary documents remain schema version 1. Templates write schema version 7, adding ordered
 `variables`, `bindings`, `inlineTextBindings`, `propertyBindings`, and `imageBindings` arrays.
-Template v1-v5 load with missing collections initialized empty and save as v6. Existing migration
-remains additive: v1 gains variables and all binding collections, v2 retains variables, v3 retains
-whole-text bindings, v4 retains whole and inline text bindings, and v5 retains property bindings.
-`EditxTemplate` aliases `EditxTemplateV6`; the v1-v5 types remain exported for migration, and
-`EditxNativeDocument` covers every accepted native envelope.
+Template v1-v6 load and save as v7. Migration remains additive: versions gain the collections
+introduced after them, and every whole-text binding loaded from v1-v6 becomes `"one-way"`.
+Schema v7 requires each persisted whole-text binding to contain a valid `direction`. `EditxTemplate`
+aliases `EditxTemplateV7`; the v1-v6 types remain exported for migration, and
+`EditxNativeDocument` covers every accepted native envelope through v7.
 
-## Variables and one-way text bindings
+## Variables and directional whole-text bindings
 
 ```ts
 engine.document.setProperties({
@@ -98,11 +98,13 @@ const bindingId = engine.template.createBinding({
   variableId: headlineId,
   blockId: textBlockId,
   property: "text",
+  direction: "two-way",
 });
 
 engine.template.getBinding(bindingId);
 engine.template.getBindingForBlock(textBlockId);
 engine.template.listBindings();
+engine.template.setBindingDirection(bindingId, "one-way");
 engine.template.setVariableValue(headlineId, "Welcome");
 engine.template.removeBinding(bindingId);
 ```
@@ -114,24 +116,37 @@ value. An omitted create-time value clones the default; `null` means missing, wh
 and `""` are values. Required variables may remain missing while authoring. Returned snapshots
 are defensive and deeply frozen.
 
-E3 bindings accept only a `text` variable, one text block, and the whole `"text"` property. A
+Whole-text bindings accept only a `text` variable, one text block, and the whole `"text"` property. A
 block can have at most one binding; one variable can target multiple blocks. Creation immediately
 resolves the current value. `setVariableValue()` updates the variable and all targets atomically
 in one undo step; `null` resolves to empty text. Removing a binding keeps its last resolved text.
 There is no binding update method: remove and create when retargeting.
 
-Bound text content cannot be edited directly; style-only edits remain supported. Removing a
-variable or bound block subtree removes its bindings in the same undo step. Duplicating a bound
-block or page preserves the variable reference but creates fresh binding IDs. Binding IDs
-otherwise persist through save/load, and variable IDs remain stable when keys are renamed.
+`direction` is optional when creating a binding and defaults to `"one-way"` for compatibility.
+One-way content cannot be edited directly, while style-only edits remain supported. Set
+`direction: "two-way"` at creation or call `setBindingDirection()` to let direct block text edits
+write the complete plain text back to the variable. Direction changes are undoable, preserve the
+binding ID, and do not change the current text. They do not make inline composition two-way.
 
-Returned binding snapshots include a deeply frozen `stylePattern` of style/weight segments.
-Weights are the normalized UTF-16 lengths of the authored runs. Resolution splits each new string
-proportionally with largest-remainder allocation; remainder ties follow original segment order,
-and segments allocated zero UTF-16 code units are omitted. Null/empty values render no runs but
-retain the pattern. A style-only target edit atomically replaces the persisted pattern, so later
-variable updates retain that edit. `stylePattern` is engine-authored and is not part of the
-`createBinding()` definition.
+A two-way edit updates the variable and every whole-text and inline target that references it in
+one history entry. All targets are validated before anything changes. Undo/redo restores the
+variable and rendered targets together, and variable change events report the source as
+`"direct"`. An equal text write is a no-op; an empty edit stores `""`, not `null`.
+
+Removing a variable or bound block subtree removes its bindings in the same undo step. Duplicating
+a bound block or page preserves the variable reference and direction but creates fresh binding
+IDs. Binding IDs otherwise persist through save/load, and variable IDs remain stable when keys
+are renamed.
+
+Returned binding snapshots include a deeply frozen, target-local `stylePattern` of style/weight
+segments. Weights are the normalized UTF-16 lengths of the authored runs. Resolution splits each
+new string proportionally with largest-remainder allocation; remainder ties follow original
+segment order, and segments allocated zero UTF-16 code units are omitted. Null/empty values render
+no runs but retain the pattern. A style-only edit replaces that target's persisted pattern. A
+two-way rich-run edit keeps the edited runs exactly and captures their new pattern; other
+whole-text targets redistribute their own patterns, while inline targets use their authored
+source styles. `stylePattern` is engine-authored and is not part of the `createBinding()`
+definition.
 
 Binding CRUD uses `createBinding`, `getBinding`, `getBindingForBlock`, `listBindings`, and
 `removeBinding`. Invalid references, target/type combinations, and direct content edits throw

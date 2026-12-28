@@ -105,6 +105,7 @@ export class TextEditorSession {
         end,
         update,
       );
+      this.#onChange(runs, "style");
       runsToEditorState(this.editor, runs, this.#resolveFontFamily);
       this.editor.update(
         () => {
@@ -112,7 +113,6 @@ export class TextEditorSession {
         },
         { discrete: true },
       );
-      this.#onChange(runs, "style");
     } finally {
       this.#isProgrammatic = false;
       this.#registerUpdateListener();

@@ -9,10 +9,12 @@ import { useImageEditorStore } from "../../store/image-editor-store";
 import { PageNavigation } from "../page-navigation/page-navigation";
 import { TextEditorOverlay } from "../text-editor-overlay";
 import { BlockPropertiesBar } from "./block-properties-bar";
+import { canEditTextBlock } from "./can-edit-text-block";
 import { CanvasArea } from "./canvas-area";
 import { CanvasBlockOverlay } from "./canvas-block-overlay";
 import { ImageFillCropToolbar } from "./image-fill-crop-toolbar";
 import { ToolPropertiesBar } from "./tool-properties-bar";
+import { useBoundTextEditingGuard } from "./use-bound-text-editing-guard";
 
 interface CanvasPaneProps {
   canvasRef: React.RefObject<HTMLDivElement | null>;
@@ -80,6 +82,8 @@ export const CanvasPane: React.FC<CanvasPaneProps> = (props) => {
     setTextSelectionRange(null);
   }, [setEditingTextBlockId, setTextSelectionRange]);
 
+  useBoundTextEditingGuard(engine, handleCloseTextEditor);
+
   // Subscribe to dblclick on text blocks to enter inline editing.
   // Gate on group context: only open the editor when the resolved text block is
   // a DIRECT CHILD of the active group context. An ungrouped text block (top
@@ -89,6 +93,7 @@ export const CanvasPane: React.FC<CanvasPaneProps> = (props) => {
     return engine.block.onBlockDoubleClick((blockId: number, screenPos) => {
       if (engine.block.getType(blockId) !== "text") return;
       if (blockActions.isLocked && selectedShapeId === blockId) return;
+      if (!canEditTextBlock(engine, blockId)) return;
 
       const stack = engine.block.getGroupContext();
       const parent = engine.block.getParent(blockId);
@@ -114,7 +119,6 @@ export const CanvasPane: React.FC<CanvasPaneProps> = (props) => {
     }
   }, [blockActions.isLocked, editingTextBlockId, selectedShapeId, handleCloseTextEditor]);
 
-  // When clicking stage while editing text, close editor but keep block selected
   useEffect(() => {
     if (!engine) return;
     const handler = () => {
@@ -198,7 +202,11 @@ export const CanvasPane: React.FC<CanvasPaneProps> = (props) => {
         screenRect={blockScreenRect}
         isEditingText={editingTextBlockId !== null}
         onEditText={
-          blockActions.isLocked ? undefined : () => setEditingTextBlockId(selectedShapeId)
+          blockActions.isLocked ||
+          selectedBlockType !== "text" ||
+          !canEditTextBlock(engine, selectedShapeId)
+            ? undefined
+            : () => setEditingTextBlockId(selectedShapeId)
         }
         onReplaceImage={
           !blockActions.isLocked && (selectedBlockType === "image" || hasImageFill)
@@ -219,7 +227,7 @@ export const CanvasPane: React.FC<CanvasPaneProps> = (props) => {
       {config.ui?.pageNavigation && engine && (
         <PageNavigation engine={engine} layout={config.ui.pageLayout} />
       )}
-      {engine && editingTextBlockId !== null && (
+      {engine && editingTextBlockId !== null && canEditTextBlock(engine, editingTextBlockId) && (
         <TextEditorOverlay
           engine={engine}
           blockId={editingTextBlockId}

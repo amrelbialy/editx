@@ -81,7 +81,13 @@ function readTemplateBindings(
 ): readonly TemplateBinding[] {
   if (payload.schemaVersion === 1 || payload.schemaVersion === 2) return Object.freeze([]);
   if (hasOwn(payload, "bindings"))
-    return readBindings(payload.bindings, variables, blocks, context.at("bindings"));
+    return readBindings(
+      payload.bindings,
+      variables,
+      blocks,
+      context.at("bindings"),
+      payload.schemaVersion === EDITX_TEMPLATE_SCHEMA_VERSION,
+    );
   context.at("bindings").fail("MISSING_FIELD", "Template bindings are required");
   return Object.freeze([]);
 }
@@ -101,6 +107,7 @@ export function validateDocument(payload: Record<string, unknown>) {
         payload.schemaVersion !== 3 &&
         payload.schemaVersion !== 4 &&
         payload.schemaVersion !== 5 &&
+        payload.schemaVersion !== 6 &&
         payload.schemaVersion !== EDITX_TEMPLATE_SCHEMA_VERSION
       : payload.schemaVersion !== EDITX_DOCUMENT_SCHEMA_VERSION
   )
@@ -184,6 +191,7 @@ export function validateDocument(payload: Record<string, unknown>) {
           | 3
           | 4
           | 5
+          | 6
           | typeof EDITX_TEMPLATE_SCHEMA_VERSION,
         id: payload.id,
         metadata: metadata as ReturnType<typeof cloneTemplateMetadata>,

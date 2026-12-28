@@ -153,6 +153,14 @@ generate thumbnails; `engine.exportPageThumbnail` remains available separately.
 Initialization failures are shown explicitly
 instead of silently displaying overlapping pages.
 
+### Template-bound text
+
+For Editx template documents, the canvas opens inline text editing only for unbound text and
+two-way whole-text bindings. One-way whole-text and inline-composed bindings remain selectable,
+but do not offer inline editing because their rendered content is engine-controlled. Changing an
+actively edited binding to one-way closes its editor. Set binding direction through
+`EditorHandle.engine.template`; the image editor does not change it automatically.
+
 Select a page background or title to show a top properties bar with **Resize** and
 **Color**, plus a floating **Duplicate page** / **...** action bar near the page's top edge.
 The menu offers **Rename page**, **Move page earlier/later**, and **Delete page**.

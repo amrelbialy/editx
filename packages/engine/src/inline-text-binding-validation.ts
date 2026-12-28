@@ -164,7 +164,12 @@ export function readVersionedInlineTextBindings(
   bindings: readonly { readonly id: string; readonly blockId: number }[],
   context: ValidationContext,
 ): readonly TemplateInlineTextBinding[] {
-  if (payload.schemaVersion !== 4 && payload.schemaVersion !== EDITX_TEMPLATE_SCHEMA_VERSION)
+  if (
+    payload.schemaVersion !== 4 &&
+    payload.schemaVersion !== 5 &&
+    payload.schemaVersion !== 6 &&
+    payload.schemaVersion !== EDITX_TEMPLATE_SCHEMA_VERSION
+  )
     return Object.freeze([]);
   if (hasOwn(payload, "inlineTextBindings"))
     return readInlineTextBindings(

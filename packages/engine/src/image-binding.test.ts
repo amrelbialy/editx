@@ -151,7 +151,7 @@ describe("template image bindings", () => {
     });
     const json = engine.document.saveToString();
     expect(JSON.parse(json)).toMatchObject({
-      schemaVersion: 6,
+      schemaVersion: 7,
       imageBindings: [
         {
           blockId: image,

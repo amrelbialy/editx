@@ -47,6 +47,14 @@ delete, inline edit, replacement, and property-panel changes are blocked. Lock a
 are undoable and persist with the scene. Restrictions inherited from a locked group cannot
 be removed from a child; unlock the owning group instead.
 
+## Template-bound text editing
+
+When a loaded engine document is an Editx template, the inline editor follows whole-text binding
+direction. Unbound and two-way whole-text blocks can open the text editor. One-way whole-text and
+inline-composed blocks do not expose inline editing, preventing edits the engine would reject.
+Changing an actively edited binding to one-way closes its editor. Configure directions through
+the public `engine.template` API; the image editor does not change them.
+
 ## Optional multi-page navigation
 
 Arrange all full-size pages on a continuous canvas, with numbered titles above each page:

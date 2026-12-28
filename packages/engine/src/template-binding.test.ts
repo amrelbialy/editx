@@ -38,6 +38,7 @@ describe("one-way text bindings", () => {
       variableId,
       blockId,
       property: "text",
+      direction: "one-way",
       stylePattern: [{ weight: 1, style: { fill: "#123456" } }],
     });
     engine.undo();
@@ -192,7 +193,7 @@ describe("one-way text bindings", () => {
     engine.template.createBinding({ variableId, blockId, property: "text" });
     const payload = JSON.parse(engine.document.saveToString());
     expect(payload).toMatchObject({
-      schemaVersion: 6,
+      schemaVersion: 7,
       bindings: [{ variableId, blockId }],
       inlineTextBindings: [],
       propertyBindings: [],

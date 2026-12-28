@@ -9,13 +9,17 @@ export interface TemplateTextStylePatternSegment {
 
 export type TemplateTextStylePattern = readonly TemplateTextStylePatternSegment[];
 
+export type TemplateTextBindingDirection = "one-way" | "two-way";
+
 export interface TemplateBindingDefinition {
   readonly variableId: string;
   readonly blockId: number;
   readonly property: typeof TEXT_BINDING_PROPERTY;
+  readonly direction?: TemplateTextBindingDirection;
 }
 
-export interface TemplateBinding extends TemplateBindingDefinition {
+export interface TemplateBinding extends Omit<TemplateBindingDefinition, "direction"> {
   readonly id: string;
+  readonly direction: TemplateTextBindingDirection;
   readonly stylePattern: TemplateTextStylePattern;
 }

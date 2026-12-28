@@ -4,8 +4,16 @@ import { SetTemplateDataCommand } from "./controller/commands";
 import { createDocumentId } from "./document-id";
 import { getDocumentState } from "./document-state";
 import { ImageBindingAPI } from "./image-binding-api";
-import type { TemplateBinding, TemplateBindingDefinition } from "./template-binding-types";
-import { cloneBinding, cloneBindingDefinition } from "./template-binding-validation";
+import type {
+  TemplateBinding,
+  TemplateBindingDefinition,
+  TemplateTextBindingDirection,
+} from "./template-binding-types";
+import {
+  cloneBinding,
+  cloneBindingDefinition,
+  readBindingDirection,
+} from "./template-binding-validation";
 import { applyTemplateData } from "./template-data-apply";
 import type {
   ApplyDataMode,
@@ -87,7 +95,12 @@ export class TemplateAPI extends ImageBindingAPI {
           variables: state.variables,
           bindings: Object.freeze([
             ...state.bindings,
-            Object.freeze({ id, ...validated, stylePattern }),
+            Object.freeze({
+              id,
+              ...validated,
+              direction: validated.direction ?? "one-way",
+              stylePattern,
+            }),
           ]),
           inlineTextBindings: state.inlineTextBindings,
           propertyBindings: state.propertyBindings,
@@ -97,6 +110,29 @@ export class TemplateAPI extends ImageBindingAPI {
       ),
     );
     return id;
+  }
+
+  setBindingDirection(id: string, direction: TemplateTextBindingDirection): void {
+    const state = this.templateState();
+    const index = state.bindings.findIndex((binding) => binding.id === id);
+    if (index < 0)
+      throw new TemplateError("BINDING_NOT_FOUND", `Template binding ${id} was not found`);
+    const validated = readBindingDirection(direction);
+    if (state.bindings[index].direction === validated) return;
+    this.engine.exec(
+      new SetTemplateDataCommand(this.engine, {
+        properties: state.properties,
+        variables: state.variables,
+        bindings: Object.freeze(
+          state.bindings.map((binding, bindingIndex) =>
+            bindingIndex === index ? Object.freeze({ ...binding, direction: validated }) : binding,
+          ),
+        ),
+        inlineTextBindings: state.inlineTextBindings,
+        propertyBindings: state.propertyBindings,
+        imageBindings: state.imageBindings,
+      }),
+    );
   }
 
   removeBinding(id: string): void {

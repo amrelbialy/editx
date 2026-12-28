@@ -6,8 +6,10 @@ import {
   applyBoundTextRunsMutation,
   assertUnboundTextMutation,
 } from "../template-binding-operations";
+import { captureStylePattern, distributeStylePattern } from "../template-text-style-pattern";
 import type { Color, PropertyValue, TextRun } from "./block.types";
-import { TEXT_RUNS } from "./property-keys";
+import { TEXT_CONTENT, TEXT_RUNS } from "./property-keys";
+import { getPlainText } from "./text-run-utils";
 
 /** Shared property-access helpers used by all sub-APIs. */
 
@@ -56,10 +58,21 @@ export function setBool(engine: EngineCore, id: number, key: string, value: bool
 }
 
 export function getString(engine: EngineCore, id: number, key: string): string {
+  if (key === TEXT_CONTENT) {
+    const runs = getProperty(engine, id, TEXT_RUNS);
+    return Array.isArray(runs) ? getPlainText(runs as TextRun[]) : "";
+  }
   return engine._getBlockStore().getString(id, key);
 }
 
 export function setString(engine: EngineCore, id: number, key: string, value: string): void {
+  if (key === TEXT_CONTENT) {
+    const current = getProperty(engine, id, TEXT_RUNS);
+    const runs = Array.isArray(current) ? (current as TextRun[]) : [];
+    if (getPlainText(runs) === value) return;
+    setTextRuns(engine, id, distributeStylePattern(value, captureStylePattern(runs)), "text");
+    return;
+  }
   setProperty(engine, id, key, value);
 }
 

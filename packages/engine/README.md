@@ -94,7 +94,7 @@ root's first page. Identity is stable across saves and canonical loads;
 metadata is JSON-only, read-only, and returned as a deeply frozen defensive snapshot.
 `scene.create()` retains identity/metadata while establishing the authored root.
 
-Templates use a distinct `{ kind: "editx-template", schemaVersion: 6 }` native
+Templates use a distinct `{ kind: "editx-template", schemaVersion: 7 }` native
 envelope with the same `id` and `scene` fields. Convert a document to a template,
 or replace all template metadata, through one undoable document-state command:
 
@@ -110,15 +110,19 @@ engine.document.setProperties({
 });
 ```
 
-Template v6 includes ordered typed variables, one-way whole-field and inline text
+Template v7 includes ordered typed variables, directional whole-field and one-way inline text
 bindings, property bindings, and image bindings through `engine.template`. Variables have
 opaque immutable IDs, unique renameable keys, immutable types, required status,
 and explicit default/current values. `null` is the missing value; required
 variables may remain missing while authoring. Text bindings reference immutable
 variable IDs, resolve `null` to an empty string, and update every target with the
 variable in one undo step. Creating a binding resolves immediately; removing it
-retains the resolved text. Bound text content cannot be edited directly, while
-style-only edits remain available. Removing variables or bound block subtrees also
+retains the resolved text. Omitting `direction` when creating a whole-field binding defaults to
+`"one-way"`; its content cannot be edited directly, while style-only edits remain available.
+A `"two-way"` whole-field binding writes direct text edits back to its variable and atomically
+updates every whole-field and inline target. The edited target keeps its submitted runs and
+captures their style pattern; other targets retain their own local style patterns. Inline
+bindings remain one-way. Removing variables or bound block subtrees also
 removes affected bindings atomically; duplication copies bindings with fresh IDs.
 Each binding snapshot persists a canonical `stylePattern` captured from the target's
 non-empty text runs. Variable values redistribute that pattern deterministically;
@@ -143,9 +147,15 @@ const bindingId = engine.template.createBinding({
   variableId: id,
   blockId: headlineBlockId,
   property: "text",
+  direction: "two-way",
 });
+engine.template.setBindingDirection(bindingId, "one-way");
 engine.template.removeBinding(bindingId);
 ```
+
+`setBindingDirection()` is undoable and preserves the binding ID. V1-v6 templates migrate to v7
+with existing whole-field bindings set to `"one-way"`; v7 JSON requires an explicit valid
+direction.
 
 Property bindings use a closed registry; enablement flags, transforms, and effect
 properties are not supported. The package exports this property/type registry as

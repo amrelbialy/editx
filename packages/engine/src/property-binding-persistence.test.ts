@@ -71,7 +71,7 @@ describe("property binding persistence and lifecycle", () => {
       await restored.document.loadFromString(JSON.stringify(legacy));
       expect(restored.template.listPropertyBindings()).toEqual([]);
       expect(JSON.parse(restored.document.saveToString())).toMatchObject({
-        schemaVersion: 6,
+        schemaVersion: 7,
         propertyBindings: [],
         imageBindings: [],
       });
@@ -81,7 +81,7 @@ describe("property binding persistence and lifecycle", () => {
   it("round-trips v5 through native JSON and both archive APIs", async () => {
     const { engine } = await setup();
     const json = engine.document.saveToString();
-    expect(JSON.parse(json)).toMatchObject({ schemaVersion: 6 });
+    expect(JSON.parse(json)).toMatchObject({ schemaVersion: 7 });
 
     const jsonRestored = new EditxEngine();
     await jsonRestored.document.loadFromString(json);

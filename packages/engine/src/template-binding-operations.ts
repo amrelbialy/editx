@@ -14,6 +14,7 @@ import { cloneInlineTextSource } from "./inline-text-binding-validation";
 import { clonePropertyBinding } from "./property-binding-validation";
 import { captureStylePattern, cloneStylePattern } from "./template-text-style-pattern";
 import { TemplateError } from "./template-variable-types";
+import { applyTwoWayTextMutation } from "./two-way-text-binding";
 
 export function assertUnboundTextMutation(
   engine: EngineCore,
@@ -63,6 +64,10 @@ export function applyBoundTextRunsMutation(
   }
   const bindingIndex = state.bindings.findIndex((binding) => binding.blockId === blockId);
   if (bindingIndex < 0) return false;
+  if (state.bindings[bindingIndex].direction === "two-way") {
+    applyTwoWayTextMutation(engine, state, bindingIndex, runs, intent);
+    return true;
+  }
   const store = engine._getBlockStore();
   const current = store.getProperty(blockId, TEXT_RUNS);
   const before = Array.isArray(current) ? getPlainText(current as TextRun[]) : "";

@@ -6,6 +6,7 @@ import {
   TEXT_BINDING_PROPERTY,
   type TemplateBinding,
   type TemplateBindingDefinition,
+  type TemplateTextBindingDirection,
 } from "./template-binding-types";
 import {
   captureStylePattern,
@@ -38,11 +39,13 @@ export function cloneBindingDefinition(
     context.at("blockId").fail("INVALID_FIELD", "Binding blockId must be a valid block ID");
   if (value.property !== TEXT_BINDING_PROPERTY)
     context.at("property").fail("INVALID_FIELD", "Unsupported binding property");
+  const direction = readBindingDirection(value.direction, context.at("direction"), false);
   context.throwIfInvalid();
   return Object.freeze({
     variableId: value.variableId as string,
     blockId: value.blockId as number,
     property: TEXT_BINDING_PROPERTY,
+    direction,
   });
 }
 
@@ -51,6 +54,7 @@ export function readBindings(
   variables: readonly TemplateVariable[],
   blocks: readonly BlockData[],
   context: ValidationContext,
+  requireDirection = true,
 ): readonly TemplateBinding[] {
   if (!Array.isArray(value)) {
     context.fail("INVALID_FIELD", "Template bindings must be an array");
@@ -86,10 +90,31 @@ export function readBindings(
       isRecord(candidate) && hasOwn(candidate, "stylePattern")
         ? readStylePattern(candidate.stylePattern, item.at("stylePattern"))
         : captureStylePattern(blockRuns(block));
-    return Object.freeze({ id, ...definition, stylePattern });
+    const direction = readBindingDirection(
+      isRecord(candidate) ? candidate.direction : undefined,
+      item.at("direction"),
+      requireDirection,
+    );
+    return Object.freeze({ id, ...definition, direction, stylePattern });
   });
   context.throwIfInvalid();
   return Object.freeze(result);
+}
+
+export function readBindingDirection(
+  value: unknown,
+  context = new ValidationContext(),
+  required = true,
+): TemplateTextBindingDirection {
+  if (value === undefined && !required) return "one-way";
+  if (value !== "one-way" && value !== "two-way") {
+    context.fail(
+      value === undefined ? "MISSING_FIELD" : "INVALID_FIELD",
+      "Binding direction must be one-way or two-way",
+    );
+    context.throwIfInvalid();
+  }
+  return value as TemplateTextBindingDirection;
 }
 
 export function readStylePattern(value: unknown, context: ValidationContext) {
