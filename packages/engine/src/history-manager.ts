@@ -2,6 +2,7 @@ import type { BlockData } from "./block/block.types";
 import { samePersistedValue } from "./document-change-equality";
 import type { DocumentPersistedState } from "./document-state";
 import { invertHistoryPatch } from "./page-history";
+import type { VariableChangeSource } from "./template-data-types";
 
 export interface BlockPatch {
   id: number;
@@ -13,6 +14,7 @@ export interface DocumentPatch {
   readonly document: true;
   readonly before: DocumentPersistedState;
   readonly after: DocumentPersistedState;
+  readonly variableChangeSource?: VariableChangeSource;
 }
 
 export type Patch = BlockPatch | DocumentPatch;

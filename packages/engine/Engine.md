@@ -150,6 +150,15 @@ retains variable/fallback identity with fresh binding IDs, and undo/redo restore
 binding and target state atomically. V1-v5 templates migrate to v6 with an empty
 image-binding collection.
 
+`TemplateAPI.applyData()` validates partial or complete key-addressed records and
+resolves whole text, inline text, properties, and images in one command. It
+aggregates ordinary field, target, readiness, and required-null errors before
+mutation; distinct changed images probe concurrently and are revalidated after
+the await. `getPreflightReport()` is an explicit informational required-value
+check and does not gate export. Settled variable-change events carry net typed
+before/after values, edit/undo/redo origin, apply-data/direct/mixed source, and the
+shared document transaction ID.
+
 ### Commands — the only mutation path
 
 Every document mutation is a `Command` with a single `do(): Patch[]` method (see

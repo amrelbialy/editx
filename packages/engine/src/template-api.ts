@@ -6,10 +6,42 @@ import { getDocumentState } from "./document-state";
 import { ImageBindingAPI } from "./image-binding-api";
 import type { TemplateBinding, TemplateBindingDefinition } from "./template-binding-types";
 import { cloneBinding, cloneBindingDefinition } from "./template-binding-validation";
+import { applyTemplateData } from "./template-data-apply";
+import type {
+  ApplyDataMode,
+  ApplyDataResult,
+  TemplateDataRecord,
+  TemplatePreflightReport,
+} from "./template-data-types";
 import { captureStylePattern } from "./template-text-style-pattern";
 import { TemplateError } from "./template-variable-types";
 
 export class TemplateAPI extends ImageBindingAPI {
+  async applyData(
+    record: TemplateDataRecord,
+    options: { readonly mode?: ApplyDataMode } = {},
+  ): Promise<ApplyDataResult> {
+    return applyTemplateData(this.engine, this.templateState(), record, options.mode ?? "partial");
+  }
+
+  getPreflightReport(): TemplatePreflightReport {
+    const unresolvedRequiredVariables = this.listUnresolvedRequiredVariables();
+    const errors = Object.freeze(
+      unresolvedRequiredVariables.map(({ variable }) =>
+        Object.freeze({
+          key: variable.key,
+          code: "REQUIRED_VALUE" as const,
+          message: "Required variable is null",
+        }),
+      ),
+    );
+    return Object.freeze({
+      ready: errors.length === 0,
+      errors,
+      unresolvedRequiredVariables,
+    });
+  }
+
   listBindings(): readonly TemplateBinding[] {
     return Object.freeze(this.templateState().bindings.map(cloneBinding));
   }

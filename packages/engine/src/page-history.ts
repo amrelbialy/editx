@@ -36,7 +36,12 @@ export function getPageNavigation(patch: Patch): PageNavigationChange | null {
 
 export function invertHistoryPatch(patch: Patch): Patch {
   if (!isBlockPatch(patch)) {
-    return { document: true, before: patch.after, after: patch.before };
+    return {
+      document: true,
+      before: patch.after,
+      after: patch.before,
+      variableChangeSource: patch.variableChangeSource,
+    };
   }
   const reversed: Patch = { id: patch.id, before: patch.after, after: patch.before };
   return isPageHistoryPatch(patch)

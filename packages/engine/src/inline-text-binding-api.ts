@@ -182,6 +182,18 @@ export class InlineTextBindingAPI {
         );
       }
     }
+    for (const binding of state.propertyBindings) {
+      if (binding.variableId === variableId) {
+        locations.push(
+          Object.freeze({
+            kind: "property-binding",
+            bindingId: binding.id,
+            blockId: binding.blockId,
+            property: binding.property,
+          }),
+        );
+      }
+    }
     return Object.freeze(locations);
   }
 

@@ -1,3 +1,8 @@
+import type {
+  TemplateVariableChangesCallback,
+  TemplateVariableChangesEvent,
+} from "./template-data-types";
+
 export type BlockEventType = "created" | "updated" | "destroyed";
 
 export interface BlockEvent {
@@ -26,6 +31,24 @@ export class EventAPI {
   #subscriptions = new Map<number, Subscription>();
   #nextId = 1;
   #pending: BlockEvent[] = [];
+  #variableSubscriptions = new Set<TemplateVariableChangesCallback>();
+
+  subscribeVariableChanges(callback: TemplateVariableChangesCallback): () => void {
+    this.#variableSubscriptions.add(callback);
+    return () => {
+      this.#variableSubscriptions.delete(callback);
+    };
+  }
+
+  /** @internal — publishes a settled document transaction. */
+  _publishVariableChanges(event: TemplateVariableChangesEvent): void {
+    for (const callback of this.#variableSubscriptions) callback(event);
+  }
+
+  /** @internal */
+  _hasVariableChangeSubscribers(): boolean {
+    return this.#variableSubscriptions.size > 0;
+  }
 
   /**
    * Subscribe to block lifecycle events.

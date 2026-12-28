@@ -96,6 +96,7 @@ export class EngineTransactions {
   exec(command: Command): void {
     this.#run("edit", () => {
       const patches = command.do();
+      getDocumentChanges(this.engine).recordVariableSources(patches);
       const blockPatches = patches.filter(isBlockPatch);
       if (blockPatches.length > 0) {
         this.navigation.applyPatches(blockPatches, this.#batchDepth === 0);
@@ -156,6 +157,7 @@ export class EngineTransactions {
         this.engine._reconcilePageView();
         return;
       }
+      getDocumentChanges(this.engine).recordVariableSources(patches);
       applyHistoryPatches(patches, this.engine, this.#dirty, this.engine.event);
       const blockPatches = patches.filter(isBlockPatch);
       if (blockPatches.length > 0) {

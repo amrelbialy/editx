@@ -3,6 +3,7 @@ import { DocumentChangeJournal } from "./document-change-journal";
 import { DocumentImpactIndex } from "./document-impact-index";
 import { getDocumentRootSceneId, getDocumentState, observeDocumentState } from "./document-state";
 import type { EngineCore } from "./engine-core";
+import type { Patch } from "./history-manager";
 
 export interface DocumentChangeScope {
   readonly journal: DocumentChangeJournal;
@@ -33,6 +34,10 @@ class DocumentChangeTracker {
     return () => {
       this.#listeners.delete(callback);
     };
+  }
+
+  recordVariableSources(patches: readonly Patch[]): void {
+    this.#active?.recordVariableSources(patches);
   }
 
   begin(origin: DocumentChangeOrigin): DocumentChangeScope {
@@ -74,15 +79,48 @@ class DocumentChangeTracker {
       this.#active = null;
     }
     journal.closed = true;
-    if (this.#disposed || this.#listeners.size === 0) return;
+    if (this.#disposed) return;
+    if (this.#listeners.size === 0 && !this.engine.event._hasVariableChangeSubscribers()) return;
     const changes = journal.changes(this.#index);
     if (!changes) return;
+    if (this.#transactionId >= Number.MAX_SAFE_INTEGER)
+      throw new RangeError("Document transaction ID space is exhausted");
+    const transactionId = ++this.#transactionId;
+    const variableChanges = journal.variableChanges();
     this.engine._deferNotification(() => {
-      if (this.#disposed || this.#listeners.size === 0) return;
-      if (this.#transactionId >= Number.MAX_SAFE_INTEGER)
-        throw new RangeError("Document transaction ID space is exhausted");
-      const event = Object.freeze({ transactionId: ++this.#transactionId, ...changes });
-      for (const callback of this.#listeners) callback(event);
+      if (this.#disposed) return;
+      const event = Object.freeze({ transactionId, ...changes });
+      const errors: unknown[] = [];
+      for (const callback of this.#listeners) {
+        try {
+          callback(event);
+        } catch (error) {
+          errors.push(error);
+        }
+      }
+      if (
+        variableChanges.length > 0 &&
+        (event.origin === "edit" || event.origin === "undo" || event.origin === "redo")
+      ) {
+        try {
+          this.engine.event._publishVariableChanges(
+            Object.freeze({
+              transactionId,
+              documentId: event.documentId,
+              origin: event.origin,
+              source: journal.variableChangeSource(),
+              changes: variableChanges,
+            }),
+          );
+        } catch (error) {
+          errors.push(error);
+        }
+      }
+      if (errors.length > 0) {
+        for (const error of errors.slice(1))
+          console.error("[editx] Additional document change observer failed:", error);
+        throw errors[0];
+      }
     });
   }
 

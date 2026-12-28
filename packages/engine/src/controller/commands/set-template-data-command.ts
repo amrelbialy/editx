@@ -1,4 +1,5 @@
 import type { ImageSource, PropertyValue, TextRun } from "../../block";
+import { assertPropertyMutation } from "../../block/block-mutation-capabilities";
 import { TEXT_RUNS } from "../../block/property-keys";
 import { getPlainText } from "../../block/text-run-utils";
 import { samePersistedValue } from "../../document-change-equality";
@@ -11,6 +12,7 @@ import type { EngineCore } from "../../engine-core";
 import type { Patch } from "../../history-manager";
 import type { ResolvedImageBindingTarget } from "../../image-binding-target";
 import type { BoundPropertyUpdate } from "../../property-binding-resolution";
+import type { VariableChangeSource } from "../../template-data-types";
 import { cloneTextRunStyle, distributeStylePattern } from "../../template-text-style-pattern";
 import type { Command } from "./commands.types";
 import { ReplaceImageSourceCommand } from "./replace-image-source-command";
@@ -26,6 +28,19 @@ export interface BoundImageUpdate {
   readonly source: ImageSource;
 }
 
+export function resolveBoundTextRuns(
+  update: BoundTextUpdate,
+  bindings: DocumentPersistedState["bindings"],
+): TextRun[] {
+  if (update.runs)
+    return update.runs.map((run) => ({ text: run.text, style: cloneTextRunStyle(run.style) }));
+  const binding = bindings.find((candidate) => candidate.blockId === update.blockId);
+  return distributeStylePattern(
+    update.text ?? "",
+    binding?.stylePattern ?? [{ weight: 1, style: {} }],
+  );
+}
+
 export class SetTemplateDataCommand implements Command {
   constructor(
     private readonly engine: EngineCore,
@@ -33,6 +48,7 @@ export class SetTemplateDataCommand implements Command {
     private readonly textUpdates: readonly BoundTextUpdate[] = [],
     private readonly propertyUpdates: readonly BoundPropertyUpdate[] = [],
     private readonly imageUpdates: readonly BoundImageUpdate[] = [],
+    private readonly variableChangeSource: VariableChangeSource = "direct",
   ) {}
 
   do(): Patch[] {
@@ -45,29 +61,35 @@ export class SetTemplateDataCommand implements Command {
       propertyBindings: state.propertyBindings,
       imageBindings: state.imageBindings,
     };
+    const store = this.engine._getBlockStore();
+    if (this.variableChangeSource === "apply-data") {
+      for (const update of this.textUpdates)
+        assertPropertyMutation(
+          store,
+          update.blockId,
+          TEXT_RUNS,
+          resolveBoundTextRuns(update, this.persisted.bindings),
+          "text",
+        );
+      for (const update of this.propertyUpdates)
+        assertPropertyMutation(store, update.blockId, update.key, update.value);
+    }
     const patches: Patch[] = [];
     if (!samePersistedValue(before, this.persisted)) {
       setDocumentPersistedState(this.engine, this.persisted);
-      patches.push({ document: true, before, after: this.persisted });
+      patches.push({
+        document: true,
+        before,
+        after: this.persisted,
+        variableChangeSource: this.variableChangeSource,
+      });
     }
-    const store = this.engine._getBlockStore();
     for (const update of this.textUpdates) {
       const block = store.snapshot(update.blockId);
       if (!block) continue;
       const value = block.properties[TEXT_RUNS];
       const runs = Array.isArray(value) ? (value as TextRun[]) : [];
-      const binding = this.persisted.bindings.find(
-        (candidate) => candidate.blockId === update.blockId,
-      );
-      const nextRuns = update.runs
-        ? update.runs.map((run) => ({
-            text: run.text,
-            style: cloneTextRunStyle(run.style),
-          }))
-        : distributeStylePattern(
-            update.text ?? "",
-            binding?.stylePattern ?? [{ weight: 1, style: {} }],
-          );
+      const nextRuns = resolveBoundTextRuns(update, this.persisted.bindings);
       if (getPlainText(runs) === getPlainText(nextRuns) && samePersistedValue(runs, nextRuns))
         continue;
       store.setProperty(update.blockId, TEXT_RUNS, nextRuns);

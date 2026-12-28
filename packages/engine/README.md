@@ -298,10 +298,21 @@ duplication copy bindings with fresh binding and block IDs while retaining varia
 references. These operations participate in undo/redo.
 
 Use `listUnresolvedRequiredVariables()` to find every required variable whose
-current value is `null`. Results include whole/inline and image-binding source locations and also
-include unbound required variables with an empty `locations` array. An empty string
-is resolved, not missing. This query is informational: render exports do not yet
-enforce required values; final-export preflight is deferred to E6.
+current value is `null`. Results include whole-text, inline-text, property, and
+image-binding locations, plus unbound required variables with an empty `locations`
+array. Empty strings, zero, and `false` are present values. `getPreflightReport()`
+provides the same explicit required-value check without gating render exports.
+
+Use `applyData(record, { mode })` to resolve multiple variable keys and all bound
+targets in one undoable operation. Partial mode (the default) preserves omitted
+keys; complete mode additionally reports every prospectively null required
+variable. Unknown keys, own `undefined` values, invalid typed values, stale
+targets, and unavailable images are returned in `ApplyDataResult.errors` without
+mutation. Changed distinct images are probed concurrently before the command.
+
+`event.subscribeVariableChanges(callback)` reports net typed before/after values
+after edits, undo, and redo. Events identify `apply-data`, `direct`, or `mixed`
+sources and share the settled document transaction ID.
 
 Supported types are `text`, `rich-text` (`TextRun[]`), `image`
 (`ImageAssetReference`), `color` (`Color`), finite `number`, `boolean`, and
