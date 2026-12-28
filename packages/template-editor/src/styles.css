@@ -36,11 +36,6 @@
     background: var(--card);
   }
 
-  .te-title {
-    white-space: nowrap;
-    font-size: 0.875rem;
-  }
-
   .te-controls {
     display: flex;
     align-items: center;

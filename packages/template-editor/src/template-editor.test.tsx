@@ -31,7 +31,7 @@ describe("TemplateEditor", () => {
     );
 
     expect(screen.getByRole("status")).toHaveTextContent("Loading template editor");
-    expect(screen.getByRole("button", { name: "Zoom in" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Zoom", exact: true })).toBeDisabled();
     await waitFor(() => expect(onReady).toHaveBeenCalledOnce());
 
     const mount = view.container.firstElementChild;
@@ -41,7 +41,7 @@ describe("TemplateEditor", () => {
     expect(mount).toHaveClass("te-theme", "te-mount", "host-class");
     expect(mount).toHaveStyle({ minHeight: "120px", "--primary": "rebeccapurple" });
     expect(screen.queryByRole("status")).not.toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Zoom in" })).toBeEnabled();
+    expect(screen.getByRole("button", { name: "Zoom", exact: true })).toBeEnabled();
     expect(screen.getByRole("button", { name: "Undo" })).toBeDisabled();
     expect(screen.getByRole("button", { name: "Redo" })).toBeDisabled();
   });
@@ -50,26 +50,49 @@ describe("TemplateEditor", () => {
     const mock = createMockEngine();
     createEngineMock.mockResolvedValue(mock.engine);
     render(<TemplateEditor />);
-    await waitFor(() => expect(screen.queryByRole("status")).not.toBeInTheDocument());
+    const zoom = screen.getByRole("button", { name: "Zoom", exact: true });
+    await waitFor(() => expect(zoom).toBeEnabled());
 
-    fireEvent.click(screen.getByRole("button", { name: "Zoom in" }));
+    const canvas = screen.getByTestId("canvas-viewport");
+    fireEvent.keyDown(canvas, { key: "+" });
     expect(mock.engine.editor.zoomIn).toHaveBeenCalledOnce();
-    expect(screen.getByRole("button", { name: "Reset zoom" })).toHaveTextContent("110%");
+    expect(zoom).toHaveTextContent("110%");
 
-    fireEvent.click(screen.getByRole("button", { name: "Zoom out" }));
-    fireEvent.click(screen.getByRole("button", { name: "Reset zoom" }));
-    fireEvent.click(screen.getByRole("button", { name: "Fit" }));
+    fireEvent.keyDown(canvas, { key: "-" });
+    fireEvent.keyDown(canvas, { key: "0" });
     expect(mock.engine.editor.zoomOut).toHaveBeenCalledOnce();
-    expect(mock.engine.editor.resetZoom).toHaveBeenCalledOnce();
     expect(mock.engine.editor.fitToScreen).toHaveBeenCalledOnce();
 
     act(() => mock.emitHistory(true, false));
     expect(screen.getByRole("button", { name: "Undo" })).toBeEnabled();
-    fireEvent.click(screen.getByRole("button", { name: "Undo" }));
+    fireEvent.keyDown(canvas, { key: "z", ctrlKey: true });
     expect(mock.engine.editor.undo).toHaveBeenCalledOnce();
     expect(screen.getByRole("button", { name: "Redo" })).toBeEnabled();
-    fireEvent.click(screen.getByRole("button", { name: "Redo" }));
+    fireEvent.keyDown(canvas, { key: "Z", ctrlKey: true, shiftKey: true });
     expect(mock.engine.editor.redo).toHaveBeenCalledOnce();
+  });
+
+  it("does not intercept host or text editing shortcuts", async () => {
+    const mock = createMockEngine();
+    createEngineMock.mockResolvedValue(mock.engine);
+    render(
+      <>
+        <TemplateEditor />
+        <input aria-label="Host property" />
+      </>,
+    );
+    await waitFor(() =>
+      expect(screen.getByRole("button", { name: "Zoom", exact: true })).toBeEnabled(),
+    );
+
+    const inlineEditor = document.createElement("textarea");
+    screen.getByTestId("canvas-viewport").append(inlineEditor);
+    fireEvent.keyDown(inlineEditor, { key: "z", ctrlKey: true });
+    fireEvent.keyDown(screen.getByRole("textbox", { name: "Host property" }), {
+      key: "z",
+      ctrlKey: true,
+    });
+    expect(mock.engine.editor.undo).not.toHaveBeenCalled();
   });
 
   it("does not recreate or refire readiness when callback identities change", async () => {

@@ -1,5 +1,6 @@
 import { Button } from "@editx/ui";
 import type React from "react";
+import { en } from "../../i18n/en";
 
 interface PageNavigationProps {
   pages: readonly { id: number; name: string }[];
@@ -11,33 +12,35 @@ interface PageNavigationProps {
   onDelete: (id: number) => void;
 }
 
-export const PageNavigation: React.FC<PageNavigationProps> = (props) => {
+export const Pages: React.FC<PageNavigationProps> = (props) => {
   const { pages, activePageId, onNavigate, onAdd, onDuplicate, onMove, onDelete } = props;
   const activeIndex = pages.findIndex(({ id }) => id === activePageId);
   const active = pages[activeIndex];
 
   return (
-    <nav aria-label="Pages" className="flex shrink-0 flex-wrap items-center gap-2 border-t p-3">
-      <div className="flex min-w-0 gap-2 overflow-x-auto">
+    <nav aria-label={en.pages} className="flex flex-col gap-2 border-border border-b p-3">
+      <h2 className="font-semibold text-sm">{en.pages}</h2>
+      <div className="flex flex-col gap-1.5">
         {pages.map(({ id, name }) => (
           <Button
             key={id}
             size="sm"
             variant={id === activePageId ? "default" : "outline"}
+            className="justify-start"
             aria-current={id === activePageId ? "page" : undefined}
             onClick={() => onNavigate(id)}
           >
-            {name}
+            <span className="truncate">{name}</span>
           </Button>
         ))}
       </div>
       <Button size="sm" variant="outline" onClick={onAdd}>
-        Add page
+        {en.addPage}
       </Button>
       {active && (
-        <>
+        <div className="flex flex-wrap gap-1.5">
           <Button size="sm" variant="outline" onClick={() => onDuplicate(active.id)}>
-            Duplicate page
+            {en.duplicatePage}
           </Button>
           <Button
             size="sm"
@@ -45,7 +48,7 @@ export const PageNavigation: React.FC<PageNavigationProps> = (props) => {
             disabled={activeIndex === 0}
             onClick={() => onMove(active.id, activeIndex - 1)}
           >
-            Move page left
+            {en.movePageEarlier}
           </Button>
           <Button
             size="sm"
@@ -53,7 +56,7 @@ export const PageNavigation: React.FC<PageNavigationProps> = (props) => {
             disabled={activeIndex === pages.length - 1}
             onClick={() => onMove(active.id, activeIndex + 1)}
           >
-            Move page right
+            {en.movePageLater}
           </Button>
           <Button
             size="sm"
@@ -61,9 +64,9 @@ export const PageNavigation: React.FC<PageNavigationProps> = (props) => {
             disabled={pages.length === 1}
             onClick={() => onDelete(active.id)}
           >
-            Delete page
+            {en.deletePage}
           </Button>
-        </>
+        </div>
       )}
     </nav>
   );

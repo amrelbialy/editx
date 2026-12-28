@@ -2,6 +2,10 @@
 
 ## 0.1.0-alpha.0
 
+- Add a responsive editor dock, combined Pages and Layers panel, undoable layer actions,
+  a zoom menu, and editor-scoped keyboard shortcuts.
+- Add a selection-aware contextual bar for text, shapes, images, and page properties, with
+  capability-gated formatting, layout, and block actions.
 - Add a page strip with undoable page management and a layers panel synchronized with canvas
   selection.
 

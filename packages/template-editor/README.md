@@ -2,11 +2,27 @@
 
 Alpha React and vanilla template editor SDK with a Konva-backed canvas.
 
-The editor opens on one empty 1080×1080 Konva page. The page strip switches the canvas to the
-active page and lets you add, duplicate, reorder, and delete pages. Page edits are undoable;
-the strip keeps at least one page. The Layers panel lists the active page's artwork from front to
-back, including nested group members. Selecting a layer updates engine selection, and canvas
-selection updates the panel.
+The editor opens on one empty 1080×1080 Konva page. Open **Layers** in the dock for the Pages
+section and the active page's layers. You can add, switch, duplicate, reorder, and delete pages
+without deleting the last page. The canvas also has an **Add page** button. Layers are listed
+front to back, including group members, and stay in sync with canvas selection. Layer controls
+support visibility, locking, duplication, and deletion; edits go through engine history.
+
+The dock moves to the bottom in narrow editor containers. Only one side panel is open at a time.
+The contextual bar follows the selected layer type and exposes text formatting, shape and fill,
+image source/crop controls, position, size, rotation, opacity, ordering, grouping, and layer
+actions where the engine supports them. With no layer selected it exposes page background and
+dimensions. Like the image editor properties toolbar, it stays compact and groups detailed
+controls into popovers. Engine capability restrictions disable controls and are explained beside
+the bar.
+The trailing **More** button opens the Inspector panel; its advanced controls are part of F6.
+Document and Save are placeholders for later increments.
+
+When adding controls, compare the image editor's layout and interactions first. Keep primary
+actions on one compact row, move detailed controls into popovers or panels, and flag intentional
+differences and duplicated behavior. In browser tests, open popovers from the toolbar, then
+find their portaled contents from the mounted editor root or page, not inside the toolbar.
+Verify the edit through the engine and check the toolbar in a narrow editor container.
 
 ## Install
 
@@ -50,9 +66,10 @@ export function App() {
 
 `onReady` runs after the renderer and initial page are initialized and history is cleared.
 Consequently, undo and redo are initially unavailable. The zoom percentage follows engine zoom
-notifications; its button resets zoom, while the adjacent controls zoom in, zoom out, or fit the
-page. All toolbar controls are unavailable until initialization succeeds, and undo/redo availability
-continues to follow engine history.
+notifications. Open the Zoom menu for presets, zoom in/out, and fit-to-page actions. While focus
+is in the editor (outside editable fields and menus), use Ctrl/Command+Z to undo, Ctrl/Command+Shift+Z
+or Ctrl/Command+Y to redo, Ctrl/Command+D to duplicate selected layers, Delete/Backspace to delete
+them, `+`/`-` to zoom, and `0` to fit the page.
 
 The component preserves the F1 lifecycle contract:
 
@@ -113,4 +130,4 @@ stylesheet, so consumers should not import `@editx/ui/styles.css` separately.
 
 Run `pnpm --filter demo dev` from the workspace root and open
 <http://localhost:4000/playground/template-editor>. Add a text layer to try selection, or use
-the page strip and color buttons to try undoable page edits. This route is development-only.
+the Pages section and color buttons to try undoable page edits. This route is development-only.

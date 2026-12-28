@@ -9,7 +9,7 @@ const initialSnapshot: EditorSnapshot = { canRedo: false, canUndo: false, zoom: 
 
 export function useEngine(options: TemplateEditorLifecycleOptions) {
   const callbacks = useRef(options);
-  const canvasRef = useRef<HTMLDivElement>(null);
+  const canvasRef = useRef<HTMLElement>(null);
   const engineRef = useRef<EditxEngine | null>(null);
 
   const [status, setStatus] = useState<EditorStatus>("loading");
