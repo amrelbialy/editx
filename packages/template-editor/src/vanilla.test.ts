@@ -1,3 +1,4 @@
+import type { EditorPlugin } from "@editx/engine";
 import { cleanup, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createMockEngine } from "./test-utils.test-utils";
@@ -134,7 +135,7 @@ describe("createTemplateEditor", () => {
     expect(mock.dispose).toHaveBeenCalledOnce();
   });
 
-  it("forwards vanilla source registries to engine dispatchers", async () => {
+  it("registers vanilla asset sources on engine.asset and forwards typeface sources", async () => {
     const target = document.createElement("div");
     document.body.append(target);
     const mock = createMockEngine();
@@ -158,7 +159,8 @@ describe("createTemplateEditor", () => {
 
     await waitFor(() => expect(instance.engine).not.toBeNull());
     const options = createEngineMock.mock.calls[0]?.[0];
-    await options.imageAssetResolver(
+    expect(options.imageAssetResolver).toBeUndefined();
+    await mock.engine.asset._getImageResolver("media")?.(
       { sourceId: "media", assetId: "hero" },
       new AbortController().signal,
       { purpose: "render" },
@@ -168,9 +170,66 @@ describe("createTemplateEditor", () => {
       new AbortController().signal,
       { purpose: "render" },
     );
+    expect(mock.engine.asset.getSource("media")?.kind).toBe("image");
     expect(assetSource.resolve).toHaveBeenCalledOnce();
     expect(typefaceSource.resolve).toHaveBeenCalledOnce();
     instance.destroy();
+  });
+
+  it("installs plugins on engine.asset before loading the document", async () => {
+    const target = document.createElement("div");
+    document.body.append(target);
+    const mock = createMockEngine();
+    const order: string[] = [];
+    const assetSource = {
+      kind: "image" as const,
+      id: "plugin-media",
+      label: "Plugin media",
+      list: () => ({ items: [] }),
+      resolve: vi.fn(() => ({ url: "plugin-asset.png" })),
+    };
+    mock.documentLoadFromString.mockImplementation(() => {
+      order.push("load");
+      return Promise.resolve();
+    });
+    createEngineMock.mockResolvedValue(mock.engine);
+    const plugin: EditorPlugin = {
+      id: "test.provider",
+      install({ asset }) {
+        order.push("install");
+        asset.addSource(assetSource);
+      },
+    };
+    const instance = createTemplateEditor(target, {
+      initialDocument: { type: "json", json: "{}" },
+      plugins: [plugin],
+    });
+
+    await waitFor(() => expect(instance.engine).not.toBeNull());
+
+    expect(order).toEqual(["install", "load"]);
+    expect(mock.engine.asset.getSource("plugin-media")).toBe(assetSource);
+    instance.destroy();
+  });
+
+  it("reports duplicate host and plugin source ids as initialization errors", async () => {
+    const target = document.createElement("div");
+    document.body.append(target);
+    const mock = createMockEngine();
+    createEngineMock.mockResolvedValue(mock.engine);
+    const onError = vi.fn();
+    const source = { id: "media", label: "Media", list: () => ({ items: [] }), resolve: vi.fn() };
+    createTemplateEditor(target, {
+      assetSources: [source],
+      plugins: [
+        { id: "dup", install: ({ asset }) => asset.addSource({ ...source, kind: "image" }) },
+      ],
+      onError,
+    });
+
+    await waitFor(() => expect(onError).toHaveBeenCalledOnce());
+    expect(onError.mock.calls[0]?.[0]).toMatchObject({ code: "DUPLICATE_SOURCE" });
+    expect(mock.dispose).toHaveBeenCalledOnce();
   });
 
   it("stays null and suppresses readiness when destroyed during initialization", async () => {

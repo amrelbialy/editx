@@ -1,6 +1,7 @@
 export type { ActivePageChangedEvent, ActivePageErrorCode } from "./active-page";
 export { ActivePageError } from "./active-page";
 export * from "./archive";
+export * from "./asset";
 export type {
   AdjustmentConfig,
   AdjustmentParam,

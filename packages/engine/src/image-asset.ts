@@ -24,6 +24,7 @@ interface Entry {
 
 export class ImageAssetAPI {
   #resolver?: ImageAssetResolver;
+  #sourceResolver?: (sourceId: string) => ImageAssetResolver | undefined;
   #archive = new ImageAssetArchive();
   #entries = new Map<string, Entry>();
   #disposed = false;
@@ -53,6 +54,11 @@ export class ImageAssetAPI {
     return this.#getDependencyReport(scope);
   }
 
+  /** @internal — registered asset sources take precedence over the fallback resolver. */
+  _setSourceResolver(lookup?: (sourceId: string) => ImageAssetResolver | undefined): void {
+    this.#sourceResolver = lookup;
+  }
+
   setResolver(resolver?: ImageAssetResolver): void {
     this.#assertActive({ sourceId: "", assetId: "" });
     if (resolver === this.#resolver) return;
@@ -74,7 +80,7 @@ export class ImageAssetAPI {
     const archived = this.#archive.get(reference);
     const resolver = archived
       ? () => ({ bytes: archived.bytes, mimeType: archived.mimeType })
-      : this.#resolver;
+      : this.#resolverFor(reference);
     if (!resolver)
       return Promise.reject(this.#fail(reference, "NO_RESOLVER", "no resolver configured"));
 
@@ -110,7 +116,7 @@ export class ImageAssetAPI {
   async _resolveForArchive(
     reference: ImageAssetReference,
   ): Promise<{ readonly bytes: Uint8Array; readonly mimeType: string }> {
-    return this.#archive.resolve(reference, this.#resolver, (message) => {
+    return this.#archive.resolve(reference, this.#resolverFor(reference), (message) => {
       throw new ImageAssetError(
         message.includes("bytes") ? "INVALID_RESULT" : "NO_RESOLVER",
         reference,
@@ -163,6 +169,7 @@ export class ImageAssetAPI {
     this.invalidate();
     this.#disposed = true;
     this.#resolver = undefined;
+    this.#sourceResolver = undefined;
     this.#archive.clear();
     this.#getDependencyReport = undefined;
   }
@@ -218,6 +225,10 @@ export class ImageAssetAPI {
     const error = new ImageAssetError(code, reference, message);
     this.#entries.set(keyOf(reference), { state: { status: "error", error }, leases: 0 });
     return error;
+  }
+
+  #resolverFor(reference: ImageAssetReference): ImageAssetResolver | undefined {
+    return this.#sourceResolver?.(reference.sourceId) ?? this.#resolver;
   }
 
   #assertReference(reference: ImageAssetReference): void {

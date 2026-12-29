@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { en } from "../i18n/en";
 import type {
   TemplateCatalogCategory,
   TemplateCatalogItem,
@@ -8,7 +9,6 @@ import type {
 export interface TemplateCatalogRow {
   readonly category: TemplateCatalogCategory;
   readonly items: readonly TemplateCatalogItem[];
-  readonly hasMore: boolean;
 }
 
 interface CatalogState {
@@ -78,7 +78,7 @@ export function useTemplateCatalog(
         query || selected
           ? [
               {
-                category: selected ?? { id: "search", label: "Search results" },
+                category: selected ?? { id: "search", label: en.templateSearchResults },
                 categoryId: selected?.id,
               },
             ]
@@ -95,7 +95,6 @@ export function useTemplateCatalog(
           return {
             category,
             items: result.items,
-            hasMore: Boolean(result.nextCursor),
             nextCursor: result.nextCursor,
           };
         }),
@@ -121,6 +120,11 @@ export function useTemplateCatalog(
     [categories, categoriesError, categoriesLoading, categoryId, provider, query],
   );
 
+  const { nextCursor } = state;
+  const loadMore = useCallback(() => {
+    if (nextCursor) load(nextCursor);
+  }, [load, nextCursor]);
+
   useEffect(() => {
     loadCategories();
     return () => categoryController.current?.abort();
@@ -141,8 +145,9 @@ export function useTemplateCatalog(
     categoriesLoading,
     error: categoriesError ?? state.error,
     loading: categoriesLoading || state.loading,
+    loadingMore: state.loading && Boolean(nextCursor),
     rows: state.rows,
-    loadMore: state.nextCursor ? () => load(state.nextCursor) : undefined,
-    retry: loadCategories,
+    loadMore: nextCursor ? loadMore : undefined,
+    retry: state.error && nextCursor ? loadMore : loadCategories,
   };
 }

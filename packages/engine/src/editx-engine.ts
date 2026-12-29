@@ -1,4 +1,5 @@
 import { type ActivePageChangedEvent, ActivePageState } from "./active-page";
+import { AssetAPI } from "./asset";
 import { BlockAPI } from "./block/block-api";
 import { BlockStore } from "./block/block-store";
 import type { Command } from "./controller/commands";
@@ -8,23 +9,23 @@ import { initializeDocumentState } from "./document-state";
 import { EditorAPI } from "./editor/editor-api";
 import type { BlockExportOptions, ExportOptions, PageThumbnailExportOptions } from "./editor-types";
 import { exportBlock, exportPage, exportScene } from "./editx-engine-export";
+import { type EngineAssetOptions, wireEngineAssets } from "./engine-asset-wiring";
 import { type BlockTransformEvent, type EditModeChange, EngineCallbacks } from "./engine-callbacks";
 import type { EngineCore } from "./engine-core";
 import { EngineTransactions } from "./engine-transactions";
 import { EventAPI } from "./event-api";
 import { EventBus } from "./events/event-bus";
-import { ImageAssetAPI, type ImageAssetResolver } from "./image-asset";
-import { createImageDependencyReporter } from "./image-dependency-reporter";
+import { ImageAssetAPI } from "./image-asset";
 import type { PageOrderChangedEvent } from "./page-order";
 import { PageThumbnailExporter } from "./page-thumbnail";
 import type { RendererAdapter } from "./render-adapter";
 import { SceneAPI } from "./scene";
 import { TemplateAPI } from "./template-api";
-import { TypefaceAPI, type TypefaceDefinition, type TypefaceResolver } from "./typeface";
-import { createTypefaceDependencyReporter } from "./typeface-dependencies";
+import { TypefaceAPI } from "./typeface";
 import { clearImageCache } from "./utils/image-loader";
 
 export class EditxEngine implements EngineCore {
+  readonly asset = new AssetAPI();
   readonly block: BlockAPI;
   readonly document: DocumentAPI;
   readonly editor: EditorAPI;
@@ -45,36 +46,12 @@ export class EditxEngine implements EngineCore {
   // Typed public callback registrations (history / zoom / pan / edit-mode / live transform)
   #callbacks = new EngineCallbacks();
 
-  constructor(opts?: {
-    renderer?: RendererAdapter;
-    blockStore?: BlockStore;
-    imageAssetResolver?: ImageAssetResolver;
-    typefaceResolver?: TypefaceResolver;
-    typefaces?: readonly TypefaceDefinition[];
-  }) {
+  constructor(opts?: EngineAssetOptions & { renderer?: RendererAdapter; blockStore?: BlockStore }) {
     this.#blockStore = opts?.blockStore ?? new BlockStore();
     this.#renderer = opts?.renderer ?? null;
     this.imageAsset = new ImageAssetAPI();
     this.typeface = new TypefaceAPI();
-    this.imageAsset._setDependencyReporter(createImageDependencyReporter(this));
-    this.typeface._setDependencyReporter(createTypefaceDependencyReporter(this));
-    if (opts?.imageAssetResolver) this.imageAsset.setResolver(opts.imageAssetResolver);
-    for (const definition of opts?.typefaces ?? []) this.typeface.register(definition);
-    if (opts?.typefaceResolver) this.typeface.setResolver(opts.typefaceResolver);
-    if (this.#renderer) {
-      this.#renderer.resolveImageAsset = (reference) => this.imageAsset.resolve(reference);
-      this.imageAsset._setInvalidationHandler((reference) => {
-        this.#pageThumbnails.invalidate();
-        this.#renderer?.invalidateImageAsset?.(reference);
-      });
-      this.#renderer.resolveTypeface = (reference, authoredFamily) =>
-        this.typeface.getRenderFamily(reference, authoredFamily);
-    }
-    this.typeface._setInvalidationHandler((reference) => {
-      this.#pageThumbnails.invalidate();
-      this.#renderer?.invalidateTypeface?.(reference);
-      this.block?._refreshTypeface();
-    });
+    wireEngineAssets(this, this.#renderer, () => this.#pageThumbnails.invalidate(), opts);
     this.event = new EventAPI();
     this.#navigation = new ActivePageState(
       this.#blockStore,
@@ -233,6 +210,7 @@ export class EditxEngine implements EngineCore {
     this.imageAsset._setInvalidationHandler(undefined);
     this.imageAsset._setDependencyReporter(undefined);
     this.imageAsset.dispose();
+    this.asset.dispose();
     this.typeface._setInvalidationHandler(undefined);
     this.typeface._setDependencyReporter(undefined);
     this.typeface.dispose();

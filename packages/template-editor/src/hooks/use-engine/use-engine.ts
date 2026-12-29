@@ -1,4 +1,4 @@
-import type { EditxEngine } from "@editx/engine";
+import type { EditxEngine, ImageAssetSource } from "@editx/engine";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { TemplateEditorProps } from "../../template-editor.types";
 import { createTemplateEditorGeneration, type EditorSnapshot } from "./init-editor";
@@ -17,6 +17,7 @@ export function useEngine(options: TemplateEditorProps) {
   const [engine, setEngine] = useState<EditxEngine | null>(null);
   const [error, setError] = useState<Error | null>(null);
   const [snapshot, setSnapshot] = useState(initialSnapshot);
+  const [assetSources, setAssetSources] = useState<readonly ImageAssetSource[]>([]);
 
   callbacks.current = options;
 
@@ -65,10 +66,28 @@ export function useEngine(options: TemplateEditorProps) {
     return () => observer.disconnect();
   }, [engine]);
 
+  useEffect(() => {
+    if (!engine) {
+      setAssetSources([]);
+      return;
+    }
+    const update = () => setAssetSources(engine.asset.getSources("image"));
+    update();
+    return engine.asset.onSourcesChanged(update);
+  }, [engine]);
+
   const run = (action: (engine: EditxEngine) => void) => {
     const engine = engineRef.current;
     if (engine) action(engine);
   };
 
-  return { canvasRef, engine, error, run, snapshot, status };
+  return {
+    assetSources,
+    canvasRef,
+    engine,
+    error,
+    run,
+    snapshot,
+    status,
+  };
 }

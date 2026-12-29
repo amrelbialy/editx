@@ -1,4 +1,4 @@
-import type { EditxEngine } from "@editx/engine";
+import { AssetAPI, type EditxEngine } from "@editx/engine";
 import { vi } from "vitest";
 
 export interface MockEngine {
@@ -58,6 +58,7 @@ export function createMockEngine(
     redo: vi.fn(() => emitHistory(true, false)),
   };
   const engine = {
+    asset: new AssetAPI(),
     editor,
     scene: {
       create: sceneCreate,

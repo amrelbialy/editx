@@ -17,9 +17,12 @@ const catalog: TemplateCatalogProvider = {
   }),
   listTemplates: ({ categoryId }) => ({
     items: [
-      { id: "campaign", label: "Campaign", thumbnail },
-      { id: "summer", label: "Summer travel campaign", thumbnail },
-    ].filter(() => !categoryId || categoryId === "social"),
+      { id: "campaign", label: "Campaign", thumbnail, category: "social" },
+      { id: "summer", label: "Summer travel campaign", thumbnail, category: "social" },
+      { id: "weekend", label: "Weekend", thumbnail, category: "social" },
+      { id: "launch", label: "Launch", thumbnail, category: "social" },
+      { id: "travel", label: "Travel", thumbnail, category: "photo" },
+    ].filter(({ category }) => !categoryId || categoryId === category),
   }),
   async getDocument() {
     const source = new EditxEngine();

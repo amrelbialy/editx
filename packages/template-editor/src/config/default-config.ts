@@ -6,7 +6,6 @@ import {
   type LucideIcon,
   Shapes,
   Type,
-  Upload,
   UserRound,
 } from "lucide-react";
 import { en } from "../i18n/en";
@@ -20,7 +19,6 @@ export interface DockEntry {
     | "text"
     | "shapes"
     | "images"
-    | "uploads"
     | "variables"
     | "personalize";
   readonly label: string;
@@ -32,7 +30,6 @@ export const dockEntries: readonly DockEntry[] = [
   { id: "text", label: en.text, icon: Type },
   { id: "shapes", label: en.shapes, icon: Shapes },
   { id: "images", label: en.images, icon: Image },
-  { id: "uploads", label: en.uploads, icon: Upload },
   { id: "variables", label: en.variables, icon: Braces },
   { id: "layers", label: en.layers, icon: Layers },
 ];

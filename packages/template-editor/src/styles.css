@@ -49,6 +49,25 @@
     flex: 1;
   }
 
+  .te-photo-grid {
+    --te-photo-unit: calc((100cqw - 0.375rem) / 40);
+    grid-auto-rows: var(--te-photo-unit);
+  }
+
+  .te-photo-grid > button {
+    margin-bottom: var(--te-photo-unit);
+  }
+
+  .te-preview-track {
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  .te-preview-track::-webkit-scrollbar {
+    display: none;
+  }
+
   .te-canvas-viewport {
     min-width: 0;
     min-height: 0;

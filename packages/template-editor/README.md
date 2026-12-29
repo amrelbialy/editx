@@ -93,6 +93,10 @@ and asks before replacing a document with unsaved edits.
 ## Template catalog
 
 Pass `templateCatalog` to populate the **Templates** dock panel. The SDK does not bundle a catalog.
+The panel shows a scroll-snap preview row per category with compact arrow controls and hidden
+native scrollbars. **More** opens that category’s gallery in the
+same panel, and **Templates** goes back to the overview. Search shows results across all categories.
+Category and search galleries load the next page on scroll when the provider returns a `nextCursor`.
 The host owns all catalog content. Categories, search results, thumbnails, and provider state are
 UI-only and are never serialized.
 Every request receives an `AbortSignal`, and changing the provider refreshes only the panel without
@@ -211,21 +215,66 @@ dispatches resolution by `sourceId`, stores image and font references rather tha
 and aborts stale catalog or upload work. Source IDs must therefore remain stable for the lifetime
 of saved designs.
 
-### Unsplash source
+The Images panel opens to an overview with scroll-snap preview rows and compact arrow controls.
+**More** opens a source's two-column photo gallery. In that gallery, scrolling to the end loads the
+next page
+without removing existing photos. Search stays visible in both views.
 
-The SDK exports `createUnsplashAssetSource` for apps with a server-side Unsplash proxy:
+### Plugins
 
-```tsx
-import { createUnsplashAssetSource, TemplateEditor } from "@editx/template-editor";
+`plugins` installs integrations using the engine's shared `EditorPlugin` contract. Each plugin has a
+stable `id` and an `install(context)` method. The editor creates the engine, registers host
+`assetSources`, then runs install methods once, sequentially, before the initial document loads.
+Install methods may be asynchronous, but should only register capabilities; fetch catalog data
+when the panel needs it. Duplicate plugin IDs or source IDs fail editor setup, because saved
+documents resolve assets by source ID. Changing the plugins prop after mount does not reinstall
+plugins.
 
-<TemplateEditor
-  assetSources={[
-    createUnsplashAssetSource({ apiUrl: "/api/unsplash" }),
-    ...otherAssetSources,
-  ]}
-/>;
+```ts
+import type { EditorPlugin, EditorPluginContext } from "@editx/template-editor";
+
+class BrandLibraryPlugin implements EditorPlugin {
+  readonly id = "acme.brand-library";
+
+  install({ asset }: EditorPluginContext) {
+    asset.addSource({ kind: "image", ...brandAssetSource });
+  }
+}
 ```
 
+The context exposes `asset`, the engine's asset source registry (`engine.asset`):
+
+| Method | Purpose |
+|---|---|
+| `addSource(source)` | Register a source. `kind: "image"` sources appear in Images, Shapes (image fill), and personalization image replacement |
+| `removeSource(id)` | Unregister a source |
+| `getSource(id)` / `getSources(kind?)` | Look up registered sources |
+| `list(sourceId, request)` | Query a source's catalog |
+| `onSourcesChanged(listener)` | Subscribe to registrations; returns an unsubscribe function |
+
+Registered image sources also resolve saved `{ sourceId, assetId }` image references, taking
+precedence over a fallback image resolver. Errors are `AssetError` instances with a `code`
+(`INVALID_SOURCE`, `DUPLICATE_SOURCE`, `UNKNOWN_SOURCE`, `DISPOSED`). Plugins do not receive the
+UI; future source kinds (for example text/shape catalogs) extend the same installation pattern.
+
+### Unsplash plugin
+
+`UnsplashPlugin` is the first built-in plugin. It adds an Unsplash image source backed by your
+server-side proxy:
+
+```tsx
+import { TemplateEditor, UnsplashPlugin } from "@editx/template-editor";
+
+const plugins = [new UnsplashPlugin({ apiUrl: "/api/unsplash" })];
+
+<TemplateEditor plugins={plugins} />;
+```
+
+Create plugin instances once (outside render or in `useMemo`). The plugin registers a source with
+ID `"unsplash"` by default, so documents saved with the lower-level `createUnsplashAssetSource`
+keep resolving. Pass `id` only to match documents saved with a custom source ID.
+`createUnsplashAssetSource` remains available for apps that compose `assetSources` directly; do
+not register it and the plugin with the same ID.
 Keep the Unsplash access key on your server; do not call Unsplash with a secret from the browser.
 The configured API URL must provide `GET /search?query=&page=` returning Unsplash's search
 response, `GET /photos/:id` returning `{ "url": "<hotlinked regular image URL>" }`, and
@@ -296,7 +345,7 @@ stylesheet, so consumers should not import `@editx/ui/styles.css` separately.
 
 | Entry point | Exports |
 |---|---|
-| `@editx/template-editor` | `TemplateEditor`, `EditxEngine`, component/lifecycle, template catalog, replacement confirmation, source registry, mode, and shared theme types |
+| `@editx/template-editor` | `TemplateEditor`, `EditxEngine`, `UnsplashPlugin`, `createUnsplashAssetSource`, component/lifecycle, `EditorPlugin`, `EditorPluginContext`, `ImageAssetSource`, `ImageAssetItem`, template catalog, replacement confirmation, source registry, mode, and shared theme types |
 | `@editx/template-editor/vanilla` | `createTemplateEditor`, `CreateTemplateEditorOptions`, and `TemplateEditorInstance` (`update()` supports partial options) |
 | `@editx/template-editor/styles.css` | Shared token mappings and scoped template-editor styles |
 

@@ -95,8 +95,8 @@ const designs: readonly DemoDesign[] = [
         `<text x="160" y="38" text-anchor="middle" fill="#393246" font-family="Arial,sans-serif"
             font-size="18" font-weight="bold" letter-spacing="2">SOCIAL POST COLLECTION</text>
           ${SOCIAL_POSTS.map(
-            (post, index) => `<svg x="${12 + index * 101}" y="66" width="94" height="138"
-              viewBox="0 0 320 240" preserveAspectRatio="xMidYMid slice">
+            (post, index) => `<svg x="${12 + index * 101}" y="82" width="94" height="70.5"
+              viewBox="0 0 320 240" preserveAspectRatio="xMidYMid meet">
               <rect width="320" height="240" fill="${post.background}"/>${coverArt[post.id]}</svg>`,
           ).join("")}
           <text x="160" y="225" text-anchor="middle" fill="#393246" font-family="Arial,sans-serif"

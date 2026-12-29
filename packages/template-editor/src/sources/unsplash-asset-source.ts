@@ -1,4 +1,4 @@
-import type { AssetSource, AssetSourceItem } from "../template-editor.types";
+import type { ImageAssetItem, ImageAssetSource } from "@editx/engine";
 
 interface UnsplashPhoto {
   id: string;
@@ -16,7 +16,8 @@ interface UnsplashSearchResult {
   total_pages: number;
 }
 
-interface UnsplashAssetSourceOptions {
+export interface UnsplashAssetSourceOptions {
+  /** Source id saved in documents. Defaults to `"unsplash"`. */
   id?: string;
   label?: string;
   /** URL of your server-side Unsplash proxy. Never put an Unsplash key in the browser. */
@@ -24,7 +25,7 @@ interface UnsplashAssetSourceOptions {
   fetch?: typeof globalThis.fetch;
 }
 
-function toAsset(photo: UnsplashPhoto): AssetSourceItem {
+function toAsset(photo: UnsplashPhoto): ImageAssetItem {
   const profile = new URL(photo.user.links.html);
   profile.searchParams.set("utm_source", "editx");
   profile.searchParams.set("utm_medium", "referral");
@@ -39,7 +40,7 @@ function toAsset(photo: UnsplashPhoto): AssetSourceItem {
 }
 
 /** Create an Unsplash image source backed by the host app's secure API routes. */
-export function createUnsplashAssetSource(options: UnsplashAssetSourceOptions): AssetSource {
+export function createUnsplashAssetSource(options: UnsplashAssetSourceOptions): ImageAssetSource {
   const fetcher = options.fetch ?? globalThis.fetch;
   const apiUrl = options.apiUrl.replace(/\/+$/, "");
   const request = async <T>(url: string, init: RequestInit = {}): Promise<T> => {
@@ -50,6 +51,7 @@ export function createUnsplashAssetSource(options: UnsplashAssetSourceOptions): 
   };
 
   return {
+    kind: "image",
     id: options.id ?? "unsplash",
     label: options.label ?? "Unsplash",
     async list({ query, cursor, signal }) {

@@ -1,6 +1,8 @@
 import type {
+  EditorPlugin,
   EditxEngine,
-  ImageAssetResolver,
+  ImageAssetItem,
+  ImageAssetSource,
   TypefaceDefinition,
   TypefaceResolver,
 } from "@editx/engine";
@@ -91,25 +93,10 @@ export interface SourceListResult<T> {
   readonly nextCursor?: string;
 }
 
-export interface AssetSourceItem {
-  readonly id: string;
-  readonly label: string;
-  readonly thumbnailUrl?: string;
-  readonly width?: number;
-  readonly height?: number;
-  readonly attribution?: { readonly label: string; readonly url: string };
-}
+export type AssetSourceItem = ImageAssetItem;
 
-export interface AssetSource {
-  readonly id: string;
-  readonly label: string;
-  list(
-    request: SourceListRequest,
-  ): SourceListResult<AssetSourceItem> | Promise<SourceListResult<AssetSourceItem>>;
-  readonly resolve: ImageAssetResolver;
-  onUse?(asset: AssetSourceItem, signal: AbortSignal): void | Promise<void>;
-  upload?(file: File, signal: AbortSignal): AssetSourceItem | Promise<AssetSourceItem>;
-}
+/** Host-provided image source, registered on `engine.asset` as an `"image"` source at mount. */
+export type AssetSource = Omit<ImageAssetSource, "kind">;
 
 export interface TypefaceSource {
   readonly id: string;
@@ -128,6 +115,8 @@ export interface TemplateEditorProps extends TemplateEditorLifecycleOptions {
   mode?: TemplateEditorMode;
   onModeChange?: (mode: TemplateEditorMode) => void;
   onSave?: TemplateEditorSaveCallback;
+  /** Installed once on `engine.asset`, after host sources and before the initial document loads. */
+  plugins?: readonly EditorPlugin[];
   style?: CSSProperties;
   templateCatalog?: TemplateCatalogProvider;
   theme?: ThemeOptions;

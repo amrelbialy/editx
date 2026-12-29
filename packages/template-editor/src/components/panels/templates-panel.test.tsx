@@ -1,17 +1,22 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { useDocumentReplacement } from "../../hooks/use-document-replacement";
 import type { TemplateCatalogProvider } from "../../template-editor.types";
 import { createMockEngine } from "../../test-utils.test-utils";
 import { TemplatesPanel } from "./templates-panel.component";
 
 const provider: TemplateCatalogProvider = {
-  listCategories: () => ({ items: [{ id: "social", label: "Social" }] }),
+  listCategories: () => ({
+    items: [
+      { id: "social", label: "Social" },
+      { id: "print", label: "Print" },
+    ],
+  }),
   listTemplates: vi.fn(({ query, categoryId, cursor }) => ({
     items: [
       {
         id: `${query ?? categoryId ?? "all"}-${cursor ?? "one"}`,
-        label: query ? `Result ${query}` : "Launch poster",
+        label: query ? `Result ${query}` : categoryId === "print" ? "Brochure" : "Launch poster",
         thumbnail: { url: "poster.png", alt: "Poster preview" },
       },
     ],
@@ -27,30 +32,103 @@ function Fixture(props: { source?: TemplateCatalogProvider }) {
 }
 
 describe("TemplatesPanel", () => {
-  it("renders accessible category rows, More, search, and focusable template controls", async () => {
+  afterEach(() => {
+    cleanup();
+    vi.unstubAllGlobals();
+  });
+
+  it("opens a category gallery from its preview and returns to all categories", async () => {
     render(<Fixture source={provider} />);
-    const open = await screen.findByRole("button", { name: "Open Launch poster" });
+    const social = await screen.findByRole("region", { name: "Social" });
+    const open = within(social).getByRole("button", { name: "Open Launch poster" });
     open.focus();
     expect(open).toHaveFocus();
-    expect(screen.getByRole("region", { name: "Social" })).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "More", exact: true })).not.toBeInTheDocument();
+    expect(screen.getByRole("region", { name: "Print" })).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole("button", { name: /More Social templates/ }));
-    await waitFor(() =>
-      expect(provider.listTemplates).toHaveBeenLastCalledWith(
-        expect.objectContaining({ categoryId: "social" }),
-      ),
+    fireEvent.click(within(social).getByRole("button", { name: "More Social templates" }));
+    const back = screen.getByRole("button", { name: "Back to Templates" });
+    expect(back).toHaveFocus();
+    expect(screen.queryByRole("region", { name: "Print" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "More Social templates" })).not.toBeInTheDocument();
+    expect(await screen.findByRole("button", { name: "Open Launch poster" })).toBeInTheDocument();
+    expect(provider.listTemplates).toHaveBeenLastCalledWith(
+      expect.objectContaining({ categoryId: "social" }),
     );
-    fireEvent.change(screen.getByRole("searchbox", { name: "Search templates" }), {
-      target: { value: "sale" },
-    });
-    expect(await screen.findByRole("button", { name: "Open Result sale" })).toBeInTheDocument();
+
+    fireEvent.click(back);
+    expect(screen.getByRole("searchbox", { name: "Search templates" })).toHaveFocus();
+    expect(
+      await screen.findByRole("button", { name: "More Social templates" }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("region", { name: "Print" })).toBeInTheDocument();
+  });
+
+  it("searches across categories from a gallery and clears the query when going back", async () => {
+    render(<Fixture source={provider} />);
+    fireEvent.click(await screen.findByRole("button", { name: "More Print templates" }));
+    expect(await screen.findByRole("button", { name: "Open Brochure" })).toBeInTheDocument();
+
+    const search = screen.getByRole("searchbox", { name: "Search templates" });
+    fireEvent.change(search, { target: { value: "sale" } });
+    const results = screen.getByRole("region", { name: "Search results" });
+    expect(
+      await within(results).findByRole("button", { name: "Open Result sale" }),
+    ).toBeInTheDocument();
     expect(provider.listTemplates).toHaveBeenLastCalledWith(
       expect.objectContaining({ query: "sale", categoryId: undefined }),
     );
-    fireEvent.click(screen.getByRole("button", { name: "All", exact: true }));
-    expect(screen.getByRole("searchbox", { name: "Search templates" })).toHaveValue("");
-    expect(await screen.findByRole("button", { name: "Open Launch poster" })).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Back to Templates" }));
+    expect(search).toHaveValue("");
+    expect(await screen.findByRole("button", { name: "More Print templates" })).toBeInTheDocument();
+  });
+
+  it("appends pages on scroll only in the gallery and keeps cards usable while loading", async () => {
+    let intersect: (() => void) | undefined;
+    vi.stubGlobal(
+      "IntersectionObserver",
+      class {
+        constructor(callback: (entries: { isIntersecting: boolean }[]) => void) {
+          intersect = () => callback([{ isIntersecting: true }]);
+        }
+        observe() {}
+        disconnect() {}
+      },
+    );
+    type Page = Awaited<ReturnType<TemplateCatalogProvider["listTemplates"]>>;
+    let releasePage: (() => void) | undefined;
+    const listTemplates = vi.fn<TemplateCatalogProvider["listTemplates"]>((request) => {
+      if (request.cursor) {
+        return new Promise<Page>((_resolve, reject) => {
+          releasePage = () => reject(new Error("Next page failed"));
+        });
+      }
+      return provider.listTemplates(request);
+    });
+    render(<Fixture source={{ ...provider, listTemplates }} />);
+    const more = await screen.findByRole("button", { name: "More Social templates" });
+    expect(intersect).toBeUndefined();
+    fireEvent.click(more);
+    const first = await screen.findByRole("button", { name: "Open Launch poster" });
+
+    act(() => intersect?.());
+    expect(listTemplates).toHaveBeenLastCalledWith(
+      expect.objectContaining({ categoryId: "social", cursor: "next" }),
+    );
+    expect(first).toBeEnabled();
+    expect(screen.getByRole("status")).toBeInTheDocument();
+
+    releasePage?.();
+    expect(await screen.findByRole("alert")).toHaveTextContent("Next page failed");
+    listTemplates.mockResolvedValueOnce({
+      items: [{ id: "flyer", label: "Flyer", thumbnail: { url: "flyer.png" } }],
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Retry loading templates" }));
+    expect(listTemplates).toHaveBeenLastCalledWith(
+      expect.objectContaining({ categoryId: "social", cursor: "next" }),
+    );
+    expect(await screen.findByRole("button", { name: "Open Flyer" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Open Launch poster" })).toBe(first);
   });
 
   it("shows host-owned absence, loading, empty, and failure feedback", async () => {
@@ -71,15 +149,15 @@ describe("TemplatesPanel", () => {
     resolve?.({ items: [] });
     expect(await screen.findByText("No templates found.")).toBeInTheDocument();
 
-    const failed: TemplateCatalogProvider = {
-      ...provider,
-      listCategories: vi
-        .fn(provider.listCategories)
-        .mockRejectedValueOnce(new Error("Service failed")),
-    };
+    const listCategories = vi
+      .fn(provider.listCategories)
+      .mockRejectedValueOnce(new Error("Service failed"));
+    const failed: TemplateCatalogProvider = { ...provider, listCategories };
     view.rerender(<Fixture source={failed} />);
     expect(await screen.findByRole("alert")).toHaveTextContent("Service failed");
-    fireEvent.click(screen.getByRole("button", { name: "Retry loading templates" }));
+    const retry = screen.getByRole("button", { name: "Retry loading templates" });
+    fireEvent.click(retry);
+    await waitFor(() => expect(listCategories).toHaveBeenCalledTimes(2));
     expect(await screen.findByRole("button", { name: "Open Launch poster" })).toBeInTheDocument();
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   });

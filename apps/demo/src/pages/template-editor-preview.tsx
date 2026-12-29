@@ -1,15 +1,11 @@
 import { type EditxEngine, hexToColor } from "@editx/engine";
-import {
-  createUnsplashAssetSource,
-  TemplateEditor,
-  type TypefaceSource,
-} from "@editx/template-editor";
+import { TemplateEditor, type TypefaceSource, UnsplashPlugin } from "@editx/template-editor";
 import { Button, defaultDarkTheme } from "@editx/ui";
 import { useState } from "react";
 import "@editx/template-editor/styles.css";
 import { playgroundTemplateCatalog } from "../components/playground-template-catalog";
 
-const previewAssets = [createUnsplashAssetSource({ apiUrl: "/api/unsplash" })];
+const previewPlugins = [new UnsplashPlugin({ apiUrl: "/api/unsplash" })];
 
 const previewTypefaces: readonly TypefaceSource[] = [
   {
@@ -83,7 +79,7 @@ export default function TemplateEditorPreview() {
       {error && <p role="alert">{error}</p>}
       <div className="h-[70dvh] min-h-80 overflow-hidden rounded-lg border">
         <TemplateEditor
-          assetSources={previewAssets}
+          plugins={previewPlugins}
           templateCatalog={playgroundTemplateCatalog}
           theme={dark ? { colors: defaultDarkTheme } : undefined}
           typefaceSources={previewTypefaces}

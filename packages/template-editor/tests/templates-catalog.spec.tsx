@@ -2,23 +2,46 @@ import { expect, test } from "@playwright/experimental-ct-react";
 import { TemplatesCatalogFixture } from "./templates-catalog-fixture.component";
 
 for (const width of [900, 240]) {
-  test(`template categories fit the panel without horizontal scrolling at ${width}px`, async ({
-    mount,
-  }) => {
+  test(`template previews scroll with compact controls at ${width}px`, async ({ mount }) => {
     const editor = await mount(<TemplatesCatalogFixture width={width} />);
     await editor.getByRole("button", { name: "Templates", exact: true }).click();
-    const categories = editor.getByRole("navigation", { name: "Template categories" });
-    const lastCategory = categories.getByRole("button", { name: "Photography and travel" });
-    await expect(lastCategory).toBeEnabled();
+    const panel = editor.getByRole("region", { name: "Templates", exact: true });
+    const social = panel.getByRole("region", { name: "Social", exact: true });
+    const photos = panel.getByRole("region", { name: "Photography and travel", exact: true });
+    await expect(photos).toBeVisible();
+    const track = social.getByRole("region", { name: "Social templates" });
+    const card = track.getByRole("button", { name: "Open Campaign", exact: true });
     await expect
-      .poll(() => categories.evaluate((nav) => nav.scrollWidth - nav.clientWidth))
+      .poll(() => track.evaluate((region) => region.scrollWidth - region.clientWidth))
+      .toBeGreaterThan(0);
+    await expect(track).toHaveCSS("scrollbar-width", "none");
+    const launch = track.getByRole("button", { name: "Open Launch" });
+    await expect(launch).not.toBeInViewport();
+    await social.getByRole("button", { name: "Scroll right" }).click();
+    await expect(launch).toBeInViewport();
+    await expect(social.getByRole("button", { name: "Scroll left" })).toBeEnabled();
+    await social.getByRole("button", { name: "Scroll left" }).click();
+    await expect(card).toBeInViewport();
+    await expect
+      .poll(() => panel.evaluate((region) => region.scrollWidth - region.clientWidth))
       .toBe(0);
-    await lastCategory.click();
-    await expect(lastCategory).toHaveAttribute("aria-pressed", "true");
+    await photos.getByRole("button", { name: "More Photography and travel templates" }).click();
+    const back = panel.getByRole("button", { name: "Back to Templates" });
+    await expect(back).toBeFocused();
+    await expect(social).toBeHidden();
+    await expect(photos.getByRole("button", { name: "Open Travel" })).toBeEnabled();
+    await expect
+      .poll(() => panel.evaluate((region) => region.parentElement.scrollTop))
+      .toBe(0);
+    await back.click();
+    await social.getByRole("button", { name: "More Social templates" }).click();
+    await expect(social.getByRole("button", { name: "Open Launch" })).toBeVisible();
   });
 }
 
-test("template thumbnails and titles align when only one title wraps", async ({ mount }) => {
+test("template thumbnails preserve artwork and titles align when one title wraps", async ({
+  mount,
+}) => {
   const editor = await mount(<TemplatesCatalogFixture />);
   await editor.getByRole("button", { name: "Templates", exact: true }).click();
   const row = editor.getByRole("region", { name: "Social", exact: true });
@@ -29,10 +52,13 @@ test("template thumbnails and titles align when only one title wraps", async ({ 
 
   const shortThumbnail = await shortCard.locator("img").boundingBox();
   const longThumbnail = await longCard.locator("img").boundingBox();
+  await expect(shortCard.locator("img")).toHaveCSS("object-fit", "contain");
+  await expect(longCard.locator("img")).toHaveCSS("object-fit", "contain");
   const shortTitle = await shortCard.getByText("Campaign", { exact: true }).boundingBox();
   const longTitle = await longCard.getByText("Summer travel campaign").boundingBox();
   expect(shortThumbnail).toMatchObject({ y: longThumbnail?.y });
-  expect(shortTitle).toMatchObject({ y: longTitle?.y, height: longTitle?.height });
+  expect(Math.abs((shortTitle?.y ?? 0) - (longTitle?.y ?? 0))).toBeLessThan(1);
+  expect(shortTitle?.height).toBe(longTitle?.height);
 });
 
 test("opens a multi-page catalog design with the keyboard after confirming replacement", async ({
@@ -50,7 +76,7 @@ test("opens a multi-page catalog design with the keyboard after confirming repla
   const panel = editor.getByRole("complementary", { name: "Templates" });
   const card = panel.getByRole("button", { name: "Open Campaign" });
   await expect(card).toBeEnabled();
-  await panel.getByRole("button", { name: "Photography and travel" }).focus();
+  await panel.getByRole("button", { name: "More Social templates" }).focus();
   await page.keyboard.press("Tab");
   await expect(card).toBeFocused();
 

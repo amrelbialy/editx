@@ -1,20 +1,24 @@
-import { Button } from "@editx/ui";
+import { Button, cn } from "@editx/ui";
 import type React from "react";
 import { en } from "../../i18n/en";
 import type { TemplateCatalogItem } from "../../template-editor.types";
 
 interface TemplateCardProps {
+  className?: string;
   disabled: boolean;
   item: TemplateCatalogItem;
   onOpen: (item: TemplateCatalogItem) => void;
 }
 
 export const TemplateCard: React.FC<TemplateCardProps> = (props) => {
-  const { disabled, item, onOpen } = props;
+  const { className, disabled, item, onOpen } = props;
   return (
     <Button
       variant="ghost"
-      className="h-auto min-w-0 flex-col items-stretch justify-start gap-1.5 whitespace-normal p-1 text-left"
+      className={cn(
+        "h-auto min-w-0 flex-col items-stretch justify-start gap-1.5 whitespace-normal p-1 text-left",
+        className,
+      )}
       aria-label={en.openTemplate(item.label)}
       disabled={disabled}
       onClick={() => onOpen(item)}
@@ -26,7 +30,8 @@ export const TemplateCard: React.FC<TemplateCardProps> = (props) => {
           width={item.thumbnail.width}
           height={item.thumbnail.height}
           draggable={false}
-          className="size-full object-cover"
+          loading="lazy"
+          className="size-full object-contain"
         />
       </span>
       <span className="line-clamp-2 h-[2lh] w-full shrink-0 px-1 text-xs">{item.label}</span>

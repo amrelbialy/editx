@@ -1,7 +1,8 @@
 import type { EditxEngine } from "@editx/engine";
-import { EDITX_TEMPLATE_KIND } from "@editx/engine";
+import { EDITX_TEMPLATE_KIND, installEditorPlugins } from "@editx/engine";
 import { createEngine } from "@editx/engine/konva";
 import type { RefObject } from "react";
+import { registerHostAssetSources } from "../../sources/register-host-asset-sources";
 import type { TemplateEditorHandle, TemplateEditorProps } from "../../template-editor.types";
 
 export interface EditorSnapshot {
@@ -68,16 +69,67 @@ export function createTemplateEditorGeneration(
     engine.dispose();
   };
 
+  const attachEngine = async (createdEngine: EditxEngine | undefined) => {
+    if (!createdEngine) return;
+    engine = createdEngine;
+    if (canceled) {
+      dispose();
+      return;
+    }
+
+    const publishSnapshot = () => {
+      if (initialized) observer.snapshot(readSnapshot(createdEngine));
+    };
+    unsubscribeHistory = createdEngine.onHistoryChanged(publishSnapshot);
+    unsubscribeZoom = createdEngine.onZoomChanged(publishSnapshot);
+
+    registerHostAssetSources(createdEngine.asset, () => callbacks.current.assetSources);
+    await installEditorPlugins(callbacks.current.plugins ?? [], { asset: createdEngine.asset });
+    if (canceled) {
+      dispose();
+      return;
+    }
+
+    await createdEngine.scene.create({ width: 1080, height: 1350 });
+    if (canceled) {
+      dispose();
+      return;
+    }
+
+    createdEngine.document.setProperties({
+      kind: EDITX_TEMPLATE_KIND,
+      metadata: { name: "Untitled template", description: "", tags: [], preview: null },
+    });
+    createdEngine.editor.setPageViewMode("vertical-pages");
+    if (initialDocument?.type === "json") {
+      await createdEngine.document.loadFromString(initialDocument.json);
+    } else if (initialDocument?.type === "archive") {
+      await createdEngine.document.loadFromArchive(initialDocument.bytes);
+    }
+    if (canceled) {
+      dispose();
+      return;
+    }
+    createdEngine.clearHistory();
+    const snapshot = readSnapshot(createdEngine);
+    initialized = true;
+    observer.snapshot(snapshot);
+    observer.ready(createdEngine, snapshot);
+    const handle: TemplateEditorHandle = { engine: createdEngine };
+    callSafely(() => callbacks.current.onReady?.(handle));
+  };
+
+  const reportError = (error: unknown) => {
+    dispose();
+    if (canceled) return;
+    const normalized = normalizeError(error);
+    observer.error(normalized);
+    callSafely(() => callbacks.current.onError?.(normalized));
+  };
+
   observer.loading();
   void createEngine({
     container: canvasElement,
-    imageAssetResolver: (reference, signal, context) => {
-      const source = callbacks.current.assetSources?.find(
-        (candidate) => candidate.id === reference.sourceId,
-      );
-      if (!source) throw new Error(`Unknown asset source "${reference.sourceId}".`);
-      return source.resolve(reference, signal, context);
-    },
     typefaceResolver: (reference, signal, context) => {
       const source = callbacks.current.typefaceSources?.find(
         (candidate) => candidate.id === reference.sourceId,
@@ -86,54 +138,8 @@ export function createTemplateEditorGeneration(
       return source.resolve(reference, signal, context);
     },
   })
-    .then(async (createdEngine) => {
-      engine = createdEngine;
-      if (canceled) {
-        dispose();
-        return;
-      }
-
-      const publishSnapshot = () => {
-        if (initialized) observer.snapshot(readSnapshot(createdEngine));
-      };
-      unsubscribeHistory = createdEngine.onHistoryChanged(publishSnapshot);
-      unsubscribeZoom = createdEngine.onZoomChanged(publishSnapshot);
-
-      await createdEngine.scene.create({ width: 1080, height: 1350 });
-      if (canceled) {
-        dispose();
-        return;
-      }
-
-      createdEngine.document.setProperties({
-        kind: EDITX_TEMPLATE_KIND,
-        metadata: { name: "Untitled template", description: "", tags: [], preview: null },
-      });
-      createdEngine.editor.setPageViewMode("vertical-pages");
-      if (initialDocument?.type === "json") {
-        await createdEngine.document.loadFromString(initialDocument.json);
-      } else if (initialDocument?.type === "archive") {
-        await createdEngine.document.loadFromArchive(initialDocument.bytes);
-      }
-      if (canceled) {
-        dispose();
-        return;
-      }
-      createdEngine.clearHistory();
-      const snapshot = readSnapshot(createdEngine);
-      initialized = true;
-      observer.snapshot(snapshot);
-      observer.ready(createdEngine, snapshot);
-      const handle: TemplateEditorHandle = { engine: createdEngine };
-      callSafely(() => callbacks.current.onReady?.(handle));
-    })
-    .catch((error: unknown) => {
-      dispose();
-      if (canceled) return;
-      const normalized = normalizeError(error);
-      observer.error(normalized);
-      callSafely(() => callbacks.current.onError?.(normalized));
-    });
+    .then(attachEngine)
+    .catch(reportError);
 
   return {
     cancel() {

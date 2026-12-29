@@ -24,4 +24,9 @@ export const enPanels = {
   increaseFontSize: "Increase font size",
   horizontalAlignment: "Horizontal alignment",
   photoCredit: "Photo credit",
+  imageUploads: "Image Uploads",
+  addImageFile: "Add File",
+  moreImages: (name: string) => `More ${name}`,
+  retryImages: "Retry loading images",
+  loadingImages: "Loading images…",
 };

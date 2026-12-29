@@ -28,6 +28,16 @@ it("lists sample categories and supports search and cursor pagination", async ()
   expect(search.items.map(({ label }) => label)).toEqual(["Open Studio"]);
 });
 
+it("keeps all page artwork visible on the collection preview", async () => {
+  const { signal } = new AbortController();
+  const { items } = await catalog.listTemplates({ categoryId: "collections", signal });
+  const thumbnail = items[0]?.thumbnail.url;
+  expect(thumbnail).toBeDefined();
+  const svg = decodeURIComponent(thumbnail?.split(",")[1] ?? "");
+  expect(svg).toContain('preserveAspectRatio="xMidYMid meet"');
+  expect(svg).not.toContain('preserveAspectRatio="xMidYMid slice"');
+});
+
 it.each([
   ["city-layers", "City Layers", 1080, 1080, "Layers", ["City Layers"], "jpg"],
   [

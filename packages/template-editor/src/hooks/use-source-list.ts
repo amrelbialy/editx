@@ -10,6 +10,7 @@ export function useSourceList<T>(source: ListSource<T> | undefined, query: strin
   const [state, setState] = useState<{
     items: readonly T[];
     loading: boolean;
+    loadingMore?: boolean;
     error: string | null;
     nextCursor?: string;
   }>({ items: [], loading: Boolean(source), error: null });
@@ -23,10 +24,15 @@ export function useSourceList<T>(source: ListSource<T> | undefined, query: strin
         setState({ items: [], loading: false, error: null });
         return;
       }
-      setState((current) => ({ ...current, loading: true, error: null }));
-      void Promise.resolve(
-        source.list({ query: query || undefined, cursor, signal: controller.signal }),
-      )
+      setState((current) => ({
+        ...(cursor ? current : { items: [] }),
+        loading: true,
+        loadingMore: Boolean(cursor),
+        error: null,
+      }));
+      const list = async () =>
+        source.list({ query: query || undefined, cursor, signal: controller.signal });
+      void list()
         .then((result) => {
           if (!controller.signal.aborted) {
             setState((current) => ({
@@ -42,6 +48,7 @@ export function useSourceList<T>(source: ListSource<T> | undefined, query: strin
             setState((current) => ({
               ...current,
               loading: false,
+              loadingMore: false,
               error: cause instanceof Error ? cause.message : String(cause),
             }));
           }
@@ -57,6 +64,7 @@ export function useSourceList<T>(source: ListSource<T> | undefined, query: strin
 
   return {
     ...state,
+    reload: () => request(),
     loadMore: state.nextCursor ? () => request(state.nextCursor) : undefined,
   };
 }

@@ -1,7 +1,9 @@
 import { Button, SearchInput } from "@editx/ui";
+import { ArrowLeft } from "lucide-react";
 import type React from "react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { useDocumentReplacement } from "../../hooks/use-document-replacement";
+import { useLoadOnScroll } from "../../hooks/use-load-on-scroll";
 import { useTemplateCatalog } from "../../hooks/use-template-catalog";
 import { useTemplateOpen } from "../../hooks/use-template-open";
 import { en } from "../../i18n/en";
@@ -17,20 +19,44 @@ interface TemplatesPanelProps {
 
 export const TemplatesPanel: React.FC<TemplatesPanelProps> = (props) => {
   const { onOpened, provider, replacement } = props;
+  const panelRef = useRef<HTMLElement>(null);
+  const searchRef = useRef<HTMLInputElement>(null);
+  const backRef = useRef<HTMLButtonElement>(null);
   const [query, setQuery] = useState("");
   const [categoryId, setCategoryId] = useState<string | null>(null);
-  const catalog = useTemplateCatalog(provider, query.trim(), categoryId);
+  const search = query.trim();
+  const catalog = useTemplateCatalog(provider, search, categoryId);
   const opening = useTemplateOpen(provider, replacement, onOpened);
-  const detailed = Boolean(query.trim() || catalog.categories.some(({ id }) => id === categoryId));
-  const items = detailed ? (catalog.rows[0]?.items ?? []) : [];
-  const disabled = catalog.loading || opening.busy || replacement.busy;
+  const category = catalog.categories.find(({ id }) => id === categoryId);
+  const detailLabel = search ? en.templateSearchResults : category?.label;
+  const detailed = detailLabel !== undefined;
+  const detailRow = search
+    ? catalog.rows[0]
+    : catalog.rows.find((row) => row.category === category);
+  const items = detailRow?.items ?? [];
+  const busy = opening.busy || replacement.busy;
+  const disabled = busy || (catalog.loading && !catalog.loadingMore);
+  const nextPage =
+    detailed && !busy && !catalog.loading && !catalog.error ? catalog.loadMore : undefined;
+  const canObserve = typeof IntersectionObserver !== "undefined";
+  const endRef = useLoadOnScroll(canObserve ? nextPage : undefined);
+
+  useEffect(() => {
+    if (category && !search) backRef.current?.focus({ preventScroll: true });
+  }, [category, search]);
 
   const open = (item: TemplateCatalogItem) => {
     void opening.open(item);
   };
+  const scrollToTop = () => {
+    const scroller = panelRef.current?.parentElement;
+    if (scroller) scroller.scrollTop = 0;
+  };
   const selectCategory = (id: string | null) => {
+    scrollToTop();
     setQuery("");
     setCategoryId(id);
+    if (id === null) searchRef.current?.focus({ preventScroll: true });
   };
 
   if (!provider) {
@@ -38,54 +64,47 @@ export const TemplatesPanel: React.FC<TemplatesPanelProps> = (props) => {
   }
 
   return (
-    <section aria-label={en.templates} className="flex flex-col gap-3 p-3">
-      <SearchInput
-        ariaLabel={en.searchTemplates}
-        placeholder={en.searchTemplates}
-        clearLabel={en.clearSearch}
-        value={query}
-        disabled={opening.busy || replacement.busy}
-        onValueChange={(value) => {
-          if (value.trim()) setCategoryId(null);
-          setQuery(value);
-        }}
-      />
-      <nav aria-label={en.templateCategories} className="flex flex-wrap items-start gap-1.5">
-        <Button
-          size="sm"
-          variant={categoryId === null ? "default" : "outline"}
-          disabled={disabled}
-          aria-pressed={!detailed}
-          onClick={() => selectCategory(null)}
-        >
-          {en.allTemplates}
-        </Button>
-        {catalog.categories.map((category) => (
-          <Button
-            key={category.id}
-            size="sm"
-            className="h-auto min-h-7 max-w-full whitespace-normal py-1 [overflow-wrap:anywhere]"
-            variant={category.id === categoryId ? "default" : "outline"}
-            disabled={disabled}
-            aria-pressed={category.id === categoryId}
-            onClick={() => selectCategory(category.id)}
-          >
-            {category.label}
-          </Button>
-        ))}
-      </nav>
-      {(catalog.loading || opening.busy || replacement.busy) && (
-        <p role="status" className="text-muted-foreground text-sm">
-          {en.loadingTemplates}
-        </p>
-      )}
+    <section ref={panelRef} aria-label={en.templates} className="flex flex-col gap-3 p-3">
+      <div className="sticky top-0 z-10 -mx-3 -mt-3 flex flex-col gap-2 border-border border-b bg-card p-3">
+        <SearchInput
+          ref={searchRef}
+          ariaLabel={en.searchTemplates}
+          placeholder={en.searchTemplates}
+          clearLabel={en.clearSearch}
+          value={query}
+          disabled={busy}
+          onValueChange={(value) => {
+            if (value.trim() !== search) scrollToTop();
+            if (value.trim()) setCategoryId(null);
+            setQuery(value);
+          }}
+        />
+        {detailed && (
+          <div className="flex items-center gap-2 text-sm">
+            <Button
+              ref={backRef}
+              aria-label={en.backToTemplates}
+              variant="outline"
+              size="sm"
+              className="shrink-0"
+              disabled={busy}
+              onClick={() => selectCategory(null)}
+            >
+              <ArrowLeft />
+              {en.templates}
+            </Button>
+            <span aria-hidden="true">/</span>
+            <span className="min-w-0 font-medium [overflow-wrap:anywhere]">{detailLabel}</span>
+          </div>
+        )}
+      </div>
       {(catalog.error || opening.error) && (
         <p role="alert" className="text-destructive text-sm">
           {catalog.error ?? opening.error}
         </p>
       )}
       {catalog.error && (
-        <Button variant="outline" disabled={disabled} onClick={catalog.retry}>
+        <Button variant="outline" disabled={busy} onClick={catalog.retry}>
           {en.retryTemplates}
         </Button>
       )}
@@ -95,13 +114,13 @@ export const TemplatesPanel: React.FC<TemplatesPanelProps> = (props) => {
           <p className="py-6 text-center text-muted-foreground text-sm">{en.noTemplates}</p>
         )}
       {detailed ? (
-        <div className="grid grid-cols-2 gap-2">
+        <section aria-label={detailLabel} className="grid grid-cols-2 gap-2">
           {items.map((item) => (
             <TemplateCard key={item.id} item={item} disabled={disabled} onOpen={open} />
           ))}
-        </div>
+        </section>
       ) : (
-        <div className="flex flex-col gap-4">
+        <div className="flex min-w-0 flex-col gap-3">
           {catalog.rows.map((row) => (
             <TemplateCategoryRow
               key={row.category.id}
@@ -113,11 +132,19 @@ export const TemplatesPanel: React.FC<TemplatesPanelProps> = (props) => {
           ))}
         </div>
       )}
-      {catalog.loadMore && (
-        <Button variant="outline" disabled={disabled} onClick={catalog.loadMore}>
-          {en.more}
-        </Button>
+      {(catalog.loading || busy) && (
+        <p role="status" className="text-muted-foreground text-sm">
+          {en.loadingTemplates}
+        </p>
       )}
+      {nextPage &&
+        (canObserve ? (
+          <div ref={endRef} aria-hidden="true" className="h-px" />
+        ) : (
+          <Button variant="outline" onClick={nextPage}>
+            {en.loadMoreTemplates}
+          </Button>
+        ))}
     </section>
   );
 };

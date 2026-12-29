@@ -38,9 +38,18 @@ export const EditorShell: React.FC<TemplateEditorProps> = (props) => {
   } = props;
   const activeDockTrigger = useRef<HTMLButtonElement>(null);
 
-  const { canvasRef, engine, error, run, snapshot, status } = useEngine({
+  const {
+    assetSources: registeredAssetSources,
+    canvasRef,
+    engine,
+    error,
+    run,
+    snapshot,
+    status,
+  } = useEngine({
     assetSources,
     initialDocument: props.initialDocument,
+    plugins: props.plugins,
     typefaceSources,
     onReady,
     onError,
@@ -179,7 +188,7 @@ export const EditorShell: React.FC<TemplateEditorProps> = (props) => {
                       mode={mode}
                       panel={activePanel}
                       documentRequest={documentRequest}
-                      assetSources={assetSources}
+                      assetSources={registeredAssetSources}
                       typefaceSources={typefaceSources}
                       templateCatalog={props.templateCatalog}
                       replacement={replacement}
