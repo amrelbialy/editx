@@ -23,6 +23,13 @@ export function buildEditorConfig(config: PlaygroundConfig): ImageEditorConfig {
     defaultTool: config.defaultTool
       ? (config.defaultTool as NonNullable<ImageEditorConfig["defaultTool"]>)
       : null,
+    presetCatalog: {
+      source: {
+        type: "remote",
+        version: "2026.12.1",
+        manifestUrl: "https://editxcatalog.blob.core.windows.net/presets/2026.12.1/manifest.json",
+      },
+    },
     theme: buildTheme(config),
     colors: config.colors,
     crop: {

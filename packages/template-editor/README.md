@@ -364,3 +364,15 @@ Photography: [Brandon Atchison](https://unsplash.com/photos/J8Xkf-NEM8k),
 [Unsplash License](https://unsplash.com/license).
 The **Social Post Collection** opens three editable pages. Use the Layers panel's Pages list and color buttons
 to try undoable page edits. This route is development-only.
+
+The preview pins a versioned, public template catalog in Azure Blob Storage. Browsing reads one
+manifest; selecting a template downloads its editable JSON. To export a new catalog, run
+`pnpm --filter demo build:template-catalog <version>`. Upload the `documents/` and `thumbnails/`
+from `dist/template-catalog/<version>/` to a new version prefix, then upload `manifest.json` last.
+Serve the files with the correct content types, browser CORS, and
+`Cache-Control: public, max-age=31536000, immutable`. Verify the public URLs before updating the
+preview's version pin. Never overwrite an existing version.
+
+Template cards show a skeleton while their preview image loads. If the image fails, the
+preview stays blank and the name remains selectable. Opening still requires the editable
+document to be available.

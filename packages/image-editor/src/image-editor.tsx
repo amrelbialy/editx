@@ -15,6 +15,7 @@ import { useEngine } from "./hooks/use-engine";
 import { useExport } from "./hooks/use-export";
 import { useGroupActions } from "./hooks/use-group-actions";
 import { useHistory } from "./hooks/use-history";
+import { usePresetCatalog } from "./hooks/use-preset-catalog";
 import { useShortcuts } from "./hooks/use-shortcuts";
 import { useTools } from "./hooks/use-tools";
 import { useZoom } from "./hooks/use-zoom";
@@ -54,9 +55,8 @@ export const ImageEditor: React.FC<ImageEditorProps> = (props) => {
   const { containerRef, engine, engineRef, handleRetry, selectedShapeId, setSelectedShapeId } =
     engineState;
 
-  // Tool hooks run outside <Providers>, so `useConfig()` would return the
-  // context default. Merge the user config the same way the provider does and
-  // pass it down explicitly so tool creation honours user config.
+  // Tool hooks run outside <Providers>, so resolve one catalog/config snapshot
+  // here and share it with both insertion hooks and gallery providers.
   const mergedConfig = useMemo<ImageEditorConfig>(
     () =>
       deepMerge(
@@ -65,6 +65,7 @@ export const ImageEditor: React.FC<ImageEditorProps> = (props) => {
       ) as unknown as ImageEditorConfig,
     [userConfig],
   );
+  const resolvedConfig = usePresetCatalog(mergedConfig);
 
   const tools = useTools({
     engineRef,
@@ -72,7 +73,7 @@ export const ImageEditor: React.FC<ImageEditorProps> = (props) => {
     selectedShapeId,
     setSelectedShapeId,
     events,
-    config: mergedConfig,
+    config: resolvedConfig,
   });
   const zoom = useZoom({ engineRef, engine });
   const { handleExport, isExporting } = useExport({
@@ -211,7 +212,7 @@ export const ImageEditor: React.FC<ImageEditorProps> = (props) => {
   }, [engine, containerRef, userConfig]);
 
   return (
-    <Providers config={userConfig}>
+    <Providers config={resolvedConfig === mergedConfig ? userConfig : resolvedConfig}>
       <EditorShell style={{ width, height }} className="relative">
         <EditorWorkspace
           engineState={engineState}

@@ -30,6 +30,7 @@ export {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "./dropdown-menu/dropdown-menu.component.js";
+export { GalleryThumbnail } from "./gallery-thumbnail/gallery-thumbnail.component.js";
 export { IconButton } from "./icon-button/icon-button.component.js";
 export type { IconButtonProps } from "./icon-button/icon-button.types.js";
 export { Input } from "./input/input.component.js";

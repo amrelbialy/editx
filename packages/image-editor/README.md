@@ -37,7 +37,10 @@ Crop, adjust, filter, annotate &amp; export — in **any** app. Ship it as a **W
 Text and shape galleries support replaceable or extensible categorized catalogs.
 Text presets can insert editable layered text-and-shape compositions. See
 [Configure Text](docs/guides/configure-fonts.md#layered-text-combinations) and
-[Configure Shapes](docs/guides/configure-shapes.md#customize-the-gallery).
+[Configure Shapes](docs/guides/configure-shapes.md#customize-the-gallery). The
+default gallery loads its previews from the hosted catalog rather than shipping
+them in the package. To use local definitions or host your own catalog, see
+[Text and Shape Preset Catalogs](docs/guides/preset-catalog.md).
 
 ## Locking elements
 

@@ -37,6 +37,26 @@ describe("TemplatesPanel", () => {
     vi.unstubAllGlobals();
   });
 
+  it("keeps a failed thumbnail blank without disabling its template", async () => {
+    const getDocument = vi.fn(provider.getDocument);
+    render(<Fixture source={{ ...provider, getDocument }} />);
+    const card = await screen.findByRole("button", { name: "Open Launch poster" });
+    expect(card.querySelector("[data-thumbnail-loading]")).toBeInTheDocument();
+    const brochure = screen.getByRole("button", { name: "Open Brochure" });
+    fireEvent.load(brochure.querySelector("img")!);
+    expect(within(brochure).getByRole("img", { name: "Poster preview" })).toBeVisible();
+    expect(brochure.querySelector("[data-thumbnail-loading]")).not.toBeInTheDocument();
+    fireEvent.error(card.querySelector("img")!);
+    expect(card.querySelector("img, [data-thumbnail-loading]")).not.toBeInTheDocument();
+    expect(within(card).getByText("Launch poster")).toBeVisible();
+    fireEvent.click(card);
+    await waitFor(() =>
+      expect(getDocument).toHaveBeenCalledWith(
+        expect.objectContaining({ templateId: "social-one" }),
+      ),
+    );
+  });
+
   it("opens a category gallery from its preview and returns to all categories", async () => {
     render(<Fixture source={provider} />);
     const social = await screen.findByRole("region", { name: "Social" });

@@ -48,9 +48,10 @@ labels and preset labels.
 
 Each `ShapePreset` defines real document semantics: `shape`, `fill`, optional
 `stroke`, and optional `sizeFraction`. Shapes can use color, gradient, or image
-fills. Custom paths provide `pathData` and a `viewBox`. Gallery thumbnails are
-rendered from the same authored geometry and paint used for insertion. The
-deprecated optional `preview` field is accepted but is not needed.
+fills. Custom paths provide `pathData` and a `viewBox`. Published Editx
+thumbnails are generated from the authored geometry and paint. For a custom
+preset, supply `thumbnailUrl` to show an image; otherwise the tile displays
+only its label. The deprecated optional `preview` field is accepted for compatibility.
 
 ## Legacy allowlist
 

@@ -1,9 +1,14 @@
-import { PresetGallery as SharedPresetGallery } from "@editx/ui";
+import { GalleryThumbnail, PresetGallery as SharedPresetGallery } from "@editx/ui";
 import { useMemo } from "react";
 import type { PresetGroup } from "../../../config/config.types";
 import { useTranslation } from "../../../i18n/i18n-context";
 import type { TranslationKey } from "../../../i18n/translations/en";
-import { type GalleryPreset, PresetRasterThumbnail } from "./preset-raster-thumbnail.component";
+
+interface GalleryPreset {
+  id: string;
+  label: string;
+  thumbnailUrl?: string;
+}
 
 interface PresetGalleryProps<T extends GalleryPreset> {
   /** Resolved preset categories (built-in / config / legacy already merged). */
@@ -38,7 +43,9 @@ export const PresetGallery = <T extends GalleryPreset>(props: PresetGalleryProps
         scrollLeft: t("gallery.scrollLeft"),
         scrollRight: t("gallery.scrollRight"),
       }}
-      renderThumbnail={(preset) => <PresetRasterThumbnail preset={preset} />}
+      renderThumbnail={(preset) => (
+        <GalleryThumbnail key={preset.thumbnailUrl} src={preset.thumbnailUrl} />
+      )}
       onSelect={(preset) => onSelect(preset.id)}
     />
   );

@@ -6,7 +6,8 @@
     "dev": "vite",
     "build": "tsc && vite build && vite build --ssr src/entry-server.tsx --outDir dist-ssr && node scripts/prerender.mjs",
     "preview": "vite preview",
-    "test": "vitest run"
+    "test": "vitest run",
+    "build:template-catalog": "node scripts/build-template-catalog.mjs"
   },
   "dependencies": {
     "@editx/engine": "workspace:*",

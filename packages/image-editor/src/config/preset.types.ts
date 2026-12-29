@@ -195,6 +195,8 @@ export type TextPresetBlock = TextStyleSpec & (TextLayoutSpec | NoLayout);
 export interface TextPreset {
   id: string;
   label: string;
+  /** Optional catalog thumbnail URL. Relative remote URLs resolve against the manifest. */
+  thumbnailUrl?: string;
   blocks: TextPresetBlock[];
   /** Group inserted blocks into one unit. Defaults to `blocks.length > 1`. */
   group?: boolean;
@@ -207,6 +209,8 @@ export interface TextPreset {
 export interface ShapePreset {
   id: string;
   label: string;
+  /** Optional catalog thumbnail URL. Relative remote URLs resolve against the manifest. */
+  thumbnailUrl?: string;
   shape: {
     kind: ShapeType;
     sides?: number;

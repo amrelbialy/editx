@@ -3,9 +3,16 @@ import { TemplateEditor, type TypefaceSource, UnsplashPlugin } from "@editx/temp
 import { Button, defaultDarkTheme } from "@editx/ui";
 import { useState } from "react";
 import "@editx/template-editor/styles.css";
-import { playgroundTemplateCatalog } from "../components/playground-template-catalog";
+import { createHostedTemplateCatalog } from "../components/hosted-template-catalog";
 
 const previewPlugins = [new UnsplashPlugin({ apiUrl: "/api/unsplash" })];
+const catalogVersion = "2026.12.1";
+const previewTemplateCatalog = createHostedTemplateCatalog(
+  new URL(
+    `https://editxcatalog.blob.core.windows.net/presets/templates/${catalogVersion}/manifest.json`,
+  ),
+  catalogVersion,
+);
 
 const previewTypefaces: readonly TypefaceSource[] = [
   {
@@ -80,7 +87,7 @@ export default function TemplateEditorPreview() {
       <div className="h-[70dvh] min-h-80 overflow-hidden rounded-lg border">
         <TemplateEditor
           plugins={previewPlugins}
-          templateCatalog={playgroundTemplateCatalog}
+          templateCatalog={previewTemplateCatalog}
           theme={dark ? { colors: defaultDarkTheme } : undefined}
           typefaceSources={previewTypefaces}
           onReady={({ engine }) => setEngine(engine)}

@@ -1,4 +1,4 @@
-import { Button, cn } from "@editx/ui";
+import { Button, cn, GalleryThumbnail } from "@editx/ui";
 import type React from "react";
 import { en } from "../../i18n/en";
 import type { TemplateCatalogItem } from "../../template-editor.types";
@@ -23,17 +23,15 @@ export const TemplateCard: React.FC<TemplateCardProps> = (props) => {
       disabled={disabled}
       onClick={() => onOpen(item)}
     >
-      <span className="aspect-[4/3] overflow-hidden rounded-md border border-border bg-muted">
-        <img
+      <div className="aspect-[4/3] overflow-hidden rounded-md border border-border bg-muted">
+        <GalleryThumbnail
+          key={item.thumbnail.url}
           src={item.thumbnail.url}
-          alt={item.thumbnail.alt ?? ""}
+          alt={item.thumbnail.alt}
           width={item.thumbnail.width}
           height={item.thumbnail.height}
-          draggable={false}
-          loading="lazy"
-          className="size-full object-contain"
         />
-      </span>
+      </div>
       <span className="line-clamp-2 h-[2lh] w-full shrink-0 px-1 text-xs">{item.label}</span>
     </Button>
   );

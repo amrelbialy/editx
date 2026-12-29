@@ -5,7 +5,7 @@ import { SOCIAL_POSTS, socialPostCategory } from "./page-playground/social-posts
 import { editorialCategory, editorialTemplates } from "./playground-editorial-templates";
 import { photoCategory, photoTemplates } from "./playground-photo-templates";
 
-const categories = [
+export const sampleTemplateCategories = [
   socialPostCategory,
   editorialCategory,
   photoCategory,
@@ -59,7 +59,7 @@ type DesignPages = readonly [PostPage, ...PostPage[]];
 interface DemoDesign {
   item: TemplateCatalogItem;
   categoryId: string;
-  pages: DesignPages | ((signal: AbortSignal) => Promise<DesignPages>);
+  pages: DesignPages | ((signal: AbortSignal, fetchPhoto: typeof fetch) => Promise<DesignPages>);
 }
 
 function singlePageDesign(
@@ -108,10 +108,46 @@ const designs: readonly DemoDesign[] = [
   },
 ];
 
+export const sampleTemplates = designs.map(({ item, categoryId }) => ({ ...item, categoryId }));
+
+export async function buildSampleTemplate(
+  templateId: string,
+  signal: AbortSignal,
+  fetchPhoto = fetch,
+) {
+  signal.throwIfAborted();
+  const design = designs.find(({ item }) => item.id === templateId);
+  if (!design) throw new Error(`Unknown sample template "${templateId}".`);
+
+  const [cover, ...remaining] =
+    typeof design.pages === "function" ? await design.pages(signal, fetchPhoto) : design.pages;
+  signal.throwIfAborted();
+  const engine = new EditxEngine();
+  try {
+    await engine.scene.create({ width: cover.width, height: cover.height });
+    signal.throwIfAborted();
+    const firstPage = engine.scene.getCurrentPage();
+    if (firstPage === null) throw new Error("The sample template has no initial page.");
+    buildPostPage(engine, firstPage, cover);
+    for (const post of remaining) {
+      const pageId = engine.scene.addPage({ width: post.width, height: post.height });
+      buildPostPage(engine, pageId, post);
+    }
+    engine.scene.setActivePage(firstPage);
+    engine.document.setProperties({
+      kind: EDITX_TEMPLATE_KIND,
+      metadata: { name: design.item.label, description: "", tags: [], preview: null },
+    });
+    return engine.document.saveToString();
+  } finally {
+    engine.dispose();
+  }
+}
+
 export const playgroundTemplateCatalog: TemplateCatalogProvider = {
   listCategories({ signal }) {
     signal.throwIfAborted();
-    return { items: categories };
+    return { items: sampleTemplateCategories };
   },
   listTemplates({ query, categoryId, cursor, limit = designs.length, signal }) {
     signal.throwIfAborted();
@@ -130,32 +166,6 @@ export const playgroundTemplateCatalog: TemplateCatalogProvider = {
     };
   },
   async getDocument({ templateId, signal }) {
-    signal.throwIfAborted();
-    const design = designs.find(({ item }) => item.id === templateId);
-    if (!design) throw new Error(`Unknown sample template "${templateId}".`);
-
-    const [cover, ...remaining] =
-      typeof design.pages === "function" ? await design.pages(signal) : design.pages;
-    signal.throwIfAborted();
-    const engine = new EditxEngine();
-    try {
-      await engine.scene.create({ width: cover.width, height: cover.height });
-      signal.throwIfAborted();
-      const firstPage = engine.scene.getCurrentPage();
-      if (firstPage === null) throw new Error("The sample template has no initial page.");
-      buildPostPage(engine, firstPage, cover);
-      for (const post of remaining) {
-        const pageId = engine.scene.addPage({ width: post.width, height: post.height });
-        buildPostPage(engine, pageId, post);
-      }
-      engine.scene.setActivePage(firstPage);
-      engine.document.setProperties({
-        kind: EDITX_TEMPLATE_KIND,
-        metadata: { name: design.item.label, description: "", tags: [], preview: null },
-      });
-      return { type: "json", json: engine.document.saveToString() };
-    } finally {
-      engine.dispose();
-    }
+    return { type: "json", json: await buildSampleTemplate(templateId, signal) };
   },
 };

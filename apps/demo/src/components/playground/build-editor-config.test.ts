@@ -78,6 +78,16 @@ describe("buildEditorConfig shape mapping", () => {
 });
 
 describe("buildEditorConfig text mapping", () => {
+  it("uses the pinned remote text and shape catalog", () => {
+    const cfg = buildEditorConfig(base());
+
+    expect(cfg.presetCatalog?.source).toEqual({
+      type: "remote",
+      version: "2026.12.1",
+      manifestUrl: "https://editxcatalog.blob.core.windows.net/presets/2026.12.1/manifest.json",
+    });
+  });
+
   it("keeps the canonical line height used by static built-in thumbnails", () => {
     const cfg = buildEditorConfig(base());
 

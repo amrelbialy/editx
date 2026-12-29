@@ -11,11 +11,25 @@ export const PRESET_THUMBNAIL_EXPORT = {
 } as const;
 export const PRESET_THUMBNAIL_RENDER_VERSION = 1;
 
+export function getPresetThumbnailManifestKey(
+  preset: RasterPreset,
+  config: ImageEditorConfig,
+): string {
+  const kind = isTextPreset(preset) ? "text" : "shape";
+  return `${kind}:${preset.id}:${getPresetThumbnailFingerprint(preset, config)}`;
+}
+
 export function getPresetThumbnailFingerprint(
   preset: RasterPreset,
   config: ImageEditorConfig,
 ): string {
-  const { id: _id, label: _label, preview: _preview, ...renderPreset } = preset;
+  const {
+    id: _id,
+    label: _label,
+    preview: _preview,
+    thumbnailUrl: _thumbnailUrl,
+    ...renderPreset
+  } = preset;
   const renderConfig = isTextPreset(preset)
     ? {
         defaultColor: config.text?.defaultColor ?? "#ffffff",

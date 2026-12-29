@@ -4,10 +4,10 @@ import { DEFAULT_SHAPE_PRESET_GROUPS, DEFAULT_TEXT_PRESET_GROUPS } from "../src/
 import { PresetThumbnailRenderer } from "../src/services/preset-thumbnail-renderer";
 import {
   getPresetThumbnailFingerprint,
+  getPresetThumbnailManifestKey,
   PRESET_THUMBNAIL_EXPORT,
   type RasterPreset,
 } from "../src/services/preset-thumbnail-spec";
-import { getPresetThumbnailManifestKey } from "../src/services/preset-thumbnail-static";
 
 export interface GeneratedPresetThumbnail {
   dataUrl: string;

@@ -189,10 +189,10 @@ dividers, and badges remain editable graphics rather than text backgrounds.
 and headlines; use `"fixed"` for wrapping or multiline copy. Existing presets
 without `composition` keep their legacy behavior: a single non-curved block is
 auto width, legacy multi-block presets are fixed width, and curved text does not
-implicitly enable auto width. Thumbnails are derived from `blocks` and
-`composition`, so the gallery and inserted result share one source of truth.
-The deprecated optional `preview` field is accepted for compatibility but is not
-needed for new presets.
+implicitly enable auto width. Published Editx thumbnails are generated from
+`blocks` and `composition`. For a custom preset, supply `thumbnailUrl` to show
+an image; otherwise the tile displays only its label. The deprecated optional
+`preview` field is accepted for compatibility.
 
 `runOverrides` use half-open UTF-16 offsets: `[start, end)`. Ranges must contain
 at least one code unit, stay within `text`, use integer boundaries, and must not

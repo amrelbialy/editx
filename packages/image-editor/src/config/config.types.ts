@@ -169,6 +169,18 @@ export interface ShapesToolConfig {
   defaultSize?: number;
 }
 
+export type PresetCatalogSource =
+  | { type: "bundled" }
+  | { type: "remote"; version: string; manifestUrl: string };
+
+export interface PresetCatalogConfig {
+  /**
+   * Catalog source. Remote catalogs must use an immutable URL containing the
+   * exact `version`; aliases such as `latest` are rejected.
+   */
+  source: PresetCatalogSource;
+}
+
 export interface ImageToolConfig {
   /** Maximum file size in bytes (default: 5MB). */
   maxFileSize?: number;
@@ -236,6 +248,8 @@ export interface ImageEditorConfig {
   adjust?: AdjustToolConfig;
   filter?: FilterToolConfig;
   text?: TextToolConfig;
+  /** Text and shape catalog source. Defaults to the hosted Editx catalog. */
+  presetCatalog?: PresetCatalogConfig;
   /** Engine-scoped exact typefaces and their runtime resolver. */
   typefaceProvider?: TypefaceProviderConfig;
   shapes?: ShapesToolConfig;

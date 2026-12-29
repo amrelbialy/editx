@@ -35,6 +35,8 @@ export type {
   ImageEditorConfig,
   ImageEditorToolId,
   PageNavigationLayout,
+  PresetCatalogConfig,
+  PresetCatalogSource,
   PresetGroup,
   PresetPreview,
   PreviewBoxStyle,

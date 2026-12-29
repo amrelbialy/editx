@@ -17,8 +17,13 @@ const photoTypeLabels: Record<PhotoType, string> = {
   "image/webp": "WebP",
 };
 
-async function embedPhoto(url: string, type: PhotoType, signal: AbortSignal): Promise<string> {
-  const response = await fetch(url, { signal });
+async function embedPhoto(
+  url: string,
+  type: PhotoType,
+  signal: AbortSignal,
+  fetchPhoto: typeof fetch,
+): Promise<string> {
+  const response = await fetchPhoto(url, { signal });
   if (!response.ok) throw new Error(`Could not load template photo (${response.status}).`);
   if (response.headers.get("content-type") !== type) {
     throw new Error(`Expected a ${photoTypeLabels[type]} template photo.`);
@@ -39,8 +44,11 @@ export function photoTemplate(
     id,
     name: page.name,
     thumbnail: { url: thumbnailUrl, width: 480, height: 360 },
-    async loadPages(signal: AbortSignal): Promise<readonly [PostPage, ...PostPage[]]> {
-      const image = await embedPhoto(imageUrl, imageType, signal);
+    async loadPages(
+      signal: AbortSignal,
+      fetchPhoto: typeof fetch,
+    ): Promise<readonly [PostPage, ...PostPage[]]> {
+      const image = await embedPhoto(imageUrl, imageType, signal, fetchPhoto);
       return [
         { ...page, group: photoCategory.label, build: (post) => build(post, image) },
         ...extraPages,

@@ -1,15 +1,24 @@
 import { spawnSync } from "node:child_process";
+import { createRequire } from "node:module";
 
-const mode = process.argv.includes("--check") ? "check" : "write";
-const pnpmScript = process.env.npm_execpath;
-if (!pnpmScript) throw new Error("Run this script through pnpm");
+const args = process.argv.slice(2);
+const check = args.includes("--check");
+const [version, ...extra] = args.filter((arg) => arg !== "--check");
+if (
+  !version ||
+  extra.length > 0 ||
+  !/^[a-z0-9][a-z0-9._-]{0,63}$/i.test(version) ||
+  version.toLowerCase() === "latest"
+) {
+  throw new Error("Catalog builds require an explicit version, e.g. build:catalog 2026.12.1");
+}
+const mode = check ? "catalog-check" : "catalog";
+const playwright = createRequire(import.meta.url).resolve("@playwright/test/cli");
 
 const result = spawnSync(
   process.execPath,
   [
-    pnpmScript,
-    "exec",
-    "playwright",
+    playwright,
     "test",
     "tests/preset-thumbnail-generation.spec.tsx",
     "-c",
@@ -20,9 +29,10 @@ const result = spawnSync(
   ],
   {
     cwd: new URL("..", import.meta.url),
-    env: { ...process.env, EDITX_THUMBNAIL_MODE: mode },
+    env: { ...process.env, EDITX_THUMBNAIL_MODE: mode, EDITX_CATALOG_VERSION: version },
     stdio: "inherit",
   },
 );
 
+if (result.error) throw result.error;
 process.exitCode = result.status ?? 1;
