@@ -92,19 +92,3 @@ export const shapePresetGroups: PresetGalleryGroup<ShapePreset>[] = [
   { id: "gradient", label: "Gradient", presets: gradients },
   { id: "abstract", label: "Abstract", presets: abstract },
 ];
-
-export function createImageShapePresets(
-  sourceId: string,
-  assets: readonly { id: string; label: string; thumbnailUrl?: string }[],
-): ShapePreset[] {
-  return assets.map((asset) => ({
-    id: `image-${sourceId}-${asset.id}`,
-    label: asset.label,
-    geometry: { type: "rect" },
-    fill: {
-      kind: "image",
-      src: asset.thumbnailUrl ?? "",
-      source: { type: "asset", sourceId, assetId: asset.id },
-    },
-  }));
-}

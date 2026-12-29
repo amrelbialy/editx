@@ -29,4 +29,6 @@ export const enPanels = {
   moreImages: (name: string) => `More ${name}`,
   retryImages: "Retry loading images",
   loadingImages: "Loading images…",
+  morePresetsIn: (name: string) => `More ${name}`,
+  backToPanel: (name: string) => `Back to ${name}`,
 };

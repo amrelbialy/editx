@@ -84,14 +84,7 @@ export const DockPanelContent: React.FC<DockPanelContentProps> = (props) => {
           />
         );
       case "shapes":
-        return (
-          <ShapesPanel
-            engine={engine}
-            run={run}
-            sources={assetSources}
-            presetCatalog={props.presetCatalog}
-          />
-        );
+        return <ShapesPanel engine={engine} run={run} presetCatalog={props.presetCatalog} />;
       case "images":
         return <AssetsPanel engine={engine} run={run} sources={assetSources} />;
       case "variables":

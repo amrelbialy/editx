@@ -1,5 +1,5 @@
 import type { EditxEngine } from "@editx/engine";
-import { Button, PresetGallery, SearchInput } from "@editx/ui";
+import { Button, PresetCard, SearchInput } from "@editx/ui";
 import type React from "react";
 import { useState } from "react";
 import type { HostedTextPreset } from "../../config/hosted-preset.types";
@@ -10,8 +10,9 @@ import type { HostedPresetCatalogState } from "../../hooks/use-hosted-preset-cat
 import { useSourceList } from "../../hooks/use-source-list";
 import { en } from "../../i18n/en";
 import type { TypefaceSource } from "../../template-editor.types";
-import { galleryLabels } from "./gallery-labels";
+import { HorizontalPreview } from "./horizontal-preview.component";
 import { HostedPresetThumbnail } from "./hosted-preset-thumbnail.component";
+import { PresetBrowser } from "./preset-browser.component";
 import { PresetGallerySkeleton } from "./preset-gallery-skeleton.component";
 import { PresetThumbnail } from "./preset-thumbnail.component";
 import { SourceSelect } from "./source-select.component";
@@ -22,8 +23,6 @@ interface TextPanelProps {
   sources: readonly TypefaceSource[];
   presetCatalog: HostedPresetCatalogState;
 }
-
-const typefaceGalleryLabels = { ...galleryLabels, noResults: en.noTypefaces };
 
 export const TextPanel: React.FC<TextPanelProps> = (props) => {
   const { engine, run, sources, presetCatalog } = props;
@@ -42,9 +41,9 @@ export const TextPanel: React.FC<TextPanelProps> = (props) => {
       {presetCatalog.status === "loading" ? (
         <PresetGallerySkeleton />
       ) : (
-        <PresetGallery
+        <PresetBrowser
+          label={en.text}
           groups={presetGroups}
-          labels={galleryLabels}
           renderThumbnail={(preset) =>
             "origin" in preset ? (
               <HostedPresetThumbnail preset={preset} />
@@ -82,40 +81,36 @@ export const TextPanel: React.FC<TextPanelProps> = (props) => {
             <p role="alert" className="text-destructive text-sm">
               {catalog.error}
             </p>
+          ) : source && catalog.items.length === 0 ? (
+            <p className="py-6 text-center text-muted-foreground text-sm">{en.noTypefaces}</p>
           ) : source ? (
-            <PresetGallery
-              searchable={false}
-              groups={[
-                {
-                  id: source.id,
-                  label: en.typefaces,
-                  presets: catalog.items.map((definition) => ({
-                    id: definition.id,
-                    label: definition.family,
-                    definition,
-                  })),
-                },
-              ]}
-              labels={typefaceGalleryLabels}
-              renderThumbnail={({ label }) => (
-                <span className="text-xl" style={{ fontFamily: label }}>
-                  Aa
-                </span>
-              )}
-              onSelect={({ definition }) =>
-                run(() => {
-                  const normalized = { ...definition, sourceId: source.id };
-                  engine.typeface.register(normalized);
-                  const face = normalized.faces[0];
-                  if (!face) throw new Error(`Typeface "${normalized.family}" has no faces.`);
-                  insertTypefaceText(engine, normalized.family, {
-                    sourceId: source.id,
-                    typefaceId: normalized.id,
-                    faceId: face.id,
-                  });
-                })
-              }
-            />
+            <HorizontalPreview label={en.typefaces}>
+              {catalog.items.map((definition) => (
+                <PresetCard
+                  key={definition.id}
+                  ariaLabel={definition.family}
+                  label={definition.family}
+                  className="basis-[44%] shrink-0 snap-start"
+                  onClick={() =>
+                    run(() => {
+                      const normalized = { ...definition, sourceId: source.id };
+                      engine.typeface.register(normalized);
+                      const face = normalized.faces[0];
+                      if (!face) throw new Error(`Typeface "${normalized.family}" has no faces.`);
+                      insertTypefaceText(engine, normalized.family, {
+                        sourceId: source.id,
+                        typefaceId: normalized.id,
+                        faceId: face.id,
+                      });
+                    })
+                  }
+                >
+                  <span className="text-xl" style={{ fontFamily: definition.family }}>
+                    Aa
+                  </span>
+                </PresetCard>
+              ))}
+            </HorizontalPreview>
           ) : null}
           {catalog.loadMore && (
             <Button variant="outline" disabled={catalog.loading} onClick={catalog.loadMore}>

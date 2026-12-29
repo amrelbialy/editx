@@ -32,11 +32,12 @@ entry and preset swatches. **Resize Page** opens a sub-panel with exact dimensio
 aspect-ratio lock, an **Apply** button, and size presets. The same page settings appear in the
 **Inspector** when no layer is selected. Dimensions can be entered in px, in, cm, or mm using a local 96 px/in
 conversion; changing the display unit does not edit the document. **Text**, **Shapes**, **Images**, and **Uploads** insert
-one selected, undoable layer. Text and Shapes use searchable, categorized galleries with expandable
-thumbnail rows. Text includes plain styles, rich run styles, multi-layer combinations, and curved
-text. Shapes include filled, outlined, gradient, and abstract geometry; image-filled shapes use the
-selected asset source and preserve stable asset references. Host typefaces and images use the same
-expandable cards with source-driven search. Upload accepts drag-and-drop or file-picker images up
+one selected, undoable layer. Text and Shapes use searchable, categorized galleries: each category
+previews its presets in a horizontal slider, and **More** opens a focused grid for that category
+with a back button, like Templates and Images. Text includes plain styles, rich run styles,
+multi-layer combinations, and curved text. Shapes include filled, outlined, gradient, image-filled,
+and abstract geometry from the preset catalog. Host typefaces use the same slider with
+source-driven search. Upload accepts drag-and-drop or file-picker images up
 to 5 MB when the source supports uploads.
 
 The editor initializes an `editx-template` document with default metadata before `onReady`, so
@@ -272,7 +273,7 @@ The context exposes `asset`, the engine's asset source registry (`engine.asset`)
 
 | Method | Purpose |
 |---|---|
-| `addSource(source)` | Register a source. `kind: "image"` sources appear in Images, Shapes (image fill), and personalization image replacement |
+| `addSource(source)` | Register a source. `kind: "image"` sources appear in Images and personalization image replacement |
 | `removeSource(id)` | Unregister a source |
 | `getSource(id)` / `getSources(kind?)` | Look up registered sources |
 | `list(sourceId, request)` | Query a source's catalog |
