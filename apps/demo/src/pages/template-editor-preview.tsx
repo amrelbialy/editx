@@ -1,18 +1,15 @@
 import { type EditxEngine, hexToColor } from "@editx/engine";
-import { type AssetSource, TemplateEditor, type TypefaceSource } from "@editx/template-editor";
+import {
+  createUnsplashAssetSource,
+  TemplateEditor,
+  type TypefaceSource,
+} from "@editx/template-editor";
 import { Button, defaultDarkTheme } from "@editx/ui";
 import { useState } from "react";
 import "@editx/template-editor/styles.css";
 import { playgroundTemplateCatalog } from "../components/playground-template-catalog";
 
-const previewAssets: readonly AssetSource[] = [
-  {
-    id: "preview",
-    label: "Preview images",
-    list: () => ({ items: [] }),
-    resolve: ({ assetId }) => ({ url: assetId }),
-  },
-];
+const previewAssets = [createUnsplashAssetSource({ apiUrl: "/api/unsplash" })];
 
 const previewTypefaces: readonly TypefaceSource[] = [
   {

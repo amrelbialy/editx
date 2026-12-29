@@ -27,6 +27,12 @@ export const AssetsPanel: React.FC<AssetsPanelProps> = (props) => {
   const [sourceId, setSourceId] = useState(sources[0]?.id ?? "");
   const [query, setQuery] = useState("");
   const [uploadError, setUploadError] = useState<string | null>(null);
+  const [assetUseError, setAssetUseError] = useState<string | null>(null);
+  const [selectedAttribution, setSelectedAttribution] = useState<{
+    sourceId: string;
+    label: string;
+    url: string;
+  } | null>(null);
   const [isDragOver, setIsDragOver] = useState(false);
   const source = sources.find((candidate) => candidate.id === sourceId) ?? sources[0];
   const catalog = useSourceList(source, query);
@@ -57,6 +63,27 @@ export const AssetsPanel: React.FC<AssetsPanelProps> = (props) => {
         if (!controller.signal.aborted)
           setUploadError(cause instanceof Error ? cause.message : String(cause));
       });
+  };
+  const selectAsset = (asset: (typeof catalog.items)[number]) => {
+    if (!source) return;
+    setAssetUseError(null);
+    if (!source.onUse) {
+      run(() => insertAsset(engine, source.id, asset));
+      setSelectedAttribution(
+        asset.attribution ? { sourceId: source.id, ...asset.attribution } : null,
+      );
+      return;
+    }
+    void Promise.resolve(source.onUse?.(asset, new AbortController().signal))
+      .then(() => {
+        run(() => insertAsset(engine, source.id, asset));
+        setSelectedAttribution(
+          asset.attribution ? { sourceId: source.id, ...asset.attribution } : null,
+        );
+      })
+      .catch((cause: unknown) =>
+        setAssetUseError(cause instanceof Error ? cause.message : String(cause)),
+      );
   };
 
   return (
@@ -119,9 +146,9 @@ export const AssetsPanel: React.FC<AssetsPanelProps> = (props) => {
         value={query}
         onValueChange={setQuery}
       />
-      {uploadError && (
+      {(uploadError || assetUseError) && (
         <p role="alert" className="text-destructive text-sm">
-          {uploadError}
+          {uploadError ?? assetUseError}
         </p>
       )}
       {catalog.loading ? (
@@ -147,7 +174,7 @@ export const AssetsPanel: React.FC<AssetsPanelProps> = (props) => {
               <Image aria-hidden="true" className="size-8 text-muted-foreground" />
             )
           }
-          onSelect={(asset) => run(() => insertAsset(engine, source.id, asset))}
+          onSelect={selectAsset}
         />
       ) : (
         <p className="text-muted-foreground text-sm">{en.noAssets}</p>
@@ -156,6 +183,19 @@ export const AssetsPanel: React.FC<AssetsPanelProps> = (props) => {
         <Button variant="outline" disabled={catalog.loading} onClick={catalog.loadMore}>
           {en.more}
         </Button>
+      )}
+      {selectedAttribution?.sourceId === source?.id && (
+        <p className="text-muted-foreground text-xs">
+          {en.photoCredit}:{" "}
+          <a
+            href={selectedAttribution.url}
+            target="_blank"
+            rel="noreferrer"
+            className="underline underline-offset-2"
+          >
+            {selectedAttribution.label}
+          </a>
+        </p>
       )}
     </section>
   );

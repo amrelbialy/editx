@@ -210,6 +210,32 @@ dispatches resolution by `sourceId`, stores image and font references rather tha
 and aborts stale catalog or upload work. Source IDs must therefore remain stable for the lifetime
 of saved designs.
 
+### Unsplash source
+
+The SDK exports `createUnsplashAssetSource` for apps with a server-side Unsplash proxy:
+
+```tsx
+import { createUnsplashAssetSource, TemplateEditor } from "@editx/template-editor";
+
+<TemplateEditor
+  assetSources={[
+    createUnsplashAssetSource({ apiUrl: "/api/unsplash" }),
+    ...otherAssetSources,
+  ]}
+/>;
+```
+
+Keep the Unsplash access key on your server; do not call Unsplash with a secret from the browser.
+The configured API URL must provide `GET /search?query=&page=` returning Unsplash's search
+response, `GET /photos/:id` returning `{ "url": "<hotlinked regular image URL>" }`, and
+`POST /photos/:id/use` that looks up `download_location` and calls it on Unsplash. The source
+calls the use route only when a user selects a photo, not when a saved document renders it.
+Search results keep photographer attribution and link to the photographer's Unsplash profile.
+Unsplash images remain hotlinked and therefore are not embedded into portable `.editx` archives.
+The demo includes a development-only proxy for these routes. Copy `apps/demo/unsplash.env.example` to
+`apps/demo/.env.local` and set `UNSPLASH_ACCESS_KEY`; production apps must implement equivalent
+routes on their own server.
+
 `onReady` runs after the renderer and either the default page or a validated `initialDocument` are
 initialized and history is cleared.
 Consequently, undo and redo are initially unavailable. The zoom percentage follows engine zoom

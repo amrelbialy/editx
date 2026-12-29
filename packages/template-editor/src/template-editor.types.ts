@@ -97,6 +97,7 @@ export interface AssetSourceItem {
   readonly thumbnailUrl?: string;
   readonly width?: number;
   readonly height?: number;
+  readonly attribution?: { readonly label: string; readonly url: string };
 }
 
 export interface AssetSource {
@@ -106,6 +107,7 @@ export interface AssetSource {
     request: SourceListRequest,
   ): SourceListResult<AssetSourceItem> | Promise<SourceListResult<AssetSourceItem>>;
   readonly resolve: ImageAssetResolver;
+  onUse?(asset: AssetSourceItem, signal: AbortSignal): void | Promise<void>;
   upload?(file: File, signal: AbortSignal): AssetSourceItem | Promise<AssetSourceItem>;
 }
 

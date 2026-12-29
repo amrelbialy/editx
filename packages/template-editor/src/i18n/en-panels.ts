@@ -23,4 +23,5 @@ export const enPanels = {
   decreaseFontSize: "Decrease font size",
   increaseFontSize: "Increase font size",
   horizontalAlignment: "Horizontal alignment",
+  photoCredit: "Photo credit",
 };

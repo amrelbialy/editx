@@ -7,7 +7,8 @@ import react from "@vitejs/plugin-react";
 import rehypeAutolink from "rehype-autolink-headings";
 import rehypeSlug from "rehype-slug";
 import remarkGfm from "remark-gfm";
-import { defineConfig, type Plugin } from "vite";
+import { defineConfig, loadEnv, type Plugin } from "vite";
+import { unsplashApiPlugin } from "./server/unsplash-api-plugin";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -36,25 +37,29 @@ function dashboardPlugin(): Plugin {
   };
 }
 
-export default defineConfig({
-  plugins: [
-    mdx({
-      providerImportSource: "@mdx-js/react",
-      remarkPlugins: [remarkGfm],
-      rehypePlugins: [rehypeSlug, [rehypeAutolink, { behavior: "wrap" }]],
-    }),
-    react(),
-    tailwindcss(),
-    dashboardPlugin(),
-  ],
-  server: { port: 4000 },
-  appType: "spa",
-  resolve: {
-    alias: {
-      "@editx/engine": path.resolve(__dirname, "../../packages/engine/src"),
-      "@editx/image-editor": path.resolve(__dirname, "../../packages/image-editor/src"),
-      "@editx/template-editor": path.resolve(__dirname, "../../packages/template-editor/src"),
-      "@editx/ui": path.resolve(__dirname, "../../packages/ui/src"),
+export default defineConfig(({ mode }) => {
+  const env = loadEnv(mode, __dirname, "");
+  return {
+    plugins: [
+      mdx({
+        providerImportSource: "@mdx-js/react",
+        remarkPlugins: [remarkGfm],
+        rehypePlugins: [rehypeSlug, [rehypeAutolink, { behavior: "wrap" }]],
+      }),
+      react(),
+      tailwindcss(),
+      dashboardPlugin(),
+      unsplashApiPlugin(env.UNSPLASH_ACCESS_KEY),
+    ],
+    server: { port: 4000 },
+    appType: "spa",
+    resolve: {
+      alias: {
+        "@editx/engine": path.resolve(__dirname, "../../packages/engine/src"),
+        "@editx/image-editor": path.resolve(__dirname, "../../packages/image-editor/src"),
+        "@editx/template-editor": path.resolve(__dirname, "../../packages/template-editor/src"),
+        "@editx/ui": path.resolve(__dirname, "../../packages/ui/src"),
+      },
     },
-  },
+  };
 });
