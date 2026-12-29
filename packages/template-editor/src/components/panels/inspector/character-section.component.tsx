@@ -68,7 +68,7 @@ export const CharacterSection: React.FC<CharacterSectionProps> = (props) => {
 
   return (
     <Section label={en.character} separator>
-      <fieldset disabled={!styleEditable} className="flex min-w-0 flex-col gap-2">
+      <fieldset disabled={!styleEditable} className="flex min-w-0 flex-col gap-2" data-text-toolbar>
         <TypefaceSelect
           engine={engine}
           fontFamilies={config.text?.fonts ?? DEFAULT_FONT_FAMILIES}

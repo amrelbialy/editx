@@ -704,6 +704,21 @@ Grouping sibling blocks under one parent and later membership changes preserve w
 appearance and are undoable. Initial grouping across different parent hierarchies is unsupported.
 Use `enterGroup`, `exitGroup`, and `onGroupContextChanged` for nested editing context.
 
+### Inline text editing on a Konva canvas
+
+`mountTextEditingOverlay` from `@editx/engine/konva` attaches the same inline
+editor used by Image Editor and Template Editor. Pass a positioned DOM host that
+shares the Konva viewport's origin. Use `block.onBlockDoubleClick` to choose when
+to open it; the event's optional point is in browser client coordinates. The
+overlay reports character selection as `{ from, to }` UTF-16 offsets so host
+controls can apply styles through the existing block commands.
+
+The function returns `null` if inline editing is not available, or an
+`{ element, dispose }` handle. Provide `onClose` to clear host UI state and
+call `dispose()` when unmounting the host. Use `canEdit` for host permissions
+and `keepFocusWithin` to let formatting controls keep the text session open.
+No React dependency is required.
+
 ### Text background geometry
 
 Block-level text backgrounds support two geometry modes through

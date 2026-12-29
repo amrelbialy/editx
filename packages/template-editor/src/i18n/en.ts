@@ -181,6 +181,7 @@ export const en = {
   allowRotate: "Allow rotate",
   allowDelete: "Allow delete",
   allowTextEdit: "Allow text edit",
+  editText: "Edit text",
   allowReplace: "Allow replace",
   allowStyleEdit: "Allow style edit",
   unlockToEditLimits:

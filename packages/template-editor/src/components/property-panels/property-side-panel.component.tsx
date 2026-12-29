@@ -73,7 +73,12 @@ export const PropertySidePanelView: React.FC<PropertySidePanelViewProps> = (prop
       }
       onClose={onClose}
     >
-      <fieldset disabled={!styleEditable} aria-label={title} className="p-3 disabled:opacity-60">
+      <fieldset
+        disabled={!styleEditable}
+        aria-label={title}
+        className="p-3 disabled:opacity-60"
+        data-text-toolbar
+      >
         <BlockInspector
           panel={panel}
           engine={engine}

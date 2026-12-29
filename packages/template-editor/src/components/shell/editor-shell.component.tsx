@@ -7,6 +7,7 @@ import { useDocumentNavigation } from "../../hooks/use-document-navigation";
 import { useDocumentReplacement } from "../../hooks/use-document-replacement";
 import { useEngine } from "../../hooks/use-engine";
 import { useHostedPresetCatalog } from "../../hooks/use-hosted-preset-catalog";
+import { useInlineTextEditing } from "../../hooks/use-inline-text-editing";
 import { usePropertyPanel } from "../../hooks/use-property-panel";
 import { useTemplateEditorMode } from "../../hooks/use-template-editor-mode";
 import { useTemplateFileActions } from "../../hooks/use-template-file-actions";
@@ -38,6 +39,7 @@ export const EditorShell: React.FC<TemplateEditorProps> = (props) => {
     onError,
   } = props;
   const activeDockTrigger = useRef<HTMLButtonElement>(null);
+  const textOverlayHost = useRef<HTMLDivElement>(null);
 
   const {
     assetSources: registeredAssetSources,
@@ -68,6 +70,7 @@ export const EditorShell: React.FC<TemplateEditorProps> = (props) => {
   const selectedLayer = navigation?.layers.find(({ selected }) => selected);
   const property = usePropertyPanel(engine, selectedLayer?.id);
   const presetCatalog = useHostedPresetCatalog(props.presetCatalog);
+  const textEditing = useInlineTextEditing(engine, mode !== "preview", textOverlayHost);
 
   const [portalContainer, setPortalContainer] = useState<HTMLDivElement | null>(null);
   const [documentRequest, setDocumentRequest] = useState<{
@@ -148,6 +151,7 @@ export const EditorShell: React.FC<TemplateEditorProps> = (props) => {
             panel={propertyPanel}
             onPanelChange={property.setPanel}
             imageSrc={property.imageSrc}
+            textEditing={textEditing}
           >
             <div className="te-workspace flex-col @3xl/editor:flex-row">
               {mode !== "preview" && (
@@ -204,6 +208,7 @@ export const EditorShell: React.FC<TemplateEditorProps> = (props) => {
               )}
               <CanvasArea
                 canvasRef={canvasRef}
+                textOverlayHost={textOverlayHost}
                 status={status}
                 error={error}
                 pageLabels={

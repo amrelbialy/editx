@@ -229,9 +229,9 @@ export const CanvasPane: React.FC<CanvasPaneProps> = (props) => {
       )}
       {engine && editingTextBlockId !== null && canEditTextBlock(engine, editingTextBlockId) && (
         <TextEditorOverlay
+          key={editingTextBlockId}
           engine={engine}
           blockId={editingTextBlockId}
-          canvasRef={canvasRef}
           clickScreenPos={editingTextClickPos}
           onClose={handleCloseTextEditor}
         />

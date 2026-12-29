@@ -9,6 +9,8 @@ import { commitBlockTransform } from "./konva-transform-commit";
 
 export { KonvaCropOverlay } from "./konva-crop-overlay";
 export { KonvaRendererAdapter } from "./konva-renderer-adapter";
+export type { TextEditingOverlayOptions } from "./text-editing-overlay";
+export { mountTextEditingOverlay } from "./text-editing-overlay";
 
 /** Create a EditxEngine with a Konva renderer attached to the given DOM container. */
 export async function createEngine(opts: {

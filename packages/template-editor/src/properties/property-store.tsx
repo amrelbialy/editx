@@ -18,7 +18,6 @@ export type PropertySidePanel =
 interface PropertyState {
   propertySidePanel: PropertySidePanel;
   setPropertySidePanel: (panel: PropertySidePanel) => void;
-  /** The template editor has no inline text editor, so styles always target the whole block. */
   editingTextBlockId: number | null;
   textSelectionRange: { from: number; to: number } | null;
   /** Source of the selected image, used for filter thumbnails. */
@@ -39,18 +38,21 @@ export const PropertyStoreProvider: React.FC<{
   panel: PropertySidePanel;
   onPanelChange: (panel: PropertySidePanel) => void;
   imageSrc: string | null;
+  textEditing?: { blockId: number | null; range: PropertyState["textSelectionRange"] };
   children: React.ReactNode;
 }> = (props) => {
-  const { panel, onPanelChange, imageSrc, children } = props;
+  const { panel, onPanelChange, imageSrc, textEditing, children } = props;
+  const editingTextBlockId = textEditing?.blockId ?? null;
+  const textSelectionRange = textEditing?.range ?? null;
   const value = useMemo<PropertyState>(
     () => ({
       propertySidePanel: panel,
       setPropertySidePanel: onPanelChange,
-      editingTextBlockId: null,
-      textSelectionRange: null,
+      editingTextBlockId,
+      textSelectionRange,
       originalImage: imageSrc ? { src: imageSrc } : null,
     }),
-    [panel, onPanelChange, imageSrc],
+    [panel, onPanelChange, imageSrc, editingTextBlockId, textSelectionRange],
   );
   return <PropertyStoreContext.Provider value={value}>{children}</PropertyStoreContext.Provider>;
 };

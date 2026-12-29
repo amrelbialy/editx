@@ -53,6 +53,7 @@ export function ToolbarPlugin({ zoom }: { zoom: number }) {
   }, []);
 
   useEffect(() => {
+    editor.getEditorState().read($updateToolbar);
     const unsubUpdate = editor.registerUpdateListener(({ editorState }) => {
       editorState.read(() => $updateToolbar());
     });

@@ -94,6 +94,7 @@ export function createMockEngine(
       deselectAll: vi.fn(),
       findAllSelected: () => [],
       onSelectionChanged: () => () => {},
+      onBlockDoubleClick: () => () => {},
     },
     canUndo: vi.fn(() => canUndo),
     canRedo: vi.fn(() => canRedo),

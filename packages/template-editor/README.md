@@ -137,6 +137,12 @@ discriminated confirmation request types are exported from the package root.
 
 ## Text and shape presets
 
+Double-click an editable text layer to type directly on the canvas. Select
+characters before using the Character panel to style just that range. Press
+**Escape** to finish editing. Inline typing respects the layer's text editing
+and content replacement permissions and does not overwrite read-only bindings.
+Character formatting follows the style permission.
+
 The **Text** and **Shapes** panels load the same versioned, Editx-hosted preset catalog as the
 image editor. Pass `presetCatalog` to pin a different version or to stay offline:
 

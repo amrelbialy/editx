@@ -5,6 +5,7 @@ import { en } from "../../i18n/en";
 
 interface CanvasAreaProps {
   canvasRef: React.Ref<HTMLElement>;
+  textOverlayHost: React.Ref<HTMLDivElement>;
   pageLabels?: React.ReactNode;
   onAddPage?: () => void;
   status: "loading" | "ready" | "error";
@@ -14,7 +15,16 @@ interface CanvasAreaProps {
 }
 
 export const CanvasArea: React.FC<CanvasAreaProps> = (props) => {
-  const { canvasRef, pageLabels, onAddPage, status, error, contextualBar, blockActions } = props;
+  const {
+    canvasRef,
+    textOverlayHost,
+    pageLabels,
+    onAddPage,
+    status,
+    error,
+    contextualBar,
+    blockActions,
+  } = props;
   return (
     <div className="relative flex min-h-0 min-w-0 flex-1 flex-col bg-muted">
       <div className="relative mt-12 flex min-h-0 flex-1">
@@ -30,6 +40,7 @@ export const CanvasArea: React.FC<CanvasAreaProps> = (props) => {
             }
           }}
         />
+        <div ref={textOverlayHost} className="pointer-events-none absolute inset-0" />
         {pageLabels}
         {blockActions}
       </div>
