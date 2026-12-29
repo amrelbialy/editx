@@ -75,7 +75,7 @@ function parseManifest(value: unknown, url: URL, version: string): Manifest {
         width: dimension(thumbnail.width),
         height: dimension(thumbnail.height),
       },
-      documentUrl: new URL(`documents/${id}.json`, url).href,
+      documentUrl: new URL(`documents/${id}.editx`, url).href,
     };
   });
   return { categories, templates };
@@ -134,9 +134,9 @@ export function createHostedTemplateCatalog(
       const response = await fetch(item.documentUrl, { signal });
       if (!response.ok)
         throw new Error(`Could not load template "${templateId}" (HTTP ${response.status}).`);
-      const json = await response.text();
+      const bytes = new Uint8Array(await response.arrayBuffer());
       signal.throwIfAborted();
-      return { type: "json", json };
+      return { type: "archive", bytes };
     },
   };
 }

@@ -6,6 +6,7 @@ import { handleEditorShortcut } from "../../hooks/editor-shortcuts";
 import { useDocumentNavigation } from "../../hooks/use-document-navigation";
 import { useDocumentReplacement } from "../../hooks/use-document-replacement";
 import { useEngine } from "../../hooks/use-engine";
+import { useHostedPresetCatalog } from "../../hooks/use-hosted-preset-catalog";
 import { usePropertyPanel } from "../../hooks/use-property-panel";
 import { useTemplateEditorMode } from "../../hooks/use-template-editor-mode";
 import { useTemplateFileActions } from "../../hooks/use-template-file-actions";
@@ -66,6 +67,7 @@ export const EditorShell: React.FC<TemplateEditorProps> = (props) => {
   const fileActions = useTemplateFileActions(engine, props, replacement);
   const selectedLayer = navigation?.layers.find(({ selected }) => selected);
   const property = usePropertyPanel(engine, selectedLayer?.id);
+  const presetCatalog = useHostedPresetCatalog(props.presetCatalog);
 
   const [portalContainer, setPortalContainer] = useState<HTMLDivElement | null>(null);
   const [documentRequest, setDocumentRequest] = useState<{
@@ -191,14 +193,11 @@ export const EditorShell: React.FC<TemplateEditorProps> = (props) => {
                       assetSources={registeredAssetSources}
                       typefaceSources={typefaceSources}
                       templateCatalog={props.templateCatalog}
+                      presetCatalog={presetCatalog}
                       replacement={replacement}
                       run={runDocument}
                       onNavigatePage={navigatePage}
                       onAddPage={addPage}
-                      onTemplateOpened={() => {
-                        activeDockTrigger.current?.focus();
-                        setPanel(null);
-                      }}
                     />
                   </SidePanel>
                 )

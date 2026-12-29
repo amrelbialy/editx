@@ -1,5 +1,5 @@
-import { Button } from "@editx/ui";
-import { Image, Plus } from "lucide-react";
+import { Button, GalleryThumbnail } from "@editx/ui";
+import { Plus } from "lucide-react";
 import { useEffect, useRef } from "react";
 import { useLoadOnScroll } from "../../hooks/use-load-on-scroll";
 import { useSourceList } from "../../hooks/use-source-list";
@@ -77,11 +77,7 @@ export const ImageLibrarySource: React.FC<ImageLibrarySourceProps> = (props) => 
                 className="aspect-square h-auto min-w-0 basis-[44%] shrink-0 snap-start rounded-lg bg-muted p-2"
                 onClick={() => onSelect(item)}
               >
-                {item.thumbnailUrl ? (
-                  <img src={item.thumbnailUrl} alt="" className="size-full object-contain" />
-                ) : (
-                  <Image aria-hidden="true" className="text-muted-foreground" />
-                )}
+                <GalleryThumbnail src={item.thumbnailUrl} />
               </Button>
             ))}
           </HorizontalPreview>

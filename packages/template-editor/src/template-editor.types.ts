@@ -107,6 +107,16 @@ export interface TypefaceSource {
   readonly resolve: TypefaceResolver;
 }
 
+/** `bundled` keeps the built-in offline presets; `remote` loads a version-pinned hosted manifest. */
+export type PresetCatalogSource =
+  | { readonly type: "bundled" }
+  | { readonly type: "remote"; readonly version: string; readonly manifestUrl: string };
+
+export interface PresetCatalogOptions {
+  /** Defaults to the Editx-hosted catalog shared with the image editor. */
+  readonly source?: PresetCatalogSource;
+}
+
 export interface TemplateEditorProps extends TemplateEditorLifecycleOptions {
   assetSources?: readonly AssetSource[];
   className?: string;
@@ -117,6 +127,8 @@ export interface TemplateEditorProps extends TemplateEditorLifecycleOptions {
   onSave?: TemplateEditorSaveCallback;
   /** Installed once on `engine.asset`, after host sources and before the initial document loads. */
   plugins?: readonly EditorPlugin[];
+  /** Text/Shapes preset catalog; falls back to built-in presets while loading or on failure. */
+  presetCatalog?: PresetCatalogOptions;
   style?: CSSProperties;
   templateCatalog?: TemplateCatalogProvider;
   theme?: ThemeOptions;

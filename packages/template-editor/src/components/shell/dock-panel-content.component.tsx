@@ -3,6 +3,7 @@ import type React from "react";
 import type { DockEntry } from "../../config/default-config";
 import type { LayerRow } from "../../hooks/use-document-navigation";
 import type { useDocumentReplacement } from "../../hooks/use-document-replacement";
+import type { HostedPresetCatalogState } from "../../hooks/use-hosted-preset-catalog";
 import type {
   AssetSource,
   TemplateCatalogProvider,
@@ -33,11 +34,11 @@ interface DockPanelContentProps {
   assetSources: readonly AssetSource[];
   typefaceSources: readonly TypefaceSource[];
   templateCatalog?: TemplateCatalogProvider;
+  presetCatalog: HostedPresetCatalogState;
   replacement: ReturnType<typeof useDocumentReplacement>;
   run: (action: () => void) => void;
   onNavigatePage: (id: number) => void;
   onAddPage?: () => void;
-  onTemplateOpened: () => void;
 }
 
 /** Routes the active dock entry to its side-panel content. */
@@ -50,13 +51,7 @@ export const DockPanelContent: React.FC<DockPanelContentProps> = (props) => {
   if (mode === "creator") {
     switch (panel) {
       case "templates":
-        return (
-          <TemplatesPanel
-            provider={props.templateCatalog}
-            replacement={props.replacement}
-            onOpened={props.onTemplateOpened}
-          />
-        );
+        return <TemplatesPanel provider={props.templateCatalog} replacement={props.replacement} />;
       case "layers":
         return (
           <LayersPanel
@@ -80,9 +75,23 @@ export const DockPanelContent: React.FC<DockPanelContentProps> = (props) => {
           />
         );
       case "text":
-        return <TextPanel engine={engine} run={run} sources={typefaceSources} />;
+        return (
+          <TextPanel
+            engine={engine}
+            run={run}
+            sources={typefaceSources}
+            presetCatalog={props.presetCatalog}
+          />
+        );
       case "shapes":
-        return <ShapesPanel engine={engine} run={run} sources={assetSources} />;
+        return (
+          <ShapesPanel
+            engine={engine}
+            run={run}
+            sources={assetSources}
+            presetCatalog={props.presetCatalog}
+          />
+        );
       case "images":
         return <AssetsPanel engine={engine} run={run} sources={assetSources} />;
       case "variables":

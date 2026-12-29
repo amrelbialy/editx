@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 240">
+    <rect width="320" height="240" fill="#F2EEE9"/>
+    <g fill="#393246" font-family="Georgia,serif">
+      <text x="22" y="37" font-size="15" letter-spacing="2">FIELD NOTES</text>
+      <text x="22" y="96" font-size="36" font-weight="bold">Less noise.</text>
+      <text x="22" y="138" font-size="36" font-weight="bold">More space.</text>
+      <text x="22" y="204" font-size="17">At your own pace.</text>
+    </g>
+    <circle cx="261" cy="174" r="38" fill="#F2BEA5"/>
+    <path d="M259 184v-33" stroke="#315443" stroke-width="4"/>
+    <ellipse cx="249" cy="155" rx="12" ry="6" fill="#55765B" transform="rotate(35 249 155)"/>
+    <ellipse cx="271" cy="166" rx="14" ry="6" fill="#315443" transform="rotate(-32 271 166)"/>
+    <path d="M244 180h33l-4 24h-25z" fill="#A28BBF"/></svg>

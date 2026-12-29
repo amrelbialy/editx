@@ -12,13 +12,12 @@ import { TemplateCard } from "./template-card.component";
 import { TemplateCategoryRow } from "./template-category-row.component";
 
 interface TemplatesPanelProps {
-  onOpened: () => void;
   provider?: TemplateCatalogProvider;
   replacement: ReturnType<typeof useDocumentReplacement>;
 }
 
 export const TemplatesPanel: React.FC<TemplatesPanelProps> = (props) => {
-  const { onOpened, provider, replacement } = props;
+  const { provider, replacement } = props;
   const panelRef = useRef<HTMLElement>(null);
   const searchRef = useRef<HTMLInputElement>(null);
   const backRef = useRef<HTMLButtonElement>(null);
@@ -26,7 +25,7 @@ export const TemplatesPanel: React.FC<TemplatesPanelProps> = (props) => {
   const [categoryId, setCategoryId] = useState<string | null>(null);
   const search = query.trim();
   const catalog = useTemplateCatalog(provider, search, categoryId);
-  const opening = useTemplateOpen(provider, replacement, onOpened);
+  const opening = useTemplateOpen(provider, replacement);
   const category = catalog.categories.find(({ id }) => id === categoryId);
   const detailLabel = search ? en.templateSearchResults : category?.label;
   const detailed = detailLabel !== undefined;

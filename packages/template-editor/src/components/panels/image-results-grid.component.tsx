@@ -1,5 +1,4 @@
-import { Button, Tooltip, TooltipContent, TooltipTrigger } from "@editx/ui";
-import { Image } from "lucide-react";
+import { Button, GalleryThumbnail, Tooltip, TooltipContent, TooltipTrigger } from "@editx/ui";
 import type React from "react";
 import type { AssetSourceItem } from "../../template-editor.types";
 
@@ -30,17 +29,7 @@ export const ImageResultsGrid: React.FC<ImageResultsGridProps> = (props) => {
                 style={{ gridRowEnd: `span ${getRowSpan(item)}` }}
                 onClick={() => onSelect(item)}
               >
-                {item.thumbnailUrl ? (
-                  <img
-                    src={item.thumbnailUrl}
-                    alt=""
-                    draggable={false}
-                    loading="lazy"
-                    className="size-full object-cover"
-                  />
-                ) : (
-                  <Image aria-hidden="true" className="size-8 text-muted-foreground" />
-                )}
+                <GalleryThumbnail src={item.thumbnailUrl} fit="cover" />
               </Button>
             </TooltipTrigger>
             <TooltipContent side="bottom" className="max-w-56">

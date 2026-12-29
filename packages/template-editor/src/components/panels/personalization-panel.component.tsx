@@ -1,6 +1,5 @@
 import type { EditxEngine, TemplateVariable, TemplateVariableDefinition } from "@editx/engine";
-import { Button, PresetGallery, SearchInput, Section } from "@editx/ui";
-import { Image } from "lucide-react";
+import { Button, GalleryThumbnail, PresetGallery, SearchInput, Section } from "@editx/ui";
 import type React from "react";
 import { useState } from "react";
 import { useSourceList } from "../../hooks/use-source-list";
@@ -110,18 +109,9 @@ export const PersonalizationPanel: React.FC<PersonalizationPanelProps> = (props)
                     searchable={false}
                     groups={[{ id: source.id, label: source.label, presets: catalog.items }]}
                     labels={{ ...galleryLabels, noResults: en.noAssets }}
-                    renderThumbnail={(asset) =>
-                      asset.thumbnailUrl ? (
-                        <img
-                          src={asset.thumbnailUrl}
-                          alt=""
-                          draggable={false}
-                          className="size-full object-cover"
-                        />
-                      ) : (
-                        <Image aria-hidden="true" className="size-8 text-muted-foreground" />
-                      )
-                    }
+                    renderThumbnail={(asset) => (
+                      <GalleryThumbnail src={asset.thumbnailUrl} fit="cover" />
+                    )}
                     onSelect={(asset) => replaceImage(asset.id)}
                   />
                 )}

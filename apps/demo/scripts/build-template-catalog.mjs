@@ -8,54 +8,80 @@ if (!version || !/^\d+\.\d+\.\d+$/.test(version)) {
   throw new Error("Pass a catalog version in YYYY.M.N format.");
 }
 const root = fileURLToPath(new URL("../", import.meta.url));
+const source = path.join(root, "catalog", "templates");
 const output = path.resolve(root, "../../dist/template-catalog", version);
-const assets = path.join(root, "src", "assets");
-
-function readAsset(url) {
-  return readFile(path.join(assets, path.posix.basename(url)));
-}
-
-async function fetchPhoto(url, { signal }) {
-  const type = path.posix.extname(url) === ".webp" ? "image/webp" : "image/jpeg";
-  return new Response(await readAsset(url), { headers: { "content-type": type } });
+const sourceCatalog = JSON.parse(await readFile(path.join(source, "catalog.json"), "utf8"));
+if (sourceCatalog.schemaVersion !== 1 || !Array.isArray(sourceCatalog.categories)) {
+  throw new Error("Invalid source catalog schema.");
 }
 
 const vite = await createServer({
   root,
   configFile: false,
-  resolve: { alias: { "@editx/engine": path.resolve(root, "../../packages/engine/src") } },
+  resolve: {
+    alias: { "@editx/engine": path.resolve(root, "../../packages/engine/src") },
+  },
   server: { middlewareMode: true, watch: null, ws: false },
 });
 
 try {
-  const { buildSampleTemplate, sampleTemplateCategories, sampleTemplates } =
-    await vite.ssrLoadModule("/src/components/playground-template-catalog.ts");
+  const { readEditxTemplateMetadata } = await vite.ssrLoadModule(
+    "/src/components/editx-template-archive.ts",
+  );
   await mkdir(path.join(output, "documents"), { recursive: true });
   await mkdir(path.join(output, "thumbnails"), { recursive: true });
-  const { signal } = new AbortController();
+  const categoryIds = new Set(sourceCatalog.categories.map(({ id }) => id));
+  const templateIds = new Set();
   const templates = [];
-  for (const { id, label, categoryId, thumbnail } of sampleTemplates) {
-    const svgPrefix = "data:image/svg+xml,";
-    const isSvg = thumbnail.url.startsWith(svgPrefix);
-    const extension = isSvg ? "svg" : "webp";
-    const preview = isSvg
-      ? decodeURIComponent(thumbnail.url.slice(svgPrefix.length))
-      : await readAsset(thumbnail.url);
-    const document = await buildSampleTemplate(id, signal, fetchPhoto);
-    await writeFile(path.join(output, "thumbnails", `${id}.${extension}`), preview);
-    await writeFile(path.join(output, "documents", `${id}.json`), document);
+
+  for (const entry of sourceCatalog.templates) {
+    const { id, categoryId, thumbnail } = entry;
+    if (
+      !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(id) ||
+      templateIds.has(id) ||
+      !categoryIds.has(categoryId) ||
+      !thumbnail ||
+      !["svg", "webp"].includes(thumbnail.extension) ||
+      !Number.isSafeInteger(thumbnail.width) ||
+      !Number.isSafeInteger(thumbnail.height) ||
+      thumbnail.width <= 0 ||
+      thumbnail.height <= 0
+    ) {
+      throw new Error(`Invalid source catalog entry "${id}".`);
+    }
+    templateIds.add(id);
+
+    const [archiveBytes, thumbnailBytes] = await Promise.all([
+      readFile(path.join(source, "documents", `${id}.editx`)),
+      readFile(path.join(source, "thumbnails", `${id}.${thumbnail.extension}`)),
+    ]);
+    const metadata = readEditxTemplateMetadata(new Uint8Array(archiveBytes));
+    await Promise.all([
+      writeFile(path.join(output, "documents", `${id}.editx`), archiveBytes),
+      writeFile(
+        path.join(output, "thumbnails", `${id}.${thumbnail.extension}`),
+        thumbnailBytes,
+      ),
+    ]);
     templates.push({
       id,
-      label,
       categoryId,
-      thumbnail: { extension, width: thumbnail.width, height: thumbnail.height },
+      label: metadata.name,
+      description: metadata.description,
+      tags: metadata.tags,
+      thumbnail,
     });
   }
+
   await writeFile(
     path.join(output, "manifest.json"),
-    `${JSON.stringify({ schemaVersion: 1, version, categories: sampleTemplateCategories, templates }, null, 2)}\n`,
+    `${JSON.stringify(
+      { schemaVersion: 1, version, categories: sourceCatalog.categories, templates },
+      null,
+      2,
+    )}\n`,
   );
-  process.stdout.write(`Exported ${templates.length} templates to ${output}\n`);
+  process.stdout.write(`Exported ${templates.length} Editx templates to ${output}\n`);
 } finally {
   await vite.close();
 }

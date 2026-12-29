@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 240">
+    <rect width="320" height="240" fill="#17192F"/>
+    <g fill="#F4F1EB" font-family="Arial,sans-serif" font-weight="bold">
+      <text x="22" y="37" font-size="15" letter-spacing="2">OPEN STUDIO</text>
+      <text x="22" y="101" font-size="36">Make room</text>
+      <text x="22" y="143" font-size="36">for better</text>
+      <text x="22" y="185" font-size="36">ideas.</text>
+    </g>
+    <circle cx="260" cy="159" r="41" fill="#9174E8"/>
+    <path d="M223 165l66-36m-49-8l30 60" stroke="#D9FF70" stroke-width="14" stroke-linecap="round"/>
+    <circle cx="282" cy="185" r="17" fill="none" stroke="#FFAA88" stroke-width="8"/></svg>

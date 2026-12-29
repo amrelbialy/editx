@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 240">
+    <rect width="320" height="240" fill="#EEE6D6"/>
+      <rect x="186" y="25" width="105" height="188" fill="#28275D"/>
+      <circle cx="239" cy="91" r="34" fill="#FFC899"/>
+      <rect x="211" y="90" width="45" height="87" rx="21" fill="#6665D7" transform="rotate(-28 233 133)"/>
+      <rect x="245" y="135" width="31" height="59" rx="15" fill="#EEE6D6" transform="rotate(34 260 165)"/>
+      <text x="23" y="101" font-family="Georgia,serif" font-size="39" font-weight="bold" fill="#28275D">
+        Form &amp;<tspan x="23" dy="45">Fold</tspan>
+      </text>
+      <text x="24" y="200" font-family="Arial,sans-serif" font-size="14" letter-spacing="2" fill="#28275D">STYLE NOTES / 01</text></svg>

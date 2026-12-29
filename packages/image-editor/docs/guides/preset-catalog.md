@@ -32,13 +32,13 @@ URL with its exact version:
 The URL path must contain the configured version as a directory. `latest` aliases are rejected
 so a deployed editor always resolves a reproducible catalog.
 
-The editor mounts immediately with local editable presets and blank previews.
+The editor mounts immediately with local editable presets and placeholder previews.
 A network error, malformed document, unsupported schema, or version mismatch
 retains those presets and logs a warning. Loading the catalog
 does not add undo history. The catalog downloads one JSON index; thumbnails load
 as presets come into view. Each thumbnail shows a skeleton while loading.
 Relative thumbnail URLs are resolved against the manifest. If a thumbnail fails,
-its preview stays blank and the named preset remains selectable.
+its preview shows a placeholder icon and the named preset remains selectable.
 
 Your CDN must permit browser `GET` requests from the embedding application's
 origin (CORS) for the manifest and any preset image fills used on the canvas.

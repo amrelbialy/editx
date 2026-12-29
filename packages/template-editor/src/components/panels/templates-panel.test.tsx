@@ -28,7 +28,7 @@ const provider: TemplateCatalogProvider = {
 function Fixture(props: { source?: TemplateCatalogProvider }) {
   const mock = createMockEngine();
   const replacement = useDocumentReplacement(mock.engine);
-  return <TemplatesPanel provider={props.source} replacement={replacement} onOpened={vi.fn()} />;
+  return <TemplatesPanel provider={props.source} replacement={replacement} />;
 }
 
 describe("TemplatesPanel", () => {
@@ -37,7 +37,7 @@ describe("TemplatesPanel", () => {
     vi.unstubAllGlobals();
   });
 
-  it("keeps a failed thumbnail blank without disabling its template", async () => {
+  it("shows a placeholder for a failed thumbnail without disabling its template", async () => {
     const getDocument = vi.fn(provider.getDocument);
     render(<Fixture source={{ ...provider, getDocument }} />);
     const card = await screen.findByRole("button", { name: "Open Launch poster" });
@@ -48,6 +48,7 @@ describe("TemplatesPanel", () => {
     expect(brochure.querySelector("[data-thumbnail-loading]")).not.toBeInTheDocument();
     fireEvent.error(card.querySelector("img")!);
     expect(card.querySelector("img, [data-thumbnail-loading]")).not.toBeInTheDocument();
+    expect(card.querySelector("[data-thumbnail-fallback]")).toBeInTheDocument();
     expect(within(card).getByText("Launch poster")).toBeVisible();
     fireEvent.click(card);
     await waitFor(() =>

@@ -22,7 +22,7 @@ function useOpen(
   confirm = vi.fn(() => true),
 ) {
   const replacement = useDocumentReplacement(mock.engine, confirm);
-  return useTemplateOpen(provider, replacement, vi.fn());
+  return useTemplateOpen(provider, replacement);
 }
 
 describe("useTemplateOpen", () => {

@@ -1,0 +1,113 @@
+{
+  "schemaVersion": 1,
+  "categories": [
+    {
+      "id": "social-posts",
+      "label": "Social posts"
+    },
+    {
+      "id": "editorial-promos",
+      "label": "Editorial & promos"
+    },
+    {
+      "id": "photo-templates",
+      "label": "Photo templates"
+    },
+    {
+      "id": "collections",
+      "label": "Collections"
+    }
+  ],
+  "templates": [
+    {
+      "id": "slow-mornings",
+      "categoryId": "social-posts",
+      "thumbnail": {
+        "extension": "svg",
+        "width": 320,
+        "height": 240
+      }
+    },
+    {
+      "id": "open-studio",
+      "categoryId": "social-posts",
+      "thumbnail": {
+        "extension": "svg",
+        "width": 320,
+        "height": 240
+      }
+    },
+    {
+      "id": "weekend-reset",
+      "categoryId": "social-posts",
+      "thumbnail": {
+        "extension": "svg",
+        "width": 320,
+        "height": 240
+      }
+    },
+    {
+      "id": "form-and-fold",
+      "categoryId": "editorial-promos",
+      "thumbnail": {
+        "extension": "svg",
+        "width": 320,
+        "height": 240
+      }
+    },
+    {
+      "id": "citrus-drop",
+      "categoryId": "editorial-promos",
+      "thumbnail": {
+        "extension": "svg",
+        "width": 320,
+        "height": 240
+      }
+    },
+    {
+      "id": "night-market",
+      "categoryId": "editorial-promos",
+      "thumbnail": {
+        "extension": "svg",
+        "width": 320,
+        "height": 240
+      }
+    },
+    {
+      "id": "city-layers",
+      "categoryId": "photo-templates",
+      "thumbnail": {
+        "extension": "webp",
+        "width": 480,
+        "height": 360
+      }
+    },
+    {
+      "id": "postcard-algarve",
+      "categoryId": "photo-templates",
+      "thumbnail": {
+        "extension": "webp",
+        "width": 480,
+        "height": 360
+      }
+    },
+    {
+      "id": "bright-path",
+      "categoryId": "photo-templates",
+      "thumbnail": {
+        "extension": "webp",
+        "width": 480,
+        "height": 360
+      }
+    },
+    {
+      "id": "social-post-collection",
+      "categoryId": "collections",
+      "thumbnail": {
+        "extension": "svg",
+        "width": 320,
+        "height": 240
+      }
+    }
+  ]
+}

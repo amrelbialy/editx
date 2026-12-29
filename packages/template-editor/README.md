@@ -134,6 +134,32 @@ React props and vanilla creation options use the same catalog and confirmation c
 recreating the engine. `MaybePromise`, catalog category/item/thumbnail/provider types, and the
 discriminated confirmation request types are exported from the package root.
 
+## Text and shape presets
+
+The **Text** and **Shapes** panels load the same versioned, Editx-hosted preset catalog as the
+image editor. Pass `presetCatalog` to pin a different version or to stay offline:
+
+```tsx
+<TemplateEditor
+  presetCatalog={{
+    source: {
+      type: "remote",
+      version: "2026.12.1",
+      manifestUrl: "https://editxcatalog.blob.core.windows.net/presets/2026.12.1/manifest.json",
+    },
+  }}
+/>
+
+// Offline: use only the small built-in preset set.
+<TemplateEditor presetCatalog={{ source: { type: "bundled" } }} />
+```
+
+Remote manifest URLs must be http(s) and include the exact version in their path; `latest` is
+rejected. The manifest is fetched once per page and shared by all editors. The panels show a
+skeleton while it loads and silently fall back to the built-in presets if the request or
+validation fails. Invalid presets are skipped individually. Each thumbnail shows its own skeleton
+and, if the image cannot load, a placeholder with the preset name so it remains insertable.
+
 For one selected layer, the Inspector's **Data binding** controls bind compatible color, number,
 boolean, image, and text properties to variables. **Whole-field text** replaces all authored text
 from one text variable; **Inline variable references** instead preserve authored runs and append
@@ -357,7 +383,7 @@ demo catalog, including an editorial, a sale story, and an event flyer under **E
 Under **Photo templates**, **City Layers** is a fashion editorial and **Postcard from Algarve**
 has an editable front and back. **Bright Path Workshop** layers a transparent speaker cut-out over
 editable vector shapes, a highlighted headline, and a pill button. Each template embeds its
-replaceable photograph in the template JSON.
+replaceable photograph in the `.editx` document archive.
 Photography: [Brandon Atchison](https://unsplash.com/photos/J8Xkf-NEM8k),
 [Mo](https://unsplash.com/photos/9yxE9Xet3IU), and
 [WOCinTech Chat](https://unsplash.com/photos/50TkCaP8M3A), under the
@@ -366,13 +392,33 @@ The **Social Post Collection** opens three editable pages. Use the Layers panel'
 to try undoable page edits. This route is development-only.
 
 The preview pins a versioned, public template catalog in Azure Blob Storage. Browsing reads one
-manifest; selecting a template downloads its editable JSON. To export a new catalog, run
-`pnpm --filter demo build:template-catalog <version>`. Upload the `documents/` and `thumbnails/`
-from `dist/template-catalog/<version>/` to a new version prefix, then upload `manifest.json` last.
-Serve the files with the correct content types, browser CORS, and
+manifest; selecting a template downloads its editable `.editx` archive.
+
+To add a template, save an `.editx` archive to
+`apps/demo/catalog/templates/documents/<id>.editx` and its preview to
+`apps/demo/catalog/templates/thumbnails/<id>.svg` or `.webp`. Add its stable ID, category ID,
+thumbnail extension, width, and height to `catalog.json`. The display name, description, and tags
+come from the archive's template metadata.
+
+Build a new catalog version with `pnpm --filter demo build:template-catalog <version>`. Upload
+the `.editx` documents and thumbnails from `dist/template-catalog/<version>/` to a new version
+prefix, then upload `manifest.json` last. Set the archive content type to
+`application/vnd.editx+zip`, JSON to `application/json`, and thumbnails to their image types.
+Serve the files with browser CORS and
 `Cache-Control: public, max-age=31536000, immutable`. Verify the public URLs before updating the
 preview's version pin. Never overwrite an existing version.
 
+The source files are `.editx` archives in `apps/demo/catalog/templates/`,
+with one `catalog.json` mapping their stable IDs to categories and preview files. The publisher
+reads each design's name, description, and tags from its archive metadata; thumbnails and
+categories are maintained alongside the archives. It validates each archive and writes the
+versioned upload directory. Current sample archives use their browser font fallbacks
+(Arial and Georgia); add a typeface source if a published design requires guaranteed typography.
+Upload the `.editx` documents with `Content-Type: application/vnd.editx+zip` and thumbnails
+first, then
+`manifest.json` last. The preview fetches the archive only when a template is selected.
+
 Template cards show a skeleton while their preview image loads. If the image fails, the
-preview stays blank and the name remains selectable. Opening still requires the editable
+preview shows a placeholder icon and the name remains selectable. Image library and search
+results use the same skeleton and placeholder. Opening still requires the editable
 document to be available.

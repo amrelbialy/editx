@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 240">
+    <rect width="320" height="240" fill="#20213B"/>
+      <circle cx="250" cy="54" r="28" fill="#C2AAFF"/>
+      <circle cx="262" cy="42" r="23" fill="#20213B"/>
+      <text x="24" y="59" font-family="Arial,sans-serif" font-size="40" font-weight="bold" fill="#C8F3CB">
+        Night<tspan x="24" dy="44">Market</tspan>
+      </text>
+      <rect x="23" y="124" width="274" height="68" rx="7" fill="#373354"/>
+      <path d="M46 146h228" stroke="#C2AAFF" stroke-width="23" stroke-linecap="round"/>
+      <path d="M83 146h170" stroke="#876CE1" stroke-width="23" stroke-dasharray="38 38"/>
+      <rect x="46" y="169" width="228" height="10" rx="4" fill="#C8F3CB"/>
+      <text x="24" y="221" font-family="Arial,sans-serif" font-size="17" font-weight="bold" fill="#C8F3CB">FRI 18 SEP / 6-10 PM</text></svg>

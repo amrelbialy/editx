@@ -52,12 +52,13 @@ it("shares one manifest across browse requests and fetches a document only on se
   expect(search.items).toEqual(first.items);
   expect(fetch.mock.calls).toEqual([[manifestUrl]]);
 
-  fetch.mockResolvedValueOnce(new Response('{"document":"example"}'));
+  const archive = new Uint8Array([0x50, 0x4b, 0x03, 0x04]);
+  fetch.mockResolvedValueOnce(new Response(archive));
   await expect(catalog.getDocument({ templateId: "studio", signal })).resolves.toEqual({
-    type: "json",
-    json: '{"document":"example"}',
+    type: "archive",
+    bytes: archive,
   });
-  expect(fetch).toHaveBeenLastCalledWith(`${base}documents/studio.json`, { signal });
+  expect(fetch).toHaveBeenLastCalledWith(`${base}documents/studio.editx`, { signal });
 });
 
 it("rejects a mismatched manifest and retries rather than caching the failure", async () => {

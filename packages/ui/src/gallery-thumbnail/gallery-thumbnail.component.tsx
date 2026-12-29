@@ -1,5 +1,7 @@
+import { ImageOff } from "lucide-react";
 import type React from "react";
-import { useState } from "react";
+import { type ReactNode, useState } from "react";
+import { cn } from "../cn.js";
 import { Skeleton } from "../skeleton/skeleton.component.js";
 
 interface GalleryThumbnailProps {
@@ -7,13 +9,22 @@ interface GalleryThumbnailProps {
   alt?: string;
   width?: number;
   height?: number;
+  fit?: "contain" | "cover";
+  /** Rendered when there is no `src` or the image fails to load. Pass `null` to render nothing. */
+  fallback?: ReactNode;
 }
 
+const defaultFallback = (
+  <div className="flex size-full items-center justify-center" data-thumbnail-fallback>
+    <ImageOff aria-hidden="true" className="size-6 text-muted-foreground" />
+  </div>
+);
+
 export const GalleryThumbnail: React.FC<GalleryThumbnailProps> = (props) => {
-  const { src, alt = "", width, height } = props;
+  const { src, alt = "", width, height, fit = "contain", fallback = defaultFallback } = props;
   const [status, setStatus] = useState<"loading" | "loaded" | "failed">("loading");
 
-  if (!src || status === "failed") return null;
+  if (!src || status === "failed") return <>{fallback}</>;
 
   return (
     <div className="relative size-full">
@@ -27,7 +38,7 @@ export const GalleryThumbnail: React.FC<GalleryThumbnailProps> = (props) => {
         height={height}
         draggable={false}
         loading="lazy"
-        className="size-full object-contain"
+        className={cn("size-full", fit === "cover" ? "object-cover" : "object-contain")}
         style={{ visibility: status === "loaded" ? "visible" : "hidden" }}
         onLoad={() => setStatus("loaded")}
         onError={() => setStatus("failed")}

@@ -18,6 +18,8 @@ export type {
   ConfirmDocumentReplacement,
   ConfirmDocumentReplacementRequest,
   MaybePromise,
+  PresetCatalogOptions,
+  PresetCatalogSource,
   SourceListRequest,
   SourceListResult,
   TemplateCatalogCategory,

@@ -19,6 +19,7 @@ export const en = {
   loadingTemplates: "Loading templates...",
   loadMoreTemplates: "Load more templates",
   retryTemplates: "Retry loading templates",
+  loadingPresets: "Loading presets...",
   text: "Text",
   shapes: "Shapes",
   images: "Images",

@@ -71,6 +71,7 @@ test.describe("Guide: preset-catalog", () => {
     await expect(component.getByRole("button", { name: "Body Text", exact: true })).toHaveCount(0);
     expect((await thumbnail).status()).toBe(404);
     await expect(preset.locator("img, [data-thumbnail-loading]")).toHaveCount(0);
+    await expect(preset.locator("[data-thumbnail-fallback]")).toBeVisible();
     await preset.click();
 
     const readText = () =>

@@ -6,7 +6,7 @@ import "@editx/template-editor/styles.css";
 import { createHostedTemplateCatalog } from "../components/hosted-template-catalog";
 
 const previewPlugins = [new UnsplashPlugin({ apiUrl: "/api/unsplash" })];
-const catalogVersion = "2026.12.1";
+const catalogVersion = "2026.12.2";
 const previewTemplateCatalog = createHostedTemplateCatalog(
   new URL(
     `https://editxcatalog.blob.core.windows.net/presets/templates/${catalogVersion}/manifest.json`,

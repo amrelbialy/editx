@@ -21,7 +21,6 @@ function validateDocument(value: unknown): TemplateEditorInitialDocument {
 export function useTemplateOpen(
   provider: TemplateCatalogProvider | undefined,
   replacement: ReturnType<typeof useDocumentReplacement>,
-  onOpened: () => void,
 ) {
   const operationRef = useRef(0);
   const controllerRef = useRef<AbortController | null>(null);
@@ -50,7 +49,7 @@ export function useTemplateOpen(
       setBusy(true);
       setError(null);
       try {
-        const replaced = await replacement.run(
+        await replacement.run(
           { reason: "template", template },
           async (signal) => {
             const received = await currentProvider.getDocument({
@@ -61,9 +60,6 @@ export function useTemplateOpen(
           },
           controller.signal,
         );
-        if (replaced && !controller.signal.aborted && operation === operationRef.current) {
-          onOpened();
-        }
       } catch (cause) {
         if (operation === operationRef.current && !controller.signal.aborted) {
           setError(cause instanceof Error ? cause.message : String(cause));
@@ -75,7 +71,7 @@ export function useTemplateOpen(
         }
       }
     },
-    [onOpened, replacement],
+    [replacement],
   );
 
   return { busy, error, open };
