@@ -83,6 +83,46 @@ confirmation before downloading a clearly labeled non-portable archive. JSON des
 available for drafts. Import accepts `.editx` and `.editx.json`, uses the engine's validated loaders,
 and asks before replacing a document with unsaved edits.
 
+## Template catalog
+
+Pass `templateCatalog` to populate the **Templates** dock panel. The SDK does not bundle a catalog.
+The host owns all catalog content. Categories, search results, thumbnails, and provider state are
+UI-only and are never serialized.
+Every request receives an `AbortSignal`, and changing the provider refreshes only the panel without
+recreating the engine or replacing the current document.
+
+```tsx
+<TemplateEditor
+  templateCatalog={{
+    listCategories: ({ signal }) => templates.categories({ signal }),
+    listTemplates: ({ query, categoryId, cursor, limit, signal }) =>
+      templates.list({ query, categoryId, cursor, limit, signal }),
+    getDocument: ({ templateId, signal }) => templates.document({ templateId, signal }),
+  }}
+  confirmDocumentReplacement={async (request) =>
+    confirm(
+      request.reason === "template"
+        ? `Open ${request.template.label}?`
+        : `Import ${request.fileName}?`,
+    )
+  }
+/>
+```
+
+`getDocument` returns either `{ type: "json", json }` or
+`{ type: "archive", bytes: Uint8Array }`. The editor retrieves the selected design, then prompts
+only when the current document is dirty, and opens it through the engine's validated native
+loader. Declined confirmation and retrieval or validation failures preserve the current document.
+Success preserves all loaded pages, clears selection and undo/redo history, and resets dirty state.
+Without `confirmDocumentReplacement`, the browser confirmation dialog is used. Import uses the
+same callback and semantics. Provider and confirmation errors are shown in editor UI and are not
+sent to the initialization-only `onError`.
+
+React props and vanilla creation options use the same catalog and confirmation contracts.
+`editor.update({ templateCatalog, confirmDocumentReplacement })` updates either option without
+recreating the engine. `MaybePromise`, catalog category/item/thumbnail/provider types, and the
+discriminated confirmation request types are exported from the package root.
+
 For one selected layer, the Inspector's **Data binding** controls bind compatible color, number,
 boolean, image, and text properties to variables. **Whole-field text** replaces all authored text
 from one text variable; **Inline variable references** instead preserve authored runs and append
@@ -223,12 +263,22 @@ stylesheet, so consumers should not import `@editx/ui/styles.css` separately.
 
 | Entry point | Exports |
 |---|---|
-| `@editx/template-editor` | `TemplateEditor`, `EditxEngine`, `TemplateEditorMode`, component/lifecycle, source registry, and shared theme types |
+| `@editx/template-editor` | `TemplateEditor`, `EditxEngine`, component/lifecycle, template catalog, replacement confirmation, source registry, mode, and shared theme types |
 | `@editx/template-editor/vanilla` | `createTemplateEditor`, `CreateTemplateEditorOptions`, and `TemplateEditorInstance` (`update()` supports partial options) |
 | `@editx/template-editor/styles.css` | Shared token mappings and scoped template-editor styles |
 
 ## Local preview
 
 Run `pnpm --filter demo dev` from the workspace root and open
-<http://localhost:4000/playground/template-editor>. Add a text layer to try selection, or use
-the Pages section and color buttons to try undoable page edits. This route is development-only.
+<http://localhost:4000/playground/template-editor>. Open **Templates** in the dock to browse the
+demo catalog, including an editorial, a sale story, and an event flyer under **Editorial & promos**.
+Under **Photo templates**, **City Layers** is a fashion editorial and **Postcard from Algarve**
+has an editable front and back. **Bright Path Workshop** layers a transparent speaker cut-out over
+editable vector shapes, a highlighted headline, and a pill button. Each template embeds its
+replaceable photograph in the template JSON.
+Photography: [Brandon Atchison](https://unsplash.com/photos/J8Xkf-NEM8k),
+[Mo](https://unsplash.com/photos/9yxE9Xet3IU), and
+[WOCinTech Chat](https://unsplash.com/photos/50TkCaP8M3A), under the
+[Unsplash License](https://unsplash.com/license).
+The **Social Post Collection** opens three editable pages. Use the Pages panel and color buttons
+to try undoable page edits. This route is development-only.

@@ -67,6 +67,31 @@ describe("createTemplateEditor", () => {
     instance.destroy();
   });
 
+  it("updates the template provider without recreating the engine or repeating readiness", async () => {
+    const target = document.createElement("div");
+    document.body.append(target);
+    const mock = createMockEngine();
+    createEngineMock.mockResolvedValue(mock.engine);
+    const onReady = vi.fn();
+    const listCategories = vi.fn(() => ({ items: [] }));
+    const instance = createTemplateEditor(target, { onReady });
+    await waitFor(() => expect(instance.engine).not.toBeNull());
+
+    instance.update({
+      templateCatalog: {
+        listCategories,
+        listTemplates: () => ({ items: [] }),
+        getDocument: () => ({ type: "json", json: "{}" }),
+      },
+    });
+    target.querySelector<HTMLButtonElement>('button[aria-label="Templates"]')?.click();
+
+    await waitFor(() => expect(listCategories).toHaveBeenCalledOnce());
+    expect(createEngineMock).toHaveBeenCalledOnce();
+    expect(onReady).toHaveBeenCalledOnce();
+    instance.destroy();
+  });
+
   it("loads the initial native JSON document before notifying the host", async () => {
     const target = document.createElement("div");
     document.body.append(target);

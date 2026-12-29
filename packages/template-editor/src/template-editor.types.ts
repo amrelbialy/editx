@@ -15,6 +15,54 @@ export type TemplateEditorInitialDocument =
   | { readonly type: "json"; readonly json: string }
   | { readonly type: "archive"; readonly bytes: Uint8Array };
 
+export type MaybePromise<T> = T | Promise<T>;
+
+export interface TemplateCatalogCategory {
+  readonly id: string;
+  readonly label: string;
+}
+
+export interface TemplateCatalogThumbnail {
+  readonly url: string;
+  readonly alt?: string;
+  readonly width?: number;
+  readonly height?: number;
+}
+
+export interface TemplateCatalogItem {
+  readonly id: string;
+  readonly label: string;
+  readonly thumbnail: TemplateCatalogThumbnail;
+}
+
+export interface TemplateCatalogProvider {
+  listCategories(request: {
+    readonly signal: AbortSignal;
+  }): MaybePromise<{ readonly items: readonly TemplateCatalogCategory[] }>;
+  listTemplates(request: {
+    readonly query?: string;
+    readonly categoryId?: string;
+    readonly cursor?: string;
+    readonly limit?: number;
+    readonly signal: AbortSignal;
+  }): MaybePromise<{
+    readonly items: readonly TemplateCatalogItem[];
+    readonly nextCursor?: string;
+  }>;
+  getDocument(request: {
+    readonly templateId: string;
+    readonly signal: AbortSignal;
+  }): MaybePromise<TemplateEditorInitialDocument>;
+}
+
+export type ConfirmDocumentReplacementRequest =
+  | { readonly reason: "template"; readonly template: TemplateCatalogItem }
+  | { readonly reason: "import"; readonly fileName: string };
+
+export type ConfirmDocumentReplacement = (
+  request: ConfirmDocumentReplacementRequest,
+) => MaybePromise<boolean>;
+
 export interface TemplateEditorSavePayload {
   readonly kind: "editx-document-json";
   readonly documentId: string;
@@ -73,11 +121,13 @@ export interface TypefaceSource {
 export interface TemplateEditorProps extends TemplateEditorLifecycleOptions {
   assetSources?: readonly AssetSource[];
   className?: string;
+  confirmDocumentReplacement?: ConfirmDocumentReplacement;
   initialDocument?: TemplateEditorInitialDocument;
   mode?: TemplateEditorMode;
   onModeChange?: (mode: TemplateEditorMode) => void;
   onSave?: TemplateEditorSaveCallback;
   style?: CSSProperties;
+  templateCatalog?: TemplateCatalogProvider;
   theme?: ThemeOptions;
   typefaceSources?: readonly TypefaceSource[];
 }

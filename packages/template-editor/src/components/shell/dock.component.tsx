@@ -14,12 +14,13 @@ import { en } from "../../i18n/en";
 interface DockProps {
   entries: readonly DockEntry[];
   active: DockEntry["id"] | null;
+  activeTriggerRef?: React.Ref<HTMLButtonElement>;
   disabled: boolean;
   onToggle: (id: DockEntry["id"]) => void;
 }
 
 export const Dock: React.FC<DockProps> = (props) => {
-  const { entries, active, disabled, onToggle } = props;
+  const { entries, active, activeTriggerRef, disabled, onToggle } = props;
 
   return (
     <TooltipProvider>
@@ -33,6 +34,7 @@ export const Dock: React.FC<DockProps> = (props) => {
             <Tooltip key={id}>
               <TooltipTrigger asChild>
                 <Button
+                  ref={selected ? activeTriggerRef : undefined}
                   variant="ghost"
                   className={cn(
                     "flex min-w-10 cursor-pointer flex-col items-center justify-center rounded-md px-1.5 py-1.5 text-muted-foreground transition-colors hover:bg-primary/8 hover:text-foreground @3xl/editor:h-[58px] @3xl/editor:w-16 @3xl/editor:px-1 @3xl/editor:py-0",

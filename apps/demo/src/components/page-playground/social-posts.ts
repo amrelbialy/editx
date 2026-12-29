@@ -1,5 +1,7 @@
 import type { PostBuilder } from "./post-builder";
 
+export const socialPostCategory = { id: "social-posts", label: "Social posts" };
+
 function coffeePost(post: PostBuilder) {
   const green = "#173D2E";
   const cream = "#F7F2E8";
@@ -154,7 +156,31 @@ function resetPost(post: PostBuilder) {
 }
 
 export const SOCIAL_POSTS = [
-  { name: "Slow Mornings", width: 1080, height: 1080, background: "#F7F2E8", build: coffeePost },
-  { name: "Open Studio", width: 1080, height: 1350, background: "#17192F", build: studioPost },
-  { name: "Weekend Reset", width: 1080, height: 1080, background: "#F2EEE9", build: resetPost },
+  {
+    id: "slow-mornings",
+    name: "Slow Mornings",
+    width: 1080,
+    height: 1080,
+    background: "#F7F2E8",
+    group: socialPostCategory.label,
+    build: coffeePost,
+  },
+  {
+    id: "open-studio",
+    name: "Open Studio",
+    width: 1080,
+    height: 1350,
+    background: "#17192F",
+    group: socialPostCategory.label,
+    build: studioPost,
+  },
+  {
+    id: "weekend-reset",
+    name: "Weekend Reset",
+    width: 1080,
+    height: 1080,
+    background: "#F2EEE9",
+    group: socialPostCategory.label,
+    build: resetPost,
+  },
 ] as const;

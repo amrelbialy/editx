@@ -3,6 +3,7 @@ import {
   Files,
   Image,
   Layers,
+  LayoutTemplate,
   type LucideIcon,
   Shapes,
   Type,
@@ -14,6 +15,7 @@ import { en } from "../i18n/en";
 export interface DockEntry {
   readonly id:
     | "pages"
+    | "templates"
     | "layers"
     | "document"
     | "inspector"
@@ -28,6 +30,7 @@ export interface DockEntry {
 }
 
 export const dockEntries: readonly DockEntry[] = [
+  { id: "templates", label: en.templates, icon: LayoutTemplate },
   { id: "pages", label: en.pages, icon: Files },
   { id: "text", label: en.text, icon: Type },
   { id: "shapes", label: en.shapes, icon: Shapes },

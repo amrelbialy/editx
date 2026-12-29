@@ -3,6 +3,7 @@ import { type AssetSource, TemplateEditor, type TypefaceSource } from "@editx/te
 import { Button, defaultDarkTheme } from "@editx/ui";
 import { useState } from "react";
 import "@editx/template-editor/styles.css";
+import { playgroundTemplateCatalog } from "../components/playground-template-catalog";
 
 const previewAssets: readonly AssetSource[] = [
   {
@@ -56,8 +57,8 @@ export default function TemplateEditorPreview() {
       <header className="flex flex-col gap-1.5">
         <h1 className="text-xl font-semibold">Template editor preview</h1>
         <p className="text-sm">
-          Add a text layer and select it on the canvas or in Layers. Try adding or duplicating a
-          page, changing its color, then using Undo and Redo.
+          Open Templates in the editor dock to browse editable social posts, editorial designs,
+          photo templates, or the three-page Social Post Collection.
         </p>
       </header>
       <div className="flex flex-wrap gap-2">
@@ -86,6 +87,7 @@ export default function TemplateEditorPreview() {
       <div className="h-[70dvh] min-h-80 overflow-hidden rounded-lg border">
         <TemplateEditor
           assetSources={previewAssets}
+          templateCatalog={playgroundTemplateCatalog}
           theme={dark ? { colors: defaultDarkTheme } : undefined}
           typefaceSources={previewTypefaces}
           onReady={({ engine }) => setEngine(engine)}

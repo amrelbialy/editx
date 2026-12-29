@@ -89,7 +89,11 @@ export function createMockEngine(
       listImagePlaceholders: () => [],
       getPreflightReport: () => ({ ready: true, errors: [] }),
     },
-    block: { findAllSelected: () => [], onSelectionChanged: () => () => {} },
+    block: {
+      deselectAll: vi.fn(),
+      findAllSelected: () => [],
+      onSelectionChanged: () => () => {},
+    },
     canUndo: vi.fn(() => canUndo),
     canRedo: vi.fn(() => canRedo),
     clearHistory: vi.fn(() => emitHistory(false, false)),

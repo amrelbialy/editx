@@ -2,6 +2,10 @@
 
 ## 0.1.0-alpha.0
 
+- Add a host-supplied Templates catalog with abortable category/search browsing, paged More
+  views, accessible thumbnail controls, and validated JSON/archive opening.
+- Protect dirty document replacement for both templates and imports through an optional shared
+  confirmation callback; successful replacement clears selection and history and marks clean.
 - Add host-backed JSON save, validated initial-document loading and import, preflight-gated
   current/selected/all page image export, JSON design export, and portable archive export with
   explicit missing-resource review.

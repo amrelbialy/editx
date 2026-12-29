@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { TemplateEditorProps, TemplateEditorSavePayload } from "../template-editor.types";
 import { downloadFile, safeFilename, toArrayBuffer } from "../utils/download-file";
 import { exportTemplatePages, type TemplatePageExportTarget } from "../utils/export-pages";
+import type { useDocumentReplacement } from "./use-document-replacement";
 
 interface ArchiveReview {
   readonly missing: readonly PortableArchiveMissingResource[];
@@ -12,29 +13,33 @@ function normalizeError(error: unknown): Error {
   return error instanceof Error ? error : new Error(String(error));
 }
 
-export function useTemplateFileActions(engine: EditxEngine | null, options: TemplateEditorProps) {
+export function useTemplateFileActions(
+  engine: EditxEngine | null,
+  options: TemplateEditorProps,
+  replacement: ReturnType<typeof useDocumentReplacement>,
+) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<Error | null>(null);
   const [archiveReview, setArchiveReview] = useState<ArchiveReview | null>(null);
   const busyRef = useRef(false);
-  const dirtyRef = useRef(false);
-  const changedAt = useRef(0);
   const engineRef = useRef(engine);
+  const importController = useRef<AbortController | null>(null);
+  const importGeneration = useRef(0);
   const pendingArchive = useRef<{
     engine: EditxEngine;
     bytes: Uint8Array;
     changed: () => boolean;
     dispose: () => void;
   } | null>(null);
-  engineRef.current = engine;
-
   useEffect(() => {
-    dirtyRef.current = false;
-    if (!engine) return;
-    return engine.document.onChanged(() => {
-      changedAt.current += 1;
-      dirtyRef.current = true;
-    });
+    engineRef.current = engine;
+    return () => {
+      engineRef.current = null;
+      importGeneration.current += 1;
+      importController.current?.abort();
+      importController.current = null;
+      busyRef.current = false;
+    };
   }, [engine]);
 
   useEffect(
@@ -169,37 +174,50 @@ export function useTemplateFileActions(engine: EditxEngine | null, options: Temp
 
   const importFile = useCallback(
     async (file: File) => {
-      if (!engine || !start()) return;
-      const versionAtStart = changedAt.current;
+      if (!engine || replacement.busy || !start()) return;
+      const operation = ++importGeneration.current;
+      importController.current?.abort();
+      const controller = new AbortController();
+      importController.current = controller;
       try {
-        if (
-          dirtyRef.current &&
-          !window.confirm("Importing replaces the current document. Continue?")
-        )
-          return;
-        const bytes = await file.arrayBuffer();
-        if (engineRef.current !== engine || changedAt.current !== versionAtStart)
-          throw new Error("The document changed while the import was being prepared.");
-        if (/\.editx$/i.test(file.name)) {
-          await engine.document.loadFromArchive(new Uint8Array(bytes));
-        } else if (/\.(editx\.)?json$/i.test(file.name)) {
-          await engine.document.loadFromString(new TextDecoder().decode(bytes));
-        } else {
-          throw new Error("Choose an .editx archive or .editx.json design file.");
-        }
-        dirtyRef.current = false;
+        await replacement.run(
+          { reason: "import", fileName: file.name },
+          async (signal) => {
+            const bytes = await file.arrayBuffer();
+            if (
+              signal.aborted ||
+              operation !== importGeneration.current ||
+              engineRef.current !== engine
+            ) {
+              throw new Error("Import canceled.");
+            }
+            if (/\.editx$/i.test(file.name)) {
+              return { type: "archive", bytes: new Uint8Array(bytes) };
+            }
+            if (/\.(editx\.)?json$/i.test(file.name)) {
+              return { type: "json", json: new TextDecoder().decode(bytes) };
+            }
+            throw new Error("Choose an .editx archive or .editx.json design file.");
+          },
+          controller.signal,
+        );
       } catch (cause) {
-        setError(normalizeError(cause));
+        if (operation === importGeneration.current && !controller.signal.aborted) {
+          setError(normalizeError(cause));
+        }
       } finally {
-        finish();
+        if (operation === importGeneration.current) {
+          importController.current = null;
+          finish();
+        }
       }
     },
-    [engine, finish, start],
+    [engine, finish, replacement, start],
   );
 
   return {
     archiveReview,
-    busy,
+    busy: busy || replacement.busy,
     canSave: options.onSave !== undefined,
     cancelArchive,
     confirmPartialArchive,

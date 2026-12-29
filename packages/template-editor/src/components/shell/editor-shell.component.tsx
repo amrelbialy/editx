@@ -1,10 +1,11 @@
 import { cn, IconButton, PopoverContainerProvider } from "@editx/ui";
 import { Plus } from "lucide-react";
 import type React from "react";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { dockEntries, personalizationDockEntries } from "../../config/default-config";
 import { handleEditorShortcut } from "../../hooks/editor-shortcuts";
 import { useDocumentNavigation } from "../../hooks/use-document-navigation";
+import { useDocumentReplacement } from "../../hooks/use-document-replacement";
 import { useEngine } from "../../hooks/use-engine";
 import { useTemplateEditorMode } from "../../hooks/use-template-editor-mode";
 import { useTemplateFileActions } from "../../hooks/use-template-file-actions";
@@ -20,6 +21,7 @@ import { LayersPanel } from "../panels/layers-panel.component";
 import { Pages } from "../panels/pages.component";
 import { PersonalizationPanel } from "../panels/personalization-panel.component";
 import { ShapesPanel } from "../panels/shapes-panel.component";
+import { TemplatesPanel } from "../panels/templates-panel.component";
 import { TextPanel } from "../panels/text-panel.component";
 import { VariablesPanel } from "../panels/variables-panel.component";
 import { CanvasArea } from "./canvas-area.component";
@@ -39,6 +41,8 @@ export const EditorShell: React.FC<TemplateEditorProps> = (props) => {
     onReady,
     onError,
   } = props;
+  const activeDockTrigger = useRef<HTMLButtonElement>(null);
+
   const { canvasRef, engine, error, run, snapshot, status } = useEngine({
     assetSources,
     initialDocument: props.initialDocument,
@@ -54,7 +58,8 @@ export const EditorShell: React.FC<TemplateEditorProps> = (props) => {
   const { panel, setPanel, togglePanel } = useEditorPanel();
   const themeStyle = useEditorTheme(theme);
   const { mode, onModeChange: requestModeChange } = useTemplateEditorMode(props, engine, setPanel);
-  const fileActions = useTemplateFileActions(engine, props);
+  const replacement = useDocumentReplacement(engine, props.confirmDocumentReplacement);
+  const fileActions = useTemplateFileActions(engine, props, replacement);
 
   const [portalContainer, setPortalContainer] = useState<HTMLDivElement | null>(null);
 
@@ -71,6 +76,7 @@ export const EditorShell: React.FC<TemplateEditorProps> = (props) => {
           })
       : undefined;
   const panelTitles = {
+    templates: en.templates,
     pages: en.pages,
     layers: en.layers,
     text: en.text,
@@ -82,7 +88,6 @@ export const EditorShell: React.FC<TemplateEditorProps> = (props) => {
     document: en.document,
     inspector: en.inspector,
   };
-  const panelTitle = activePanel ? panelTitles[activePanel] : en.inspector;
 
   return (
     // biome-ignore lint/a11y/noStaticElementInteractions: Delegate shortcuts only from focused editor descendants.
@@ -126,13 +131,14 @@ export const EditorShell: React.FC<TemplateEditorProps> = (props) => {
             <Dock
               entries={visibleDockEntries}
               active={activePanel}
+              activeTriggerRef={activeDockTrigger}
               disabled={disabled}
               onToggle={togglePanel}
             />
           )}
           {engine && navigation && activePanel && (
             <SidePanel
-              title={panelTitle}
+              title={panelTitles[activePanel]}
               onClose={() => togglePanel(activePanel)}
               actions={
                 mode === "creator" &&
@@ -160,6 +166,15 @@ export const EditorShell: React.FC<TemplateEditorProps> = (props) => {
                   onDuplicate={(id) => runDocument(() => engine.scene.duplicatePage(id))}
                   onMove={(id, index) => runDocument(() => engine.scene.movePage(id, index))}
                   onDelete={(id) => runDocument(() => engine.scene.removePage(id))}
+                />
+              ) : mode === "creator" && activePanel === "templates" ? (
+                <TemplatesPanel
+                  provider={props.templateCatalog}
+                  replacement={replacement}
+                  onOpened={() => {
+                    activeDockTrigger.current?.focus();
+                    setPanel(null);
+                  }}
                 />
               ) : mode === "creator" && activePanel === "layers" ? (
                 <LayersPanel layers={navigation.layers} engine={engine} run={runDocument} />
