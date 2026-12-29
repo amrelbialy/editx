@@ -2,7 +2,8 @@
 
 Alpha React and vanilla template editor SDK with a Konva-backed canvas.
 
-The editor opens on one empty 1080×1080 Konva page. Open **Layers** from the icon dock to manage
+By default, the editor opens on one empty 1080×1350 portrait page at **Auto-Fit Page** zoom.
+Open **Layers** from the icon dock to manage
 pages and the active page's layers in one panel. Its **Pages** list adds, switches, and selects pages,
 and each page's options menu duplicates, reorders, and deletes it without deleting the last page.
 Scroll over the canvas to move through the numbered pages, or select a page in the list to jump

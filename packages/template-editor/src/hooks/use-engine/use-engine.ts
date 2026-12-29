@@ -1,5 +1,5 @@
 import type { EditxEngine } from "@editx/engine";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { TemplateEditorProps } from "../../template-editor.types";
 import { createTemplateEditorGeneration, type EditorSnapshot } from "./init-editor";
 
@@ -11,6 +11,7 @@ export function useEngine(options: TemplateEditorProps) {
   const callbacks = useRef(options);
   const canvasRef = useRef<HTMLElement>(null);
   const engineRef = useRef<EditxEngine | null>(null);
+  const startedBlank = useRef(!options.initialDocument);
 
   const [status, setStatus] = useState<EditorStatus>("loading");
   const [engine, setEngine] = useState<EditxEngine | null>(null);
@@ -49,6 +50,20 @@ export function useEngine(options: TemplateEditorProps) {
       generation.cancel();
     };
   }, []);
+
+  useLayoutEffect(() => {
+    const canvas = canvasRef.current;
+    if (!engine || !canvas || !startedBlank.current) return;
+
+    // Fit after the ready controls and the renderer's resize have laid out the canvas.
+    const observer = new ResizeObserver(() => {
+      if (!canvas.clientWidth || !canvas.clientHeight) return;
+      observer.disconnect();
+      engine.editor.fitToScreen();
+    });
+    observer.observe(canvas);
+    return () => observer.disconnect();
+  }, [engine]);
 
   const run = (action: (engine: EditxEngine) => void) => {
     const engine = engineRef.current;

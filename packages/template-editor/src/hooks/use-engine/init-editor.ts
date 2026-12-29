@@ -99,7 +99,7 @@ export function createTemplateEditorGeneration(
       unsubscribeHistory = createdEngine.onHistoryChanged(publishSnapshot);
       unsubscribeZoom = createdEngine.onZoomChanged(publishSnapshot);
 
-      await createdEngine.scene.create({ width: 1080, height: 1080 });
+      await createdEngine.scene.create({ width: 1080, height: 1350 });
       if (canceled) {
         dispose();
         return;

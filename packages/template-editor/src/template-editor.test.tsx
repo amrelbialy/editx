@@ -37,7 +37,7 @@ describe("TemplateEditor", () => {
     const mount = view.container.firstElementChild;
     const canvas = screen.getByTestId("canvas-viewport");
     expect(createEngineMock).toHaveBeenCalledWith(expect.objectContaining({ container: canvas }));
-    expect(mock.sceneCreate).toHaveBeenCalledWith({ width: 1080, height: 1080 });
+    expect(mock.sceneCreate).toHaveBeenCalledWith({ width: 1080, height: 1350 });
     expect(mock.documentSetProperties).toHaveBeenCalledWith({
       kind: "editx-template",
       metadata: { name: "Untitled template", description: "", tags: [], preview: null },
