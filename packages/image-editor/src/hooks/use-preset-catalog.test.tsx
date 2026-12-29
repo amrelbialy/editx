@@ -36,7 +36,7 @@ function manifest(
     { id: "remote-shapes", label: "Shapes", presets: [shapePreset("s")] },
   ],
 ) {
-  return { schemaVersion: 1, version, text: { groups: text }, shapes: { groups: shapes } };
+  return { schemaVersion: 2, version, text: { groups: text }, shapes: { groups: shapes } };
 }
 
 function response(body: unknown, ok = true): Response {
@@ -62,13 +62,15 @@ describe("usePresetCatalog", () => {
   });
 
   it("requests the hosted default while showing selectable local definitions", async () => {
-    const fetchMock = vi.fn().mockResolvedValue(response(manifest("2026.12.1")));
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValue(response({ ...manifest("2026.12.4"), schemaVersion: 2 }));
     vi.stubGlobal("fetch", fetchMock);
     const { result } = renderHook(() => usePresetCatalog({}));
 
     expect(result.current.text?.presetGroups?.[0].presets.length).toBeGreaterThan(1);
     expect(fetchMock).toHaveBeenCalledWith(
-      "https://editxcatalog.blob.core.windows.net/presets/2026.12.1/manifest.json",
+      "https://editxcatalog.blob.core.windows.net/presets/2026.12.4/manifest.json",
       { signal: expect.any(AbortSignal) },
     );
     await waitFor(() => expect(result.current.text?.presetGroups?.[0].id).toBe("remote-text"));

@@ -28,7 +28,11 @@ export class PresetThumbnailRenderer {
   render(preset: RasterPreset): Promise<string> {
     if (this.#disposed) return Promise.reject(new Error("Thumbnail renderer is disposed"));
     const key = getPresetThumbnailFingerprint(preset, this.#config);
-    return this.#cache.get(key, () => this.#enqueue(() => this.#renderBlob(preset)));
+    return this.#cache.get(key, () => this.#enqueue(async () => (await this.#render(preset)).blob));
+  }
+
+  renderForCatalog(preset: RasterPreset, saveFragment: boolean) {
+    return this.#enqueue(() => this.#render(preset, saveFragment));
   }
 
   dispose(): void {
@@ -54,11 +58,12 @@ export class PresetThumbnailRenderer {
     return result;
   }
 
-  async #renderBlob(preset: RasterPreset): Promise<Blob> {
+  async #render(preset: RasterPreset, saveFragment = false) {
     const engine = await this.#getEngine();
     const pageId = engine.scene.getCurrentPage();
     if (pageId === null) throw new Error("Thumbnail renderer has no page");
 
+    const existing = new Set(engine.block.getChildren(pageId));
     engine.beginSilent();
     let blockId: number | undefined;
     try {
@@ -87,14 +92,18 @@ export class PresetThumbnailRenderer {
     } finally {
       engine.endSilent();
     }
-    if (blockId === undefined) throw new Error(`Could not render preset ${preset.id}`);
-
+    const roots = engine.block.getChildren(pageId).filter((id) => !existing.has(id));
     try {
+      if (blockId === undefined) throw new Error(`Could not render preset ${preset.id}`);
       await document.fonts?.ready;
-      return await engine.exportBlock(blockId, PRESET_THUMBNAIL_EXPORT);
+      const fragment = saveFragment
+        ? engine.fragment.create(roots, { referenceFrame: PRESET_THUMBNAIL_PAGE })
+        : undefined;
+      const blob = await engine.exportBlock(blockId, PRESET_THUMBNAIL_EXPORT);
+      return { blob, fragment };
     } finally {
       engine.beginSilent();
-      engine.block.destroy(blockId);
+      for (const id of roots) engine.block.destroy(id);
       engine.endSilent();
       engine.clearHistory();
     }

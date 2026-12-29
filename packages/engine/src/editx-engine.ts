@@ -15,6 +15,7 @@ import type { EngineCore } from "./engine-core";
 import { EngineTransactions } from "./engine-transactions";
 import { EventAPI } from "./event-api";
 import { EventBus } from "./events/event-bus";
+import { FragmentAPI } from "./fragment";
 import { ImageAssetAPI } from "./image-asset";
 import type { PageOrderChangedEvent } from "./page-order";
 import { PageThumbnailExporter } from "./page-thumbnail";
@@ -30,6 +31,7 @@ export class EditxEngine implements EngineCore {
   readonly document: DocumentAPI;
   readonly editor: EditorAPI;
   readonly event: EventAPI;
+  readonly fragment: FragmentAPI;
   readonly scene: SceneAPI;
   readonly imageAsset: ImageAssetAPI;
   readonly typeface: TypefaceAPI;
@@ -53,6 +55,7 @@ export class EditxEngine implements EngineCore {
     this.typeface = new TypefaceAPI();
     wireEngineAssets(this, this.#renderer, () => this.#pageThumbnails.invalidate(), opts);
     this.event = new EventAPI();
+    this.fragment = new FragmentAPI(this);
     this.#navigation = new ActivePageState(
       this.#blockStore,
       (event) => this.#callbacks.fireActivePage(event),

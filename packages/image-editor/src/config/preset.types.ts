@@ -205,6 +205,15 @@ export interface TextPreset {
   preview?: PresetPreview;
 }
 
+export interface TextFragmentPreset {
+  id: string;
+  label: string;
+  thumbnailUrl?: string;
+  fragmentUrl: string;
+}
+
+export type TextCatalogPreset = TextPreset | TextFragmentPreset;
+
 /** A one-click shape preset with geometry, fill, stroke, and preview. */
 export interface ShapePreset {
   id: string;

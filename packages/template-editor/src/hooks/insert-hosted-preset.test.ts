@@ -1,74 +1,45 @@
 import { EditxEngine } from "@editx/engine";
 import { beforeEach, describe, expect, it } from "vitest";
-import type { HostedShapePreset, HostedTextPreset } from "../config/hosted-preset.types";
+import type { HostedShapePreset, HostedSimpleTextPreset } from "../config/hosted-preset.types";
 import { insertHostedShapePreset } from "./insert-hosted-shape-preset";
-import { insertHostedTextPreset } from "./insert-hosted-text-preset";
+import { insertHostedSimpleTextPreset } from "./insert-hosted-simple-text-preset";
 
 describe("hosted preset insertion", () => {
   let engine: EditxEngine;
-  let page: number;
 
   beforeEach(async () => {
     engine = new EditxEngine();
     // 540 px short edge → scale 0.5 against the 1080 px reference.
     await engine.scene.create({ width: 800, height: 540 });
     engine.clearHistory();
-    page = engine.scene.getCurrentPage()!;
   });
 
-  it("inserts a plain block with the scaled size and the template default color", () => {
-    const preset: HostedTextPreset = {
+  it("inserts a simple hosted text preset as a regular editable text block", () => {
+    const preset: HostedSimpleTextPreset = {
       origin: "hosted",
       id: "title",
       label: "Title",
-      blocks: [{ text: "Title", fontSizeScale: 2, fontWeight: "bold" }],
+      blocks: [
+        {
+          text: "Title",
+          x: 0.2,
+          y: 0.4,
+          width: 0.6,
+          height: 0.16,
+          fontSizeScale: 3.75,
+          fontWeight: "bold",
+        },
+      ],
     };
-    const id = insertHostedTextPreset(engine, preset);
+    const id = insertHostedSimpleTextPreset(engine, preset);
 
     expect(engine.block.findAllSelected()).toEqual([id]);
+    expect(engine.block.getTextRuns(id)[0]?.text).toBe("Title");
     expect(engine.block.getTextRuns(id)[0]?.style).toMatchObject({
-      fontSize: 24,
+      fontSize: 45,
       fontWeight: "bold",
       fill: "#111827",
     });
-  });
-
-  it("inserts a composition as one grouped, undoable selection", () => {
-    const preset: HostedTextPreset = {
-      origin: "hosted",
-      id: "badge",
-      label: "Badge",
-      blocks: [
-        {
-          text: "SALE",
-          fill: "#ffffff",
-          runOverrides: [{ start: 0, end: 2, style: { fill: "#f00" } }],
-        },
-      ],
-      composition: {
-        elements: [
-          {
-            kind: "shape",
-            layout: { x: 0.1, y: 0.1, width: 0.5, height: 0.2 },
-            shape: { kind: "rect", cornerRadius: 20 },
-            fill: { kind: "color", color: "#111827" },
-            opacity: 0.5,
-          },
-          { kind: "text", block: 0, layout: { x: 0.15, y: 0.12, width: 0.4, height: 0.1 } },
-        ],
-      },
-    };
-    const groupId = insertHostedTextPreset(engine, preset);
-    const [shapeId, textId] = engine.block.getChildren(groupId);
-
-    expect(engine.block.findAllSelected()).toEqual([groupId]);
-    expect(engine.block.getOpacity(shapeId!)).toBe(0.5);
-    const shape = engine.block.getShape(shapeId!)!;
-    expect(engine.block.getFloat(shape, "shape/rect/cornerRadius")).toBe(10);
-    expect(engine.block.getTextRuns(textId!)[0]?.style.fill).toBe("#f00");
-
-    engine.undo();
-    expect(engine.block.getChildren(page)).toEqual([]);
   });
 
   it("inserts a centered shape preset sized from the page", () => {

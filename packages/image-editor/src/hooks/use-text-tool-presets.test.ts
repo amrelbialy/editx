@@ -1,5 +1,5 @@
 import type { EditxEngine } from "@editx/engine";
-import { act, renderHook } from "@testing-library/react";
+import { act, renderHook, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { ImageEditorConfig } from "../config/config.types";
 import { useImageEditorStore } from "../store/image-editor-store";
@@ -66,6 +66,47 @@ describe("useTextTool.handleAddTextPreset", () => {
     expect(block.addText).toHaveBeenCalledTimes(1);
     expect(block.group).not.toHaveBeenCalled();
     expect(block.select).toHaveBeenCalledWith(101);
+  });
+
+  it("loads a custom fragment only when selected and inserts it without running a recipe", async () => {
+    const { engine, block } = makeEngine();
+    const fragment = { kind: "editx-fragment" };
+    const parse = vi.fn(() => fragment);
+    const insert = vi.fn(() => ({ rootIds: [200] }));
+    Object.assign(engine, { document: { getId: () => "test" }, fragment: { parse, insert } });
+    const fragmentUrl = "https://cdn.example.com/brand.editx-fragment.json";
+    const fetch = vi
+      .spyOn(globalThis, "fetch")
+      .mockResolvedValue(new Response(JSON.stringify(fragment)));
+    try {
+      const { result } = renderHook(() =>
+        useTextTool({
+          engineRef: ref(engine),
+          config: {
+            text: {
+              defaultFontFamily: "Brand Sans",
+              additionalPresetGroups: [
+                {
+                  id: "brand",
+                  label: "Brand",
+                  presets: [{ id: "headline", label: "Headline", fragmentUrl }],
+                },
+              ],
+            },
+          },
+        }),
+      );
+      expect(fetch).not.toHaveBeenCalled();
+      act(() => result.current.handleAddTextPreset("headline"));
+      await waitFor(() => expect(block.select).toHaveBeenCalledWith(200));
+      expect(fetch).toHaveBeenCalledWith(new URL(fragmentUrl));
+      expect(insert).toHaveBeenCalledWith(fragment, {
+        target: { parentId: 1, frame: { x: 0, y: 0, width: 1080, height: 1080 } },
+      });
+      expect(block.addText).not.toHaveBeenCalled();
+    } finally {
+      fetch.mockRestore();
+    }
   });
 
   it("inserts N blocks in one batch and groups multi-block presets", () => {

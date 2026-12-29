@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Added `engine.fragment` to export selected layers as versioned JSON and insert
+  editable copies into a page or group in one undo step.
+
 - Added a runtime canvas interaction gate for read-only rendering modes while preserving
   viewport navigation; image-placeholder replacement now respects effective
   `contentReplaceable` capabilities.

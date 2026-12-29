@@ -1,7 +1,7 @@
 import type { FontFaceReference } from "@editx/engine";
 import type React from "react";
 import type { BuiltInPreset, ThemeColorKey } from "../theme/presets";
-import type { PresetGroup, ShapePreset, TextPreset, TextStylePreset } from "./preset.types";
+import type { PresetGroup, ShapePreset, TextCatalogPreset, TextStylePreset } from "./preset.types";
 import type { TypefaceProviderConfig } from "./typeface-config.types";
 import type { UIConfig } from "./ui-config.types";
 
@@ -15,6 +15,8 @@ export type {
   ShapePreset,
   TextBackgroundBoxSpec,
   TextBoxPadding,
+  TextCatalogPreset,
+  TextFragmentPreset,
   TextLayoutSpec,
   TextPreset,
   TextPresetBlock,
@@ -143,9 +145,9 @@ export interface TextToolConfig {
   /** @deprecated Legacy flat list. Mapped to one gallery category. Prefer `presetGroups`. */
   presets?: TextStylePreset[];
   /** Categorized text presets. **Replaces** the built-in catalog when set. */
-  presetGroups?: PresetGroup<TextPreset>[];
+  presetGroups?: PresetGroup<TextCatalogPreset>[];
   /** Extra categories **appended** to built-ins (matching `id` merges presets). */
-  additionalPresetGroups?: PresetGroup<TextPreset>[];
+  additionalPresetGroups?: PresetGroup<TextCatalogPreset>[];
 }
 
 export interface ShapesToolConfig {

@@ -145,8 +145,8 @@ image editor. Pass `presetCatalog` to pin a different version or to stay offline
   presetCatalog={{
     source: {
       type: "remote",
-      version: "2026.12.1",
-      manifestUrl: "https://editxcatalog.blob.core.windows.net/presets/2026.12.1/manifest.json",
+      version: "2026.12.4",
+      manifestUrl: "https://editxcatalog.blob.core.windows.net/presets/2026.12.4/manifest.json",
     },
   }}
 />
@@ -154,6 +154,13 @@ image editor. Pass `presetCatalog` to pin a different version or to stay offline
 // Offline: use only the small built-in preset set.
 <TemplateEditor presetCatalog={{ source: { type: "bundled" } }} />
 ```
+
+Remote catalogs use schema v2. Rich text cards link to `.editx-fragment.json`
+files; on selection, the editor loads the saved editable layers into the current
+page as one undoable action. Shapes and simple one-block text styles stay as
+recipes in the manifest. Remote rich-text recipes and v1 catalogs are not
+supported. To use your own rich text presets, host a versioned v2 manifest with
+`fragmentUrl` entries and pass it as the remote `presetCatalog.source`.
 
 Remote manifest URLs must be http(s) and include the exact version in their path; `latest` is
 rejected. The manifest is fetched once per page and shared by all editors. The panels show a

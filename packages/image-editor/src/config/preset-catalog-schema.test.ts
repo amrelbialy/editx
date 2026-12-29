@@ -5,7 +5,7 @@ const manifestUrl = "https://cdn.example.com/catalog/2026.12.0/manifest.json";
 
 function document() {
   return {
-    schemaVersion: 1,
+    schemaVersion: 2,
     version: "2026.12.0",
     text: {
       groups: [
@@ -52,7 +52,10 @@ describe("preset catalog schema", () => {
 
   it("rejects unsupported, mismatched, or partially malformed documents atomically", () => {
     expect(() =>
-      parsePresetCatalog({ ...document(), schemaVersion: 2 }, "2026.12.0", manifestUrl),
+      parsePresetCatalog({ ...document(), schemaVersion: 3 }, "2026.12.0", manifestUrl),
+    ).toThrow("Unsupported preset catalog schema");
+    expect(() =>
+      parsePresetCatalog({ ...document(), schemaVersion: 1 }, "2026.12.0", manifestUrl),
     ).toThrow("Unsupported preset catalog schema");
     expect(() => parsePresetCatalog(document(), "wrong", manifestUrl)).toThrow("version mismatch");
     const invalidText = document();
@@ -61,6 +64,57 @@ describe("preset catalog schema", () => {
     const invalidShape = document();
     invalidShape.shapes.groups[0].presets[0].shape.kind = "path";
     expect(() => parsePresetCatalog(invalidShape, "2026.12.0", manifestUrl)).toThrow("viewBox");
+  });
+
+  it("rejects rich-text recipes and ignores legacy fallback recipes on fragments", () => {
+    const richRecipe = document();
+    richRecipe.text.groups[0].presets[0].blocks[0].runOverrides = [
+      { start: 0, end: 1, style: { fill: "#f00" } },
+    ];
+    expect(() => parsePresetCatalog(richRecipe, "2026.12.0", manifestUrl)).toThrow("Invalid text");
+
+    const fragment = {
+      id: "brand",
+      label: "Brand",
+      fragmentUrl: "fragments/brand.editx-fragment.json",
+      fallback: { id: "brand", label: "Brand", blocks: [{ text: "Old fallback" }] },
+    };
+    const catalog = parsePresetCatalog(
+      {
+        ...document(),
+        text: { groups: [{ id: "styles", label: "Styles", presets: [fragment] }] },
+      },
+      "2026.12.0",
+      manifestUrl,
+    );
+    expect(catalog.text.groups[0].presets[0]).toEqual({
+      id: "brand",
+      label: "Brand",
+      fragmentUrl: new URL(fragment.fragmentUrl, manifestUrl).href,
+    });
+  });
+
+  it("resolves fragment links in v2 while keeping shape recipes", () => {
+    const input = document();
+    const fragment = {
+      id: "brand",
+      label: "Brand",
+      fragmentUrl: "fragments/brand.editx-fragment.json",
+    };
+    const next = {
+      ...input,
+      schemaVersion: 2,
+      text: { groups: [{ id: "styles", label: "Styles", presets: [fragment] }] },
+    };
+    const catalog = parsePresetCatalog(next, input.version, manifestUrl);
+    expect(catalog.text.groups[0].presets[0]).toEqual({
+      ...fragment,
+      fragmentUrl: new URL(fragment.fragmentUrl, manifestUrl).href,
+    });
+    expect(catalog.shapes).toEqual(input.shapes);
+    expect(() =>
+      parsePresetCatalog({ ...next, schemaVersion: 1 }, input.version, manifestUrl),
+    ).toThrow("Unsupported preset catalog schema");
   });
 
   it("requires a pinned version in the URL and rejects latest aliases", () => {

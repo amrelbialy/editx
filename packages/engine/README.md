@@ -533,6 +533,32 @@ page-less documents return `null`; codec callers can supply PNG bytes instead.
 See [Native archives](https://editx-sdk.vercel.app/docs/engine/document-archive) for
 the wire contract, limits, errors, and dependency classifications.
 
+### Reusable layer fragments
+
+Use `engine.fragment` to save a selection and insert editable copies into another
+page without opening or replacing the document:
+
+```ts
+const fragment = engine.fragment.create(selectedLayerIds, {
+  referenceFrame: { width: sourceWidth, height: sourceHeight },
+});
+const json = JSON.stringify(fragment);
+
+const { rootIds } = engine.fragment.insert(engine.fragment.parse(JSON.parse(json)), {
+  target: {
+    parentId: destinationPageId,
+    frame: { x: 0, y: 0, width: destinationWidth, height: destinationHeight },
+  },
+});
+```
+
+Save this versioned payload as `*.editx-fragment.json`, not as a `.editx`
+document archive. Each insertion gets fresh IDs, preserves the layer hierarchy,
+and is one undo step. The engine scales positions and sizes to the target frame
+and scales built-in visual lengths such as font sizes by the shorter-edge ratio.
+Fragments retain resource references, not embedded bytes; configure the
+destination engine to resolve any images and fonts they use.
+
 ### Document change events
 
 ```ts

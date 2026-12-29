@@ -26,8 +26,8 @@ export function buildEditorConfig(config: PlaygroundConfig): ImageEditorConfig {
     presetCatalog: {
       source: {
         type: "remote",
-        version: "2026.12.1",
-        manifestUrl: "https://editxcatalog.blob.core.windows.net/presets/2026.12.1/manifest.json",
+        version: "2026.12.4",
+        manifestUrl: "https://editxcatalog.blob.core.windows.net/presets/2026.12.4/manifest.json",
       },
     },
     theme: buildTheme(config),

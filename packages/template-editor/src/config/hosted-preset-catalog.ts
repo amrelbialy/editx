@@ -1,12 +1,13 @@
 import type { PresetCatalogSource } from "../template-editor.types";
 import type {
+  HostedCatalogTextPreset,
   HostedPresetCatalog,
   HostedPresetGroup,
   HostedShapePreset,
-  HostedTextPreset,
+  HostedSimpleTextPreset,
 } from "./hosted-preset.types";
-import { isHostedTextPreset } from "./hosted-preset-text";
 import {
+  isFiniteNumber,
   isPositiveNumber,
   isRecord,
   isShapeFill,
@@ -19,8 +20,8 @@ import {
 /** Editx-hosted Text/Shapes catalog shared with the image editor; pinned to an exact version. */
 export const DEFAULT_PRESET_CATALOG_SOURCE: PresetCatalogSource = {
   type: "remote",
-  version: "2026.12.1",
-  manifestUrl: "https://editxcatalog.blob.core.windows.net/presets/2026.12.1/manifest.json",
+  version: "2026.12.4",
+  manifestUrl: "https://editxcatalog.blob.core.windows.net/presets/2026.12.4/manifest.json",
 };
 
 export function resolvePresetCatalogUrl(version: string, manifestUrl: string, base: string): URL {
@@ -46,14 +47,79 @@ export function parseHostedPresetCatalog(
   expectedVersion: string,
   manifestUrl: string,
 ): HostedPresetCatalog {
-  if (!isRecord(input) || input.schemaVersion !== 1) {
+  if (!isRecord(input) || input.schemaVersion !== 2) {
     throw new Error("Unsupported preset catalog schema");
   }
   if (input.version !== expectedVersion) throw new Error("Preset catalog version mismatch");
   return {
-    text: parseGroups<HostedTextPreset>(input.text, isHostedTextPreset, manifestUrl),
+    text: parseGroups<HostedCatalogTextPreset>(
+      input.text,
+      (preset) => isHostedFragmentPreset(preset) || isHostedSimpleTextPreset(preset),
+      manifestUrl,
+    )
+      .map((group) => ({
+        ...group,
+        presets: group.presets.flatMap<HostedCatalogTextPreset>((preset) => {
+          if (!("fragmentUrl" in preset)) return [preset];
+          const fragmentUrl = resolveAssetUrl(preset.fragmentUrl, manifestUrl);
+          const { id, label, thumbnailUrl, origin } = preset;
+          return fragmentUrl ? [{ id, label, thumbnailUrl, origin, fragmentUrl }] : [];
+        }),
+      }))
+      .filter((group) => group.presets.length > 0),
     shapes: parseGroups<HostedShapePreset>(input.shapes, isHostedShapePreset, manifestUrl),
   };
+}
+
+function isHostedFragmentPreset(value: unknown): boolean {
+  return (
+    isRecord(value) &&
+    isString(value.id) &&
+    isString(value.label) &&
+    optional(value.thumbnailUrl, isString) &&
+    isString(value.fragmentUrl) &&
+    value.fragmentUrl.trim() !== "" &&
+    !("blocks" in value) &&
+    !("composition" in value)
+  );
+}
+
+function isHostedSimpleTextPreset(value: unknown): value is Omit<HostedSimpleTextPreset, "origin"> {
+  if (
+    !isRecord(value) ||
+    !isString(value.id) ||
+    !isString(value.label) ||
+    !optional(value.thumbnailUrl, isString) ||
+    !Array.isArray(value.blocks) ||
+    value.blocks.length !== 1 ||
+    "composition" in value
+  ) {
+    return false;
+  }
+  const [block] = value.blocks;
+  if (!isRecord(block) || !isString(block.text)) return false;
+  const allowedFields = new Set([
+    "text",
+    "x",
+    "y",
+    "width",
+    "height",
+    "rotation",
+    "fontSizeScale",
+    "fontWeight",
+  ]);
+  if (Object.keys(block).some((key) => !allowedFields.has(key))) return false;
+  const hasLayout = ["x", "y", "width", "height"].some((key) => key in block);
+  return (
+    (!hasLayout ||
+      (isFiniteNumber(block.x) &&
+        isFiniteNumber(block.y) &&
+        isPositiveNumber(block.width) &&
+        isPositiveNumber(block.height))) &&
+    optional(block.rotation, isFiniteNumber) &&
+    optional(block.fontSizeScale, isPositiveNumber) &&
+    optional(block.fontWeight, isString)
+  );
 }
 
 function isHostedShapePreset(value: unknown): boolean {
@@ -80,17 +146,17 @@ function parseGroups<T extends { origin: "hosted"; thumbnailUrl?: string }>(
     if (!Array.isArray(group.presets)) return [];
     const presets = group.presets.flatMap((preset: unknown) => {
       if (!isPreset(preset)) return [];
-      const thumbnailUrl = resolveThumbnail((preset as T).thumbnailUrl, manifestUrl);
+      const thumbnailUrl = resolveAssetUrl((preset as T).thumbnailUrl, manifestUrl);
       return [{ ...(preset as T), origin: "hosted" as const, thumbnailUrl }];
     });
     return presets.length > 0 ? [{ id: group.id, label: group.label, presets }] : [];
   });
 }
 
-function resolveThumbnail(thumbnailUrl: string | undefined, manifestUrl: string) {
-  if (!thumbnailUrl) return undefined;
+function resolveAssetUrl(value: string | undefined, manifestUrl: string) {
+  if (!value) return undefined;
   try {
-    const url = new URL(thumbnailUrl, manifestUrl);
+    const url = new URL(value, manifestUrl);
     return /^https?:$/.test(url.protocol) ? url.href : undefined;
   } catch {
     return undefined;

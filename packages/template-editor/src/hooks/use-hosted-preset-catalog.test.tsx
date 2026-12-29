@@ -29,7 +29,7 @@ describe("useHostedPresetCatalog", () => {
   it("loads a pinned catalog once and shares it between consumers", async () => {
     const fetch = vi.spyOn(globalThis, "fetch").mockImplementation(async () =>
       jsonResponse({
-        schemaVersion: 1,
+        schemaVersion: 2,
         version: "2026.12.1",
         text: { groups: [] },
         shapes: { groups: [] },

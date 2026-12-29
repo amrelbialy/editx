@@ -17,7 +17,7 @@ test.describe("Guide: preset-catalog", () => {
       route.fulfill({
         contentType: "application/json",
         json: {
-          schemaVersion: 1,
+          schemaVersion: 2,
           version: "1.0.0",
           text: {
             groups: [

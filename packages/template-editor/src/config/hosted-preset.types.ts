@@ -1,47 +1,4 @@
 import type { ImageFillMode, ShapeType, TextGradient } from "@editx/engine";
-import type { TextBackgroundBoxSpec, TextBoxPadding } from "../properties/config.types";
-
-/** Run styling authored against a 1080 px reference edge (`fontSizeScale` × 24 base size). */
-export interface HostedTextRunStyle {
-  fontSizeScale?: number;
-  fontFamily?: string;
-  fontWeight?: string;
-  fontStyle?: string;
-  fill?: string;
-  fillGradient?: TextGradient;
-  letterSpacing?: number;
-  textDecoration?: string;
-  transform?: "none" | "uppercase" | "lowercase" | "capitalize";
-  textTransform?: "none" | "uppercase" | "lowercase" | "capitalize";
-  textStrokeColor?: string;
-  textStrokeWidth?: number;
-  textShadowColor?: string;
-  textShadowBlur?: number;
-  textShadowOffsetX?: number;
-  textShadowOffsetY?: number;
-  backgroundColor?: string;
-  backgroundOpacity?: number;
-  backgroundCornerRadius?: number;
-  backgroundPadding?: TextBoxPadding;
-}
-
-/** Page-fraction layout (0..1 of page width/height). */
-export interface HostedLayout {
-  x: number;
-  y: number;
-  width: number;
-  height: number;
-  rotation?: number;
-}
-
-export interface HostedTextBlock extends HostedTextRunStyle, Partial<HostedLayout> {
-  text: string;
-  align?: "left" | "center" | "right";
-  lineHeight?: number;
-  backgroundBox?: TextBackgroundBoxSpec;
-  curve?: { radius: number; direction: "up" | "down" };
-  runOverrides?: { start: number; end: number; style: HostedTextRunStyle }[];
-}
 
 export interface HostedShapeSpec {
   kind: ShapeType;
@@ -68,26 +25,34 @@ export interface HostedStroke {
   width: number;
 }
 
-export type HostedCompositionElement =
-  | { kind: "text"; block: number; layout: HostedLayout; widthMode?: "auto" | "fixed" }
-  | {
-      kind: "shape";
-      layout: HostedLayout;
-      shape: HostedShapeSpec;
-      fill: HostedShapeFill;
-      stroke?: HostedStroke;
-      opacity?: number;
-    };
-
-export interface HostedTextPreset {
+export interface HostedTextFragmentPreset {
   readonly origin: "hosted";
   id: string;
   label: string;
   thumbnailUrl?: string;
-  group?: boolean;
-  blocks: HostedTextBlock[];
-  composition?: { elements: HostedCompositionElement[] };
+  fragmentUrl: string;
 }
+
+export interface HostedSimpleTextPreset {
+  readonly origin: "hosted";
+  id: string;
+  label: string;
+  thumbnailUrl?: string;
+  blocks: [
+    {
+      text: string;
+      x?: number;
+      y?: number;
+      width?: number;
+      height?: number;
+      rotation?: number;
+      fontSizeScale?: number;
+      fontWeight?: string;
+    },
+  ];
+}
+
+export type HostedCatalogTextPreset = HostedTextFragmentPreset | HostedSimpleTextPreset;
 
 export interface HostedShapePreset {
   readonly origin: "hosted";
@@ -107,6 +72,6 @@ export interface HostedPresetGroup<T> {
 }
 
 export interface HostedPresetCatalog {
-  text: HostedPresetGroup<HostedTextPreset>[];
+  text: HostedPresetGroup<HostedCatalogTextPreset>[];
   shapes: HostedPresetGroup<HostedShapePreset>[];
 }

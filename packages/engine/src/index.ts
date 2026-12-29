@@ -202,6 +202,7 @@ export type {
 export type { EngineCore } from "./engine-core";
 export type { BlockEvent, BlockEventType } from "./event-api";
 export { EventAPI } from "./event-api";
+export * from "./fragment";
 export type {
   ImageAssetErrorCode,
   ImageAssetReference,

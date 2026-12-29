@@ -2,10 +2,11 @@ import type { EditxEngine } from "@editx/engine";
 import { Button, PresetCard, SearchInput } from "@editx/ui";
 import type React from "react";
 import { useState } from "react";
-import type { HostedTextPreset } from "../../config/hosted-preset.types";
+import type { HostedCatalogTextPreset } from "../../config/hosted-preset.types";
 import { type TextPreset, textPresetGroups } from "../../config/text-preset-catalog";
 import { insertTextPreset, insertTypefaceText } from "../../hooks/insert-block";
-import { insertHostedTextPreset } from "../../hooks/insert-hosted-text-preset";
+import { insertHostedSimpleTextPreset } from "../../hooks/insert-hosted-simple-text-preset";
+import { insertTextFragment } from "../../hooks/insert-text-fragment";
 import type { HostedPresetCatalogState } from "../../hooks/use-hosted-preset-catalog";
 import { useSourceList } from "../../hooks/use-source-list";
 import { en } from "../../i18n/en";
@@ -33,7 +34,7 @@ export const TextPanel: React.FC<TextPanelProps> = (props) => {
   const presetGroups: readonly {
     id: string;
     label: string;
-    presets: readonly (TextPreset | HostedTextPreset)[];
+    presets: readonly (TextPreset | HostedCatalogTextPreset)[];
   }[] = presetCatalog.status === "ready" ? presetCatalog.catalog.text : textPresetGroups;
 
   return (
@@ -51,13 +52,17 @@ export const TextPanel: React.FC<TextPanelProps> = (props) => {
               <PresetThumbnail preset={preset} />
             )
           }
-          onSelect={(preset) =>
+          onSelect={(preset) => {
+            if ("fragmentUrl" in preset) {
+              void insertTextFragment(engine, preset, run);
+              return;
+            }
             run(() =>
               "origin" in preset
-                ? insertHostedTextPreset(engine, preset)
+                ? insertHostedSimpleTextPreset(engine, preset)
                 : insertTextPreset(engine, preset),
-            )
-          }
+            );
+          }}
         />
       )}
       {sources.length > 0 && (

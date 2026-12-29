@@ -1,5 +1,11 @@
 import type { ShapeType } from "@editx/engine";
-import type { PresetGroup, ShapePreset, TextPreset, TextStylePreset } from "./config.types";
+import type {
+  PresetGroup,
+  ShapePreset,
+  TextCatalogPreset,
+  TextPreset,
+  TextStylePreset,
+} from "./config.types";
 
 /** Category id used when legacy `text.presets` are mapped onto the gallery. */
 export const LEGACY_TEXT_GROUP_ID = "legacy-text";
@@ -7,9 +13,9 @@ export const LEGACY_TEXT_GROUP_ID = "legacy-text";
 export const LEGACY_SHAPE_GROUP_ID = "legacy-shapes";
 
 export interface ResolveTextPresetsInput {
-  builtIn: PresetGroup<TextPreset>[];
-  presetGroups?: PresetGroup<TextPreset>[];
-  additionalPresetGroups?: PresetGroup<TextPreset>[];
+  builtIn: PresetGroup<TextCatalogPreset>[];
+  presetGroups?: PresetGroup<TextCatalogPreset>[];
+  additionalPresetGroups?: PresetGroup<TextCatalogPreset>[];
   legacyPresets?: TextStylePreset[];
 }
 
@@ -75,13 +81,16 @@ function appendGroups<T extends { id: string }>(
 }
 
 /** Drop groups/presets with empty or duplicate ids (defensive, first wins). */
-function sanitizeGroups<T extends { id: string }>(groups: PresetGroup<T>[]): PresetGroup<T>[] {
+function sanitizeGroups<T extends { id: string }>(
+  groups: PresetGroup<T>[],
+  seenPresets?: Set<string>,
+): PresetGroup<T>[] {
   const seenGroups = new Set<string>();
   const out: PresetGroup<T>[] = [];
   for (const g of groups) {
     if (!g.id || seenGroups.has(g.id)) continue;
     seenGroups.add(g.id);
-    const seen = new Set<string>();
+    const seen = seenPresets ?? new Set<string>();
     const presets: T[] = [];
     for (const p of g.presets) {
       if (!p.id || seen.has(p.id)) continue;
@@ -98,9 +107,11 @@ function sanitizeGroups<T extends { id: string }>(groups: PresetGroup<T>[]): Pre
  * legacy `presets` map to a single category; else the built-ins are the base.
  * `additionalPresetGroups` then appends (matching category `id` merges presets).
  */
-export function resolveTextPresetGroups(input: ResolveTextPresetsInput): PresetGroup<TextPreset>[] {
+export function resolveTextPresetGroups(
+  input: ResolveTextPresetsInput,
+): PresetGroup<TextCatalogPreset>[] {
   const { builtIn, presetGroups, additionalPresetGroups, legacyPresets } = input;
-  let base: PresetGroup<TextPreset>[];
+  let base: PresetGroup<TextCatalogPreset>[];
   if (presetGroups) base = presetGroups;
   else if (legacyPresets && legacyPresets.length > 0)
     base = [
@@ -113,7 +124,7 @@ export function resolveTextPresetGroups(input: ResolveTextPresetsInput): PresetG
     ];
   else base = builtIn;
   const merged = additionalPresetGroups ? appendGroups(base, additionalPresetGroups) : base;
-  return sanitizeGroups(merged);
+  return sanitizeGroups(merged, new Set());
 }
 
 /** Final shape preset categories — same replace/legacy/append semantics as text. */
@@ -137,7 +148,7 @@ export function resolveShapePresetGroups(
   else base = builtIn;
   const merged = additionalPresetGroups ? appendGroups(base, additionalPresetGroups) : base;
   const defaultColor = input.defaultColor ?? "#3b82f6";
-  return sanitizeGroups(merged).map((group) => ({
+  return sanitizeGroups(merged, new Set()).map((group) => ({
     ...group,
     presets: group.presets.map((preset) => normalizeShapePreset(preset, defaultColor)),
   }));

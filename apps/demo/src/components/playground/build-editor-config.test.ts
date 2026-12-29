@@ -83,8 +83,8 @@ describe("buildEditorConfig text mapping", () => {
 
     expect(cfg.presetCatalog?.source).toEqual({
       type: "remote",
-      version: "2026.12.1",
-      manifestUrl: "https://editxcatalog.blob.core.windows.net/presets/2026.12.1/manifest.json",
+      version: "2026.12.4",
+      manifestUrl: "https://editxcatalog.blob.core.windows.net/presets/2026.12.4/manifest.json",
     });
   });
 

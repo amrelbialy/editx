@@ -43,7 +43,10 @@ function normalizeResults(results: GeneratedPresetThumbnail[]): GeneratedPresetT
   const byKey = new Map<string, GeneratedPresetThumbnail>();
   for (const result of results) {
     const previous = byKey.get(result.key);
-    if (previous && previous.dataUrl !== result.dataUrl) {
+    if (
+      previous &&
+      (previous.dataUrl !== result.dataUrl || previous.fragment?.json !== result.fragment?.json)
+    ) {
       throw new Error(`Conflicting built-in thumbnail key: ${result.key}`);
     }
     byKey.set(result.key, result);
@@ -58,11 +61,15 @@ function writeCatalog(results: GeneratedPresetThumbnail[]): void {
     return;
   }
   fs.mkdirSync(path.join(catalogDirectory, "assets"), { recursive: true });
+  fs.mkdirSync(path.join(catalogDirectory, "fragments"), { recursive: true });
   for (const result of results) {
     fs.writeFileSync(
       path.join(catalogDirectory, "assets", result.filename),
       decodeDataUrl(result.dataUrl),
     );
+    if (result.fragment) {
+      fs.writeFileSync(path.join(catalogDirectory, "fragments", result.fragment.filename), result.fragment.json);
+    }
   }
   fs.writeFileSync(path.join(catalogDirectory, "manifest.json"), output, { flag: "wx" });
 }
@@ -74,31 +81,58 @@ function expectCatalog(results: GeneratedPresetThumbnail[]): void {
   expect(fs.readdirSync(path.join(catalogDirectory, "assets")).sort()).toEqual(
     results.map(({ filename }) => filename).sort(),
   );
+  expect(fs.readdirSync(path.join(catalogDirectory, "fragments")).sort()).toEqual(
+    results.flatMap(({ fragment }) => fragment ? [fragment.filename] : []).sort(),
+  );
   for (const result of results) {
     expect(fs.readFileSync(path.join(catalogDirectory, "assets", result.filename))).toEqual(
       decodeDataUrl(result.dataUrl),
     );
+    if (result.fragment) {
+      expect(fs.readFileSync(path.join(catalogDirectory, "fragments", result.fragment.filename), "utf8"))
+        .toBe(result.fragment.json);
+    }
   }
 }
 
 function createCatalog(results: GeneratedPresetThumbnail[]): string {
   if (!catalogVersion) throw new Error("EDITX_CATALOG_VERSION is required");
-  const filenames = new Map(results.map(({ key, filename }) => [key, filename]));
+  const byKey = new Map(results.map((result) => [result.key, result]));
   const withThumbnails = <T extends TextPreset | ShapePreset>(groups: PresetGroup<T>[]) =>
     groups.map(({ presets, ...group }) => ({
       ...group,
       presets: presets.map(({ preview: _preview, ...preset }) => {
         const key = getPresetThumbnailManifestKey(preset, defaultConfig);
-        const filename = filenames.get(key);
-        if (!filename) throw new Error(`Missing catalog thumbnail: ${key}`);
-        return { ...preset, thumbnailUrl: `assets/${filename}` };
+        const result = byKey.get(key);
+        if (!result) throw new Error(`Missing catalog thumbnail: ${key}`);
+        const thumbnailUrl = `assets/${result.filename}`;
+        return { preset: { ...preset, thumbnailUrl }, fragment: result.fragment };
       }),
     }));
   const document: PresetCatalogDocument = {
     schemaVersion: PRESET_CATALOG_SCHEMA_VERSION,
     version: catalogVersion,
-    text: { groups: withThumbnails(DEFAULT_TEXT_PRESET_GROUPS) },
-    shapes: { groups: withThumbnails(DEFAULT_SHAPE_PRESET_GROUPS) },
+    text: {
+      groups: withThumbnails(DEFAULT_TEXT_PRESET_GROUPS).map(({ presets, ...group }) => ({
+        ...group,
+        presets: presets.map(({ preset, fragment }) =>
+          fragment
+            ? {
+                id: preset.id,
+                label: preset.label,
+                thumbnailUrl: preset.thumbnailUrl,
+                fragmentUrl: `fragments/${fragment.filename}`,
+              }
+            : preset,
+        ),
+      })),
+    },
+    shapes: {
+      groups: withThumbnails(DEFAULT_SHAPE_PRESET_GROUPS).map(({ presets, ...group }) => ({
+        ...group,
+        presets: presets.map(({ preset }) => preset),
+      })),
+    },
   };
   const json = JSON.stringify(document, null, 2);
   parsePresetCatalog(

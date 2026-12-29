@@ -13,6 +13,7 @@ export interface GeneratedPresetThumbnail {
   dataUrl: string;
   filename: string;
   key: string;
+  fragment?: { filename: string; json: string };
 }
 
 declare global {
@@ -22,12 +23,12 @@ declare global {
   }
 }
 
-const presets: Array<{ kind: "shape" | "text"; preset: RasterPreset }> = [
+const presets: Array<{ kind: "shape" | "text"; preset: RasterPreset; saveFragment: boolean }> = [
   ...DEFAULT_TEXT_PRESET_GROUPS.flatMap((group) =>
-    group.presets.map((preset) => ({ kind: "text" as const, preset })),
+    group.presets.map((preset) => ({ kind: "text" as const, preset, saveFragment: group.id !== "plain" })),
   ),
   ...DEFAULT_SHAPE_PRESET_GROUPS.flatMap((group) =>
-    group.presets.map((preset) => ({ kind: "shape" as const, preset })),
+    group.presets.map((preset) => ({ kind: "shape" as const, preset, saveFragment: false })),
   ),
 ];
 
@@ -40,15 +41,18 @@ export function PresetThumbnailGenerator() {
 
     async function generate() {
       const results: GeneratedPresetThumbnail[] = [];
-      for (const { kind, preset } of presets) {
-        const url = await renderer.render(preset);
-        const blob = await fetch(url).then((response) => response.blob());
+      for (const { kind, preset, saveFragment } of presets) {
+        const { blob, fragment } = await renderer.renderForCatalog(preset, saveFragment);
         await validatePng(blob, preset.id);
         const fingerprint = getPresetThumbnailFingerprint(preset, defaultConfig);
         results.push({
           dataUrl: await blobToDataUrl(blob),
           filename: `${kind}-${slugify(preset.id)}-${fingerprint}.png`,
           key: getPresetThumbnailManifestKey(preset, defaultConfig),
+          fragment: fragment && {
+            filename: `${slugify(preset.id)}-${fingerprint}.editx-fragment.json`,
+            json: `${JSON.stringify(fragment)}\n`,
+          },
         });
       }
       if (active) {

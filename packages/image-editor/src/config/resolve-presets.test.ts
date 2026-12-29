@@ -77,7 +77,7 @@ describe("resolveTextPresetGroups", () => {
     });
     expect(result).toHaveLength(1);
     expect(result[0].id).toBe(LEGACY_TEXT_GROUP_ID);
-    expect(result[0].presets[0].blocks[0].text).toBe("Title");
+    expect(result[0].presets[0]).toMatchObject({ blocks: [{ text: "Title" }] });
   });
 
   it("prefers presetGroups over legacy presets", () => {
@@ -158,6 +158,23 @@ describe("resolveShapePresetGroups", () => {
       additionalPresetGroups: [{ id: "brand", label: "Brand", presets: [shapePreset("b")] }],
     });
     expect(result.map((g) => g.id)).toEqual(["filled", "brand"]);
+  });
+
+  it("keeps the first preset ID globally across shape categories", () => {
+    const result = resolveShapePresetGroups({
+      builtIn: [
+        { id: "first", label: "First", presets: [shapePreset("duplicate")] },
+        {
+          id: "second",
+          label: "Second",
+          presets: [shapePreset("duplicate"), shapePreset("unique")],
+        },
+      ],
+    });
+    expect(result.map((group) => group.presets.map((preset) => preset.id))).toEqual([
+      ["duplicate"],
+      ["unique"],
+    ]);
   });
 });
 

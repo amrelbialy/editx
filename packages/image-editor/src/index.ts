@@ -48,6 +48,8 @@ export type {
   ShapesToolConfig,
   TextBackgroundBoxSpec,
   TextBoxPadding,
+  TextCatalogPreset,
+  TextFragmentPreset,
   TextLayoutSpec,
   TextPreset,
   TextPresetBlock,

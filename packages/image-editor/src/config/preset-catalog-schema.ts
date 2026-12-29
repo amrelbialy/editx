@@ -1,4 +1,4 @@
-import type { PresetGroup, ShapePreset, TextPreset } from "./preset.types";
+import type { PresetGroup, ShapePreset, TextCatalogPreset, TextPreset } from "./preset.types";
 import { isTextPreset } from "./preset-catalog-text";
 import {
   hasPresetIdentity,
@@ -10,14 +10,13 @@ import {
   isStroke,
   optional,
 } from "./preset-catalog-values";
-import { prepareTextComposition } from "./text-composition";
 
-export const PRESET_CATALOG_SCHEMA_VERSION = 1;
+export const PRESET_CATALOG_SCHEMA_VERSION = 2;
 
 export interface PresetCatalogDocument {
-  schemaVersion: 1;
+  schemaVersion: 2;
   version: string;
-  text: { groups: PresetGroup<TextPreset>[] };
+  text: { groups: PresetGroup<TextCatalogPreset>[] };
   shapes: { groups: PresetGroup<ShapePreset>[] };
 }
 
@@ -30,21 +29,65 @@ export function parsePresetCatalog(
     throw new Error("Unsupported preset catalog schema");
   }
   if (input.version !== expectedVersion) throw new Error("Preset catalog version mismatch");
-  if (!isRecord(input.text) || !isGroups(input.text.groups, isTextPreset)) {
+  const isCatalogText = (value: unknown): value is TextCatalogPreset =>
+    isRecord(value) && "fragmentUrl" in value
+      ? hasPresetIdentity(value) &&
+        isString(value.fragmentUrl) &&
+        value.fragmentUrl.trim() !== "" &&
+        !("blocks" in value) &&
+        !("composition" in value)
+      : isSimpleTextPreset(value);
+  if (!isRecord(input.text) || !isGroups(input.text.groups, isCatalogText)) {
     throw new Error("Invalid text preset catalog groups");
   }
   if (!isRecord(input.shapes) || !isGroups(input.shapes.groups, isShapePreset)) {
     throw new Error("Invalid shape preset catalog groups");
   }
-  for (const { presets } of input.text.groups) {
-    for (const preset of presets) prepareTextComposition(preset);
-  }
   return {
     schemaVersion: PRESET_CATALOG_SCHEMA_VERSION,
     version: expectedVersion,
-    text: { groups: resolveThumbnails(input.text.groups, manifestUrl) },
+    text: {
+      groups: resolveThumbnails(input.text.groups, manifestUrl).map((group) => ({
+        ...group,
+        presets: group.presets.map((preset) =>
+          "fragmentUrl" in preset
+            ? {
+                id: preset.id,
+                label: preset.label,
+                ...(preset.thumbnailUrl !== undefined ? { thumbnailUrl: preset.thumbnailUrl } : {}),
+                fragmentUrl: resolveAsset(preset.fragmentUrl, manifestUrl, "fragment"),
+              }
+            : preset,
+        ),
+      })),
+    },
     shapes: { groups: resolveThumbnails(input.shapes.groups, manifestUrl) },
   };
+}
+
+function isSimpleTextPreset(value: unknown): value is TextPreset {
+  return (
+    isTextPreset(value) &&
+    value.blocks.length === 1 &&
+    value.composition === undefined &&
+    value.blocks.every(
+      (block) =>
+        block.runOverrides === undefined &&
+        block.curve === undefined &&
+        block.fillGradient === undefined &&
+        block.backgroundBox === undefined &&
+        block.textStrokeColor === undefined &&
+        block.textStrokeWidth === undefined &&
+        block.textShadowColor === undefined &&
+        block.textShadowBlur === undefined &&
+        block.textShadowOffsetX === undefined &&
+        block.textShadowOffsetY === undefined &&
+        block.backgroundColor === undefined &&
+        block.backgroundOpacity === undefined &&
+        block.backgroundCornerRadius === undefined &&
+        block.backgroundPadding === undefined,
+    )
+  );
 }
 
 export function resolveCatalogUrl(version: string, manifestUrl: string, baseUrl: string): URL {
@@ -98,9 +141,16 @@ function resolveThumbnails<T extends { thumbnailUrl?: string }>(
     ...group,
     presets: group.presets.map((preset) => {
       if (!preset.thumbnailUrl) return preset;
-      const url = new URL(preset.thumbnailUrl, manifestUrl);
-      if (!/^https?:$/.test(url.protocol)) throw new Error("Invalid preset thumbnail URL");
-      return { ...preset, thumbnailUrl: url.href };
+      return {
+        ...preset,
+        thumbnailUrl: resolveAsset(preset.thumbnailUrl, manifestUrl, "thumbnail"),
+      };
     }),
   }));
+}
+
+function resolveAsset(value: string, manifestUrl: string, kind: string): string {
+  const url = new URL(value, manifestUrl);
+  if (!/^https?:$/.test(url.protocol)) throw new Error(`Invalid preset ${kind} URL`);
+  return url.href;
 }

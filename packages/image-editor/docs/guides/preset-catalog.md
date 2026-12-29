@@ -41,19 +41,43 @@ Relative thumbnail URLs are resolved against the manifest. If a thumbnail fails,
 its preview shows a placeholder icon and the named preset remains selectable.
 
 Your CDN must permit browser `GET` requests from the embedding application's
-origin (CORS) for the manifest and any preset image fills used on the canvas.
+origin (CORS) for the manifest, fragments, and any preset image fills used on the canvas.
 Use immutable cache headers for versioned paths.
+
+## Add a saved text preset
+
+Schema v2 stores rich text as editable layers. In `text.groups[].presets`,
+rich text presets use a `fragmentUrl` instead of `blocks` or `composition`:
+
+```json
+{
+  "id": "brand-headline",
+  "label": "Brand headline",
+  "thumbnailUrl": "assets/brand-headline.png",
+  "fragmentUrl": "fragments/brand-headline.editx-fragment.json"
+}
+```
+
+Export the layers with `engine.fragment.create()` and host the JSON with its
+thumbnail. URLs in the manifest resolve relative to the manifest. You can also
+pass the same entry with an absolute URL in `config.text.additionalPresetGroups`
+to keep the default catalog. The editor fetches the fragment on selection, not
+while browsing. Shape recipes and simple one-block text styles remain supported;
+remote rich-text recipes, schema v1 catalogs, and compatibility fallbacks are not.
+Basic **Add Text** behavior continues to use the host's text defaults, while a
+saved text preset keeps the styling captured in its fragment.
 
 ## Build the uploadable artifact
 
 ```bash
-pnpm --filter @editx/image-editor build:catalog 2026.12.1
-pnpm --filter @editx/image-editor check:catalog 2026.12.1
+pnpm --filter @editx/image-editor build:catalog 2026.12.4
+pnpm --filter @editx/image-editor check:catalog 2026.12.4
 ```
 
 The deterministic artifact is written to
-`dist/preset-catalog/2026.12.1/` at the repository root, outside the SDK package.
-It contains `manifest.json` plus fingerprinted thumbnail PNGs. Upload the
+`dist/preset-catalog/2026.12.4/` at the repository root, outside the SDK package.
+It contains `manifest.json`, fingerprinted thumbnail PNGs, and saved fragments
+generated from the existing rich text definitions. Upload the
 directory to your CDN, keeping its version in the path. Use a new catalog
 version for every change; never overwrite a published version. Catalog versions
 are independent of SDK versions. Deployment is not performed by this command.

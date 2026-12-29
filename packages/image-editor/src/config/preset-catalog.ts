@@ -3,19 +3,19 @@ import type {
   PresetCatalogSource,
   PresetGroup,
   ShapePreset,
-  TextPreset,
+  TextCatalogPreset,
 } from "./config.types";
 import { DEFAULT_SHAPE_PRESET_GROUPS, DEFAULT_TEXT_PRESET_GROUPS } from "./presets";
 import { resolveShapePresetGroups, resolveTextPresetGroups } from "./resolve-presets";
 
 export const DEFAULT_PRESET_CATALOG_SOURCE: PresetCatalogSource = {
   type: "remote",
-  version: "2026.12.1",
-  manifestUrl: "https://editxcatalog.blob.core.windows.net/presets/2026.12.1/manifest.json",
+  version: "2026.12.4",
+  manifestUrl: "https://editxcatalog.blob.core.windows.net/presets/2026.12.4/manifest.json",
 };
 
 export interface PresetCatalogGroups {
-  text: PresetGroup<TextPreset>[];
+  text: PresetGroup<TextCatalogPreset>[];
   shapes: PresetGroup<ShapePreset>[];
 }
 
