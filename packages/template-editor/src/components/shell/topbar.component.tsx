@@ -145,7 +145,6 @@ export const Topbar: React.FC<TopbarProps> = (props) => {
             <Separator orientation="vertical" className="mx-1 h-6" />
             <SaveMenu
               disabled={zoom.disabled}
-              canSave={fileActions.canSave}
               busy={fileActions.busy}
               pages={pages}
               activePageId={activePageId ?? null}

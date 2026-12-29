@@ -2,29 +2,35 @@
 
 Alpha React and vanilla template editor SDK with a Konva-backed canvas.
 
-The editor opens on one empty 1080×1080 Konva page. Open **Pages** or **Layers** from the icon dock
-for page management or the active page's layers. You can add, switch, duplicate, reorder, and delete pages
-without deleting the last page. Scroll over the canvas to move through the numbered pages,
-or select a page in **Pages** to jump directly to it. The canvas also has an **Add page** button.
+The editor opens on one empty 1080×1080 Konva page. Open **Layers** from the icon dock to manage
+pages and the active page's layers in one panel. Its **Pages** list adds, switches, and selects pages,
+and each page's options menu duplicates, reorders, and deletes it without deleting the last page.
+Scroll over the canvas to move through the numbered pages, or select a page in the list to jump
+directly to it. The canvas also has an **Add page** button.
 Layers are listed front to back, including group members, and stay in sync with canvas selection. Layer controls
 support visibility, locking, duplication, and deletion; edits go through engine history.
 
 The dock moves to the bottom in narrow editor containers. Only one side panel is open at a time.
 The contextual bar follows the selected layer type and exposes text formatting, shape and fill,
 image source/crop controls, position, size, rotation, opacity, ordering, grouping, and layer
-actions where the engine supports them. With no layer selected it exposes page background and
-dimensions. Like the image editor properties toolbar, it stays compact and groups detailed
+actions where the engine supports them. It hides when nothing is selected; clicking a page's
+background selects the page and shows **Resize** and page **Color**. Like the image editor properties toolbar, it stays compact and groups detailed
 controls into popovers. Layer ordering, duplicate, delete, and lock sit in a separate toolbar
 next to the selection. Engine capability restrictions disable controls and are explained beside
 the bar.
-The trailing **Advanced** button opens the side-panel Inspector. Select one layer to edit alignment,
-transform, opacity, image flip, shape geometry, fill, stroke, shadow, and template permissions.
+The trailing **Advanced** button opens the side-panel Inspector. Its header shows the selected page
+or layer name with an inline rename button. For one selected layer it shows a **Layer** section
+(page alignment, rotate and image flip, opacity), a
+**Position & Size** sub-view, **Character** typography for text, shape geometry, fill, stroke,
+shadow, data binding, and template permissions.
 Controls are limited by the selected layer's capabilities; parent restrictions still apply even
 if the layer allows an action.
-The **Document** panel edits the active page width, height, resize presets, and background.
-These page properties are also available in the **Inspector** when no layer is selected.
-Dimensions can be entered in px, in, cm, or mm using a local 96 px/in conversion; changing the
-display unit does not edit the document. **Text**, **Shapes**, **Images**, and **Uploads** insert
+The **Document** panel shows **Page Settings** for the active page: its size, display unit, and
+background. The page background opens the same color picker as layer Fill and Stroke, with hex
+entry and preset swatches. **Resize Page** opens a sub-panel with exact dimensions, an
+aspect-ratio lock, an **Apply** button, and size presets. The same page settings appear in the
+**Inspector** when no layer is selected. Dimensions can be entered in px, in, cm, or mm using a local 96 px/in
+conversion; changing the display unit does not edit the document. **Text**, **Shapes**, **Images**, and **Uploads** insert
 one selected, undoable layer. Text and Shapes use searchable, categorized galleries with expandable
 thumbnail rows. Text includes plain styles, rich run styles, multi-layer combinations, and curved
 text. Shapes include filled, outlined, gradient, and abstract geometry; image-filled shapes use the
@@ -58,9 +64,9 @@ available in the Save options menu.
 ## Save, import, and export
 
 The **Save** button calls the host's `onSave` with a synchronous JSON snapshot and document ID.
-It is disabled when no callback is supplied; a successful callback does not change undo history or
-mark the document clean. `initialDocument` can load a validated `.editx.json` document or `.editx`
-archive before `onReady` runs:
+Without a callback it downloads the design as `.editx.json`; a successful callback does not change
+undo history or mark the document clean. `initialDocument` can load a validated `.editx.json`
+document or `.editx` archive before `onReady` runs:
 
 ```tsx
 <TemplateEditor
@@ -280,5 +286,5 @@ Photography: [Brandon Atchison](https://unsplash.com/photos/J8Xkf-NEM8k),
 [Mo](https://unsplash.com/photos/9yxE9Xet3IU), and
 [WOCinTech Chat](https://unsplash.com/photos/50TkCaP8M3A), under the
 [Unsplash License](https://unsplash.com/license).
-The **Social Post Collection** opens three editable pages. Use the Pages panel and color buttons
+The **Social Post Collection** opens three editable pages. Use the Layers panel's Pages list and color buttons
 to try undoable page edits. This route is development-only.

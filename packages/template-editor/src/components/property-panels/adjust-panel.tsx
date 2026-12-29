@@ -1,0 +1,106 @@
+import { ADJUSTMENT_CONFIG, type AdjustmentParam } from "@editx/engine";
+import { Button, Section, SliderField } from "@editx/ui";
+import { RotateCcw } from "lucide-react";
+import type React from "react";
+import { useConfig } from "../../properties/config-context";
+
+const BASIC_PARAMS: AdjustmentParam[] = ["brightness", "saturation", "contrast", "gamma"];
+
+const REFINEMENT_PARAMS: AdjustmentParam[] = [
+  "clarity",
+  "exposure",
+  "shadows",
+  "highlights",
+  "blacks",
+  "whites",
+  "temperature",
+  "sharpness",
+];
+
+const LABELS: Record<AdjustmentParam, string> = {
+  brightness: "Brightness",
+  saturation: "Saturation",
+  contrast: "Contrast",
+  gamma: "Gamma",
+  clarity: "Clarity",
+  exposure: "Exposure",
+  shadows: "Shadows",
+  highlights: "Highlights",
+  blacks: "Blacks",
+  whites: "Whites",
+  temperature: "Temperature",
+  sharpness: "Sharpness",
+};
+
+export type AdjustmentValues = Record<AdjustmentParam, number>;
+
+export interface AdjustPanelProps {
+  values: AdjustmentValues;
+  onChange: (key: AdjustmentParam, value: number) => void;
+  onCommit?: (key: AdjustmentParam, value: number) => void;
+  onReset: () => void;
+}
+
+function formatValue(step: number, v: number): string {
+  if (step >= 1) return String(Math.round(v));
+  return v.toFixed(2);
+}
+
+export const AdjustPanel: React.FC<AdjustPanelProps> = ({
+  values,
+  onChange,
+  onCommit,
+  onReset,
+}) => {
+  const config = useConfig();
+  const allowed = config.adjust?.controls;
+  const inWhitelist = (param: AdjustmentParam) => !allowed || allowed.includes(param);
+
+  const basicParams = BASIC_PARAMS.filter(inWhitelist);
+  const refinementParams = REFINEMENT_PARAMS.filter(inWhitelist);
+
+  const renderSlider = (param: AdjustmentParam) => {
+    const cfg = ADJUSTMENT_CONFIG[param];
+    return (
+      <SliderField
+        key={param}
+        label={LABELS[param]}
+        value={values[param]}
+        min={cfg.min}
+        max={cfg.max}
+        step={cfg.step}
+        onChange={(v) => onChange(param, v)}
+        onCommit={onCommit ? (v) => onCommit(param, v) : undefined}
+        formatValue={(v) => formatValue(cfg.step, v)}
+        data-testid={`adjust-${param}`}
+      />
+    );
+  };
+
+  return (
+    <div className="flex flex-col gap-4">
+      {basicParams.length > 0 && (
+        <Section label="Basic">
+          <div className="flex flex-col gap-2">{basicParams.map(renderSlider)}</div>
+        </Section>
+      )}
+
+      {refinementParams.length > 0 && (
+        <Section label="Refinements" separator={basicParams.length > 0}>
+          <div className="flex flex-col gap-2">{refinementParams.map(renderSlider)}</div>
+        </Section>
+      )}
+
+      <Button
+        variant="outline"
+        size="sm"
+        className="w-full gap-1.5"
+        onClick={onReset}
+        data-testid="adjust-reset"
+      >
+        <RotateCcw className="h-4 w-4" />
+        Reset All
+      </Button>
+    </div>
+  );
+};

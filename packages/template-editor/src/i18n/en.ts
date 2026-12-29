@@ -1,4 +1,7 @@
+import { enPanels } from "./en-panels";
+
 export const en = {
+  ...enPanels,
   controls: "Template editor controls",
   canvas: "Canvas",
   dock: "Editor panels",
@@ -91,10 +94,13 @@ export const en = {
   undo: "Undo",
   redo: "Redo",
   zoom: "Zoom",
-  zoomIn: "Zoom in",
-  zoomOut: "Zoom out",
-  autoFit: "Auto fit",
-  fit: "Fit page",
+  zoomOptions: "Zoom options",
+  zoomIn: "Zoom In",
+  zoomOut: "Zoom Out",
+  autoFit: "Auto-Fit Page",
+  fit: "Fit Page",
+  fitSelection: "Fit Selection",
+  zoomPreset: (percent: number) => `${percent}% Zoom`,
   save: "Save",
   saveOptions: "Save options",
   exportImages: "Export images",

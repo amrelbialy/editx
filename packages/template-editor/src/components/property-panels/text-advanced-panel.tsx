@@ -1,0 +1,242 @@
+import type { EditxEngine, TextRunStyle } from "@editx/engine";
+import { TEXT_LINE_HEIGHT, TEXT_VERTICAL_ALIGN } from "@editx/engine";
+import { IconButton, Input, Section, SegmentedControl, Separator, SliderField } from "@editx/ui";
+import {
+  AlignVerticalJustifyCenter,
+  AlignVerticalJustifyEnd,
+  AlignVerticalJustifyStart,
+} from "lucide-react";
+import type React from "react";
+import { useCallback, useEffect, useState } from "react";
+import { usePropertyStore } from "../../properties/property-store";
+import { TextCurveSection } from "./text-curve-section.component";
+import { TextStrokeSection } from "./text-stroke-section.component";
+
+interface TextAdvancedPanelProps {
+  engine: EditxEngine;
+  blockId: number;
+}
+
+interface AdvancedState {
+  verticalAlign: string;
+  lineHeight: number;
+  letterSpacing: number;
+  textTransform: string;
+}
+
+function readAdvancedState(
+  engine: EditxEngine,
+  blockId: number,
+  selectionStart?: number,
+): AdvancedState {
+  const runs = engine.block.getTextRuns(blockId);
+  const vAlign = engine.block.getString(blockId, TEXT_VERTICAL_ALIGN);
+  const lh = engine.block.getFloat(blockId, TEXT_LINE_HEIGHT);
+
+  let targetStyle: TextRunStyle = runs[0]?.style ?? {};
+  if (selectionStart != null && selectionStart > 0) {
+    let offset = 0;
+    for (const run of runs) {
+      if (offset + run.text.length > selectionStart) {
+        targetStyle = run.style;
+        break;
+      }
+      offset += run.text.length;
+    }
+  }
+
+  return {
+    verticalAlign: vAlign || "top",
+    lineHeight: lh || 1.2,
+    letterSpacing: targetStyle.letterSpacing ?? 0,
+    textTransform: targetStyle.textTransform ?? "none",
+  };
+}
+
+export const TextAdvancedPanel: React.FC<TextAdvancedPanelProps> = ({ engine, blockId }) => {
+  const textSelectionRange = usePropertyStore((s) => s.textSelectionRange);
+  const editingTextBlockId = usePropertyStore((s) => s.editingTextBlockId);
+
+  const hasCharSelection =
+    editingTextBlockId === blockId &&
+    textSelectionRange !== null &&
+    textSelectionRange.from !== textSelectionRange.to;
+
+  const [state, setState] = useState<AdvancedState>(() =>
+    readAdvancedState(engine, blockId, textSelectionRange?.from),
+  );
+
+  useEffect(() => {
+    setState(readAdvancedState(engine, blockId, textSelectionRange?.from));
+  }, [engine, blockId, textSelectionRange]);
+
+  const refresh = useCallback(() => {
+    setState(readAdvancedState(engine, blockId, textSelectionRange?.from));
+  }, [engine, blockId, textSelectionRange]);
+
+  const getStyleRange = useCallback((): { start: number; end: number } => {
+    if (hasCharSelection && textSelectionRange) {
+      return { start: textSelectionRange.from, end: textSelectionRange.to };
+    }
+    return { start: 0, end: engine.block.getTextContent(blockId).length };
+  }, [engine, blockId, hasCharSelection, textSelectionRange]);
+
+  // Re-sync on undo/redo
+  useEffect(() => {
+    return engine.onHistoryChanged(() => refresh());
+  }, [engine, refresh]);
+
+  // ── Handlers ──
+
+  const handleVerticalAlign = useCallback(
+    (align: string) => {
+      engine.block.setTextVerticalAlign(blockId, align);
+      refresh();
+    },
+    [engine, blockId, refresh],
+  );
+
+  const handleLineHeight = useCallback(
+    ([v]: number[]) => {
+      engine.block.setTextLineHeight(blockId, v);
+      refresh();
+    },
+    [engine, blockId, refresh],
+  );
+
+  const handleLetterSpacing = useCallback(
+    ([v]: number[]) => {
+      const { start, end } = getStyleRange();
+      engine.block.setTextStyle(blockId, start, end, { letterSpacing: v });
+      refresh();
+    },
+    [engine, blockId, getStyleRange, refresh],
+  );
+
+  const handleTextTransform = useCallback(
+    (transform: "none" | "uppercase" | "lowercase" | "capitalize") => {
+      const { start, end } = getStyleRange();
+      engine.block.setTextTransform(blockId, start, end, transform);
+      refresh();
+    },
+    [engine, blockId, getStyleRange, refresh],
+  );
+
+  const CASE_OPTIONS = [
+    { value: "none", label: "—" },
+    { value: "uppercase", label: "AG" },
+    { value: "lowercase", label: "ag" },
+    { value: "capitalize", label: "Ag" },
+  ] as const;
+
+  return (
+    <div className="flex flex-col gap-fluid" data-text-toolbar>
+      {/* Vertical Alignment */}
+      <Section label="Vertical Alignment">
+        <div className="flex gap-1">
+          {(
+            [
+              ["top", AlignVerticalJustifyStart],
+              ["middle", AlignVerticalJustifyCenter],
+              ["bottom", AlignVerticalJustifyEnd],
+            ] as const
+          ).map(([align, Icon]) => (
+            <IconButton
+              key={align}
+              size="sm"
+              variant={state.verticalAlign === align ? "default" : "secondary"}
+              className="h-8 w-8"
+              onClick={() => handleVerticalAlign(align)}
+              label={align.charAt(0).toUpperCase() + align.slice(1)}
+              icon={<Icon className="h-4 w-4" />}
+            />
+          ))}
+        </div>
+      </Section>
+
+      {/* Line Height */}
+      <Section label="Line Height">
+        <div className="flex items-center gap-2">
+          <Input
+            type="number"
+            value={state.lineHeight.toFixed(1)}
+            onChange={(e) => {
+              const v = parseFloat(e.target.value);
+              if (!Number.isNaN(v) && v > 0) {
+                engine.block.setTextLineHeight(blockId, v);
+                refresh();
+              }
+            }}
+            min={0.5}
+            max={4}
+            step={0.1}
+            className="w-16 shrink-0"
+          />
+          <SliderField
+            label=""
+            value={state.lineHeight}
+            min={0.5}
+            max={3}
+            step={0.1}
+            onChange={(v) => handleLineHeight([v])}
+            formatValue={() => ""}
+            className="flex-1"
+          />
+        </div>
+      </Section>
+
+      {/* Letter Case */}
+      <Section label="Letter Case">
+        <SegmentedControl
+          ariaLabel="Letter case"
+          value={state.textTransform as "none" | "uppercase" | "lowercase" | "capitalize"}
+          onValueChange={handleTextTransform}
+          options={CASE_OPTIONS.map((opt) => ({ value: opt.value, label: opt.label }))}
+        />
+      </Section>
+
+      {/* Letter Spacing */}
+      <Section label="Letter Spacing">
+        <div className="flex items-center gap-2">
+          <Input
+            type="number"
+            value={state.letterSpacing.toFixed(1)}
+            onChange={(e) => {
+              const v = parseFloat(e.target.value);
+              if (!Number.isNaN(v)) {
+                const { start, end } = getStyleRange();
+                engine.block.setTextStyle(blockId, start, end, { letterSpacing: v });
+                refresh();
+              }
+            }}
+            step={0.5}
+            className="w-16 shrink-0"
+          />
+          <SliderField
+            label=""
+            value={state.letterSpacing}
+            min={-5}
+            max={20}
+            step={0.5}
+            onChange={(v) => handleLetterSpacing([v])}
+            formatValue={() => ""}
+            className="flex-1"
+          />
+        </div>
+      </Section>
+
+      <Separator />
+
+      <TextStrokeSection
+        engine={engine}
+        blockId={blockId}
+        getStyleRange={getStyleRange}
+        selectionStart={textSelectionRange?.from}
+      />
+
+      <Separator />
+
+      <TextCurveSection engine={engine} blockId={blockId} />
+    </div>
+  );
+};

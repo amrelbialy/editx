@@ -14,7 +14,7 @@ export const TemplateCard: React.FC<TemplateCardProps> = (props) => {
   return (
     <Button
       variant="ghost"
-      className="h-auto min-w-0 flex-col items-stretch gap-1.5 whitespace-normal p-1 text-left"
+      className="h-auto min-w-0 flex-col items-stretch justify-start gap-1.5 whitespace-normal p-1 text-left"
       aria-label={en.openTemplate(item.label)}
       disabled={disabled}
       onClick={() => onOpen(item)}
@@ -29,7 +29,7 @@ export const TemplateCard: React.FC<TemplateCardProps> = (props) => {
           className="size-full object-cover"
         />
       </span>
-      <span className="line-clamp-2 w-full px-1 text-xs">{item.label}</span>
+      <span className="line-clamp-2 h-[2lh] w-full shrink-0 px-1 text-xs">{item.label}</span>
     </Button>
   );
 };

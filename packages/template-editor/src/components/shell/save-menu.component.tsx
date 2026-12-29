@@ -22,7 +22,6 @@ import { ExportImagesDialog } from "./export-images-dialog.component";
 
 interface SaveMenuProps {
   disabled: boolean;
-  canSave: boolean;
   busy: boolean;
   pages: readonly { id: number; name: string }[];
   activePageId: number | null;
@@ -42,7 +41,6 @@ interface SaveMenuProps {
 export const SaveMenu: React.FC<SaveMenuProps> = (props) => {
   const {
     disabled,
-    canSave,
     busy,
     pages,
     activePageId,
@@ -70,7 +68,7 @@ export const SaveMenu: React.FC<SaveMenuProps> = (props) => {
           size="sm"
           variant="default"
           className="h-8 gap-1.5 rounded-e-none px-3"
-          disabled={disabled || busy || !canSave}
+          disabled={disabled || busy}
           onClick={onSave}
         >
           <Save className="h-4 w-4" />

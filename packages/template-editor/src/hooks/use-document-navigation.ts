@@ -52,7 +52,8 @@ function readNavigation(engine: EditxEngine) {
     }
   }
   if (activePageId !== null) readLayers(activePageId, 0);
-  return { pages, activePageId, layers };
+  const selectedPageId = pages.find(({ id }) => selected.has(id))?.id ?? null;
+  return { pages, activePageId, selectedPageId, layers };
 }
 
 export function useDocumentNavigation(engine: EditxEngine | null) {

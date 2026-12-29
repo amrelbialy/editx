@@ -12,24 +12,33 @@ import type React from "react";
 import type { LayerRow } from "../../../hooks/use-document-navigation";
 import { en } from "../../../i18n/en";
 import type { TemplateEditorMode } from "../../../template-editor.types";
-import { BlockLayoutControls } from "./block-layout-controls.component";
-import { BlockStyleControls } from "./block-style-controls.component";
+import { BlockPropertiesBar } from "../../properties-bar/block-properties-bar.component";
 import { PagePropertiesControls } from "./page-properties-controls.component";
+
+type BarBlockType = "text" | "graphic" | "image" | "group";
+
+function isBarBlockType(type: string | undefined): type is BarBlockType {
+  return type === "text" || type === "graphic" || type === "image" || type === "group";
+}
 
 interface ContextualPropertiesBarProps {
   engine: EditxEngine;
   layers: readonly LayerRow[];
+  /** Page whose own block is selected; the page bar is shown only then. */
+  selectedPageId: number | null;
   run: (action: () => void) => void;
   onOpenInspector: () => void;
+  onResizePage: () => void;
   mode: TemplateEditorMode;
 }
 
 export const ContextualPropertiesBar: React.FC<ContextualPropertiesBarProps> = (props) => {
-  const { engine, layers, run, onOpenInspector, mode } = props;
+  const { engine, layers, selectedPageId, run, onOpenInspector, onResizePage, mode } = props;
   const blockId = layers.find(({ selected }) => selected)?.id;
   const blockType = blockId ? engine.block.getType(blockId) : undefined;
   const capabilities = blockId ? engine.block.getEffectiveCapabilities(blockId) : null;
-  const pageId = engine.scene.getCurrentPage();
+  const pageId = blockId === undefined && mode === "creator" ? selectedPageId : null;
+  if (blockId === undefined && pageId === null) return null;
   const restricted = Boolean(
     capabilities &&
       (!capabilities.styleEditable ||
@@ -46,32 +55,23 @@ export const ContextualPropertiesBar: React.FC<ContextualPropertiesBarProps> = (
       className="te-scrollbar-none absolute inset-x-2 top-2 z-10 mx-auto flex h-10 w-fit max-w-[calc(100%-1rem)] flex-nowrap items-center gap-1 overflow-x-auto rounded-2xl border border-border bg-card/95 px-3 shadow-lg backdrop-blur-sm [&>*]:shrink-0"
       onPointerDown={(event) => event.stopPropagation()}
     >
-      {blockId && capabilities ? (
+      {blockId && capabilities && isBarBlockType(blockType) ? (
         <>
-          <BlockStyleControls
-            engine={engine}
-            blockId={blockId}
-            blockType={blockType}
-            styleEditable={capabilities.styleEditable}
-            contentReplaceable={capabilities.contentReplaceable}
-            run={run}
-          />
-          <BlockLayoutControls
-            engine={engine}
-            blockId={blockId}
-            movable={capabilities.movable}
-            resizable={capabilities.resizable}
-            rotatable={capabilities.rotatable}
-            run={run}
-          />
+          <fieldset
+            disabled={!capabilities.styleEditable}
+            aria-label={en.contextualProperties}
+            className="contents"
+          >
+            <BlockPropertiesBar engine={engine} blockId={blockId} blockType={blockType} />
+          </fieldset>
           {restricted && (
             <span className="text-muted-foreground text-xs" role="note">
               {en.restrictedControls}
             </span>
           )}
         </>
-      ) : mode === "creator" && pageId !== null ? (
-        <PagePropertiesControls engine={engine} pageId={pageId} run={run} />
+      ) : pageId !== null ? (
+        <PagePropertiesControls engine={engine} pageId={pageId} run={run} onResize={onResizePage} />
       ) : null}
       {mode === "creator" && (blockId !== undefined || pageId !== null) && (
         <>

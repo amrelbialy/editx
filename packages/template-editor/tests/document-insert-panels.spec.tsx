@@ -5,6 +5,12 @@ test("document units are local and resizing is undoable", async ({ mount, page }
   const component = await mount(<F7F8Fixture />);
   await component.getByRole("button", { name: "Document" }).click();
 
+  const background = component.getByRole("button", { name: "Page background" });
+  await expect(background).toHaveText("#FFFFFF");
+  await background.click();
+  await expect(component.getByRole("dialog", { name: "Page background" })).toContainText("Hex");
+  await page.keyboard.press("Escape");
+
   await component.getByRole("combobox", { name: "Unit" }).click();
   await page.getByRole("option", { name: "cm" }).click();
   expect(
@@ -12,8 +18,10 @@ test("document units are local and resizing is undoable", async ({ mount, page }
   ).toBe(false);
 
   const width = component.getByLabel("Width");
+  await component.getByRole("button", { name: "Resize Page" }).click();
+  await component.getByRole("button", { name: "Unlock aspect ratio" }).click();
   await width.fill("10");
-  await width.blur();
+  await component.getByRole("button", { name: "Apply" }).click();
   await expect
     .poll(() =>
       page.evaluate(

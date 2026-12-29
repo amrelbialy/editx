@@ -22,13 +22,13 @@ test("real Konva renderer recovers from a hidden host and keeps controls synchro
     )
     .toEqual({ canvasHasPixels: true, zoomIsValid: true });
 
-  const zoomMenu = component.getByRole("button", { name: "Zoom", exact: true });
+  const zoomMenu = component.getByRole("button", { name: "Zoom options" });
   await zoomMenu.click();
-  await component.getByRole("menuitem", { name: "Zoom in" }).click();
+  await component.getByRole("menuitem", { name: /^Zoom In/ }).click();
   await expect(zoomMenu).not.toHaveText("100%");
 
   await zoomMenu.click();
-  await component.getByRole("menuitem", { name: "200%", exact: true }).click();
+  await component.getByRole("menuitem", { name: "200% Zoom" }).click();
   await expect(zoomMenu).toHaveText("200%");
   await component.update(<StrictRendererFixture width={760} />);
   await expect(component.locator(".konvajs-content")).toHaveCSS("width", "760px");
@@ -47,7 +47,7 @@ test("real Konva renderer recovers from a hidden host and keeps controls synchro
   await expect(component.getByRole("button", { name: "Undo" })).toBeEnabled();
 
   await zoomMenu.click();
-  await component.getByRole("menuitem", { name: "Fit page" }).click();
+  await component.getByRole("menuitem", { name: "Fit Page", exact: true }).click();
   await expect(zoomMenu).not.toHaveText("200%");
   await component.unmount();
   await expect(page.locator(".konvajs-content")).toHaveCount(0);
@@ -69,12 +69,16 @@ test("page actions and layer selection follow the engine through undo and page s
 }) => {
   const component = await mount(<StrictRendererFixture />);
   const dock = component.getByRole("navigation", { name: "Editor panels" });
-  const layersToggle = dock.getByRole("button", { name: "Layers" });
-  await dock.getByRole("button", { name: "Pages" }).click();
+  await dock.getByRole("button", { name: "Layers" }).click();
   const pages = component.getByRole("navigation", { name: "Pages" });
-  await expect(pages.getByRole("button", { name: "Delete page" })).toBeDisabled();
-  await layersToggle.click();
   const layers = component.getByRole("region", { name: "Layers" });
+  const pageMenu = async (name: string, action: string) => {
+    await pages.getByRole("button", { name: `Options for ${name}` }).click();
+    await component.getByRole("menuitem", { name: action }).click();
+  };
+  await pages.getByRole("button", { name: "Options for Page 1" }).click();
+  await expect(component.getByRole("menuitem", { name: "Delete page" })).toBeDisabled();
+  await page.keyboard.press("Escape");
 
   const { first, text } = await page.evaluate(() => {
     const engine = window.__templateEditorEngine!;
@@ -93,33 +97,25 @@ test("page actions and layer selection follow the engine through undo and page s
   await page.evaluate((id) => window.__templateEditorEngine!.block.select(id), text);
   await expect(layer).toHaveAttribute("aria-pressed", "true");
 
-  await component.getByRole("button", { name: "Add page" }).last().click();
+  await pages.getByRole("button", { name: "Add page" }).click();
   await expect(layer).toHaveCount(0);
   const second = await page.evaluate(() => window.__templateEditorEngine!.scene.getCurrentPage());
   expect(second).not.toBe(first);
-  await dock.getByRole("button", { name: "Pages" }).click();
-  await pages.getByRole("button", { name: "Move page earlier" }).last().click();
+  await pageMenu("Page 2", "Move page earlier");
   await expect.poll(() => page.evaluate(() => window.__templateEditorEngine!.scene.getPages())).toEqual([second, first]);
-  await pages.getByRole("button", { name: "Delete page" }).first().click();
-  await layersToggle.click();
+  await pageMenu("Page 1", "Delete page");
   await expect(layer).toBeVisible();
   await component.getByRole("button", { name: "Undo", exact: true }).click();
   await expect(layer).toHaveCount(0);
-  await dock.getByRole("button", { name: "Pages" }).click();
   await pages.getByRole("button", { name: "Cover", exact: true }).click();
-  await layersToggle.click();
   await expect(layer).toBeVisible();
-  await dock.getByRole("button", { name: "Pages" }).click();
-  await pages
-    .getByRole("listitem")
-    .filter({ hasText: "Cover" })
-    .getByRole("button", { name: "Duplicate page" })
-    .click();
-  await layersToggle.click();
+  await expect
+    .poll(() => page.evaluate(() => window.__templateEditorEngine!.block.findAllSelected()))
+    .toEqual([first]);
+  await pageMenu("Cover", "Duplicate page");
   await expect.poll(() => page.evaluate(() => window.__templateEditorEngine!.scene.getPages().length)).toBe(3);
   await expect(layer).toBeVisible();
 });
-
 test("dock switches panels and reflows with the editor container", async ({ mount }) => {
   const component = await mount(<StrictRendererFixture width={640} />);
   const dock = component.getByRole("navigation", { name: "Editor panels" });
@@ -180,21 +176,30 @@ test("contextual bar edits page properties and applies text styles through engin
 }) => {
   const component = await mount(<StrictRendererFixture width={900} />);
   const propertyBar = component.getByRole("region", { name: "Selection properties" });
+  await expect(component.locator("output")).toHaveAttribute("data-status", "ready");
+  await expect(propertyBar).toHaveCount(0);
+  const pageId = await page.evaluate(() => {
+    const engine = window.__templateEditorEngine!;
+    const id = engine.scene.getCurrentPage()!;
+    engine.block.select(id);
+    return id;
+  });
   await expect(propertyBar).toHaveCSS("flex-wrap", "nowrap");
-  const pageId = await page.evaluate(() => window.__templateEditorEngine!.scene.getCurrentPage()!);
 
-  await propertyBar.getByRole("button", { name: "Page size" }).click();
-  const pageWidth = page.getByRole("spinbutton", { name: "Page width" });
+  await propertyBar.getByRole("button", { name: "Resize" }).click();
+  const documentPanel = component.getByRole("region", { name: "Document" });
+  const pageWidth = documentPanel.getByRole("spinbutton", { name: "Width" });
   await pageWidth.fill("1200");
-  await pageWidth.press("Tab");
+  await documentPanel.getByRole("button", { name: "Apply" }).click();
   await expect
     .poll(() =>
       page.evaluate((id) => window.__templateEditorEngine!.scene.getPageProperties(id).width, pageId),
     )
     .toBe(1200);
-  const pageBackground = propertyBar.locator('input[type="color"][aria-label="Page background"]');
-  await pageBackground.fill("#ff0000");
-  await pageBackground.press("Tab");
+  await propertyBar.getByRole("button", { name: "Page background" }).click();
+  const picker = component.getByRole("dialog", { name: "Page background" });
+  await picker.locator('input[type="text"]').fill("FF0000");
+  await page.keyboard.press("Escape");
   await expect
     .poll(() =>
       page.evaluate((id) => window.__templateEditorEngine!.scene.getPageProperties(id).backgroundColor, pageId),
@@ -218,9 +223,11 @@ test("contextual bar edits page properties and applies text styles through engin
       ),
     )
     .toBe("bold");
-  const textColor = propertyBar.locator('input[type="color"][aria-label="Text color"]');
+  await propertyBar.getByRole("button", { name: "Color", exact: true }).click();
+  const textColor = component
+    .getByRole("complementary", { name: "Color" })
+    .locator('input[type="color"]');
   await textColor.fill("#00ff00");
-  await textColor.press("Tab");
   await expect
     .poll(() =>
       page.evaluate(
@@ -252,46 +259,40 @@ test("contextual shape controls replace geometry and edit fill and opacity", asy
     return shape;
   }, pageId);
   const propertyBar = component.getByRole("region", { name: "Selection properties" });
-  const shapeSelect = propertyBar.getByRole("combobox", { name: "Shape" });
-  await shapeSelect.click();
-  await component.getByRole("option", { name: "Star" }).click();
+  await propertyBar.getByRole("button", { name: "Shapes", exact: true }).click();
+  const shapesPanel = component.getByRole("complementary", { name: "Shapes" });
+  await shapesPanel.getByRole("button", { name: /^More/ }).click();
+  await shapesPanel.getByRole("button", { name: "Star", exact: true }).click();
   await expect
     .poll(() => page.evaluate((id) => window.__templateEditorEngine!.block.getKind(id), shapeId))
     .toBe("star");
 
-  const fill = propertyBar.locator('input[type="color"][aria-label="Fill color"]');
-  await fill.fill("#0000ff");
-  await fill.press("Tab");
+  await propertyBar.getByRole("button", { name: "Fill", exact: true }).click();
+  const fillPanel = component.getByRole("complementary", { name: "Fill" });
+  await fillPanel.locator('input[type="color"]').fill("#0000ff");
   await expect
     .poll(() =>
       page.evaluate((id) => window.__templateEditorEngine!.block.getFillSolidColor(id), shapeId),
     )
     .toMatchObject({ r: 0, g: 0, b: 1, a: 1 });
-
-  await propertyBar.getByRole("button", { name: "Appearance" }).click();
-  const imageFillUrl = page.getByRole("textbox", { name: "Shape image fill URL" });
-  const sourceUrl =
-    "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12'/%3E";
-  await imageFillUrl.fill(sourceUrl);
-  await imageFillUrl.press("Tab");
+  await fillPanel.getByRole("button", { name: "Hide fill" }).click();
   await expect
-    .poll(() =>
-      page.evaluate(
-        (id) => window.__templateEditorEngine!.block.getFillImageSource(id),
-        shapeId,
-      ),
-    )
-    .toEqual({ type: "url", url: sourceUrl });
+    .poll(() => page.evaluate((id) => window.__templateEditorEngine!.block.isFillEnabled(id), shapeId))
+    .toBe(false);
 
-  const opacity = page.getByRole("spinbutton", { name: "Opacity" });
-  await opacity.fill("50");
-  await opacity.press("Tab");
+  await page.evaluate(() => window.__templateEditorEngine!.block.deselectAll());
+  await expect(fillPanel).toHaveCount(0);
+  await page.evaluate((id) => window.__templateEditorEngine!.block.select(id), shapeId);
+  await propertyBar.getByRole("button", { name: "Opacity", exact: true }).click();
+  const opacity = page.getByRole("slider");
+  await opacity.focus();
+  await opacity.press("Home");
   await expect
     .poll(() => page.evaluate((id) => window.__templateEditorEngine!.block.getOpacity(id), shapeId))
-    .toBe(0.5);
+    .toBe(0);
 });
 
-test("contextual image controls replace source and adjust crop through the engine", async ({
+test("contextual image controls replace the source and open style panels", async ({
   mount,
   page,
 }) => {
@@ -314,24 +315,23 @@ test("contextual image controls replace source and adjust crop through the engin
   }, pageId);
 
   const propertyBar = component.getByRole("region", { name: "Selection properties" });
-  await propertyBar.getByRole("button", { name: "Image options" }).click();
-  const replaceUrl = page.getByRole("textbox", { name: "Replace image URL" });
-  const nextUrl =
-    "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12'/%3E";
-  await replaceUrl.fill(nextUrl);
-  await replaceUrl.press("Tab");
+  await propertyBar.getByRole("button", { name: "Image", exact: true }).click();
+  const imagePanel = component.getByRole("complementary", { name: "Image" });
+  await imagePanel.locator('input[type="file"]').setInputFiles({
+    name: "next.svg",
+    mimeType: "image/svg+xml",
+    buffer: Buffer.from("<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12'/>"),
+  });
   await expect
     .poll(() =>
-      page.evaluate((id) => window.__templateEditorEngine!.block.getImageSource(id), imageId),
+      page.evaluate((id) => {
+        const source = window.__templateEditorEngine!.block.getImageSource(id);
+        return source?.type === "url" ? source.url.slice(0, 18) : null;
+      }, imageId),
     )
-    .toEqual({ type: "url", url: nextUrl });
+    .toBe("data:image/svg+xml");
 
-  const cropScale = page.getByRole("slider", { name: "Image crop scale" });
-  await cropScale.focus();
-  await cropScale.press("ArrowRight");
-  await expect
-    .poll(() =>
-      page.evaluate((id) => window.__templateEditorEngine!.block.getCropScaleRatio(id), imageId),
-    )
-    .toBe(1.1);
+  await propertyBar.getByRole("button", { name: "Style" }).click();
+  await page.getByRole("menu").getByRole("button", { name: "Adjustments" }).click();
+  await expect(component.getByRole("complementary", { name: "Adjustments" })).toBeVisible();
 });

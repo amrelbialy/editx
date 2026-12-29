@@ -1,6 +1,40 @@
 import { expect, test } from "@playwright/experimental-ct-react";
 import { TemplatesCatalogFixture } from "./templates-catalog-fixture.component";
 
+for (const width of [900, 240]) {
+  test(`template categories fit the panel without horizontal scrolling at ${width}px`, async ({
+    mount,
+  }) => {
+    const editor = await mount(<TemplatesCatalogFixture width={width} />);
+    await editor.getByRole("button", { name: "Templates", exact: true }).click();
+    const categories = editor.getByRole("navigation", { name: "Template categories" });
+    const lastCategory = categories.getByRole("button", { name: "Photography and travel" });
+    await expect(lastCategory).toBeEnabled();
+    await expect
+      .poll(() => categories.evaluate((nav) => nav.scrollWidth - nav.clientWidth))
+      .toBe(0);
+    await lastCategory.click();
+    await expect(lastCategory).toHaveAttribute("aria-pressed", "true");
+  });
+}
+
+test("template thumbnails and titles align when only one title wraps", async ({ mount }) => {
+  const editor = await mount(<TemplatesCatalogFixture />);
+  await editor.getByRole("button", { name: "Templates", exact: true }).click();
+  const row = editor.getByRole("region", { name: "Social", exact: true });
+  const shortCard = row.getByRole("button", { name: "Open Campaign", exact: true });
+  const longCard = row.getByRole("button", { name: "Open Summer travel campaign" });
+  await expect(shortCard).toBeEnabled();
+  await expect(longCard).toBeEnabled();
+
+  const shortThumbnail = await shortCard.locator("img").boundingBox();
+  const longThumbnail = await longCard.locator("img").boundingBox();
+  const shortTitle = await shortCard.getByText("Campaign", { exact: true }).boundingBox();
+  const longTitle = await longCard.getByText("Summer travel campaign").boundingBox();
+  expect(shortThumbnail).toMatchObject({ y: longThumbnail?.y });
+  expect(shortTitle).toMatchObject({ y: longTitle?.y, height: longTitle?.height });
+});
+
 test("opens a multi-page catalog design with the keyboard after confirming replacement", async ({
   mount,
   page,
@@ -16,7 +50,7 @@ test("opens a multi-page catalog design with the keyboard after confirming repla
   const panel = editor.getByRole("complementary", { name: "Templates" });
   const card = panel.getByRole("button", { name: "Open Campaign" });
   await expect(card).toBeEnabled();
-  await panel.getByRole("button", { name: "Social", exact: true }).focus();
+  await panel.getByRole("button", { name: "Photography and travel" }).focus();
   await page.keyboard.press("Tab");
   await expect(card).toBeFocused();
 

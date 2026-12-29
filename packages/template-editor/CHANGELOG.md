@@ -2,6 +2,13 @@
 
 ## 0.1.0-alpha.0
 
+- Wrap template category filters to keep them visible without a nested horizontal scrollbar.
+- Align template thumbnails and titles when card names wrap.
+- Align the shell with the image editor and IMG.LY: combine Pages and Layers in one panel, show
+  the page toolbar (Resize, Color) only when a page is selected, restructure Document into Page
+  Settings with a Resize Page sub-panel, and group the Inspector into rename, Layer, Position &
+  Size, and Character sections. Port the image editor's properties toolbar, style panels, and zoom
+  menu. Save downloads the design when no host `onSave` is provided.
 - Add a host-supplied Templates catalog with abortable category/search browsing, paged More
   views, accessible thumbnail controls, and validated JSON/archive opening.
 - Protect dirty document replacement for both templates and imports through an optional shared

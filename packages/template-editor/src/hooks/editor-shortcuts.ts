@@ -47,6 +47,9 @@ export function handleEditorShortcut(
       if (key === "y" || event.shiftKey) engine.editor.redo();
       else engine.editor.undo();
     });
+  } else if (!modified && event.shiftKey && event.code === "Digit2") {
+    event.preventDefault();
+    run(() => engine.editor.setZoom(1));
   } else if (!modified && ["+", "=", "-", "0"].includes(key)) {
     event.preventDefault();
     run(() => {

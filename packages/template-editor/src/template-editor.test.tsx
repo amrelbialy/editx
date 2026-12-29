@@ -31,7 +31,7 @@ describe("TemplateEditor", () => {
     );
 
     expect(screen.getByRole("status")).toHaveTextContent("Loading template editor");
-    expect(screen.getByRole("button", { name: "Zoom", exact: true })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Zoom options", exact: true })).toBeDisabled();
     await waitFor(() => expect(onReady).toHaveBeenCalledOnce());
 
     const mount = view.container.firstElementChild;
@@ -45,7 +45,7 @@ describe("TemplateEditor", () => {
     expect(mount).toHaveClass("te-theme", "te-mount", "host-class");
     expect(mount).toHaveStyle({ minHeight: "120px", "--primary": "rebeccapurple" });
     expect(screen.queryByRole("status")).not.toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Zoom", exact: true })).toBeEnabled();
+    expect(screen.getByRole("button", { name: "Zoom options", exact: true })).toBeEnabled();
     expect(screen.getByRole("button", { name: "Undo" })).toBeDisabled();
     expect(screen.getByRole("button", { name: "Redo" })).toBeDisabled();
   });
@@ -54,7 +54,7 @@ describe("TemplateEditor", () => {
     const mock = createMockEngine();
     createEngineMock.mockResolvedValue(mock.engine);
     render(<TemplateEditor />);
-    const zoom = screen.getByRole("button", { name: "Zoom", exact: true });
+    const zoom = screen.getByRole("button", { name: "Zoom options", exact: true });
     await waitFor(() => expect(zoom).toBeEnabled());
 
     const canvas = screen.getByTestId("canvas-viewport");
@@ -86,7 +86,7 @@ describe("TemplateEditor", () => {
       </>,
     );
     await waitFor(() =>
-      expect(screen.getByRole("button", { name: "Zoom", exact: true })).toBeEnabled(),
+      expect(screen.getByRole("button", { name: "Zoom options", exact: true })).toBeEnabled(),
     );
 
     const inlineEditor = document.createElement("textarea");

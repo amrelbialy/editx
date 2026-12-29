@@ -50,7 +50,7 @@ export const TemplatesPanel: React.FC<TemplatesPanelProps> = (props) => {
           setQuery(value);
         }}
       />
-      <nav aria-label={en.templateCategories} className="flex gap-1.5 overflow-x-auto">
+      <nav aria-label={en.templateCategories} className="flex flex-wrap items-start gap-1.5">
         <Button
           size="sm"
           variant={categoryId === null ? "default" : "outline"}
@@ -64,6 +64,7 @@ export const TemplatesPanel: React.FC<TemplatesPanelProps> = (props) => {
           <Button
             key={category.id}
             size="sm"
+            className="h-auto min-h-7 max-w-full whitespace-normal py-1 [overflow-wrap:anywhere]"
             variant={category.id === categoryId ? "default" : "outline"}
             disabled={disabled}
             aria-pressed={category.id === categoryId}

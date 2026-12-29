@@ -39,6 +39,16 @@ describe("useTemplateFileActions", () => {
     expect(result.current.error).toBeNull();
   });
 
+  it("downloads the design when the host has no save callback", async () => {
+    const mock = createMockEngine();
+    const { result } = renderHook(() => useActions(mock.engine, {}));
+
+    await act(async () => result.current.save());
+
+    expect(downloadFile).toHaveBeenCalledOnce();
+    expect(downloadFile.mock.calls[0][1]).toMatch(/\.editx\.json$/);
+  });
+
   it("surfaces host save errors and permits retry", async () => {
     const mock = createMockEngine();
     const onSave = vi.fn().mockRejectedValueOnce(new Error("Storage unavailable"));

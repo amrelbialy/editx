@@ -1,6 +1,5 @@
 import {
   Braces,
-  Files,
   Image,
   Layers,
   LayoutTemplate,
@@ -14,7 +13,6 @@ import { en } from "../i18n/en";
 
 export interface DockEntry {
   readonly id:
-    | "pages"
     | "templates"
     | "layers"
     | "document"
@@ -31,7 +29,6 @@ export interface DockEntry {
 
 export const dockEntries: readonly DockEntry[] = [
   { id: "templates", label: en.templates, icon: LayoutTemplate },
-  { id: "pages", label: en.pages, icon: Files },
   { id: "text", label: en.text, icon: Type },
   { id: "shapes", label: en.shapes, icon: Shapes },
   { id: "images", label: en.images, icon: Image },

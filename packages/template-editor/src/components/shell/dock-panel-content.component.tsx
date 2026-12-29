@@ -1,0 +1,94 @@
+import type { EditxEngine } from "@editx/engine";
+import type React from "react";
+import type { DockEntry } from "../../config/default-config";
+import type { LayerRow } from "../../hooks/use-document-navigation";
+import type { useDocumentReplacement } from "../../hooks/use-document-replacement";
+import type {
+  AssetSource,
+  TemplateCatalogProvider,
+  TemplateEditorMode,
+  TypefaceSource,
+} from "../../template-editor.types";
+import { AssetsPanel } from "../panels/assets-panel.component";
+import { DocumentPanel } from "../panels/document-panel.component";
+import { LayersPanel } from "../panels/layers-panel.component";
+import type { PageSettingsView } from "../panels/page-settings/page-settings-panel.component";
+import { PersonalizationPanel } from "../panels/personalization-panel.component";
+import { ShapesPanel } from "../panels/shapes-panel.component";
+import { TemplatesPanel } from "../panels/templates-panel.component";
+import { TextPanel } from "../panels/text-panel.component";
+import { VariablesPanel } from "../panels/variables-panel.component";
+
+interface DockPanelContentProps {
+  engine: EditxEngine;
+  navigation: {
+    pages: readonly { id: number; ordinalLabel: string; name: string }[];
+    activePageId: number | null;
+    selectedPageId: number | null;
+    layers: readonly LayerRow[];
+  };
+  mode: TemplateEditorMode;
+  panel: Exclude<DockEntry["id"], "inspector">;
+  documentRequest: { view: PageSettingsView; id: number };
+  assetSources: readonly AssetSource[];
+  typefaceSources: readonly TypefaceSource[];
+  templateCatalog?: TemplateCatalogProvider;
+  replacement: ReturnType<typeof useDocumentReplacement>;
+  run: (action: () => void) => void;
+  onNavigatePage: (id: number) => void;
+  onAddPage?: () => void;
+  onTemplateOpened: () => void;
+}
+
+/** Routes the active dock entry to its side-panel content. */
+export const DockPanelContent: React.FC<DockPanelContentProps> = (props) => {
+  const { engine, navigation, mode, panel, assetSources, typefaceSources, run } = props;
+
+  if (mode === "personalization") {
+    return <PersonalizationPanel engine={engine} run={run} sources={assetSources} />;
+  }
+  if (mode === "creator") {
+    switch (panel) {
+      case "templates":
+        return (
+          <TemplatesPanel
+            provider={props.templateCatalog}
+            replacement={props.replacement}
+            onOpened={props.onTemplateOpened}
+          />
+        );
+      case "layers":
+        return (
+          <LayersPanel
+            engine={engine}
+            pages={navigation.pages}
+            activePageId={navigation.activePageId}
+            selectedPageId={navigation.selectedPageId}
+            layers={navigation.layers}
+            run={run}
+            onNavigatePage={props.onNavigatePage}
+            onAddPage={props.onAddPage}
+          />
+        );
+      case "document":
+        return navigation.activePageId === null ? null : (
+          <DocumentPanel
+            engine={engine}
+            pageId={navigation.activePageId}
+            run={run}
+            request={props.documentRequest}
+          />
+        );
+      case "text":
+        return <TextPanel engine={engine} run={run} sources={typefaceSources} />;
+      case "shapes":
+        return <ShapesPanel engine={engine} run={run} sources={assetSources} />;
+      case "images":
+      case "uploads":
+        return <AssetsPanel engine={engine} mode={panel} run={run} sources={assetSources} />;
+      case "variables":
+        return <VariablesPanel engine={engine} run={run} />;
+    }
+  }
+  return null;
+};

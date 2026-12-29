@@ -22,14 +22,9 @@ test("the canvas scrolls through numbered pages and the Pages panel jumps to the
   await expect(first).not.toBeInViewport();
   await expect(second).toBeInViewport();
 
-  await component.getByRole("button", { name: "Pages", exact: true }).click();
-  await expect(
-    component
-      .getByRole("complementary", { name: "Pages" })
-      .locator("header")
-      .getByRole("button", { name: "Add page" }),
-  ).toBeVisible();
+  await component.getByRole("button", { name: "Layers", exact: true }).click();
   const pages = component.getByRole("navigation", { name: "Pages" });
+  await expect(pages.getByRole("button", { name: "Add page" })).toBeVisible();
   await pages.getByRole("button", { name: "Page 1", exact: true }).click();
   await expect(first).toBeInViewport();
   await pages.getByRole("button", { name: "Page 2", exact: true }).click();

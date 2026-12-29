@@ -63,22 +63,6 @@ export function useTemplateFileActions(
     setBusy(false);
   }, []);
 
-  const save = useCallback(async () => {
-    if (!engine || !options.onSave || !start()) return;
-    try {
-      const payload: TemplateEditorSavePayload = {
-        kind: "editx-document-json",
-        documentId: engine.document.getId(),
-        json: engine.document.saveToString(),
-      };
-      await options.onSave(payload);
-    } catch (cause) {
-      setError(normalizeError(cause));
-    } finally {
-      finish();
-    }
-  }, [engine, finish, options.onSave, start]);
-
   const exportDesign = useCallback(() => {
     if (!engine || !start()) return;
     try {
@@ -93,6 +77,27 @@ export function useTemplateFileActions(
       finish();
     }
   }, [engine, finish, start]);
+
+  const save = useCallback(async () => {
+    if (!engine) return;
+    if (!options.onSave) {
+      exportDesign();
+      return;
+    }
+    if (!start()) return;
+    try {
+      const payload: TemplateEditorSavePayload = {
+        kind: "editx-document-json",
+        documentId: engine.document.getId(),
+        json: engine.document.saveToString(),
+      };
+      await options.onSave(payload);
+    } catch (cause) {
+      setError(normalizeError(cause));
+    } finally {
+      finish();
+    }
+  }, [engine, exportDesign, finish, options.onSave, start]);
 
   const exportImages = useCallback(
     async (target: TemplatePageExportTarget, format: "png" | "jpeg" | "webp") => {
@@ -218,7 +223,6 @@ export function useTemplateFileActions(
   return {
     archiveReview,
     busy: busy || replacement.busy,
-    canSave: options.onSave !== undefined,
     cancelArchive,
     confirmPartialArchive,
     error,
