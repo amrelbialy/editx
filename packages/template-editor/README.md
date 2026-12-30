@@ -430,7 +430,7 @@ stylesheet, so consumers should not import `@editx/ui/styles.css` separately.
 | `@editx/template-editor/vanilla` | `createTemplateEditor`, `CreateTemplateEditorOptions`, and `TemplateEditorInstance` (`update()` supports partial options) |
 | `@editx/template-editor/styles.css` | Shared token mappings and scoped template-editor styles |
 
-## PPTX and SVG import and export
+## PPTX, SVG, and PDF
 
 The browser converter ships with the SDK but is not loaded by the default entry point.
 Enable it with the `fileFormats` option:
@@ -444,7 +444,7 @@ import { templateFileFormats } from "@editx/template-editor/formats";
 
 The converter returns fidelity warnings with each result.
 Custom converters can implement the same `TemplateFileFormats` interface. When a converter
-is configured, **Save options** lists **Export PPTX** and **Export current page as SVG** alongside
+is configured, **Save options** lists **Export PDF**, **Export PPTX**, and **Export current page as SVG** alongside
 image exports, with **Import PPTX or SVG** in the import group. Supported text, solid shapes, and
 embedded PNG and JPEG images become editable objects in a native Editx template. PPTX exports all pages with a common
 size; SVG exports the current page. After conversion, **View warnings** opens the fidelity
@@ -469,6 +469,14 @@ PPTX and Editx-generated SVG, including crop frames that extend beyond the photo
 Top-aligned text uses a font-based vertical offset and retains fixed line spacing when
 all paragraphs share the same spacing and font size. Embedded fonts are not imported.
 The report flags mask crops that need uniform scaling or otherwise cannot be reproduced exactly.
+
+**Export PDF** downloads the current page or all pages in document order as one PDF, keeping each
+page's dimensions (96 design pixels per inch). Supported paths and solid shapes stay vector;
+simple text in supported standard fonts stays selectable. If a page uses unsupported features
+such as wrapped or richly styled text, a custom font, or a group, the canvas renderer renders that
+page as an image and the fidelity report identifies the fallback. Other pages can remain vector.
+This is regular PDF, not PDF/X. The built-in converter implements the optional `exportPdf` method
+on `TemplateFileFormats`; hosts with custom converters can provide their own implementation.
 
 ## Local preview
 

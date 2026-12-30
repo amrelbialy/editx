@@ -1,10 +1,10 @@
+import { sourceImageFrame } from "./engine-source-crop";
 import {
   escapeXml,
   type Frame,
   hasVisiblePictureCrop,
   type Layer,
   num,
-  type PictureInsets,
   rasterDataUrl,
   validFrame,
 } from "./format-model";
@@ -13,12 +13,6 @@ import { readSvgFrame, svgRotation } from "./svg-frame";
 import { readPathCommands } from "./vector-path";
 
 type ImageLayer = Extract<Layer, { kind: "image" }>;
-
-function sourceFrame(width: number, height: number, crop: PictureInsets): Frame {
-  const w = width / (1 - crop.left - crop.right);
-  const h = height / (1 - crop.top - crop.bottom);
-  return { x: -crop.left * w, y: -crop.top * h, width: w, height: h };
-}
 
 export function svgBounds({ x, y, width, height }: Frame): string {
   return `x="${x}" y="${y}" width="${width}" height="${height}"`;
@@ -45,7 +39,7 @@ export async function writeSvgClip(layer: ImageLayer, index: number): Promise<st
     } else return;
   } else if (sourceCrop) {
     clip = `<rect width="${width}" height="${height}"/>`;
-    image = sourceFrame(width, height, sourceCrop);
+    image = sourceImageFrame(width, height, sourceCrop);
   } else return;
   if (!rasterDataUrl(src) || !validFrame(image)) return;
   const id = `editx-picture-clip-${index}`;

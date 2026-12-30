@@ -169,8 +169,10 @@ export function collectDesign(engine: EditxEngine, currentPageOnly: boolean): Fo
         if (
           runs.some(
             ({ style }) =>
-              Object.keys(style).some(
-                (key) =>
+              Object.entries(style).some(
+                ([key, value]) =>
+                  value !== undefined &&
+                  !(key === "letterSpacing" && value === 0) &&
                   !["fontSize", "fontFamily", "fontWeight", "fontStyle", "fill"].includes(key),
               ) ||
               (style.fill && !color(style.fill)),

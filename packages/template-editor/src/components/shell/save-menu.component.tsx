@@ -21,10 +21,12 @@ import type { useConversionActions } from "../../hooks/use-conversion-actions";
 import { en } from "../../i18n/en";
 import type { TemplatePageExportTarget } from "../../utils/export-pages";
 import { ExportImagesDialog } from "./export-images-dialog.component";
+import { ExportPdfDialog } from "./export-pdf-dialog.component";
 
 interface SaveMenuProps {
   disabled: boolean;
   busy: boolean;
+  error?: string;
   pages: readonly { id: number; name: string }[];
   activePageId: number | null;
   archiveMissing: readonly PortableArchiveMissingResource[] | null;
@@ -45,6 +47,7 @@ export const SaveMenu: React.FC<SaveMenuProps> = (props) => {
   const {
     disabled,
     busy,
+    error,
     pages,
     activePageId,
     archiveMissing,
@@ -61,6 +64,7 @@ export const SaveMenu: React.FC<SaveMenuProps> = (props) => {
   const conversionFileRef = useRef<HTMLInputElement>(null);
 
   const [imagesOpen, setImagesOpen] = useState(false);
+  const [pdfOpen, setPdfOpen] = useState(false);
 
   const importFile = (file?: File) => {
     if (file) onImportFile(file);
@@ -96,6 +100,9 @@ export const SaveMenu: React.FC<SaveMenuProps> = (props) => {
             <DropdownMenuItem onSelect={() => setImagesOpen(true)}>
               {en.exportImages}
             </DropdownMenuItem>
+            {conversion?.exportPdf && (
+              <DropdownMenuItem onSelect={() => setPdfOpen(true)}>{en.exportPdf}</DropdownMenuItem>
+            )}
             {conversion && (
               <>
                 <DropdownMenuItem onSelect={() => void conversion.exportFile("pptx")}>
@@ -151,18 +158,27 @@ export const SaveMenu: React.FC<SaveMenuProps> = (props) => {
         onOpenChange={setImagesOpen}
         onExport={onExportImages}
       />
+      {pdfOpen && conversion?.exportPdf && (
+        <ExportPdfDialog
+          busy={busy}
+          hasCurrentPage={activePageId !== null}
+          error={error}
+          onOpenChange={setPdfOpen}
+          onExport={conversion.exportPdf}
+        />
+      )}
       <Dialog
         open={archiveMissing !== null}
         onOpenChange={(open) => {
           if (!open) onCancelArchive();
         }}
       >
-        <DialogContent>
+        <DialogContent className="w-96">
           <DialogHeader>
             <DialogTitle>{en.partialArchiveTitle}</DialogTitle>
             <DialogDescription>{en.partialArchiveDescription}</DialogDescription>
           </DialogHeader>
-          <ul className="max-h-48 list-disc overflow-y-auto ps-5 text-sm">
+          <ul className="max-h-48 list-disc overflow-y-auto ps-5 wrap-anywhere text-sm">
             {archiveMissing?.map((item) => (
               <li key={`${item.reason}-${JSON.stringify(item.resource)}`}>{item.message}</li>
             ))}

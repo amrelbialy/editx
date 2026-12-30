@@ -154,6 +154,32 @@ describe("useTemplateFileActions", () => {
     expect(result.current.conversion?.report?.warnings).toHaveLength(2);
   });
 
+  it("downloads the chosen PDF scope and reports its fallback warnings", async () => {
+    const mock = createMockEngine();
+    const file = new Blob(["pdf"], { type: "application/pdf" });
+    const exportPdf = vi.fn(async () => ({
+      file,
+      filename: "poster.pdf",
+      warnings: ["Page 2 was rasterized"],
+    }));
+    const { result } = renderHook(() =>
+      useActions(mock.engine, {
+        fileFormats: { importFile: vi.fn(), exportFile: vi.fn(), exportPdf },
+      }),
+    );
+    await act(async () => {
+      expect(await result.current.conversion?.exportPdf?.("all")).toBe(true);
+    });
+    expect(exportPdf).toHaveBeenCalledExactlyOnceWith(mock.engine, "all");
+    expect(downloadFile).toHaveBeenCalledWith(file, "poster.pdf");
+    expect(result.current.conversion?.report?.warnings).toEqual(["Page 2 was rasterized"]);
+    exportPdf.mockRejectedValueOnce(new Error("PDF export failed"));
+    await act(async () => {
+      expect(await result.current.conversion?.exportPdf?.("current")).toBeUndefined();
+    });
+    expect(result.current.error?.message).toBe("PDF export failed");
+  });
+
   it("invalidates a pending import when the editor unmounts", async () => {
     const mock = createMockEngine();
     let resolveBytes: ((bytes: ArrayBuffer) => void) | undefined;

@@ -4,6 +4,11 @@ import { MAX_FILE_BYTES } from "./format-model";
 import { readSvg, writeSvg } from "./svg-format";
 
 export const templateFileFormats: TemplateFileFormats = {
+  async exportPdf(engine, scope) {
+    const { exportPdf } = await import("./pdf-export");
+    return exportPdf(engine, scope);
+  },
+
   async importFile(file, signal) {
     if (file.size > MAX_FILE_BYTES) throw new Error("Choose a file no larger than 20 MB.");
     const name = file.name.replace(/\.(pptx|svg)$/i, "");

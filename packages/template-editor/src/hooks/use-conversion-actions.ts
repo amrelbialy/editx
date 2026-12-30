@@ -1,6 +1,10 @@
 import type { EditxEngine } from "@editx/engine";
 import { useEffect, useRef, useState } from "react";
-import type { FileFormatReport, TemplateFileFormats } from "../file-formats.types";
+import type {
+  FileFormatReport,
+  TemplateFileFormats,
+  TemplatePdfPageScope,
+} from "../file-formats.types";
 import { en } from "../i18n/en";
 import { downloadFile } from "../utils/download-file";
 import type { useDocumentReplacement } from "./use-document-replacement";
@@ -39,6 +43,7 @@ export function useConversionActions(
       const result = await action(controller.signal);
       if (result && !controller.signal.aborted) {
         setReport({ ...result, warnings: [...new Set(result.warnings)] });
+        return true;
       }
     } catch (cause) {
       if (!controller.signal.aborted) onError(cause);
@@ -49,6 +54,16 @@ export function useConversionActions(
   };
 
   if (!engine || !formats) return undefined;
+  const downloadExport = (exporter: () => ReturnType<TemplateFileFormats["exportFile"]>) =>
+    run(async (signal) => {
+      const version = replacementVersion.current;
+      const { file, filename, warnings } = await exporter();
+      if (signal.aborted) return undefined;
+      if (version !== replacementVersion.current) throw new Error(en.conversionDocumentChanged);
+      downloadFile(file, filename);
+      return { operation: "export", filename, warnings };
+    });
+  const exportPdf = formats.exportPdf?.bind(formats);
   return {
     report,
     dismissWarning: (warning?: string) =>
@@ -75,13 +90,9 @@ export function useConversionActions(
         return loaded ? { operation: "import", filename: file.name, warnings } : undefined;
       }),
     exportFile: (format: "pptx" | "svg") =>
-      run(async (signal) => {
-        const version = replacementVersion.current;
-        const { file, filename, warnings } = await formats.exportFile(engine, format);
-        if (signal.aborted) return undefined;
-        if (version !== replacementVersion.current) throw new Error(en.conversionDocumentChanged);
-        downloadFile(file, filename);
-        return { operation: "export", filename, warnings };
-      }),
+      downloadExport(() => formats.exportFile(engine, format)),
+    exportPdf: exportPdf
+      ? (scope: TemplatePdfPageScope) => downloadExport(() => exportPdf(engine, scope))
+      : undefined,
   };
 }

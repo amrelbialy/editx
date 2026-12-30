@@ -8,9 +8,15 @@ import {
   IMAGE_ORIGINAL_HEIGHT,
   IMAGE_ORIGINAL_WIDTH,
 } from "@editx/engine";
-import { hasVisiblePictureCrop, type PictureInsets } from "./format-model";
+import { type Frame, hasVisiblePictureCrop, type PictureInsets } from "./format-model";
 
 type Block = EditxEngine["block"];
+
+export function sourceImageFrame(width: number, height: number, crop: PictureInsets): Frame {
+  const w = width / (1 - crop.left - crop.right);
+  const h = height / (1 - crop.top - crop.bottom);
+  return { x: -crop.left * w, y: -crop.top * h, width: w, height: h };
+}
 
 export function setSourceCrop(
   block: Block,

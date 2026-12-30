@@ -146,6 +146,7 @@ export const Topbar: React.FC<TopbarProps> = (props) => {
             <SaveMenu
               disabled={zoom.disabled}
               busy={fileActions.busy}
+              error={fileActions.error?.message}
               pages={pages}
               activePageId={activePageId ?? null}
               archiveMissing={fileActions.archiveReview?.missing ?? null}

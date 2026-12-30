@@ -56,7 +56,7 @@ export function ExportImagesDialog(props: ExportImagesDialogProps) {
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent>
+      <DialogContent className="w-96">
         <DialogHeader>
           <DialogTitle>{en.exportImages}</DialogTitle>
           <DialogDescription>{en.exportImagesDescription}</DialogDescription>

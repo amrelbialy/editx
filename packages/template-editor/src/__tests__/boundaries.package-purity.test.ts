@@ -53,6 +53,7 @@ describe("@editx/template-editor package boundary", () => {
       "fflate",
       "konva",
       "lucide-react",
+      "pdf-lib",
       "pptxgenjs",
     ]);
     expect(Object.keys(manifest.peerDependencies ?? {}).sort()).toEqual(["react", "react-dom"]);
@@ -64,7 +65,10 @@ describe("@editx/template-editor package boundary", () => {
         ? []
         : imports(source, file.endsWith(".css"))
             .filter(
-              (specifier) => /(?:^|\/)formats(?:\/|$)/.test(specifier) || specifier === "pptxgenjs",
+              (specifier) =>
+                /(?:^|\/)formats(?:\/|$)/.test(specifier) ||
+                specifier === "pptxgenjs" ||
+                specifier === "pdf-lib",
             )
             .map((specifier) => `${file}: ${specifier}`),
     );

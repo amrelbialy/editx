@@ -130,6 +130,8 @@ export const en = {
   importDesign: "Import design",
   importPptxOrSvg: "Import PPTX or SVG",
   exportPptx: "Export PPTX",
+  exportPdf: "Export PDF",
+  exportPdfDescription: "Download the current page or all pages as one PDF.",
   exportCurrentPageSvg: "Export current page as SVG",
   conversionWarnings: "Fidelity warnings",
   conversionWarningHint: "Some features could not be preserved in the converted file.",

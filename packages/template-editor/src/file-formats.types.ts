@@ -1,16 +1,22 @@
 import type { EditxEngine } from "@editx/engine";
 import type { TemplateEditorInitialDocument } from "./template-editor.types";
 
-/** Host-provided converter for editable PPTX and SVG import and export. */
+export type TemplatePdfPageScope = "current" | "all";
+
+interface FileExportResult {
+  file: Blob;
+  filename: string;
+  warnings: readonly string[];
+}
+
+/** Host-provided converter for PPTX and SVG interchange and optional PDF export. */
 export interface TemplateFileFormats {
   importFile(
     file: File,
     signal: AbortSignal,
   ): Promise<{ document: TemplateEditorInitialDocument; warnings: readonly string[] }>;
-  exportFile(
-    engine: EditxEngine,
-    format: "pptx" | "svg",
-  ): Promise<{ file: Blob; filename: string; warnings: readonly string[] }>;
+  exportFile(engine: EditxEngine, format: "pptx" | "svg"): Promise<FileExportResult>;
+  exportPdf?(engine: EditxEngine, scope: TemplatePdfPageScope): Promise<FileExportResult>;
 }
 
 export interface FileFormatReport {

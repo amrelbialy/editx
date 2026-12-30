@@ -78,11 +78,18 @@ const PAGE_METADATA = new Map<string, PageMetadata>([
 
 export function getPageMetadata(pathname: string): ResolvedPageMetadata {
   const normalizedPath = pathname === "/" ? pathname : pathname.replace(/\/+$/, "");
-  const metadata = PAGE_METADATA.get(normalizedPath) ?? {
-    title: `Page Not Found | ${SITE_NAME}`,
-    description: DEFAULT_DESCRIPTION,
-    index: false,
-  };
+  const metadata =
+    import.meta.env.DEV && normalizedPath === "/playground/template-editor"
+      ? {
+          title: "Editx Template Editor Preview",
+          description: "Try editable templates and page design in the Editx template editor.",
+          index: false,
+        }
+      : (PAGE_METADATA.get(normalizedPath) ?? {
+          title: `Page Not Found | ${SITE_NAME}`,
+          description: DEFAULT_DESCRIPTION,
+          index: false,
+        });
 
   return {
     ...metadata,

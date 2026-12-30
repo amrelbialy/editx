@@ -23,7 +23,7 @@ export const DiscardConfirmationDialog: React.FC<DiscardConfirmationDialogProps>
 
   return (
     <Dialog open={open} onOpenChange={(isOpen) => !isOpen && onCancel()}>
-      <DialogContent>
+      <DialogContent className="w-96">
         <DialogHeader>
           <DialogTitle>{t("dialog.unsavedTitle")}</DialogTitle>
           <DialogDescription>{description ?? t("dialog.unsavedDescription")}</DialogDescription>
