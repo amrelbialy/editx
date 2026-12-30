@@ -129,6 +129,7 @@ export const en = {
   exportArchive: "Export archive (.editx)",
   importDesign: "Import design",
   importPptxOrSvg: "Import PPTX or SVG",
+  importSvgAsImage: "Import SVG as image",
   exportPptx: "Export PPTX",
   exportPdf: "Export PDF",
   exportPdfDescription: "Download the current page or all pages as one PDF.",

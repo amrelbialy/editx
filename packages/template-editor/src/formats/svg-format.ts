@@ -3,77 +3,112 @@ import {
   escapeXml,
   type FormatDesign,
   type FormatPage,
+  type ImportGroup,
   type Layer,
   MAX_LAYERS,
   num,
-  parseXml,
   rasterDataUrl,
   validFrame,
 } from "./format-model";
+import { readSvgDocument, SVG_NS } from "./svg-document";
 import { svgRotation } from "./svg-frame";
+import { readSvgGradients } from "./svg-gradient";
 import { readSvgClip, svgBounds, writeSvgClip } from "./svg-image-clip";
+import { readSvgText } from "./svg-text";
+import { identity, svgTransform, transformSvgLayer } from "./svg-transform";
 import { readSvgPath } from "./svg-vector";
-
-const SVG_NS = "http://www.w3.org/2000/svg";
-
-function dimension(root: Element, key: string): number {
-  return Number(root.getAttribute(key)?.trim().replace(/px$/, ""));
-}
+import { svgGradient, svgTypography } from "./svg-write-styles";
 
 export function readSvg(xml: string): FormatDesign {
-  const root = parseXml(xml, "svg", SVG_NS);
-  const viewBox = root
-    .getAttribute("viewBox")
-    ?.trim()
-    .split(/[\s,]+/)
-    .map(Number);
-  if (viewBox && (viewBox.length !== 4 || !viewBox.every(Number.isFinite))) {
-    throw new Error("Invalid SVG viewBox.");
-  }
-  const [left, top, width, height] = viewBox ?? [
-    0,
-    0,
-    dimension(root, "width"),
-    dimension(root, "height"),
-  ];
-  if (!validFrame({ x: left, y: top, width, height })) {
-    throw new Error("SVG requires a valid viewBox or pixel dimensions.");
-  }
+  const { root, x: left, y: top, width, height } = readSvgDocument(xml);
   const layers: Layer[] = [];
   const warnings: string[] = [];
-  const nodes = Array.from(root.children);
-  if (nodes.length > MAX_LAYERS) throw new Error("This SVG has too many top-level elements.");
-  if (root.attributes.length > 0) {
-    const presentation = [
-      "style",
-      "class",
-      "transform",
-      "fill",
-      "stroke",
-      "font-family",
-      "opacity",
-    ];
-    if (presentation.some((key) => root.hasAttribute(key))) {
-      warnings.push("SVG root styles and transforms were not applied.");
-    }
+  const gradients = readSvgGradients(root);
+  const rootTransform = svgTransform(identity, root.getAttribute("transform"));
+  if (!rootTransform) warnings.push("Unsupported SVG root transform was not retained.");
+  if (
+    ["style", "class", "stroke", "font-family", "opacity"].some((key) => root.hasAttribute(key))
+  ) {
+    warnings.push("Some SVG root styles were not retained.");
   }
-  for (const node of nodes) {
+  if (root.childElementCount > MAX_LAYERS)
+    throw new Error("This SVG has too many top-level elements.");
+  function visit(
+    node: Element,
+    parent: typeof identity,
+    inheritedFill: string,
+    groups: readonly ImportGroup[],
+  ) {
     const tag = node.localName;
-    if (node.namespaceURI !== SVG_NS || ["title", "desc", "metadata"].includes(tag)) continue;
-    const name = node.getAttribute("id") ?? `<${tag}>`;
+    if (
+      node.namespaceURI !== SVG_NS ||
+      ["title", "desc", "metadata", "defs"].includes(tag) ||
+      node.getAttribute("display") === "none" ||
+      node.getAttribute("visibility") === "hidden"
+    )
+      return;
+    const name = node.getAttribute("aria-label") ?? node.getAttribute("id") ?? `<${tag}>`;
+    const warn = (message: string) => warnings.push(message);
+    const rawFill = node.getAttribute("fill") ?? inheritedFill;
+    const ref = rawFill
+      .trim()
+      .match(/^url\(#[\w.-]+\)$/)?.[0]
+      .slice(5, -1);
+    const gradient = ref ? gradients.get(ref) : undefined;
+    const fill = color(rawFill) ?? gradient?.stops[0]?.color;
+    const matrix = tag === "svg" ? parent : svgTransform(parent, node.getAttribute("transform"));
+    if (!matrix) {
+      warn(`${name}: unsupported SVG transform; skipped.`);
+      return;
+    }
+    const append = (layer: Layer | undefined, reason: string) => {
+      const transformed = layer && validFrame(layer) && transformSvgLayer(layer, matrix, left, top);
+      if (transformed) {
+        if (layers.length >= MAX_LAYERS) throw new Error("This SVG has too many editable layers.");
+        layers.push(groups.length ? { ...transformed, groups } : transformed);
+      } else warn(`${name}: ${reason}; skipped.`);
+    };
+    if (tag === "g") {
+      if (
+        [
+          "clip-path",
+          "mask",
+          "filter",
+          "style",
+          "class",
+          "opacity",
+          "stroke",
+          "fill-opacity",
+          "font-family",
+        ].some((key) => node.hasAttribute(key))
+      ) {
+        warn(`${name}: SVG group styling was not retained.`);
+      }
+      const ancestry = [...groups, { name }];
+      for (const child of node.children) visit(child, matrix, rawFill, ancestry);
+      return;
+    }
     if (tag === "svg" && node.firstElementChild?.localName === "defs") {
-      const image = readSvgClip(node, left, top);
-      if (image) layers.push(image);
-      else warnings.push(`${name}: unsupported SVG image clip; skipped.`);
-      continue;
+      append(readSvgClip(node, left, top), "unsupported SVG image clip or transform");
+      return;
     }
     if (tag === "path" || tag === "svg") {
-      const path = readSvgPath(node, [left, top, width, height], (warning) =>
-        warnings.push(warning),
-      );
-      if (path) layers.push(path);
-      else warnings.push(`${name}: unsupported SVG vector path or styling; skipped.`);
-      continue;
+      const pathNode = tag === "path" ? node.cloneNode(false) : node;
+      if (!(pathNode instanceof Element)) return;
+      if (tag === "path") {
+        if (node.childElementCount || !fill) {
+          warn(`${name}: unsupported SVG vector path or styling; skipped.`);
+          return;
+        }
+        pathNode.removeAttribute("transform");
+        pathNode.setAttribute("fill", fill);
+      }
+      const path = readSvgPath(pathNode, [left, top, width, height], warn);
+      if (path && tag === "path" && gradient) {
+        warn(`${name}: SVG path gradient was approximated using its first stop.`);
+      }
+      append(path, "unsupported SVG vector path, styling, or transform");
+      return;
     }
     const unsupported = [
       "clip-path",
@@ -95,20 +130,14 @@ export function readSvg(xml: string): FormatDesign {
     ) {
       warnings.push(`${name}: SVG effects or styling were not retained.`);
     }
-    if (node.getAttribute("display") === "none" || node.getAttribute("visibility") === "hidden") {
-      continue;
-    }
-    if (node.hasAttribute("transform")) warnings.push(`${name}: SVG transform was not applied.`);
     const x = num(node, "x") - left;
     const y = num(node, "y") - top;
     const frame = { x, y, width: num(node, "width"), height: num(node, "height") };
-    const fill =
-      color(node.getAttribute("fill")) ?? (node.hasAttribute("fill") ? undefined : "#000000");
     const src =
       node.getAttribute("href") ?? node.getAttributeNS("http://www.w3.org/1999/xlink", "href");
     let layer: Layer | undefined;
     if (tag === "rect" && fill) {
-      layer = { ...frame, name, kind: "rect", fill };
+      layer = { ...frame, name, kind: "rect", fill, gradient };
     } else if (ellipseRadii && fill) {
       const rx = num(node, tag === "circle" ? "r" : "rx");
       const ry = num(node, tag === "circle" ? "r" : "ry");
@@ -116,6 +145,7 @@ export function readSvg(xml: string): FormatDesign {
         name,
         kind: "ellipse",
         fill,
+        gradient,
         width: rx * 2,
         height: ry * 2,
         x: num(node, "cx") - left - rx,
@@ -123,37 +153,16 @@ export function readSvg(xml: string): FormatDesign {
       };
     } else if (tag === "image" && rasterDataUrl(src)) {
       layer = { ...frame, name, kind: "image", src };
-    } else if (tag === "text" && fill && node.children.length === 0 && node.textContent?.trim()) {
-      const fontSize = num(node, "font-size", 16);
-      const text = node.textContent;
-      const fontFamily = node.getAttribute("font-family") ?? undefined;
-      const anchor = node.getAttribute("text-anchor");
-      const align = anchor === "middle" ? "center" : anchor === "end" ? "right" : "left";
-      const textWidth = Math.max(width - x, text.length * fontSize);
-      layer = {
-        name,
-        kind: "text",
-        align,
-        x: x - (align === "center" ? textWidth / 2 : align === "right" ? textWidth : 0),
-        y: node.getAttribute("dominant-baseline") === "hanging" ? y : y - fontSize * 0.8,
-        width: textWidth,
-        height: fontSize * 1.5,
-        runs: [
-          {
-            text,
-            style: {
-              fontSize,
-              fontFamily,
-              fill,
-              fontWeight: node.getAttribute("font-weight") ?? undefined,
-              fontStyle: node.getAttribute("font-style") ?? undefined,
-            },
-          },
-        ],
-      };
+    } else if (tag === "text" && fill && !gradient) {
+      layer = readSvgText(node, name, x, y, width, fill, warn);
     }
-    if (layer && validFrame(layer)) layers.push(layer);
-    else warnings.push(`${name}: unsupported SVG element or geometry; skipped.`);
+    if (gradient?.type === "radial" && (layer?.kind === "rect" || layer?.kind === "ellipse")) {
+      warn(`${name}: SVG radial gradient geometry was approximated.`);
+    }
+    append(layer, "unsupported SVG element, geometry, or transform");
+  }
+  for (const node of root.children) {
+    visit(node, rootTransform ?? identity, root.getAttribute("fill") ?? "#000000", []);
   }
   return { pages: [{ width, height, layers }], warnings };
 }
@@ -166,10 +175,16 @@ async function writeLayer(layer: Layer, warnings: string[], index: number): Prom
     const stroke = layer.stroke
       ? ` stroke="${layer.stroke.color}" stroke-width="${layer.stroke.width}"`
       : "";
-    const paint = `fill="${layer.fill ?? "none"}"${stroke}`;
-    return layer.kind === "rect"
-      ? `<rect ${bounds}${transform} ${paint}/>`
-      : `<ellipse cx="${x + width / 2}" cy="${y + height / 2}" rx="${width / 2}" ry="${height / 2}"${transform} ${paint}/>`;
+    const id = `editx-gradient-${index}`;
+    const definition = layer.gradient
+      ? `<defs>${svgGradient(layer.gradient, id, layer)}</defs>`
+      : "";
+    const paint = `fill="${layer.gradient ? `url(#${id})` : (layer.fill ?? "none")}"${stroke}`;
+    const shape =
+      layer.kind === "rect"
+        ? `<rect ${bounds}${transform} ${paint}/>`
+        : `<ellipse cx="${x + width / 2}" cy="${y + height / 2}" rx="${width / 2}" ry="${height / 2}"${transform} ${paint}/>`;
+    return definition + shape;
   }
   if (layer.kind === "image") {
     if (layer.maskFill || layer.mask || layer.sourceCrop) {
@@ -187,14 +202,17 @@ async function writeLayer(layer: Layer, warnings: string[], index: number): Prom
   const base = layer.runs[0]?.style;
   if (!base) return "";
   const fontSize = base.fontSize ?? 16;
-  const fill = color(base.fill) ?? "#000000";
   const anchor = layer.align === "center" ? "middle" : layer.align === "right" ? "end" : "start";
   const anchorX = x + (anchor === "middle" ? width / 2 : anchor === "end" ? width : 0);
   const text = layer.runs.map((run) => run.text).join("");
-  if (layer.runs.length > 1 || text.includes("\n")) {
-    warnings.push(`${name}: SVG text uses the first style and explicit line breaks only.`);
+  const typography = svgTypography(base);
+  if (!text.includes("\n") && layer.runs.length > 1) {
+    const spans = layer.runs
+      .map(({ text, style }) => `<tspan ${svgTypography(style)}>${escapeXml(text)}</tspan>`)
+      .join("");
+    return `<text x="${anchorX}" y="${y}" text-anchor="${anchor}" dominant-baseline="hanging" xml:space="preserve" ${typography}${transform}>${spans}</text>`;
   }
-  const typography = `font-size="${fontSize}" font-family="${escapeXml(base.fontFamily ?? "sans-serif")}" font-weight="${escapeXml(base.fontWeight ?? "normal")}" font-style="${escapeXml(base.fontStyle ?? "normal")}" fill="${fill}"`;
+  if (text.includes("\n")) warnings.push(`${name}: SVG multiline text uses the first style.`);
   return text
     .split("\n")
     .map(
@@ -210,8 +228,19 @@ export async function writeSvg(page: FormatPage, warnings: string[]): Promise<st
     ? `<rect width="${width}" height="${height}" fill="${background}"/>`
     : "";
   const layers: string[] = [];
+  let groups: NonNullable<Layer["groups"]> = [];
   for (const [index, layer] of page.layers.entries()) {
+    const next = layer.groups ?? [];
+    let common = 0;
+    while (groups[common] && groups[common] === next[common]) common++;
+    layers.push("</g>".repeat(groups.length - common));
+    for (const group of next.slice(common)) {
+      const transform = group.transform ? ` transform="${escapeXml(group.transform)}"` : "";
+      layers.push(`<g aria-label="${escapeXml(group.name)}"${transform}>`);
+    }
+    groups = next;
     layers.push(await writeLayer(layer, warnings, index));
   }
+  layers.push("</g>".repeat(groups.length));
   return `<svg xmlns="${SVG_NS}" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">${backdrop}${layers.join("")}</svg>`;
 }

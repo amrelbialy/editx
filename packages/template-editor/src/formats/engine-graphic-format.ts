@@ -45,20 +45,23 @@ export function collectGraphic(
   id: number,
   frame: Frame & { name: string },
   warn: (message: string) => void,
+  keepGradients = false,
 ): Layer | undefined {
   const { name } = frame;
   const kind = block.getKind(id);
   const fill = block.getFill(id);
   const shape = block.getShape(id);
   const filled = block.isFillEnabled(id);
+  const gradient = keepGradients && filled && kind !== "path" ? block.getFillGradient(id) : null;
   if (
     (kind !== "rect" && kind !== "ellipse" && kind !== "path") ||
-    (filled && (fill === null || block.getKind(fill) !== "color"))
+    (filled && !gradient && (fill === null || block.getKind(fill) !== "color"))
   ) {
     warn(`${name}: unsupported shape or fill; skipped.`);
     return;
   }
-  const fillColor = filled && fill !== null ? block.getColor(fill, FILL_SOLID_COLOR) : undefined;
+  const fillColor =
+    filled && !gradient && fill !== null ? block.getColor(fill, FILL_SOLID_COLOR) : undefined;
   const strokeColor = block.isStrokeEnabled(id) ? block.getStrokeColor(id) : undefined;
   if (kind === "path") {
     if (shape === null || !fillColor || fillColor.a !== 1) {
@@ -94,7 +97,7 @@ export function collectGraphic(
       ? { color: colorToHex(strokeColor), width: strokeWidth }
       : undefined;
   if (strokeColor && !stroke) warn(`${name}: unsupported outline was not retained.`);
-  if (!fillColor && !stroke) {
+  if (!fillColor && !stroke && !gradient) {
     if (!strokeColor) warn(`${name}: shape has no visible fill or outline; skipped.`);
     return;
   }
@@ -104,5 +107,11 @@ export function collectGraphic(
   ) {
     warn(`${name}: transparency or rounded corners were not retained.`);
   }
-  return { ...frame, kind, fill: fillColor && colorToHex({ ...fillColor, a: 1 }), stroke };
+  return {
+    ...frame,
+    kind,
+    fill: fillColor && colorToHex({ ...fillColor, a: 1 }),
+    stroke,
+    ...(gradient ? { gradient } : {}),
+  };
 }

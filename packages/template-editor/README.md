@@ -451,6 +451,19 @@ size; SVG exports the current page. After conversion, **View warnings** opens th
 report in **Document**, where you can dismiss warnings individually or all at once without
 changing the design. Use `.editx` for a native round trip.
 
+SVG import keeps supported nested groups, translations, rotations, and positive scales editable.
+Supported shape gradients and presentation-attribute text spans remain editable; filters, CSS
+styling, arbitrary gradient geometry, and independently positioned text spans are not fully
+preserved. Embedded fonts are not imported. SVG export keeps supported groups, gradients, and
+single-line text spans, but does not retain template bindings or image-placeholder behavior.
+
+When visual fidelity matters more than editability, choose **Import SVG as image**. This explicit
+option imports a self-contained SVG as one PNG layer and reports the loss of editability.
+It supports local filters and embedded PNG/JPEG images; it rejects linked resources, scripts,
+inline styles, and SVGs over 4096 pixels per side. Editable import remains the default. Both SVG
+import modes enforce file, tree depth, and node limits. Hosts can implement the optional
+`importSvgAsImage` adapter method to expose this option.
+
 PPTX import preserves supported polygon picture masks as editable shapes with replaceable
 image fills. PPTX export preserves supported polygon masks with centered cover or crop
 fills as native PowerPoint freeforms with picture fills. SVG uses clip paths with the original

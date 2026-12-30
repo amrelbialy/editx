@@ -9,12 +9,16 @@ interface FileExportResult {
   warnings: readonly string[];
 }
 
+type FileImporter = (
+  file: File,
+  signal: AbortSignal,
+) => Promise<{ document: TemplateEditorInitialDocument; warnings: readonly string[] }>;
+
 /** Host-provided converter for PPTX and SVG interchange and optional PDF export. */
 export interface TemplateFileFormats {
-  importFile(
-    file: File,
-    signal: AbortSignal,
-  ): Promise<{ document: TemplateEditorInitialDocument; warnings: readonly string[] }>;
+  importFile: FileImporter;
+  /** Explicitly import an SVG as one raster image instead of editable layers. */
+  importSvgAsImage?: FileImporter;
   exportFile(engine: EditxEngine, format: "pptx" | "svg"): Promise<FileExportResult>;
   exportPdf?(engine: EditxEngine, scope: TemplatePdfPageScope): Promise<FileExportResult>;
 }

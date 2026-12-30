@@ -12,6 +12,7 @@ import {
   TEXT_PADDING,
   TEXT_RUNS,
 } from "@editx/engine";
+import { exportLayers, importGroups } from "./engine-format-groups";
 import { collectGraphic, collectMaskFill } from "./engine-graphic-format";
 import { collectSourceCrop, setSourceCrop } from "./engine-source-crop";
 import {
@@ -55,7 +56,9 @@ export async function createDesignJson(design: FormatDesign, name: string): Prom
       if (page.background) {
         engine.scene.setPageProperties(pageId, { backgroundColor: hexToColor(page.background) });
       }
+      const groups = importGroups(engine.block);
       for (const layer of page.layers) {
+        groups.moveTo(layer.groups ?? []);
         const { width, height } = layer;
         const { x, y } = layer.kind === "ellipse" ? layer : rotationPosition(layer, 1);
         const { block } = engine;
@@ -113,10 +116,19 @@ export async function createDesignJson(design: FormatDesign, name: string): Prom
           block.setBool(shape, SHAPE_PATH_PRESERVE_ASPECT, false);
           block.setColor(fill, FILL_SOLID_COLOR, hexToColor(layer.fill));
         } else {
-          id = block.addShape(pageId, layer.kind, "color", x, y, width, height);
+          id = block.addShape(
+            pageId,
+            layer.kind,
+            layer.gradient ? "gradient" : "color",
+            x,
+            y,
+            width,
+            height,
+          );
           const fill = block.getFill(id);
           if (fill === null) throw new Error(`Could not create the fill for ${layer.name}.`);
-          if (layer.fill) block.setColor(fill, FILL_SOLID_COLOR, hexToColor(layer.fill));
+          if (layer.gradient) block.setFillGradient(id, layer.gradient);
+          else if (layer.fill) block.setColor(fill, FILL_SOLID_COLOR, hexToColor(layer.fill));
           else block.setFillEnabled(id, false);
           if (layer.stroke) {
             block.setStrokeColor(id, hexToColor(layer.stroke.color));
@@ -126,7 +138,9 @@ export async function createDesignJson(design: FormatDesign, name: string): Prom
         }
         block.setName(id, layer.name);
         if (layer.rotation) block.setRotation(id, layer.rotation);
+        groups.add(id);
       }
+      groups.moveTo([]);
     }
     engine.scene.setActivePage(engine.scene.getPages()[0]);
     return engine.document.saveToString();
@@ -139,6 +153,12 @@ export function collectDesign(engine: EditxEngine, currentPageOnly: boolean): Fo
   const { block, scene } = engine;
   const pageIds = currentPageOnly ? [scene.getCurrentPage()] : scene.getPages();
   const warnings: string[] = [];
+  if (currentPageOnly && engine.document.getProperties().kind === EDITX_TEMPLATE_KIND) {
+    if (engine.template.listVariables().length)
+      warnings.push("SVG does not retain template variables or bindings.");
+    if (engine.template.listImagePlaceholders().length)
+      warnings.push("SVG does not retain image placeholder behavior.");
+  }
   const pages = pageIds.map((pageId, index): FormatPage => {
     if (pageId == null) throw new Error("No active page to export.");
     const { width, height, backgroundColor } = scene.getPageProperties(pageId);
@@ -149,8 +169,7 @@ export function collectDesign(engine: EditxEngine, currentPageOnly: boolean): Fo
       if (backgroundColor.a < 1) warn("Page background transparency was not retained.");
     }
     const layers: Layer[] = [];
-    for (const id of block.getChildren(pageId)) {
-      if (!block.isVisible(id)) continue;
+    for (const { id, groups } of exportLayers(block, pageId, currentPageOnly, warn)) {
       const type = block.getType(id);
       const name = block.getName(id) || type || "Unnamed layer";
       const engineFrame = {
@@ -158,6 +177,7 @@ export function collectDesign(engine: EditxEngine, currentPageOnly: boolean): Fo
         ...block.getSize(id),
         rotation: block.getRotation(id),
         name,
+        ...(groups.length ? { groups } : {}),
       };
       const frame =
         type === "graphic" && block.getKind(block.getShape(id) ?? id) === "ellipse"
@@ -210,7 +230,7 @@ export function collectDesign(engine: EditxEngine, currentPageOnly: boolean): Fo
             continue;
           }
         }
-        const graphic = collectGraphic(block, id, frame, warn);
+        const graphic = collectGraphic(block, id, frame, warn, currentPageOnly);
         if (!graphic) continue;
         layers.push(graphic);
       } else {

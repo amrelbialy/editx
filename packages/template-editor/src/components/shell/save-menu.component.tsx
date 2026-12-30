@@ -62,6 +62,7 @@ export const SaveMenu: React.FC<SaveMenuProps> = (props) => {
   } = props;
   const fileRef = useRef<HTMLInputElement>(null);
   const conversionFileRef = useRef<HTMLInputElement>(null);
+  const svgImageFileRef = useRef<HTMLInputElement>(null);
 
   const [imagesOpen, setImagesOpen] = useState(false);
   const [pdfOpen, setPdfOpen] = useState(false);
@@ -125,6 +126,11 @@ export const SaveMenu: React.FC<SaveMenuProps> = (props) => {
                 {en.importPptxOrSvg}
               </DropdownMenuItem>
             )}
+            {conversion?.importSvgAsImage && (
+              <DropdownMenuItem onSelect={() => svgImageFileRef.current?.click()}>
+                {en.importSvgAsImage}
+              </DropdownMenuItem>
+            )}
           </DropdownMenuContent>
         </DropdownMenu>
       </div>
@@ -147,6 +153,20 @@ export const SaveMenu: React.FC<SaveMenuProps> = (props) => {
             const file = event.currentTarget.files?.[0];
             event.currentTarget.value = "";
             if (file) void conversion.importFile(file);
+          }}
+        />
+      )}
+      {conversion?.importSvgAsImage && (
+        <Input
+          ref={svgImageFileRef}
+          className="hidden"
+          type="file"
+          accept=".svg"
+          aria-label={en.importSvgAsImage}
+          onChange={(event) => {
+            const file = event.currentTarget.files?.[0];
+            event.currentTarget.value = "";
+            if (file) void conversion.importSvgAsImage?.(file);
           }}
         />
       )}

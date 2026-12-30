@@ -64,6 +64,21 @@ export function useConversionActions(
       return { operation: "export", filename, warnings };
     });
   const exportPdf = formats.exportPdf?.bind(formats);
+  const importSvgAsImage = formats.importSvgAsImage?.bind(formats);
+  const importDocument = (file: File, importer: TemplateFileFormats["importFile"]) =>
+    run(async (signal) => {
+      let warnings: readonly string[] = [];
+      const loaded = await replacement.run(
+        { reason: "import", fileName: file.name },
+        async (replacementSignal) => {
+          const result = await importer(file, replacementSignal);
+          warnings = result.warnings;
+          return result.document;
+        },
+        signal,
+      );
+      return loaded ? { operation: "import", filename: file.name, warnings } : undefined;
+    });
   return {
     report,
     dismissWarning: (warning?: string) =>
@@ -75,20 +90,10 @@ export function useConversionActions(
               warning === undefined ? [] : current.warnings.filter((item) => item !== warning),
           },
       ),
-    importFile: (file: File) =>
-      run(async (signal) => {
-        let warnings: readonly string[] = [];
-        const loaded = await replacement.run(
-          { reason: "import", fileName: file.name },
-          async (replacementSignal) => {
-            const result = await formats.importFile(file, replacementSignal);
-            warnings = result.warnings;
-            return result.document;
-          },
-          signal,
-        );
-        return loaded ? { operation: "import", filename: file.name, warnings } : undefined;
-      }),
+    importFile: (file: File) => importDocument(file, formats.importFile.bind(formats)),
+    importSvgAsImage: importSvgAsImage
+      ? (file: File) => importDocument(file, importSvgAsImage)
+      : undefined,
     exportFile: (format: "pptx" | "svg") =>
       downloadExport(() => formats.exportFile(engine, format)),
     exportPdf: exportPdf

@@ -1,4 +1,4 @@
-import type { TextRun } from "@editx/engine";
+import type { GradientFill, TextRun } from "@editx/engine";
 
 export interface Frame {
   x: number;
@@ -46,8 +46,14 @@ export interface ShapeStroke {
   width: number;
 }
 
+export interface ImportGroup {
+  name: string;
+  transform?: string;
+}
+
 export type Layer = Frame & {
   name: string;
+  groups?: readonly ImportGroup[];
 } & (
     | {
         kind: "text";
@@ -56,7 +62,7 @@ export type Layer = Frame & {
         lineHeight?: number;
         baseline?: "font" | "canvas";
       }
-    | { kind: "rect" | "ellipse"; fill?: string; stroke?: ShapeStroke }
+    | { kind: "rect" | "ellipse"; fill?: string; stroke?: ShapeStroke; gradient?: GradientFill }
     | { kind: "path"; pathData: string; viewBox: { width: number; height: number }; fill: string }
     | {
         kind: "image";
