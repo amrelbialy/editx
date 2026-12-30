@@ -425,9 +425,50 @@ stylesheet, so consumers should not import `@editx/ui/styles.css` separately.
 
 | Entry point | Exports |
 |---|---|
-| `@editx/template-editor` | `TemplateEditor`, `EditxEngine`, `UnsplashPlugin`, `createUnsplashAssetSource`, component/lifecycle, `EditorPlugin`, `EditorPluginContext`, `ImageAssetSource`, `ImageAssetItem`, template catalog, replacement confirmation, source registry, mode, and shared theme types |
+| `@editx/template-editor` | `TemplateEditor`, `EditxEngine`, `UnsplashPlugin`, `createUnsplashAssetSource`, `TemplateFileFormats`, component/lifecycle, `EditorPlugin`, `EditorPluginContext`, `ImageAssetSource`, `ImageAssetItem`, template catalog, replacement confirmation, source registry, mode, and shared theme types |
+| `@editx/template-editor/formats` | `templateFileFormats`, the built-in browser converter for editable PPTX and SVG import and export |
 | `@editx/template-editor/vanilla` | `createTemplateEditor`, `CreateTemplateEditorOptions`, and `TemplateEditorInstance` (`update()` supports partial options) |
 | `@editx/template-editor/styles.css` | Shared token mappings and scoped template-editor styles |
+
+## PPTX and SVG import and export
+
+The browser converter ships with the SDK but is not loaded by the default entry point.
+Enable it with the `fileFormats` option:
+
+```tsx
+import { TemplateEditor } from "@editx/template-editor";
+import { templateFileFormats } from "@editx/template-editor/formats";
+
+<TemplateEditor fileFormats={templateFileFormats} />;
+```
+
+The converter returns fidelity warnings with each result.
+Custom converters can implement the same `TemplateFileFormats` interface. When a converter
+is configured, **Save options** lists **Export PPTX** and **Export current page as SVG** alongside
+image exports, with **Import PPTX or SVG** in the import group. Supported text, solid shapes, and
+embedded PNG and JPEG images become editable objects in a native Editx template. PPTX exports all pages with a common
+size; SVG exports the current page. After conversion, **View warnings** opens the fidelity
+report in **Document**, where you can dismiss warnings individually or all at once without
+changing the design. Use `.editx` for a native round trip.
+
+PPTX import preserves supported polygon picture masks as editable shapes with replaceable
+image fills. PPTX export preserves supported polygon masks with centered cover or crop
+fills as native PowerPoint freeforms with picture fills. SVG uses clip paths with the original
+embedded raster; Editx re-imports its SVG photo masks as editable paths with replaceable fills.
+PPTX import preserves group rotation on the imported layers but flattens the hierarchy.
+Simple embedded SVG illustrations in rectangular frames can import as editable solid vector
+shapes. Closed paths made of straight lines and cubic curves can round-trip as SVG paths
+and native PPTX freeforms. Even-odd fills use nonzero winding with a warning; path outlines
+and other unsupported path styling are not retained.
+Solid theme colors resolve through the slide's layout and master. Unsupported theme color
+adjustments are reported and use the base color when available.
+Solid outlines on rectangles and ellipses retain their editable color and width through
+PPTX import and export. Dashed or compound outlines and effects are reported as unsupported.
+Rectangular picture crops stay editable on native image layers and round-trip through
+PPTX and Editx-generated SVG, including crop frames that extend beyond the photo.
+Top-aligned text uses a font-based vertical offset and retains fixed line spacing when
+all paragraphs share the same spacing and font size. Embedded fonts are not imported.
+The report flags mask crops that need uniform scaling or otherwise cannot be reproduced exactly.
 
 ## Local preview
 

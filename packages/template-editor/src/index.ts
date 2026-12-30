@@ -6,6 +6,7 @@ export type {
 } from "@editx/engine";
 export { EditxEngine } from "@editx/engine";
 export type { ThemeColorKey, ThemeOptions, ThemeValues } from "@editx/ui";
+export type { TemplateFileFormats } from "./file-formats.types";
 export { UnsplashPlugin, type UnsplashPluginOptions } from "./plugins/unsplash-plugin";
 export {
   createUnsplashAssetSource,

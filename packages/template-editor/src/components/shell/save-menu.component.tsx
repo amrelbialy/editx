@@ -10,12 +10,14 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
   Input,
 } from "@editx/ui";
 import { ChevronDown, Save } from "lucide-react";
 import type React from "react";
 import { useRef, useState } from "react";
+import type { useConversionActions } from "../../hooks/use-conversion-actions";
 import { en } from "../../i18n/en";
 import type { TemplatePageExportTarget } from "../../utils/export-pages";
 import { ExportImagesDialog } from "./export-images-dialog.component";
@@ -26,6 +28,7 @@ interface SaveMenuProps {
   pages: readonly { id: number; name: string }[];
   activePageId: number | null;
   archiveMissing: readonly PortableArchiveMissingResource[] | null;
+  conversion?: ReturnType<typeof useConversionActions>;
   onSave: () => void;
   onExportDesign: () => void;
   onExportArchive: () => void;
@@ -45,6 +48,7 @@ export const SaveMenu: React.FC<SaveMenuProps> = (props) => {
     pages,
     activePageId,
     archiveMissing,
+    conversion,
     onSave,
     onExportDesign,
     onExportArchive,
@@ -53,8 +57,10 @@ export const SaveMenu: React.FC<SaveMenuProps> = (props) => {
     onConfirmPartialArchive,
     onCancelArchive,
   } = props;
-  const [imagesOpen, setImagesOpen] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
+  const conversionFileRef = useRef<HTMLInputElement>(null);
+
+  const [imagesOpen, setImagesOpen] = useState(false);
 
   const importFile = (file?: File) => {
     if (file) onImportFile(file);
@@ -90,11 +96,28 @@ export const SaveMenu: React.FC<SaveMenuProps> = (props) => {
             <DropdownMenuItem onSelect={() => setImagesOpen(true)}>
               {en.exportImages}
             </DropdownMenuItem>
-            <DropdownMenuItem onSelect={onExportDesign}>{en.exportDesign}</DropdownMenuItem>
+            {conversion && (
+              <>
+                <DropdownMenuItem onSelect={() => void conversion.exportFile("pptx")}>
+                  {en.exportPptx}
+                </DropdownMenuItem>
+                <DropdownMenuItem onSelect={() => void conversion.exportFile("svg")}>
+                  {en.exportCurrentPageSvg}
+                </DropdownMenuItem>
+              </>
+            )}
+            <DropdownMenuSeparator />
             <DropdownMenuItem onSelect={onExportArchive}>{en.exportArchive}</DropdownMenuItem>
+            <DropdownMenuItem onSelect={onExportDesign}>{en.exportDesign}</DropdownMenuItem>
+            <DropdownMenuSeparator />
             <DropdownMenuItem onSelect={() => fileRef.current?.click()}>
               {en.importDesign}
             </DropdownMenuItem>
+            {conversion && (
+              <DropdownMenuItem onSelect={() => conversionFileRef.current?.click()}>
+                {en.importPptxOrSvg}
+              </DropdownMenuItem>
+            )}
           </DropdownMenuContent>
         </DropdownMenu>
       </div>
@@ -106,6 +129,20 @@ export const SaveMenu: React.FC<SaveMenuProps> = (props) => {
         aria-label={en.importDesign}
         onChange={(event) => importFile(event.currentTarget.files?.[0])}
       />
+      {conversion && (
+        <Input
+          ref={conversionFileRef}
+          className="hidden"
+          type="file"
+          accept=".pptx,.svg"
+          aria-label={en.importPptxOrSvg}
+          onChange={(event) => {
+            const file = event.currentTarget.files?.[0];
+            event.currentTarget.value = "";
+            if (file) void conversion.importFile(file);
+          }}
+        />
+      )}
       <ExportImagesDialog
         open={imagesOpen}
         busy={busy}

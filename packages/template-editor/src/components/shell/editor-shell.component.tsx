@@ -16,6 +16,7 @@ import { defaultTypefaceSources } from "../../sources/default-typeface-source";
 import type { TemplateEditorProps } from "../../template-editor.types";
 import { useEditorTheme } from "../../theme/use-editor-theme";
 import { PageLabels } from "../page-navigation/page-labels.component";
+import { ConversionReport } from "../panels/conversion-report.component";
 import { InspectorPanel } from "../panels/inspector/inspector-panel.component";
 import { CanvasArea } from "./canvas-area.component";
 import { BlockActionOverlay } from "./contextual-bar/block-action-overlay.component";
@@ -62,6 +63,7 @@ export const EditorShell: React.FC<TemplateEditorProps> = (props) => {
   const themeStyle = useEditorTheme(theme);
   const replacement = useDocumentReplacement(engine, props.confirmDocumentReplacement);
   const fileActions = useTemplateFileActions(engine, props, replacement);
+  const conversionReport = fileActions.conversion?.report;
   const selectedLayers = navigation?.layers.filter(({ selected }) => selected);
   const selectedId = selectedLayers?.length === 1 ? selectedLayers[0]?.id : undefined;
   const {
@@ -173,6 +175,8 @@ export const EditorShell: React.FC<TemplateEditorProps> = (props) => {
                         mode={mode}
                         panel={activePanel}
                         documentRequest={documentRequest}
+                        conversionReport={conversionReport}
+                        onDismissConversionWarning={fileActions.conversion?.dismissWarning}
                         assetSources={registeredAssetSources}
                         templateCatalog={props.templateCatalog}
                         presetCatalog={presetCatalog}
@@ -222,6 +226,9 @@ export const EditorShell: React.FC<TemplateEditorProps> = (props) => {
               />
             </div>
           </PropertyStoreProvider>
+          {mode === "creator" && conversionReport && (
+            <ConversionReport report={conversionReport} onView={() => openDocument("settings")} />
+          )}
           {(actionError || fileActions.error) && (
             <p role="alert" className="px-3 py-1 text-destructive text-sm">
               {actionError || fileActions.error?.message}

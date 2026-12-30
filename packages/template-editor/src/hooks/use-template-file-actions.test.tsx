@@ -94,6 +94,66 @@ describe("useTemplateFileActions", () => {
     expect(mock.documentLoadFromString).not.toHaveBeenCalled();
   });
 
+  it("publishes a conversion import report only after replacement is accepted", async () => {
+    const mock = createMockEngine();
+    const confirmDocumentReplacement = vi.fn().mockReturnValueOnce(false).mockReturnValue(true);
+    const { result } = renderHook(() =>
+      useActions(mock.engine, {
+        confirmDocumentReplacement,
+        fileFormats: {
+          importFile: async () => ({
+            document: { type: "json", json: "{}" },
+            warnings: ["Image mask not retained", "Image mask not retained"],
+          }),
+          exportFile: vi.fn(),
+        },
+      }),
+    );
+    const file = new File([""], "poster.pptx");
+    act(() => mock.emitDocumentChanged());
+
+    await act(async () => result.current.conversion?.importFile(file));
+    expect(mock.documentLoadFromString).not.toHaveBeenCalled();
+    expect(result.current.conversion?.report).toBeNull();
+
+    await act(async () => result.current.conversion?.importFile(file));
+    expect(mock.documentLoadFromString).toHaveBeenCalledWith("{}");
+    expect(result.current.conversion?.report).toEqual({
+      operation: "import",
+      filename: file.name,
+      warnings: ["Image mask not retained"],
+    });
+  });
+
+  it("downloads a converted file and allows dismissing one or all warnings", async () => {
+    const mock = createMockEngine();
+    const file = new Blob(["<svg/>"]);
+    const exportFile = vi.fn(async () => ({
+      file,
+      filename: "poster.svg",
+      warnings: ["Some layers were skipped", "Some styling was lost"],
+    }));
+    const { result } = renderHook(() =>
+      useActions(mock.engine, { fileFormats: { importFile: vi.fn(), exportFile } }),
+    );
+
+    await act(async () => result.current.conversion?.exportFile("svg"));
+
+    expect(exportFile).toHaveBeenCalledWith(mock.engine, "svg");
+    expect(downloadFile).toHaveBeenCalledWith(file, "poster.svg");
+    act(() => result.current.conversion?.dismissWarning("Some layers were skipped"));
+    expect(result.current.conversion?.report?.warnings).toEqual(["Some styling was lost"]);
+
+    act(() => result.current.conversion?.dismissWarning());
+    expect(result.current.conversion?.report).toMatchObject({
+      filename: "poster.svg",
+      warnings: [],
+    });
+
+    await act(async () => result.current.conversion?.exportFile("svg"));
+    expect(result.current.conversion?.report?.warnings).toHaveLength(2);
+  });
+
   it("invalidates a pending import when the editor unmounts", async () => {
     const mock = createMockEngine();
     let resolveBytes: ((bytes: ArrayBuffer) => void) | undefined;

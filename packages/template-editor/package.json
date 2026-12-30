@@ -28,6 +28,10 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
     },
+    "./formats": {
+      "types": "./dist/formats/index.d.ts",
+      "import": "./dist/formats/index.js"
+    },
     "./vanilla": {
       "types": "./dist/vanilla.d.ts",
       "import": "./dist/vanilla.js"
@@ -47,7 +51,8 @@
     "@editx/ui": "workspace:*",
     "fflate": "^0.8.3",
     "konva": "^10.0.12",
-    "lucide-react": "^0.577.0"
+    "lucide-react": "^0.577.0",
+    "pptxgenjs": "^4.0.1"
   },
   "devDependencies": {
     "tailwindcss": "^4.1.17",

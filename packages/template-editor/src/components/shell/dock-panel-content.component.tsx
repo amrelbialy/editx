@@ -1,6 +1,7 @@
 import type { EditxEngine } from "@editx/engine";
 import type React from "react";
 import type { DockEntry } from "../../config/default-config";
+import type { FileFormatReport } from "../../file-formats.types";
 import type { LayerRow } from "../../hooks/use-document-navigation";
 import type { useDocumentReplacement } from "../../hooks/use-document-replacement";
 import type { HostedPresetCatalogState } from "../../hooks/use-hosted-preset-catalog";
@@ -30,6 +31,8 @@ interface DockPanelContentProps {
   mode: TemplateEditorMode;
   panel: Exclude<DockEntry["id"], "inspector">;
   documentRequest: { view: PageSettingsView; id: number };
+  conversionReport?: FileFormatReport | null;
+  onDismissConversionWarning?: (warning?: string) => void;
   assetSources: readonly AssetSource[];
   templateCatalog?: TemplateCatalogProvider;
   presetCatalog: HostedPresetCatalogState;
@@ -70,6 +73,8 @@ export const DockPanelContent: React.FC<DockPanelContentProps> = (props) => {
             pageId={navigation.activePageId}
             run={run}
             request={props.documentRequest}
+            conversionReport={props.conversionReport}
+            onDismissConversionWarning={props.onDismissConversionWarning}
           />
         );
       case "text":

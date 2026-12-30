@@ -8,6 +8,7 @@ import type {
 } from "@editx/engine";
 import type { ThemeOptions } from "@editx/ui";
 import type { CSSProperties } from "react";
+import type { TemplateFileFormats } from "./file-formats.types";
 
 export interface TemplateEditorHandle {
   readonly engine: EditxEngine;
@@ -121,6 +122,8 @@ export interface TemplateEditorProps extends TemplateEditorLifecycleOptions {
   assetSources?: readonly AssetSource[];
   className?: string;
   confirmDocumentReplacement?: ConfirmDocumentReplacement;
+  /** Enables editable PPTX and SVG conversion in the file menu. */
+  fileFormats?: TemplateFileFormats;
   initialDocument?: TemplateEditorInitialDocument;
   mode?: TemplateEditorMode;
   onModeChange?: (mode: TemplateEditorMode) => void;

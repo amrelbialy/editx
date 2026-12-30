@@ -14,7 +14,7 @@ import { describe, expect, it } from "vitest";
  *  `@editx/engine`, `@editx/engine/konva`, `@editx/image-editor`,
  *  `@editx/image-editor/vanilla`, `@editx/image-editor/element`,
  *  `@editx/image-editor/presets`, `@editx/image-editor/styles.css`,
- *  `@editx/template-editor`, `@editx/template-editor/styles.css`.
+ *  `@editx/template-editor`, `@editx/template-editor/formats`, `@editx/template-editor/styles.css`.
  */
 
 // Scan every source file under apps/demo/src, excluding tests.
@@ -31,7 +31,7 @@ const FORBIDDEN_PATTERNS: RegExp[] = [
   // Reaching into image-editor internals.
   // biome-ignore lint/complexity/noUselessEscapeInRegex: regex copied verbatim from the ratified boundary spec
   /@editx\/image-editor\/src[\/"']/,
-  /^@editx\/template-editor\/(?!styles\.css$|vanilla$)/,
+  /^@editx\/template-editor\/(?!formats$|styles\.css$|vanilla$)/,
   // Relative reach-around into a package source tree.
   /\.\.\/.*packages\/(engine|image-editor|template-editor)\/src/,
 ];

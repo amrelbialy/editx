@@ -149,6 +149,7 @@ export const Topbar: React.FC<TopbarProps> = (props) => {
               pages={pages}
               activePageId={activePageId ?? null}
               archiveMissing={fileActions.archiveReview?.missing ?? null}
+              conversion={fileActions.conversion}
               onSave={() => void fileActions.save()}
               onExportDesign={fileActions.exportDesign}
               onExportArchive={() => void fileActions.exportArchive()}

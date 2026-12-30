@@ -3,6 +3,7 @@ import { TemplateEditor, UnsplashPlugin } from "@editx/template-editor";
 import { Button, defaultDarkTheme } from "@editx/ui";
 import { useState } from "react";
 import "@editx/template-editor/styles.css";
+import { templateFileFormats } from "@editx/template-editor/formats";
 import { createHostedTemplateCatalog } from "../components/hosted-template-catalog";
 
 const previewPlugins = [new UnsplashPlugin({ apiUrl: "/api/unsplash" })];
@@ -68,6 +69,7 @@ export default function TemplateEditorPreview() {
       {error && <p role="alert">{error}</p>}
       <div className="h-[70dvh] min-h-80 overflow-hidden rounded-lg border">
         <TemplateEditor
+          fileFormats={templateFileFormats}
           plugins={previewPlugins}
           templateCatalog={previewTemplateCatalog}
           theme={dark ? { colors: defaultDarkTheme } : undefined}

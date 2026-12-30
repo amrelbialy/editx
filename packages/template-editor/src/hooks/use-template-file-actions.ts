@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { TemplateEditorProps, TemplateEditorSavePayload } from "../template-editor.types";
 import { downloadFile, safeFilename, toArrayBuffer } from "../utils/download-file";
 import { exportTemplatePages, type TemplatePageExportTarget } from "../utils/export-pages";
+import { useConversionActions } from "./use-conversion-actions";
 import type { useDocumentReplacement } from "./use-document-replacement";
 
 interface ArchiveReview {
@@ -220,12 +221,22 @@ export function useTemplateFileActions(
     [engine, finish, replacement, start],
   );
 
+  const conversion = useConversionActions(
+    engine,
+    options.fileFormats,
+    replacement,
+    start,
+    finish,
+    (cause) => setError(normalizeError(cause)),
+  );
+
   return {
     archiveReview,
     busy: busy || replacement.busy,
     cancelArchive,
     confirmPartialArchive,
     error,
+    conversion,
     exportArchive,
     exportDesign,
     exportImages,

@@ -53,7 +53,21 @@ describe("@editx/template-editor package boundary", () => {
       "fflate",
       "konva",
       "lucide-react",
+      "pptxgenjs",
     ]);
     expect(Object.keys(manifest.peerDependencies ?? {}).sort()).toEqual(["react", "react-dom"]);
+  });
+
+  it("keeps the converter out of the editor's default entry points", () => {
+    const violations = Object.entries(modules).flatMap(([file, source]) =>
+      file.startsWith("../formats/")
+        ? []
+        : imports(source, file.endsWith(".css"))
+            .filter(
+              (specifier) => /(?:^|\/)formats(?:\/|$)/.test(specifier) || specifier === "pptxgenjs",
+            )
+            .map((specifier) => `${file}: ${specifier}`),
+    );
+    expect(violations).toEqual([]);
   });
 });
