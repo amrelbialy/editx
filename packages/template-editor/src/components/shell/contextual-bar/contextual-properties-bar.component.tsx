@@ -12,9 +12,11 @@ import type React from "react";
 import type { LayerRow } from "../../../hooks/use-document-navigation";
 import { en } from "../../../i18n/en";
 import type { TemplateEditorMode } from "../../../template-editor.types";
+import type { TextVariableRange } from "../../../utils/insert-text-variable";
 import { BlockPropertiesBar } from "../../properties-bar/block-properties-bar.component";
 import { GroupControls } from "../../properties-bar/group-controls.component";
 import { PagePropertiesControls } from "./page-properties-controls.component";
+import { TextVariableMenu } from "./text-variable-menu.component";
 
 type BarBlockType = "text" | "graphic" | "image" | "group";
 
@@ -31,10 +33,12 @@ interface ContextualPropertiesBarProps {
   onOpenInspector: () => void;
   onResizePage: () => void;
   mode: TemplateEditorMode;
+  textEditing: { blockId: number | null; range: TextVariableRange | null };
 }
 
 export const ContextualPropertiesBar: React.FC<ContextualPropertiesBarProps> = (props) => {
-  const { engine, layers, selectedPageId, run, onOpenInspector, onResizePage, mode } = props;
+  const { engine, layers, selectedPageId, run, onOpenInspector, onResizePage, mode, textEditing } =
+    props;
   const selection = layers.filter(({ selected }) => selected);
   const blockId = selection[0]?.id;
   const blockType = blockId ? engine.block.getType(blockId) : undefined;
@@ -79,6 +83,12 @@ export const ContextualPropertiesBar: React.FC<ContextualPropertiesBarProps> = (
       ) : pageId !== null ? (
         <PagePropertiesControls engine={engine} pageId={pageId} run={run} onResize={onResizePage} />
       ) : null}
+      {mode === "creator" &&
+        blockId !== undefined &&
+        textEditing.blockId === blockId &&
+        textEditing.range && (
+          <TextVariableMenu engine={engine} blockId={blockId} range={textEditing.range} run={run} />
+        )}
       {mode === "creator" && (blockId !== undefined || pageId !== null) && (
         <>
           <Separator orientation="vertical" className="mx-0.5 h-5" />

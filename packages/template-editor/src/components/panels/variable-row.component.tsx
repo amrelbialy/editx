@@ -6,6 +6,7 @@ import type {
 } from "@editx/engine";
 import {
   Button,
+  ColorSwatch,
   Input,
   Select,
   SelectContent,
@@ -14,6 +15,7 @@ import {
   SelectValue,
   SwitchField,
 } from "@editx/ui";
+import { Trash2 } from "lucide-react";
 import type React from "react";
 import { useEffect, useState } from "react";
 import { en } from "../../i18n/en";
@@ -73,7 +75,13 @@ export const VariableRow: React.FC<VariableRowProps> = (props) => {
   };
 
   return (
-    <article className="flex flex-col gap-2 rounded-md border border-border p-2">
+    <div
+      className={
+        personalization
+          ? "flex flex-col gap-2 rounded-md border border-border p-2"
+          : "flex flex-col gap-2"
+      }
+    >
       <div className="flex items-center gap-2">
         <Input
           className="min-w-0 flex-1"
@@ -83,7 +91,9 @@ export const VariableRow: React.FC<VariableRowProps> = (props) => {
           onChange={(event) => setKey(event.currentTarget.value)}
           onBlur={() => saveDefinition(key)}
         />
-        <span className="shrink-0 rounded bg-muted px-1.5 py-1 text-xs">{variable.type}</span>
+        {personalization && (
+          <span className="shrink-0 rounded bg-muted px-1.5 py-1 text-xs">{variable.type}</span>
+        )}
       </div>
       {variable.type === "boolean" ? (
         <Select
@@ -103,13 +113,29 @@ export const VariableRow: React.FC<VariableRowProps> = (props) => {
           </SelectContent>
         </Select>
       ) : (
-        <Input
-          aria-label={`${variable.key} ${en.variableValue}`}
-          type={variable.type === "number" ? "number" : "text"}
-          value={value}
-          onChange={(event) => setValue(event.currentTarget.value)}
-          onBlur={() => saveValue(value)}
-        />
+        <div className="flex items-center gap-2">
+          {!personalization && variable.type === "color" && (
+            <ColorSwatch
+              aria-label={`${variable.key}: ${en.fillColor}`}
+              value={formatVariableValue(variable) || "#000000"}
+              onChange={(event) => {
+                const next = event.currentTarget.value;
+                setValue(next);
+                saveValue(next);
+              }}
+            />
+          )}
+          <Input
+            className="min-w-0 flex-1"
+            aria-label={`${variable.key} ${en.variableValue}`}
+            type={variable.type === "number" ? "number" : "text"}
+            value={value}
+            onChange={(event) => setValue(event.currentTarget.value)}
+            onBlur={() => {
+              if (value !== formatVariableValue(variable)) saveValue(value);
+            }}
+          />
+        </div>
       )}
       {error && (
         <p role="alert" className="text-destructive text-xs">
@@ -125,13 +151,16 @@ export const VariableRow: React.FC<VariableRowProps> = (props) => {
           />
           <Button
             size="sm"
-            variant="destructive"
+            variant="ghost"
+            className="shrink-0 gap-1.5 text-destructive hover:bg-destructive/10 hover:text-destructive"
+            aria-label={en.deleteVariable(variable.key)}
             onClick={() => run(() => engine.template.removeVariable(variable.id))}
           >
+            <Trash2 aria-hidden="true" className="size-3.5" />
             {en.delete}
           </Button>
         </div>
       )}
-    </article>
+    </div>
   );
 };

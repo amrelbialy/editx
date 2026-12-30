@@ -83,7 +83,12 @@ export const LayerInspector: React.FC<LayerInspectorProps> = (props) => {
       )}
       {(blockType === "image" ||
         (blockType === "graphic" && engine.block.getFillImage(layer.id)?.src)) && (
-        <ImageSection {...style} isImage={blockType === "image"} />
+        <ImageSection
+          engine={engine}
+          blockId={layer.id}
+          isImage={blockType === "image"}
+          run={run}
+        />
       )}
       {blockType === "text" ? (
         <InspectorSection label={t("inspector.textEffects")} separator>

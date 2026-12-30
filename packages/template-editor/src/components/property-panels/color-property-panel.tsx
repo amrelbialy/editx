@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useCoalescedHistory } from "../../hooks/use-coalesced-history";
 import { useConfig } from "../../properties/config-context";
 import { usePropertyStore } from "../../properties/property-store";
+import { isPropertyDrivenByVariable } from "../../utils/variable-binding-state";
 import { TextColorSection } from "./text-color-section.component";
 
 interface ColorPropertyPanelProps {
@@ -59,7 +60,9 @@ export const ColorPropertyPanel: React.FC<ColorPropertyPanelProps> = ({ engine, 
       getStyleRange={getStyleRange}
       selectionStart={textSelectionRange?.from}
       opacity={opacity}
-      onOpacityChange={handleOpacityChange}
+      onOpacityChange={
+        isPropertyDrivenByVariable(engine, blockId, "opacity") ? undefined : handleOpacityChange
+      }
       swatches={config.colors}
     />
   );

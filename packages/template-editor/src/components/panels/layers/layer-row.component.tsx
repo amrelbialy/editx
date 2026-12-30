@@ -24,6 +24,7 @@ import { Fragment } from "react";
 import { createLayerActions } from "../../../hooks/create-layer-actions";
 import type { LayerRow as LayerRowData } from "../../../hooks/use-document-navigation";
 import { en } from "../../../i18n/en";
+import { isPropertyDrivenByVariable } from "../../../utils/variable-binding-state";
 import { getLayerActionItems } from "../../layer-action-items";
 
 interface LayerRowProps {
@@ -61,6 +62,7 @@ export const LayerRow: React.FC<LayerRowProps> = (props) => {
         label={visible ? en.hideLayer(label) : en.showLayer(label)}
         icon={visible ? <Eye className="h-4 w-4" /> : <EyeOff className="h-4 w-4" />}
         className="h-7 w-7"
+        disabled={isPropertyDrivenByVariable(engine, id, "visible")}
         onClick={() => run(() => engine.block.setVisible(id, !visible))}
       />
       <IconButton

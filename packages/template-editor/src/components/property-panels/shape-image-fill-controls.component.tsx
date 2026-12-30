@@ -23,7 +23,8 @@ export interface ShapeImageFillControlsProps {
   opacity: number;
   imageConfig?: ImageToolConfig;
   onChange: (image: ImageFill) => void;
-  onOpacityChange: (opacity: number) => void;
+  onOpacityChange?: (opacity: number) => void;
+  sourceReadOnly?: boolean;
 }
 
 const MODE_VALUES: ImageFillMode[] = ["crop", "cover", "fit", "tile"];
@@ -40,7 +41,15 @@ const ALIGNMENT_VALUES: ImageFillAlignment[] = [
 ];
 
 export const ShapeImageFillControls: React.FC<ShapeImageFillControlsProps> = (props) => {
-  const { image, displayDimensions, opacity, imageConfig, onChange, onOpacityChange } = props;
+  const {
+    image,
+    displayDimensions,
+    opacity,
+    imageConfig,
+    onChange,
+    onOpacityChange,
+    sourceReadOnly,
+  } = props;
 
   const { t } = useTranslation();
 
@@ -98,7 +107,7 @@ export const ShapeImageFillControls: React.FC<ShapeImageFillControlsProps> = (pr
 
   return (
     <div className="flex flex-col gap-3">
-      <ImagePicker src={image.src} onSelect={handleFile} />
+      <ImagePicker src={image.src} onSelect={sourceReadOnly ? undefined : handleFile} />
 
       <Section label="Dimensions">
         <div className="grid grid-cols-2 gap-2 text-fluid">
@@ -202,15 +211,17 @@ export const ShapeImageFillControls: React.FC<ShapeImageFillControlsProps> = (pr
           />
         </>
       )}
-      <SliderField
-        label="Opacity"
-        value={Math.round(opacity * 100)}
-        min={0}
-        max={100}
-        step={1}
-        onChange={(value) => onOpacityChange(value / 100)}
-        formatValue={(value) => `${Math.round(value)}%`}
-      />
+      {onOpacityChange && (
+        <SliderField
+          label="Opacity"
+          value={Math.round(opacity * 100)}
+          min={0}
+          max={100}
+          step={1}
+          onChange={(value) => onOpacityChange(value / 100)}
+          formatValue={(value) => `${Math.round(value)}%`}
+        />
+      )}
     </div>
   );
 };

@@ -1,16 +1,22 @@
 import {
+  EDITX_TEMPLATE_KIND,
   type EditxEngine,
   type FillType,
   type GradientType,
   hexToColor,
   type ImageFill,
 } from "@editx/engine";
-import { ColorPicker, cn, SegmentedControl } from "@editx/ui";
+import { ColorPicker, cn, SegmentedControl, SliderField } from "@editx/ui";
 import type React from "react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useCoalescedHistory } from "../../hooks/use-coalesced-history";
+import { en } from "../../i18n/en";
 import { useConfig } from "../../properties/config-context";
 import { useTranslation } from "../../properties/i18n-context";
+import {
+  isImageSourceDrivenByVariable,
+  isPropertyDrivenByVariable,
+} from "../../utils/variable-binding-state";
 import { GradientControls } from "./gradient-controls.component";
 import {
   mergeActiveShapeFillState,
@@ -42,6 +48,12 @@ export const ShapeFillPanel: React.FC<ShapeFillPanelProps> = (props) => {
   stateRef.current = state;
 
   const { commit } = useCoalescedHistory(engine);
+  const binding =
+    engine.document.getProperties().kind === EDITX_TEMPLATE_KIND
+      ? engine.template.getPropertyBindingForTarget(blockId, "fillColor")
+      : null;
+  const imageBound = isImageSourceDrivenByVariable(engine, blockId, "fillImageSource");
+  const opacityBound = isPropertyDrivenByVariable(engine, blockId, "opacity");
 
   useEffect(() => {
     setState(readShapeFillState(engine, blockId));
@@ -134,6 +146,11 @@ export const ShapeFillPanel: React.FC<ShapeFillPanelProps> = (props) => {
 
   const handleImageChange = useCallback(
     (image: ImageFill) => {
+      if (imageBound) {
+        const { src: _src, ...layout } = image;
+        engine.block.updateFillImage(blockId, layout);
+        return;
+      }
       const fillId = engine.block.getFill(blockId);
       const activeKind = fillId == null ? null : engine.block.getKind(fillId);
       if (activeKind !== "image" && image.src) {
@@ -146,7 +163,7 @@ export const ShapeFillPanel: React.FC<ShapeFillPanelProps> = (props) => {
       }
       setState((current) => ({ ...current, kind: "image", image }));
     },
-    [engine, blockId],
+    [engine, blockId, imageBound],
   );
 
   return (
@@ -156,28 +173,46 @@ export const ShapeFillPanel: React.FC<ShapeFillPanelProps> = (props) => {
         !(enabled ?? state.enabled) && "opacity-50",
       )}
     >
-      <SegmentedControl<FillType>
-        ariaLabel={t("fill.kind")}
-        value={state.kind}
-        onValueChange={handleKind}
-        options={[
-          { value: "color", label: t("fill.color") },
-          { value: "gradient", label: t("fill.gradient") },
-          { value: "image", label: t("fill.image") },
-        ]}
-      />
+      {binding ? (
+        <>
+          <p className="text-muted-foreground text-sm">{en.boundFillHint}</p>
+          {!opacityBound && (
+            <SliderField
+              label={en.opacity}
+              value={Math.round(state.opacity * 100)}
+              min={0}
+              max={100}
+              step={1}
+              onChange={(value) => handleOpacity(value / 100)}
+            />
+          )}
+        </>
+      ) : imageBound ? (
+        <p className="text-muted-foreground text-sm">{en.boundImageHint}</p>
+      ) : (
+        <SegmentedControl<FillType>
+          ariaLabel={t("fill.kind")}
+          value={state.kind}
+          onValueChange={handleKind}
+          options={[
+            { value: "color", label: t("fill.color") },
+            { value: "gradient", label: t("fill.gradient") },
+            { value: "image", label: t("fill.image") },
+          ]}
+        />
+      )}
 
-      {state.kind === "color" && (
+      {!binding && state.kind === "color" && (
         <ColorPicker
           color={state.solidColor}
           opacity={state.opacity}
           swatches={config.colors}
           onChange={handleSolidColor}
-          onOpacityChange={handleOpacity}
+          onOpacityChange={opacityBound ? undefined : handleOpacity}
         />
       )}
 
-      {state.kind === "gradient" && (
+      {!binding && state.kind === "gradient" && (
         <GradientControls
           type={state.gradientType}
           angle={state.gradientAngle}
@@ -188,18 +223,19 @@ export const ShapeFillPanel: React.FC<ShapeFillPanelProps> = (props) => {
           onAngleChange={(gradientAngle) => handleGradient({ gradientAngle })}
           onStartColorChange={(gradientStart) => handleGradient({ gradientStart })}
           onEndColorChange={(gradientEnd) => handleGradient({ gradientEnd })}
-          onOpacityChange={handleOpacity}
+          onOpacityChange={opacityBound ? undefined : handleOpacity}
         />
       )}
 
-      {state.kind === "image" && (
+      {!binding && state.kind === "image" && (
         <ShapeImageFillControls
           image={state.image}
           displayDimensions={engine.block.getSize(blockId)}
           opacity={state.opacity}
           imageConfig={config.image}
+          sourceReadOnly={imageBound}
           onChange={handleImageChange}
-          onOpacityChange={handleOpacity}
+          onOpacityChange={opacityBound ? undefined : handleOpacity}
         />
       )}
     </div>

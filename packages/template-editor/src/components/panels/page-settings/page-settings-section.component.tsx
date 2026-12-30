@@ -4,8 +4,10 @@ import { Columns2, Rows2, Scaling } from "lucide-react";
 import type React from "react";
 import { useState } from "react";
 import { en } from "../../../i18n/en";
+import { AppearanceBindingRows } from "../inspector/appearance-binding-rows.component";
 import { InspectorRow } from "../inspector/inspector-row.component";
 import { InspectorSection } from "../inspector/inspector-section.component";
+import { PropertyVariableControl } from "../inspector/property-variable-control.component";
 import { PageBackgroundControl } from "./page-background-control.component";
 import { type PageUnit, toUnit } from "./page-units";
 import { UnitSelect } from "./unit-select.component";
@@ -23,7 +25,7 @@ interface PageSettingsSectionProps {
 export const PageSettingsSection: React.FC<PageSettingsSectionProps> = (props) => {
   const { engine, pageId, unit, run, onUnitChange, onResize } = props;
   const page = engine.scene.getPageProperties(pageId);
-  const resizable = engine.block.getEffectiveCapabilities(pageId).resizable;
+  const { resizable, styleEditable } = engine.block.getEffectiveCapabilities(pageId);
 
   const [, refreshLayout] = useState(0);
 
@@ -82,8 +84,22 @@ export const PageSettingsSection: React.FC<PageSettingsSectionProps> = (props) =
         />
       </InspectorRow>
       <InspectorRow label={en.fill}>
-        <PageBackgroundControl key={pageId} engine={engine} pageId={pageId} run={run} />
+        <PropertyVariableControl
+          engine={engine}
+          blockId={pageId}
+          property="fillColor"
+          disabled={!styleEditable}
+          run={run}
+        >
+          <PageBackgroundControl key={pageId} engine={engine} pageId={pageId} run={run} />
+        </PropertyVariableControl>
       </InspectorRow>
+      <AppearanceBindingRows
+        engine={engine}
+        blockId={pageId}
+        styleEditable={styleEditable}
+        run={run}
+      />
     </InspectorSection>
   );
 };

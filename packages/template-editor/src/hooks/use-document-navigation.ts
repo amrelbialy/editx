@@ -1,6 +1,6 @@
 import type { EditxEngine } from "@editx/engine";
 import { useEffect, useState } from "react";
-import { en } from "../i18n/en";
+import { readPageLabel } from "../utils/page-label";
 import { readLayerLock } from "./layer-lock";
 
 export interface LayerRow {
@@ -20,8 +20,7 @@ export interface LayerRow {
 function readNavigation(engine: EditxEngine) {
   const pages = engine.scene.getPages().map((id, index) => {
     const { name } = engine.scene.getPageProperties(id);
-    const ordinalLabel = en.pageName(index + 1);
-    return { id, ordinalLabel, name: !name || name === `page-${id}` ? ordinalLabel : name };
+    return { id, ...readPageLabel(id, index, name) };
   });
   const activePageId = engine.scene.getCurrentPage();
   const selected = new Set(engine.block.findAllSelected());

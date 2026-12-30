@@ -13,7 +13,9 @@ import {
 import type React from "react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useCoalescedHistory } from "../../hooks/use-coalesced-history";
+import { en } from "../../i18n/en";
 import { enableStrokeWithDefaults } from "../../utils/enable-stroke";
+import { isPropertyDrivenByVariable } from "../../utils/variable-binding-state";
 import { GradientControls } from "./gradient-controls.component";
 
 type StrokeMode = "color" | "gradient";
@@ -71,6 +73,8 @@ function readStroke(engine: EditxEngine, blockId: number): StrokeState {
 export const GraphicStrokeControls: React.FC<GraphicStrokeControlsProps> = (props) => {
   const { engine, blockId, blockType, enabled, swatches, defaultColor, defaultWidth } = props;
   const supportsGradient = blockType === "graphic";
+  const colorBound = isPropertyDrivenByVariable(engine, blockId, "strokeColor");
+  const widthBound = isPropertyDrivenByVariable(engine, blockId, "strokeWidth");
 
   const stateRef = useRef<StrokeState | null>(null);
   const userModeRef = useRef<StrokeMode | null>(null);
@@ -184,7 +188,7 @@ export const GraphicStrokeControls: React.FC<GraphicStrokeControlsProps> = (prop
 
   const controls = (
     <>
-      {supportsGradient && (
+      {supportsGradient && !colorBound && (
         <SegmentedControl<StrokeMode>
           ariaLabel="Stroke kind"
           value={state.mode}
@@ -195,7 +199,9 @@ export const GraphicStrokeControls: React.FC<GraphicStrokeControlsProps> = (prop
           ]}
         />
       )}
-      {state.mode === "color" ? (
+      {colorBound ? (
+        <p className="text-muted-foreground text-sm">{en.boundStrokeHint}</p>
+      ) : state.mode === "color" ? (
         <ColorPicker
           color={state.color}
           opacity={state.opacity}
@@ -218,16 +224,18 @@ export const GraphicStrokeControls: React.FC<GraphicStrokeControlsProps> = (prop
           onOpacityChange={(gradientOpacity) => handleGradient({ gradientOpacity })}
         />
       )}
-      <SliderField
-        label="Width"
-        value={state.width}
-        min={0}
-        max={20}
-        step={0.5}
-        onChange={handleWidth}
-        onCommit={flush}
-        formatValue={(value) => value.toFixed(1)}
-      />
+      {!widthBound && (
+        <SliderField
+          label="Width"
+          value={state.width}
+          min={0}
+          max={20}
+          step={0.5}
+          onChange={handleWidth}
+          onCommit={flush}
+          formatValue={(value) => value.toFixed(1)}
+        />
+      )}
     </>
   );
 

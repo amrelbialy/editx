@@ -15,7 +15,7 @@ export interface TextColorSectionProps {
   /** Offset used to read the displayed run style (selection start). */
   selectionStart?: number;
   opacity: number;
-  onOpacityChange: (value: number) => void;
+  onOpacityChange?: (value: number) => void;
   swatches?: string[];
 }
 

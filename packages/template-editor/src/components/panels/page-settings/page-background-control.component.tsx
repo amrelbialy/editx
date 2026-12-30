@@ -11,6 +11,7 @@ import {
 import type React from "react";
 import { en } from "../../../i18n/en";
 import { useConfig } from "../../../properties/config-context";
+import { isPropertyDrivenByVariable } from "../../../utils/variable-binding-state";
 
 interface PageBackgroundControlProps {
   engine: EditxEngine;
@@ -24,6 +25,7 @@ export const PageBackgroundControl: React.FC<PageBackgroundControlProps> = (prop
 
   const config = useConfig();
   const color = colorToHex(engine.scene.getPageProperties(pageId).backgroundColor);
+  const bound = isPropertyDrivenByVariable(engine, pageId, "fillColor");
 
   return (
     <Popover>
@@ -31,6 +33,7 @@ export const PageBackgroundControl: React.FC<PageBackgroundControlProps> = (prop
         <Button
           aria-label={en.pageBackground}
           size="sm"
+          disabled={bound || !engine.block.getEffectiveCapabilities(pageId).styleEditable}
           variant={compact ? "ghost" : "outline"}
           className={cn("h-8 gap-1.5 px-2", compact && "text-muted-foreground text-xs")}
         >

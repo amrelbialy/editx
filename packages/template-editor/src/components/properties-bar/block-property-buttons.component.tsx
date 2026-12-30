@@ -12,6 +12,7 @@ import type React from "react";
 import { useTranslation } from "../../properties/i18n-context";
 import type { PropertySidePanel } from "../../properties/property-store";
 import { canCropLayer } from "../../utils/can-crop-layer";
+import { isPropertyDrivenByVariable } from "../../utils/variable-binding-state";
 import { ImagePropertyActions } from "./image-property-actions.component";
 import { PanelButton } from "./panel-button.component";
 import { ShapeGeometryButton } from "./shape-geometry-button.component";
@@ -152,6 +153,7 @@ export const BlockPropertyButtons: React.FC<BlockPropertyButtonsProps> = (props)
               max={1}
               step={0.01}
               value={[opacity]}
+              disabled={isPropertyDrivenByVariable(engine, blockId, "opacity")}
               onValueChange={onOpacityChange}
               onPointerDown={(e) => e.stopPropagation()}
             />

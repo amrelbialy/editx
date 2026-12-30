@@ -118,6 +118,30 @@ confirmation before downloading a clearly labeled non-portable archive. JSON des
 available for drafts. Import accepts `.editx` and `.editx.json`, uses the engine's validated loaders,
 and asks before replacing a document with unsaved edits.
 
+## Bind a fill color to a variable
+
+In Creator mode, select a shape with a solid fill and open **Fill → Bind variable**
+in the layer inspector. Choose an existing color variable or create one from the
+current fill. A bound fill shows the variable name instead of a color control.
+**Unlink** keeps the last applied color.
+
+Open **Variables** and expand a row to edit its value or definition. Search by
+name, type, or current value, or click the usage count to jump to a linked layer
+on any page. **New variable** creates a variable without binding it to a layer.
+Gradient stops are not bindable; switching the fill to **Color** replaces the
+gradient. Use **Personalize** separately to fill in a template.
+
+The same inspector shortcuts are available for numeric **Opacity** and **Stroke width**,
+Boolean **Visibility**, and **Stroke color**. For image layers and shape image fills,
+create an Image variable in **Variables**, then bind it next to the image source.
+Image placeholders remain in **Template settings**.
+In **Page settings**, bind the page background, opacity, or visibility the same way.
+
+To insert a Text variable, enter text editing, place the cursor or select text to
+replace, then choose **Insert variable** in the selection toolbar. On a layer already
+bound to text variables, use **Template settings** to manage its existing binding.
+Rich text and Enum variables do not yet have editor binding targets.
+
 ## Template catalog
 
 Pass `templateCatalog` to populate the **Templates** dock panel. The SDK does not bundle a catalog.

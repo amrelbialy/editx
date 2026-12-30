@@ -38,7 +38,7 @@ interface DockPanelContentProps {
   presetCatalog: HostedPresetCatalogState;
   replacement: ReturnType<typeof useDocumentReplacement>;
   run: (action: () => void) => void;
-  onNavigatePage: (id: number) => void;
+  onNavigatePage: (id: number, blockId?: number) => void;
   onAddPage?: () => void;
 }
 
@@ -84,7 +84,7 @@ export const DockPanelContent: React.FC<DockPanelContentProps> = (props) => {
       case "images":
         return <AssetsPanel engine={engine} run={run} sources={assetSources} />;
       case "variables":
-        return <VariablesPanel engine={engine} run={run} />;
+        return <VariablesPanel engine={engine} run={run} onNavigate={props.onNavigatePage} />;
     }
   }
   return null;

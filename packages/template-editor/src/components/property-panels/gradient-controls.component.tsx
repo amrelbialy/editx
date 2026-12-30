@@ -13,7 +13,7 @@ export interface GradientControlsProps {
   onAngleChange: (angle: number) => void;
   onStartColorChange: (color: string) => void;
   onEndColorChange: (color: string) => void;
-  onOpacityChange: (opacity: number) => void;
+  onOpacityChange?: (opacity: number) => void;
 }
 
 export const GradientControls: React.FC<GradientControlsProps> = (props) => {
@@ -70,14 +70,16 @@ export const GradientControls: React.FC<GradientControlsProps> = (props) => {
           )}
         </div>
       </Section>
-      <SliderField
-        label="Opacity"
-        value={Math.round(opacity * 100)}
-        min={0}
-        max={100}
-        step={1}
-        onChange={(value) => onOpacityChange(value / 100)}
-      />
+      {onOpacityChange && (
+        <SliderField
+          label="Opacity"
+          value={Math.round(opacity * 100)}
+          min={0}
+          max={100}
+          step={1}
+          onChange={(value) => onOpacityChange(value / 100)}
+        />
+      )}
     </>
   );
 };

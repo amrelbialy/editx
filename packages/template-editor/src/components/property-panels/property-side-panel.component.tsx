@@ -12,6 +12,7 @@ import { usePropertyStore } from "../../properties/property-store";
 import type { TranslationKey } from "../../properties/translations/en";
 import type { TypefaceSource } from "../../template-editor.types";
 import { processImageFile } from "../../utils/process-image-file";
+import { isImageSourceDrivenByVariable } from "../../utils/variable-binding-state";
 import { TransformFields } from "../panels/inspector/transform-fields.component";
 import { TypefacesPanel } from "../panels/typefaces-panel.component";
 import { BlockInspector } from "./block-inspector";
@@ -129,7 +130,7 @@ export const PropertySidePanelView: React.FC<PropertySidePanelViewProps> = (prop
             blockActions={blockActions}
             propertyEnabled={visibility?.enabled}
             onReplaceImage={
-              !contentReplaceable
+              !contentReplaceable || isImageSourceDrivenByVariable(engine, blockId, "imageSource")
                 ? undefined
                 : async (file) => {
                     const { src } = await processImageFile(file, {});

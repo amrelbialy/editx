@@ -17,10 +17,11 @@ import { createDefinition, variableTypes } from "./variable-value";
 interface VariableCreateFormProps {
   engine: EditxEngine;
   run: (action: () => void) => void;
+  onCreated: () => void;
 }
 
 export const VariableCreateForm: React.FC<VariableCreateFormProps> = (props) => {
-  const { engine, run } = props;
+  const { engine, run, onCreated } = props;
   const [key, setKey] = useState("");
   const [type, setType] = useState<TemplateVariableDefinition["type"]>("text");
   const [required, setRequired] = useState(false);
@@ -59,7 +60,7 @@ export const VariableCreateForm: React.FC<VariableCreateFormProps> = (props) => 
         size="sm"
         disabled={!key.trim() || (type === "enum" && !options.trim())}
         onClick={() => {
-          run(() =>
+          run(() => {
             engine.template.createVariable(
               createDefinition(
                 type,
@@ -70,9 +71,9 @@ export const VariableCreateForm: React.FC<VariableCreateFormProps> = (props) => 
                   .map((item) => item.trim())
                   .filter(Boolean),
               ),
-            ),
-          );
-          setKey("");
+            );
+            onCreated();
+          });
         }}
       >
         {en.addVariable}

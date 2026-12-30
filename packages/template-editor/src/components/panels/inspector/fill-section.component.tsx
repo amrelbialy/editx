@@ -4,9 +4,11 @@ import type React from "react";
 import { en } from "../../../i18n/en";
 import { useTranslation } from "../../../properties/i18n-context";
 import { GraphicImageFill } from "../graphic-image-fill.component";
+import { ImageVariableControl } from "./image-variable-control.component";
 import { InspectorRow } from "./inspector-row.component";
 import { InspectorSection } from "./inspector-section.component";
 import { PropertyLink } from "./property-link.component";
+import { PropertyVariableControl } from "./property-variable-control.component";
 
 interface FillSectionProps {
   engine: EditxEngine;
@@ -19,10 +21,10 @@ interface FillSectionProps {
 export const FillSection: React.FC<FillSectionProps> = (props) => {
   const { engine, blockId, styleEditable, contentReplaceable, run } = props;
   const { t } = useTranslation();
-  const color = engine.block.getFillSolidColor(blockId);
   const fillId = engine.block.getFill(blockId);
   const fillKind = fillId === null ? null : engine.block.getKind(fillId);
   const enabled = engine.block.isFillEnabled(blockId);
+  const color = fillKind === "color" ? engine.block.getFillSolidColor(blockId) : null;
 
   return (
     <InspectorSection
@@ -40,27 +42,52 @@ export const FillSection: React.FC<FillSectionProps> = (props) => {
     >
       {color && (
         <InspectorRow label={en.fillColor}>
-          <ColorSwatch
-            aria-label={en.fillColor}
-            value={colorToHex(color)}
+          <PropertyVariableControl
+            engine={engine}
+            blockId={blockId}
+            property="fillColor"
             disabled={!styleEditable}
-            onChange={(event) =>
-              run(() =>
-                engine.block.setFillSolidColor(blockId, hexToColor(event.currentTarget.value)),
-              )
-            }
-          />
+            run={run}
+          >
+            <ColorSwatch
+              aria-label={en.fillColor}
+              value={colorToHex(color)}
+              disabled={!styleEditable}
+              onChange={(event) => {
+                const next = hexToColor(event.currentTarget.value);
+                run(() => engine.block.setFillSolidColor(blockId, { ...next, a: color.a }));
+              }}
+            />
+          </PropertyVariableControl>
         </InspectorRow>
+      )}
+      {fillKind === "gradient" && (
+        <>
+          <InspectorRow label={en.fillType}>
+            <span className="rounded bg-muted px-2 py-1 text-xs">{t("fill.gradient")}</span>
+          </InspectorRow>
+          {styleEditable && (
+            <p className="text-muted-foreground text-xs">{en.gradientBindingHint}</p>
+          )}
+        </>
       )}
       <PropertyLink panel="fill" label={t("inspector.fillSettings")} />
       {fillKind === "image" && (
-        <GraphicImageFill
+        <ImageVariableControl
           engine={engine}
           blockId={blockId}
-          styleEditable={styleEditable}
-          contentReplaceable={contentReplaceable}
+          property="fillImageSource"
+          disabled={!styleEditable || !contentReplaceable}
           run={run}
-        />
+        >
+          <GraphicImageFill
+            engine={engine}
+            blockId={blockId}
+            styleEditable={styleEditable}
+            contentReplaceable={contentReplaceable}
+            run={run}
+          />
+        </ImageVariableControl>
       )}
     </InspectorSection>
   );

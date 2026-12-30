@@ -85,10 +85,14 @@ export const EditorShell: React.FC<TemplateEditorProps> = (props) => {
   const disabled = status !== "ready";
   const visibleDockEntries =
     mode === "creator" ? dockEntries : mode === "personalization" ? personalizationDockEntries : [];
-  const navigatePage = (id: number) =>
+  const navigatePage = (id: number, blockId?: number) =>
     runDocument(() => {
-      engine?.scene.setActivePage(id);
-      engine?.editor.fitToScreen();
+      if (!engine) return;
+      if (blockId === undefined || engine.scene.getCurrentPage() !== id) {
+        engine.scene.setActivePage(id);
+        engine.editor.fitToScreen();
+      }
+      if (blockId !== undefined) engine.block.select(blockId);
     });
   const addPage =
     mode === "creator" && engine && navigation
@@ -220,6 +224,7 @@ export const EditorShell: React.FC<TemplateEditorProps> = (props) => {
                       onOpenInspector={openInspector}
                       onResizePage={() => openDocument("resize")}
                       mode={mode}
+                      textEditing={textEditing}
                     />
                   ) : undefined
                 }

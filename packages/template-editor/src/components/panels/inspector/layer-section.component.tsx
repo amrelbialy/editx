@@ -1,5 +1,5 @@
 import type { EditxEngine } from "@editx/engine";
-import { IconButton, Input } from "@editx/ui";
+import { IconButton } from "@editx/ui";
 import {
   AlignCenterHorizontal,
   AlignCenterVertical,
@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import type React from "react";
 import { en } from "../../../i18n/en";
+import { AppearanceBindingRows } from "./appearance-binding-rows.component";
 import { InspectorRow } from "./inspector-row.component";
 import { InspectorSection } from "./inspector-section.component";
 import { PropertyLink } from "./property-link.component";
@@ -43,7 +44,6 @@ export const LayerSection: React.FC<LayerSectionProps> = (props) => {
   const isImage = blockType === "image";
   const flippedHorizontal = isImage && engine.block.isCropFlippedHorizontal(blockId);
   const flippedVertical = isImage && engine.block.isCropFlippedVertical(blockId);
-  const opacity = engine.block.getOpacity(blockId);
   const rotate = (delta: number) =>
     run(() => engine.block.setRotation(blockId, (engine.block.getRotation(blockId) + delta) % 360));
   const pressed = (active: boolean) => (active ? "bg-primary/20 text-primary" : undefined);
@@ -101,29 +101,12 @@ export const LayerSection: React.FC<LayerSectionProps> = (props) => {
           )}
         </div>
       </InspectorRow>
-      <InspectorRow label={en.opacity}>
-        <Input
-          type="number"
-          aria-label={en.opacity}
-          suffix="%"
-          min={0}
-          max={100}
-          step={1}
-          required
-          defaultValue={Math.round(opacity * 100)}
-          key={`${blockId}-layer-opacity-${opacity}`}
-          disabled={!styleEditable}
-          onBlur={(event) => {
-            const value = event.currentTarget.valueAsNumber;
-            if (Number.isFinite(value) && value >= 0 && value <= 100) {
-              run(() => engine.block.setOpacity(blockId, value / 100));
-            } else {
-              event.currentTarget.reportValidity();
-              event.currentTarget.value = event.currentTarget.defaultValue;
-            }
-          }}
-        />
-      </InspectorRow>
+      <AppearanceBindingRows
+        engine={engine}
+        blockId={blockId}
+        styleEditable={styleEditable}
+        run={run}
+      />
       <InspectorRow label={en.transformLabel}>
         <PropertyLink panel="position" label={en.positionAndSize} />
       </InspectorRow>
