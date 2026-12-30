@@ -4,6 +4,7 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
   IconButton,
 } from "@editx/ui";
@@ -19,10 +20,11 @@ import {
   Type,
 } from "lucide-react";
 import type React from "react";
-import { performLayerAction } from "../../../hooks/layer-actions";
-import { toggleLayerLock } from "../../../hooks/layer-lock";
+import { Fragment } from "react";
+import { createLayerActions } from "../../../hooks/create-layer-actions";
 import type { LayerRow as LayerRowData } from "../../../hooks/use-document-navigation";
 import { en } from "../../../i18n/en";
+import { getLayerActionItems } from "../../layer-action-items";
 
 interface LayerRowProps {
   layer: LayerRowData;
@@ -36,6 +38,8 @@ export const LayerRow: React.FC<LayerRowProps> = (props) => {
   const { layer, engine, run } = props;
   const { id, type, label, depth, selected, selectable, visible, locked, canUnlock } = layer;
   const TypeIcon = typeIcons[type];
+  const actions = createLayerActions(engine, [layer], run);
+  const groups = getLayerActionItems(actions);
 
   return (
     <li
@@ -65,8 +69,8 @@ export const LayerRow: React.FC<LayerRowProps> = (props) => {
         }
         icon={locked ? <Lock className="h-4 w-4" /> : <LockOpen className="h-4 w-4" />}
         className="h-7 w-7"
-        disabled={locked && !canUnlock}
-        onClick={() => run(() => toggleLayerLock(engine, id))}
+        disabled={!actions.canToggleLock}
+        onClick={actions.toggleLock}
       />
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
@@ -77,18 +81,27 @@ export const LayerRow: React.FC<LayerRowProps> = (props) => {
           />
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
-          <DropdownMenuItem
-            disabled={!layer.duplicatable}
-            onSelect={() => run(() => performLayerAction(engine, "duplicate", [id]))}
-          >
-            {en.duplicate}
-          </DropdownMenuItem>
-          <DropdownMenuItem
-            disabled={!layer.deletable}
-            onSelect={() => run(() => performLayerAction(engine, "delete", [id]))}
-          >
-            {en.delete}
-          </DropdownMenuItem>
+          {Object.entries(groups).map(
+            ([group, items]) =>
+              items.length > 0 && (
+                <Fragment key={group}>
+                  {group !== "reorder" && <DropdownMenuSeparator />}
+                  {items.map(({ id, label, icon: Icon, action, disabled, destructive }) => (
+                    <DropdownMenuItem
+                      key={id}
+                      disabled={disabled}
+                      onSelect={action}
+                      className={
+                        destructive ? "text-destructive focus:text-destructive" : undefined
+                      }
+                    >
+                      <Icon aria-hidden="true" />
+                      {label}
+                    </DropdownMenuItem>
+                  ))}
+                </Fragment>
+              ),
+          )}
         </DropdownMenuContent>
       </DropdownMenu>
     </li>

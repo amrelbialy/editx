@@ -3,6 +3,7 @@ import { Button, Input, SwitchField } from "@editx/ui";
 import type React from "react";
 import { useEffect, useState } from "react";
 import { en } from "../../../i18n/en";
+import { InspectorRow } from "./inspector-row.component";
 
 interface PlaceholderFieldsProps {
   engine: EditxEngine;
@@ -44,14 +45,16 @@ export const PlaceholderFields: React.FC<PlaceholderFieldsProps> = (props) => {
 
   return (
     <div className="flex flex-col gap-2">
-      <p className="text-xs">{placeholder.key}</p>
-      <Input
-        aria-label={en.allowedMediaTypes}
-        value={mimeTypes}
-        onChange={(event) => setMimeTypes(event.currentTarget.value)}
-        onBlur={saveMedia}
-      />
-      <div className="grid grid-cols-2 gap-2">
+      <InspectorRow label={en.placeholderKey}>{placeholder.key}</InspectorRow>
+      <InspectorRow label={en.allowedMediaTypes}>
+        <Input
+          aria-label={en.allowedMediaTypes}
+          value={mimeTypes}
+          onChange={(event) => setMimeTypes(event.currentTarget.value)}
+          onBlur={saveMedia}
+        />
+      </InspectorRow>
+      <InspectorRow label={en.minimumWidth}>
         <Input
           aria-label={en.minimumWidth}
           type="number"
@@ -59,6 +62,8 @@ export const PlaceholderFields: React.FC<PlaceholderFieldsProps> = (props) => {
           onChange={(event) => setWidth(event.currentTarget.value)}
           onBlur={saveMedia}
         />
+      </InspectorRow>
+      <InspectorRow label={en.minimumHeight}>
         <Input
           aria-label={en.minimumHeight}
           type="number"
@@ -66,7 +71,7 @@ export const PlaceholderFields: React.FC<PlaceholderFieldsProps> = (props) => {
           onChange={(event) => setHeight(event.currentTarget.value)}
           onBlur={saveMedia}
         />
-      </div>
+      </InspectorRow>
       <SwitchField
         label={en.required}
         checked={placeholder.required}

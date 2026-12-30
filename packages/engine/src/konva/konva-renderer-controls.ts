@@ -1,8 +1,10 @@
+import Konva from "konva";
 import type { ImageFillCrop } from "../editor-types";
 import type { CropRect } from "../utils/crop-math";
 import { clearCropOverlayFlags, expandPageNodeForCrop } from "./konva-crop-helpers";
 import type { KonvaRendererBlocks } from "./konva-renderer-blocks";
 import type { KonvaRendererContext } from "./konva-renderer-context";
+import { showSourceCropPreview } from "./konva-source-crop-preview";
 
 export class KonvaRendererControls {
   constructor(
@@ -45,6 +47,7 @@ export class KonvaRendererControls {
     animate = false,
   ): void {
     if (!this.context.stage) return;
+    if (this.context.sourceImageCropPreview) return;
     const offset =
       this.context.cropOverlay?.isVisible() && !this.context.cropOverlay.isBlockMode()
         ? this.context.cropPageOffset
@@ -78,6 +81,22 @@ export class KonvaRendererControls {
   ): void {
     const context = this.context;
     this.blocks.hideTransformer();
+    context.sourceImageCropPreview?.destroy();
+    context.sourceImageCropPreview = undefined;
+    const node = context.nodeMap.get(blockId);
+    if (node instanceof Konva.Image) {
+      const crop = initialCrop ?? imageRect;
+      const preview = showSourceCropPreview(node, context.contentLayer, imageRect, crop, transform);
+      if (!preview) {
+        context.cropOverlay.hide();
+        return;
+      }
+      context.sourceImageCropPreview = preview;
+      context.cropOverlay.applyViewportScale(context.camera.getZoom());
+      context.cropOverlay.show(preview.toOverlay(imageRect), preview.toOverlay(crop), preview.pose);
+      context.contentLayer.batchDraw();
+      return;
+    }
     const offset = this.blocks.pageView.getBlockOffset(blockId);
     context.cropPageOffset = offset;
     const layoutImageRect = {
@@ -88,8 +107,6 @@ export class KonvaRendererControls {
     const layoutCrop = initialCrop
       ? { ...initialCrop, x: initialCrop.x + offset.x, y: initialCrop.y + offset.y }
       : undefined;
-    // expandPageNodeForCrop mutates page nodes on the content layer; the crop
-    // overlay itself lives on (and redraws) the UI layer via cropOverlay.show.
     expandPageNodeForCrop(context.nodeMap, blockId, imageRect, transform);
     // Crop mode renders the full original image (imageRect), not the committed
     // crop. Point the camera's pan-clamp bounds at that expanded canvas so the
@@ -106,10 +123,13 @@ export class KonvaRendererControls {
   hideCropOverlay(): void {
     const context = this.context;
     context.cropOverlay.hide();
+    const hadSourcePreview = Boolean(context.sourceImageCropPreview);
+    context.sourceImageCropPreview?.destroy();
+    context.sourceImageCropPreview = undefined;
     clearCropOverlayFlags(context.nodeMap);
     // Restore pan-clamp bounds to the committed page size now that the full
     // image is no longer shown.
-    if (context.lastPageSize && !this.blocks.pageView.isContinuous()) {
+    if (!hadSourcePreview && context.lastPageSize && !this.blocks.pageView.isContinuous()) {
       context.camera.setPageSize(context.lastPageSize.width, context.lastPageSize.height);
     }
     context.cropPageOffset = { x: 0, y: 0 };
@@ -129,18 +149,28 @@ export class KonvaRendererControls {
   }
 
   setCropRect(rect: CropRect): void {
+    const preview = this.context.sourceImageCropPreview;
+    if (preview) {
+      this.context.cropOverlay.setCropRect(preview.toOverlay(rect));
+      return;
+    }
     const { x, y } = this.context.cropPageOffset;
     this.context.cropOverlay.setCropRect({ ...rect, x: rect.x + x, y: rect.y + y });
   }
 
   setCropRatio(ratio: number | null): void {
-    this.context.cropOverlay.setRatio(ratio);
+    const preview = this.context.sourceImageCropPreview;
+    this.context.cropOverlay.setRatio(
+      preview && ratio !== null ? preview.scaleRatio(ratio) : ratio,
+    );
   }
 
   getCropRect(): CropRect | null {
     const overlay = this.context.cropOverlay;
     if (!overlay.isVisible()) return null;
     const rect = overlay.getCropRect();
+    const preview = this.context.sourceImageCropPreview;
+    if (preview) return preview.toSource(rect);
     const { x, y } = this.context.cropPageOffset;
     return { ...rect, x: rect.x - x, y: rect.y - y };
   }
@@ -149,6 +179,8 @@ export class KonvaRendererControls {
     const overlay = this.context.cropOverlay;
     if (!overlay.isVisible()) return null;
     const rect = overlay.getImageRect();
+    const preview = this.context.sourceImageCropPreview;
+    if (preview) return preview.toSource(rect);
     const { x, y } = this.context.cropPageOffset;
     return { ...rect, x: rect.x - x, y: rect.y - y };
   }

@@ -36,6 +36,7 @@ export function makeCropBoundBoxFunc(
   getRatio: () => number | null,
   isConstrained: () => boolean = () => true,
   getBlockImagePolygon: () => { x: number; y: number }[] | null = () => null,
+  getLocalGroup?: () => Konva.Group | undefined,
 ): (oldBox: Box, newBox: Box) => Box {
   return (oldBox, newBox) => {
     if (!isConstrained()) {
@@ -47,6 +48,30 @@ export function makeCropBoundBoxFunc(
         : newBox;
     }
     const scale = layer.scaleX() || 1;
+    const group = getLocalGroup?.();
+    if (group) {
+      const absolute = group.getAbsoluteTransform();
+      const inverse = absolute.copy().invert();
+      const toLocal = (box: Box): Box => ({
+        ...box,
+        ...inverse.point(box),
+        width: box.width / scale,
+        height: box.height / scale,
+      });
+      const box = cropBoundBoxFunc(
+        getImageRect(),
+        getRatio(),
+        toLocal(oldBox),
+        toLocal(newBox),
+        0.01,
+      );
+      return {
+        ...box,
+        ...absolute.point(box),
+        width: box.width * scale,
+        height: box.height * scale,
+      };
+    }
     const pan = layer.position();
     const world = cropBoundBoxFunc(
       getImageRect(),
@@ -65,6 +90,7 @@ export function createCropTransformer(
   return new Konva.Transformer({
     rotateEnabled: false,
     flipEnabled: false,
+    ignoreStroke: true,
     centeredScaling: false,
     anchorSize: 12,
     anchorCornerRadius: 6,

@@ -1,14 +1,21 @@
 import type { EditxEngine } from "@editx/engine";
+import { IconButton } from "@editx/ui";
+import { ArrowLeft, Eye, EyeOff } from "lucide-react";
 import type React from "react";
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import { useBlockActions } from "../../hooks/use-block-actions";
 import { useBlockEffects } from "../../hooks/use-block-effects";
+import { en } from "../../i18n/en";
 import { useTranslation } from "../../properties/i18n-context";
 import type { PropertySidePanel } from "../../properties/property-store";
+import { usePropertyStore } from "../../properties/property-store";
 import type { TranslationKey } from "../../properties/translations/en";
+import type { TypefaceSource } from "../../template-editor.types";
 import { processImageFile } from "../../utils/process-image-file";
-import { SidePanel } from "../shell/side-panel.component";
+import { TransformFields } from "../panels/inspector/transform-fields.component";
+import { TypefacesPanel } from "../panels/typefaces-panel.component";
 import { BlockInspector } from "./block-inspector";
+import { CropPropertyPanel } from "./crop-property-panel";
 import { usePropertyPanelVisibility } from "./use-property-panel-visibility";
 
 const titleKeys: Record<Exclude<PropertySidePanel, null>, TranslationKey> = {
@@ -22,7 +29,9 @@ const titleKeys: Record<Exclude<PropertySidePanel, null>, TranslationKey> = {
   adjust: "panel.adjustments",
   filter: "panel.filters",
   imageFill: "panel.imageFill",
+  crop: "tools.crop",
   "text-advanced": "panel.advanced",
+  typefaces: "panel.typefaces",
 };
 
 const visibilityKeys: Partial<Record<Exclude<PropertySidePanel, null>, string>> = {
@@ -35,19 +44,23 @@ interface PropertySidePanelViewProps {
   engine: EditxEngine;
   blockId: number;
   panel: Exclude<PropertySidePanel, null>;
-  styleEditable: boolean;
-  contentReplaceable: boolean;
-  onClose: () => void;
+  typefaceSources: readonly TypefaceSource[];
+  run: (action: () => void) => void;
+  onBack: () => void;
 }
 
-/** Side panel for a block property opened from the contextual bar (Fill, Stroke, Shadow, …). */
+/** Shared detail view reached from either the contextual bar or the inspector overview. */
 export const PropertySidePanelView: React.FC<PropertySidePanelViewProps> = (props) => {
-  const { engine, blockId, panel, styleEditable, contentReplaceable, onClose } = props;
+  const { engine, blockId, panel, run, onBack } = props;
+  const headingRef = useRef<HTMLHeadingElement>(null);
   const engineRef = useRef<EditxEngine | null>(engine);
   engineRef.current = engine;
 
   const { t } = useTranslation();
+  const editingText = usePropertyStore((state) => state.editingTextBlockId === blockId);
   const blockType = engine.block.getType(blockId) ?? null;
+  const { styleEditable, contentReplaceable, movable, resizable, rotatable } =
+    engine.block.getEffectiveCapabilities(blockId);
   const blockActions = useBlockActions(engine, blockId);
   const blockEffects = useBlockEffects({
     engineRef,
@@ -61,40 +74,71 @@ export const PropertySidePanelView: React.FC<PropertySidePanelViewProps> = (prop
       ? t(`panel.${visibility.enabled ? "hide" : "show"}${visibilityName}` as TranslationKey)
       : undefined;
 
-  const title = t(titleKeys[panel]);
+  const title = panel === "position" ? en.positionAndSize : t(titleKeys[panel]);
+
+  useEffect(() => {
+    if (!editingText && panel !== "typefaces") headingRef.current?.focus();
+  }, [editingText, panel]);
 
   return (
-    <SidePanel
-      title={title}
-      visibility={
-        styleEditable && visibility && visibilityLabel
-          ? { ...visibility, label: visibilityLabel }
-          : undefined
-      }
-      onClose={onClose}
-    >
-      <fieldset
-        disabled={!styleEditable}
-        aria-label={title}
-        className="p-3 disabled:opacity-60"
-        data-text-toolbar
-      >
-        <BlockInspector
-          panel={panel}
+    <section aria-label={title} className="flex min-w-0 flex-col gap-3" data-text-toolbar>
+      <div className="flex items-center gap-1.5">
+        <IconButton label={en.back} icon={<ArrowLeft className="h-4 w-4" />} onClick={onBack} />
+        <h3 ref={headingRef} tabIndex={-1} className="flex-1 font-medium text-sm">
+          {title}
+        </h3>
+        {styleEditable && visibility && visibilityLabel && (
+          <IconButton
+            label={visibilityLabel}
+            icon={visibility.enabled ? <Eye className="h-4 w-4" /> : <EyeOff className="h-4 w-4" />}
+            aria-pressed={visibility.enabled}
+            onClick={() => run(visibility.onToggle)}
+          />
+        )}
+      </div>
+      {panel === "position" && (
+        <TransformFields
           engine={engine}
           blockId={blockId}
-          blockType={blockType}
-          blockEffects={blockEffects}
-          blockActions={blockActions}
-          propertyEnabled={visibility?.enabled}
-          onReplaceImage={async (file) => {
-            if (!contentReplaceable) return;
-            const { src } = await processImageFile(file, {});
-            if (blockType === "graphic") engine.block.updateFillImage(blockId, { src });
-            else engine.block.setImageSource(blockId, { type: "url", url: src });
-          }}
+          movable={movable}
+          resizable={resizable}
+          rotatable={rotatable}
+          run={run}
         />
+      )}
+      <fieldset
+        disabled={panel === "position" ? !movable : !styleEditable}
+        className="m-0 min-w-0 border-0 p-0 disabled:opacity-60"
+      >
+        {panel === "crop" ? (
+          <CropPropertyPanel engine={engine} run={run} onBack={onBack} />
+        ) : panel === "typefaces" && blockType === "text" ? (
+          <TypefacesPanel
+            engine={engine}
+            blockId={blockId}
+            sources={props.typefaceSources}
+            run={run}
+          />
+        ) : (
+          <BlockInspector
+            panel={panel}
+            engine={engine}
+            blockId={blockId}
+            blockType={blockType}
+            blockEffects={blockEffects}
+            blockActions={blockActions}
+            propertyEnabled={visibility?.enabled}
+            onReplaceImage={
+              !contentReplaceable
+                ? undefined
+                : async (file) => {
+                    const { src } = await processImageFile(file, {});
+                    run(() => engine.block.setImageSource(blockId, { type: "url", url: src }));
+                  }
+            }
+          />
+        )}
       </fieldset>
-    </SidePanel>
+    </section>
   );
 };

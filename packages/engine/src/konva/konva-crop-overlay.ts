@@ -26,6 +26,7 @@ export class KonvaCropOverlay {
   #block: KonvaCropOverlayBlock;
   #imageRect: CropRect = { x: 0, y: 0, width: 0, height: 0 };
   #ratio: number | null = null;
+  #inPlace = false;
   #viewportZoom = 1;
   #onChange?: (rect: CropRect) => void;
   #unbindEvents: () => void;
@@ -55,6 +56,7 @@ export class KonvaCropOverlay {
         () => this.#ratio,
         () => !this.#block?.isActive(),
         () => this.#block?.getImagePolygon() ?? null,
+        () => (this.#inPlace ? this.#visualGroup : undefined),
       ),
     );
     this.#block = new KonvaCropOverlayBlock(
@@ -83,15 +85,23 @@ export class KonvaCropOverlay {
         this.#updateGridLines();
       },
       onChange,
-      onLiveUpdate,
+      onLiveUpdate: (rect) => {
+        if (!this.#inPlace) onLiveUpdate?.(rect);
+      },
     });
 
     this.#group.add(this.#transformer);
     this.#layer.add(this.#group);
   }
 
-  show(imageRect: CropRect, initialCrop?: CropRect): void {
+  show(
+    imageRect: CropRect,
+    initialCrop?: CropRect,
+    pose?: { x: number; y: number; rotation: number },
+  ): void {
     this.#block.leave();
+    this.#inPlace = Boolean(pose);
+    if (pose) this.#visualGroup.setAttrs(pose);
     this.#imageRect = { ...imageRect };
 
     const crop = initialCrop && initialCrop.width > 0 ? { ...initialCrop } : { ...imageRect };
@@ -108,17 +118,16 @@ export class KonvaCropOverlay {
     this.#updateDarkRects();
     this.#updateGridLines();
     this.#transformer.nodes([this.#cutout]);
-    this.#applyRatioConfig();
-    this.#applyStrokeScale();
-    this.#transformer.forceUpdate();
-
-    this.#group.visible(true);
-    this.#group.moveToTop();
-    this.#layer.batchDraw();
+    this.#finishShow();
   }
 
   showBlock(node: Konva.Shape, callbacks: BlockCropOverlayCallbacks): void {
+    this.#inPlace = false;
     this.#block.show(node, callbacks);
+    this.#finishShow();
+  }
+
+  #finishShow(): void {
     this.#applyRatioConfig();
     this.#applyStrokeScale();
     this.#transformer.forceUpdate();
@@ -138,6 +147,7 @@ export class KonvaCropOverlay {
 
   hide(): void {
     this.#block.leave();
+    this.#ratio = null;
     this.#transformer.nodes([]);
     this.#group.visible(false);
     this.#layer.batchDraw();
@@ -196,20 +206,11 @@ export class KonvaCropOverlay {
   }
 
   #applyStrokeScale(): void {
-    applyCropStrokeScale(this.#block.isActive() ? 1 : this.#effectiveZoom(), {
+    const zoom = this.#layer.scaleX?.() || this.#viewportZoom;
+    applyCropStrokeScale(this.#block.isActive() ? 1 : zoom, {
       cutout: this.#cutout,
       gridLines: this.#gridLines.children as unknown as Konva.Line[],
     });
-  }
-
-  /**
-   * Source of truth for the counter-scale factor: the overlay lives on the
-   * zoom-scaled uiLayer, so the layer's own scale *is* the current zoom. Reading
-   * it directly avoids depending on {@link applyViewportScale} call ordering.
-   */
-  #effectiveZoom(): number {
-    const layerScale = typeof this.#layer.scaleX === "function" ? this.#layer.scaleX() : 0;
-    return layerScale || this.#viewportZoom || 1;
   }
 
   destroy(): void {

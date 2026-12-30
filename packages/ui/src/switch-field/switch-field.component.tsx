@@ -4,7 +4,7 @@ import { focusRing } from "../styles.js";
 import type { SwitchFieldProps } from "./switch-field.types.js";
 
 export const SwitchField: React.FC<SwitchFieldProps> = (props) => {
-  const { label, checked, onChange, children } = props;
+  const { label, checked, onChange, hideLabel, disabled, children } = props;
 
   return (
     <div className="flex flex-col gap-4">
@@ -14,10 +14,12 @@ export const SwitchField: React.FC<SwitchFieldProps> = (props) => {
           role="switch"
           aria-checked={checked}
           aria-label={label}
+          disabled={disabled}
           onClick={() => onChange(!checked)}
           className={cn(
             "relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors",
             focusRing,
+            "disabled:cursor-not-allowed disabled:opacity-50",
             checked ? "bg-primary" : "bg-muted border border-border",
           )}
         >
@@ -28,7 +30,7 @@ export const SwitchField: React.FC<SwitchFieldProps> = (props) => {
             )}
           />
         </button>
-        <span className="text-fluid text-foreground">{label}</span>
+        {!hideLabel && <span className="text-fluid text-foreground">{label}</span>}
       </label>
       {checked && children}
     </div>

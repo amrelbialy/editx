@@ -36,6 +36,8 @@ export class KonvaRendererScene {
       this.blocks.pageView.dispose();
       context.resizeObserver?.disconnect();
       context.camera.dispose();
+      context.sourceImageCropPreview?.destroy();
+      context.sourceImageCropPreview = undefined;
       context.cropOverlay?.destroy();
       context.webgl?.dispose();
       context.webgl = null;
@@ -63,7 +65,8 @@ export class KonvaRendererScene {
       onBlockTransform: (blockId, phase) => {
         if (!context.imageFillCrop?.isActive()) callbacks.onBlockTransform?.(blockId, phase);
       },
-      onCropChange: (rect) => callbacks.onCropChange?.(rect),
+      onCropChange: (rect) =>
+        callbacks.onCropChange?.(context.sourceImageCropPreview?.toSource(rect) ?? rect),
       getGroupContext: () => context.groupContext,
       getOwningPageId: (blockId) =>
         getOwningPageId({ get: (id) => callbacks.resolveBlock?.(id) }, blockId),
@@ -201,6 +204,8 @@ export class KonvaRendererScene {
     context.resizeObserver?.disconnect();
     context.camera?.dispose();
     context.imageFillCrop?.hide();
+    context.sourceImageCropPreview?.destroy();
+    context.sourceImageCropPreview = undefined;
     context.cropOverlay?.destroy();
     context.webgl?.dispose();
     context.webgl = null;

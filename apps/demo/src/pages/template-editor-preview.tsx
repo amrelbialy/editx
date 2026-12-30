@@ -1,5 +1,5 @@
 import { type EditxEngine, hexToColor } from "@editx/engine";
-import { TemplateEditor, type TypefaceSource, UnsplashPlugin } from "@editx/template-editor";
+import { TemplateEditor, UnsplashPlugin } from "@editx/template-editor";
 import { Button, defaultDarkTheme } from "@editx/ui";
 import { useState } from "react";
 import "@editx/template-editor/styles.css";
@@ -13,24 +13,6 @@ const previewTemplateCatalog = createHostedTemplateCatalog(
   ),
   catalogVersion,
 );
-
-const previewTypefaces: readonly TypefaceSource[] = [
-  {
-    id: "system",
-    label: "System typefaces",
-    list: () => ({
-      items: [
-        {
-          sourceId: "system",
-          id: "serif",
-          family: "Georgia",
-          faces: [{ id: "regular", weight: "400", style: "normal" }],
-        },
-      ],
-    }),
-    resolve: () => ({ fallbackFamily: "Georgia" }),
-  },
-];
 
 export default function TemplateEditorPreview() {
   const [engine, setEngine] = useState<EditxEngine | null>(null);
@@ -89,7 +71,6 @@ export default function TemplateEditorPreview() {
           plugins={previewPlugins}
           templateCatalog={previewTemplateCatalog}
           theme={dark ? { colors: defaultDarkTheme } : undefined}
-          typefaceSources={previewTypefaces}
           onReady={({ engine }) => setEngine(engine)}
         />
       </div>

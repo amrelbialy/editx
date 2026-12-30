@@ -1,7 +1,11 @@
 import { colorToHex, type EditxEngine, hexToColor } from "@editx/engine";
-import { ColorSwatch, Input, Section, SwitchField } from "@editx/ui";
+import { ColorSwatch, Input, SwitchField } from "@editx/ui";
 import type React from "react";
 import { en } from "../../../i18n/en";
+import { useTranslation } from "../../../properties/i18n-context";
+import { InspectorRow } from "./inspector-row.component";
+import { InspectorSection } from "./inspector-section.component";
+import { PropertyLink } from "./property-link.component";
 
 interface StrokeSectionProps {
   engine: EditxEngine;
@@ -12,19 +16,31 @@ interface StrokeSectionProps {
 
 export const StrokeSection: React.FC<StrokeSectionProps> = (props) => {
   const { engine, blockId, styleEditable, run } = props;
+  const { t } = useTranslation();
   const enabled = engine.block.isStrokeEnabled(blockId);
   const color = engine.block.getStrokeColor(blockId);
   const width = engine.block.getStrokeWidth(blockId);
 
   return (
-    <Section label={en.stroke} separator>
-      <fieldset disabled={!styleEditable} className="min-w-0 border-0 p-0">
+    <InspectorSection
+      label={en.stroke}
+      separator
+      action={
         <SwitchField
           label={en.stroke}
+          hideLabel
           checked={enabled}
+          disabled={!styleEditable}
           onChange={(next) => run(() => engine.block.setStrokeEnabled(blockId, next))}
+        />
+      }
+    >
+      {enabled && (
+        <fieldset
+          disabled={!styleEditable}
+          className="m-0 flex min-w-0 flex-col gap-2 border-0 p-0"
         >
-          <div className="flex items-center gap-2">
+          <InspectorRow label={en.strokeColor}>
             <ColorSwatch
               aria-label={en.strokeColor}
               value={colorToHex(color)}
@@ -34,11 +50,11 @@ export const StrokeSection: React.FC<StrokeSectionProps> = (props) => {
                 )
               }
             />
+          </InspectorRow>
+          <InspectorRow label={en.strokeWidth}>
             <Input
               type="number"
               aria-label={en.strokeWidth}
-              label={en.strokeWidth}
-              className="min-w-0 flex-1"
               min={0}
               max={100}
               step="any"
@@ -56,9 +72,10 @@ export const StrokeSection: React.FC<StrokeSectionProps> = (props) => {
                 }
               }}
             />
-          </div>
-        </SwitchField>
-      </fieldset>
-    </Section>
+          </InspectorRow>
+        </fieldset>
+      )}
+      <PropertyLink panel="stroke" label={t("inspector.strokeSettings")} />
+    </InspectorSection>
   );
 };

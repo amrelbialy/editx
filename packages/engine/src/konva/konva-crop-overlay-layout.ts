@@ -142,12 +142,12 @@ export function cropBoundBoxFunc(
   ratio: number | null,
   oldBox: Box,
   newBox: Box,
+  minSize = 10,
 ): Box {
   const imgX = imageRect.x;
   const imgY = imageRect.y;
   const imgRight = imgX + imageRect.width;
   const imgBottom = imgY + imageRect.height;
-  const minSize = 10;
 
   if (newBox.width < minSize || newBox.height < minSize) return oldBox;
 

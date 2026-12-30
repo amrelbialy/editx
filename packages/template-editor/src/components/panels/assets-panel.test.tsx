@@ -67,9 +67,10 @@ describe("Images panel", () => {
     expect(screen.getByRole("button", { name: "More Photo library" })).toBeInTheDocument();
   });
 
-  it("renders an empty state when no source is registered", () => {
+  it("offers a file picker when no upload source is registered", () => {
     render(<AssetsPanel engine={createMockEngine().engine} run={vi.fn()} sources={[]} />);
 
-    expect(screen.getByText("No images found.")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Add File" })).toBeEnabled();
+    expect(screen.queryByText("No images found.")).not.toBeInTheDocument();
   });
 });

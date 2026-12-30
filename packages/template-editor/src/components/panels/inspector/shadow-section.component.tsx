@@ -1,7 +1,11 @@
 import { colorToHex, type EditxEngine, hexToColor } from "@editx/engine";
-import { ColorSwatch, Input, Section, SwitchField } from "@editx/ui";
+import { ColorSwatch, Input, SwitchField } from "@editx/ui";
 import type React from "react";
 import { en } from "../../../i18n/en";
+import { useTranslation } from "../../../properties/i18n-context";
+import { InspectorRow } from "./inspector-row.component";
+import { InspectorSection } from "./inspector-section.component";
+import { PropertyLink } from "./property-link.component";
 
 interface ShadowSectionProps {
   engine: EditxEngine;
@@ -12,6 +16,7 @@ interface ShadowSectionProps {
 
 export const ShadowSection: React.FC<ShadowSectionProps> = (props) => {
   const { engine, blockId, styleEditable, run } = props;
+  const { t } = useTranslation();
   const enabled = engine.block.isShadowEnabled(blockId);
   const color = engine.block.getShadowColor(blockId);
   const offsetX = engine.block.getShadowOffsetX(blockId);
@@ -19,48 +24,61 @@ export const ShadowSection: React.FC<ShadowSectionProps> = (props) => {
   const blur = engine.block.getShadowBlur(blockId);
 
   return (
-    <Section label={en.shadow} separator>
-      <fieldset disabled={!styleEditable} className="min-w-0 border-0 p-0">
+    <InspectorSection
+      label={en.shadow}
+      separator
+      action={
         <SwitchField
           label={en.shadow}
+          hideLabel
           checked={enabled}
+          disabled={!styleEditable}
           onChange={(next) => run(() => engine.block.setShadowEnabled(blockId, next))}
+        />
+      }
+    >
+      {enabled && (
+        <fieldset
+          disabled={!styleEditable}
+          className="m-0 flex min-w-0 flex-col gap-2 border-0 p-0"
         >
-          <ColorSwatch
-            aria-label={en.shadowColor}
-            value={colorToHex(color)}
-            onChange={(event) =>
-              run(() => engine.block.setShadowColor(blockId, hexToColor(event.currentTarget.value)))
-            }
-          />
-          <div className="grid grid-cols-2 gap-2">
-            {(
-              [
-                {
-                  label: en.shadowOffsetX,
-                  value: offsetX,
-                  min: -500,
-                  update: (next: number) => engine.block.setShadowOffsetX(blockId, next),
-                },
-                {
-                  label: en.shadowOffsetY,
-                  value: offsetY,
-                  min: -500,
-                  update: (next: number) => engine.block.setShadowOffsetY(blockId, next),
-                },
-                {
-                  label: en.shadowBlur,
-                  value: blur,
-                  min: 0,
-                  update: (next: number) => engine.block.setShadowBlur(blockId, next),
-                },
-              ] as const
-            ).map(({ label, value, min, update }) => (
+          <InspectorRow label={en.shadowColor}>
+            <ColorSwatch
+              aria-label={en.shadowColor}
+              value={colorToHex(color)}
+              onChange={(event) =>
+                run(() =>
+                  engine.block.setShadowColor(blockId, hexToColor(event.currentTarget.value)),
+                )
+              }
+            />
+          </InspectorRow>
+          {(
+            [
+              {
+                label: en.shadowOffsetX,
+                value: offsetX,
+                min: -500,
+                update: (next: number) => engine.block.setShadowOffsetX(blockId, next),
+              },
+              {
+                label: en.shadowOffsetY,
+                value: offsetY,
+                min: -500,
+                update: (next: number) => engine.block.setShadowOffsetY(blockId, next),
+              },
+              {
+                label: en.shadowBlur,
+                value: blur,
+                min: 0,
+                update: (next: number) => engine.block.setShadowBlur(blockId, next),
+              },
+            ] as const
+          ).map(({ label, value, min, update }) => (
+            <InspectorRow key={`${blockId}-${label}-${value}`} label={label}>
               <Input
-                key={`${blockId}-${label}-${value}`}
                 type="number"
                 aria-label={label}
-                label={label}
                 min={min}
                 max={500}
                 step="any"
@@ -77,10 +95,11 @@ export const ShadowSection: React.FC<ShadowSectionProps> = (props) => {
                   }
                 }}
               />
-            ))}
-          </div>
-        </SwitchField>
-      </fieldset>
-    </Section>
+            </InspectorRow>
+          ))}
+        </fieldset>
+      )}
+      <PropertyLink panel="shadow" label={t("inspector.shadowSettings")} />
+    </InspectorSection>
   );
 };

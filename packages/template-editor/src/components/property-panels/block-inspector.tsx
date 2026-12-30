@@ -11,6 +11,7 @@ import { ImageFillPanel } from "./image-fill-panel";
 import { PositionPropertyPanel } from "./position-property-panel";
 import { ShadowPropertyPanel } from "./shadow-property-panel";
 import { ShapeFillPanel } from "./shape-fill-panel";
+import { ShapeGeometrySection } from "./shape-geometry-section.component";
 import { ShapeReplacePanel } from "./shape-replace-panel";
 import { StrokePropertyPanel } from "./stroke-property-panel";
 import { TextAdvancedPanel } from "./text-advanced-panel";
@@ -36,7 +37,7 @@ interface BlockInspectorProps {
     alignToPage: (direction: AlignDirection) => void;
   };
   propertyEnabled?: boolean;
-  onReplaceImage: (file: File) => void;
+  onReplaceImage?: (file: File) => Promise<void>;
 }
 
 export const BlockInspector: React.FC<BlockInspectorProps> = (props) => {
@@ -62,7 +63,12 @@ export const BlockInspector: React.FC<BlockInspectorProps> = (props) => {
   switch (panel) {
     case "shape":
       if (blockType !== "graphic") return null;
-      return <ShapeReplacePanel engine={engine} blockId={blockId} />;
+      return (
+        <div className="flex flex-col gap-3">
+          <ShapeGeometrySection engine={engine} blockId={blockId} />
+          <ShapeReplacePanel engine={engine} blockId={blockId} />
+        </div>
+      );
     case "color":
       if (blockType !== "text") return null;
       return <ColorPropertyPanel engine={engine} blockId={blockId} />;
@@ -98,8 +104,6 @@ export const BlockInspector: React.FC<BlockInspectorProps> = (props) => {
     case "position":
       return (
         <PositionPropertyPanel
-          engine={engine}
-          blockId={blockId}
           onBringForward={blockActions.bringForward}
           onSendBackward={blockActions.sendBackward}
           onBringToFront={blockActions.bringToFront}

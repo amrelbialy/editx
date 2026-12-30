@@ -1,15 +1,10 @@
+import { CropControls, type CropControlsTab } from "@editx/ui";
 import type React from "react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { AspectRatioPreset, ResizePreset } from "../../config/config.types";
 import { useConfig } from "../../config/config-context";
 import { useTranslation } from "../../i18n/i18n-context";
 import { type CropPresetId, useImageEditorStore } from "../../store/image-editor-store";
-import { SegmentedControl } from "../ui/segmented-control";
-import { AspectRatioPresets } from "./aspect-ratio-presets";
-import { CropDimensions } from "./crop-dimensions";
-import { ResizePresets } from "./resize-presets";
-
-type CropTab = "aspectRatio" | "resize";
 
 /** A preset is "free" when its ratio is unconstrained (or omitted). */
 const isFreeRatio = (preset: AspectRatioPreset): boolean =>
@@ -34,7 +29,7 @@ export const CropPanel: React.FC<CropPanelProps> = ({
   const config = useConfig();
   const { t } = useTranslation();
 
-  const [tab, setTab] = useState<CropTab>("aspectRatio");
+  const [tab, setTab] = useState<CropControlsTab>("aspectRatio");
   const [ratioLocked, setRatioLocked] = useState(true);
   const [resizeWidth, setResizeWidth] = useState<number>(0);
   const [resizeHeight, setResizeHeight] = useState<number>(0);
@@ -161,53 +156,36 @@ export const CropPanel: React.FC<CropPanelProps> = ({
   const resizePresets = config.crop?.resizePresets ?? [];
 
   return (
-    <div className="flex flex-col gap-fluid">
-      {/* Crop Area dimensions — visible in both tabs */}
-      <CropDimensions
-        width={resizeWidth}
-        height={resizeHeight}
-        onWidthChange={handleWidthChange}
-        onHeightChange={handleHeightChange}
-        ratioLocked={effectiveRatioLocked}
-        onToggleRatioLock={allowCustomRatio ? () => setRatioLocked((v) => !v) : undefined}
-      />
-
-      {/* Tab switcher */}
-      <SegmentedControl
-        ariaLabel={t("a11y.cropMode")}
-        value={tab}
-        onValueChange={setTab}
-        options={[
-          { value: "aspectRatio", label: t("crop.aspectRatio") },
-          { value: "resize", label: t("crop.resize") },
-        ]}
-      />
-
-      {/* Aspect Ratio tab */}
-      {tab === "aspectRatio" && (
-        <div role="tabpanel" id="crop-tab-aspect-ratio">
-          <div className="text-fluid font-medium text-muted-foreground mb-1">
-            {t("crop.aspectRatio")}
-          </div>
-          <AspectRatioPresets
-            activePreset={cropPreset}
-            ariaLabel={t("a11y.aspectRatioPresets")}
-            onSelect={handleSelect}
-            presets={visiblePresets}
-          />
-        </div>
-      )}
-
-      {/* Resize tab — platform presets */}
-      {tab === "resize" && resizePresets.length > 0 && (
-        <div role="tabpanel" id="crop-tab-resize">
-          <ResizePresets
-            groups={resizePresets}
-            activePreset={activeResizePreset}
-            onSelect={handlePresetSelect}
-          />
-        </div>
-      )}
-    </div>
+    <CropControls
+      tab={tab}
+      onTabChange={setTab}
+      dimensions={{
+        width: resizeWidth,
+        height: resizeHeight,
+        onWidthChange: handleWidthChange,
+        onHeightChange: handleHeightChange,
+        ratioLocked: effectiveRatioLocked,
+        onToggleRatioLock: allowCustomRatio ? () => setRatioLocked((v) => !v) : undefined,
+      }}
+      aspectRatios={{ activePreset: cropPreset, onSelect: handleSelect, presets: visiblePresets }}
+      resize={{
+        groups: resizePresets,
+        activePreset: activeResizePreset,
+        onSelect: handlePresetSelect,
+      }}
+      labels={{
+        area: t("crop.area"),
+        width: t("crop.width"),
+        height: t("crop.height"),
+        lockRatio: t("crop.lockRatio"),
+        unlockRatio: t("crop.unlockRatio"),
+        mode: t("a11y.cropMode"),
+        aspectRatio: t("crop.aspectRatio"),
+        aspectRatioPresets: t("a11y.aspectRatioPresets"),
+        resize: t("crop.resize"),
+        more: (count) => `${t("gallery.more")} (${count})`,
+        less: t("gallery.less"),
+      }}
+    />
   );
 };

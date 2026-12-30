@@ -5,7 +5,7 @@ import { useCallback, useRef, useState } from "react";
 
 export interface ImagePickerProps {
   src: string;
-  onSelect: (file: File) => Promise<void> | void;
+  onSelect?: (file: File) => Promise<void> | void;
 }
 
 export const ImagePicker: React.FC<ImagePickerProps> = (props) => {
@@ -18,6 +18,7 @@ export const ImagePicker: React.FC<ImagePickerProps> = (props) => {
 
   const handleFile = useCallback(
     async (file: File) => {
+      if (!onSelect) return;
       setError(null);
       setIsLoading(true);
       try {
@@ -48,15 +49,17 @@ export const ImagePicker: React.FC<ImagePickerProps> = (props) => {
         </div>
       )}
 
-      <Button
-        variant="secondary"
-        className="w-full"
-        disabled={isLoading}
-        onClick={() => fileInputRef.current?.click()}
-      >
-        {src ? <Replace /> : <ImagePlus />}
-        {isLoading ? "Loading..." : src ? "Replace Image" : "Choose Image"}
-      </Button>
+      {onSelect && (
+        <Button
+          variant="secondary"
+          className="w-full"
+          disabled={isLoading}
+          onClick={() => fileInputRef.current?.click()}
+        >
+          {src ? <Replace /> : <ImagePlus />}
+          {isLoading ? "Loading..." : src ? "Replace Image" : "Choose Image"}
+        </Button>
+      )}
 
       <input
         ref={fileInputRef}

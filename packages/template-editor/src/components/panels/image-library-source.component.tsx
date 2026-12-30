@@ -1,5 +1,4 @@
 import { Button, GalleryThumbnail } from "@editx/ui";
-import { Plus } from "lucide-react";
 import { useEffect, useRef } from "react";
 import { useLoadOnScroll } from "../../hooks/use-load-on-scroll";
 import { useSourceList } from "../../hooks/use-source-list";
@@ -7,6 +6,7 @@ import { en } from "../../i18n/en";
 import type { AssetSource, AssetSourceItem } from "../../template-editor.types";
 import { HorizontalPreview } from "./horizontal-preview.component";
 import { ImageResultsGrid } from "./image-results-grid.component";
+import { ImageUploadButton } from "./image-upload-button.component";
 
 interface ImageLibrarySourceProps {
   source: AssetSource;
@@ -20,7 +20,6 @@ interface ImageLibrarySourceProps {
 
 export const ImageLibrarySource: React.FC<ImageLibrarySourceProps> = (props) => {
   const { source, label, query, view, onOpen, onSelect, onUpload } = props;
-  const inputRef = useRef<HTMLInputElement>(null);
   const reloadRef = useRef<() => void>(null);
   const { items, loading, loadingMore, error, loadMore, reload } = useSourceList(source, query);
   const nextPage = view === "detail" && !loading && !error ? loadMore : undefined;
@@ -39,23 +38,7 @@ export const ImageLibrarySource: React.FC<ImageLibrarySourceProps> = (props) => 
         <div className="flex flex-wrap items-center gap-2">
           <h3 className="mr-auto font-medium text-sm">{label}</h3>
           {source.upload && (
-            <>
-              <input
-                ref={inputRef}
-                className="hidden"
-                type="file"
-                accept="image/*"
-                onChange={(event) => {
-                  const file = event.currentTarget.files?.[0];
-                  if (file) onUpload(file, () => reloadRef.current?.());
-                  event.currentTarget.value = "";
-                }}
-              />
-              <Button variant="outline" size="sm" onClick={() => inputRef.current?.click()}>
-                <Plus />
-                {en.addImageFile}
-              </Button>
-            </>
+            <ImageUploadButton onFile={(file) => onUpload(file, () => reloadRef.current?.())} />
           )}
           {(items.length > 0 || loadMore) && (
             <Button aria-label={en.moreImages(label)} variant="ghost" size="sm" onClick={onOpen}>

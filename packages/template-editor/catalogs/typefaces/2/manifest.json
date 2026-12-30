@@ -1,0 +1,6923 @@
+{
+  "version": "2",
+  "typefaces": [
+    {
+      "id": "abel",
+      "family": "Abel",
+      "packageVersion": "6.0.0",
+      "license": "OFL-1.1",
+      "subsets": [
+        "extra",
+        "latin"
+      ],
+      "variants": [
+        "400-normal"
+      ]
+    },
+    {
+      "id": "abhaya-libre",
+      "family": "Abhaya Libre",
+      "packageVersion": "6.0.1",
+      "license": "OFL-1.1",
+      "subsets": [
+        "extra",
+        "latin",
+        "latin-ext",
+        "sinhala"
+      ],
+      "variants": [
+        "400-normal",
+        "500-normal",
+        "600-normal",
+        "700-normal",
+        "800-normal"
+      ]
+    },
+    {
+      "id": "abril-fatface",
+      "family": "Abril Fatface",
+      "variants": [
+        "400-normal"
+      ],
+      "packageVersion": "5.3.0",
+      "license": "OFL-1.1",
+      "subsets": [
+        "latin"
+      ]
+    },
+    {
+      "id": "aclonica",
+      "family": "Aclonica",
+      "packageVersion": "6.0.0",
+      "license": "Apache-2.0",
+      "subsets": [
+        "extra",
+        "latin"
+      ],
+      "variants": [
+        "400-normal"
+      ]
+    },
+    {
+      "id": "albert-sans",
+      "family": "Albert Sans",
+      "packageVersion": "6.0.0",
+      "license": "OFL-1.1",
+      "subsets": [
+        "extra",
+        "latin",
+        "latin-ext"
+      ],
+      "variants": [
+        "100-normal",
+        "100-italic",
+        "200-normal",
+        "200-italic",
+        "300-normal",
+        "300-italic",
+        "400-normal",
+        "400-italic",
+        "500-normal",
+        "500-italic",
+        "600-normal",
+        "600-italic",
+        "700-normal",
+        "700-italic",
+        "800-normal",
+        "800-italic",
+        "900-normal",
+        "900-italic"
+      ]
+    },
+    {
+      "id": "alef",
+      "family": "Alef",
+      "packageVersion": "6.0.0",
+      "license": "OFL-1.1",
+      "subsets": [
+        "extra",
+        "hebrew",
+        "latin"
+      ],
+      "variants": [
+        "400-normal",
+        "700-normal"
+      ]
+    },
+    {
+      "id": "alegreya",
+      "family": "Alegreya",
+      "packageVersion": "6.0.1",
+      "license": "OFL-1.1",
+      "subsets": [
+        "cyrillic",
+        "cyrillic-ext",
+        "extra",
+        "greek",
+        "greek-ext",
+        "latin",
+        "latin-ext",
+        "vietnamese"
+      ],
+      "variants": [
+        "400-normal",
+        "400-italic",
+        "500-normal",
+        "500-italic",
+        "600-normal",
+        "600-italic",
+        "700-normal",
+        "700-italic",
+        "800-normal",
+        "800-italic",
+        "900-normal",
+        "900-italic"
+      ]
+    },
+    {
+      "id": "alegreya-sans",
+      "family": "Alegreya Sans",
+      "packageVersion": "6.0.1",
+      "license": "OFL-1.1",
+      "subsets": [
+        "cyrillic",
+        "cyrillic-ext",
+        "extra",
+        "greek",
+        "greek-ext",
+        "latin",
+        "latin-ext",
+        "vietnamese"
+      ],
+      "variants": [
+        "100-normal",
+        "100-italic",
+        "300-normal",
+        "300-italic",
+        "400-normal",
+        "400-italic",
+        "500-normal",
+        "500-italic",
+        "700-normal",
+        "700-italic",
+        "800-normal",
+        "800-italic",
+        "900-normal",
+        "900-italic"
+      ]
+    },
+    {
+      "id": "aleo",
+      "family": "Aleo",
+      "packageVersion": "6.0.1",
+      "license": "OFL-1.1",
+      "subsets": [
+        "extra",
+        "latin",
+        "latin-ext",
+        "vietnamese"
+      ],
+      "variants": [
+        "100-normal",
+        "100-italic",
+        "200-normal",
+        "200-italic",
+        "300-normal",
+        "300-italic",
+        "400-normal",
+        "400-italic",
+        "500-normal",
+        "500-italic",
+        "600-normal",
+        "600-italic",
+        "700-normal",
+        "700-italic",
+        "800-normal",
+        "800-italic",
+        "900-normal",
+        "900-italic"
+      ]
+    },
+    {
+      "id": "alexandria",
+      "family": "Alexandria",
+      "packageVersion": "6.0.1",
+      "license": "OFL-1.1",
+      "subsets": [
+        "arabic",
+        "extra",
+        "latin",
+        "latin-ext",
+        "vietnamese"
+      ],
+      "variants": [
+        "100-normal",
+        "200-normal",
+        "300-normal",
+        "400-normal",
+        "500-normal",
+        "600-normal",
+        "700-normal",
+        "800-normal",
+        "900-normal"
+      ]
+    },
+    {
+      "id": "alfa-slab-one",
+      "family": "Alfa Slab One",
+      "packageVersion": "6.0.1",
+      "license": "OFL-1.1",
+      "subsets": [
+        "extra",
+        "latin",
+        "latin-ext",
+        "vietnamese"
+      ],
+      "variants": [
+        "400-normal"
+      ]
+    },
+    {
+      "id": "alike",
+      "family": "Alike",
+      "packageVersion": "6.0.0",
+      "license": "OFL-1.1",
+      "subsets": [
+        "extra",
+        "latin",
+        "latin-ext",
+        "math",
+        "symbols"
+      ],
+      "variants": [
+        "400-normal"
+      ]
+    },
+    {
+      "id": "almarai",
+      "family": "Almarai",
+      "packageVersion": "6.0.0",
+      "license": "OFL-1.1",
+      "subsets": [
+        "arabic",
+        "extra",
+        "latin"
+      ],
+      "variants": [
+        "300-normal",
+        "400-normal",
+        "700-normal",
+        "800-normal"
+      ]
+    },
+    {
+      "id": "amaranth",
+      "family": "Amaranth",
+      "packageVersion": "6.0.0",
+      "license": "OFL-1.1",
+      "subsets": [
+        "extra",
+        "latin"
+      ],
+      "variants": [
+        "400-normal",
+        "400-italic",
+        "700-normal",
+        "700-italic"
+      ]
+    },
+    {
+      "id": "amatic-sc",
+      "family": "Amatic SC",
+      "packageVersion": "6.0.1",
+      "license": "OFL-1.1",
+      "subsets": [
+        "cyrillic",
+        "extra",
+        "hebrew",
+        "latin",
+        "latin-ext",
+        "vietnamese"
+      ],
+      "variants": [
+        "400-normal",
+        "700-normal"
+      ]
+    },
+    {
+      "id": "amiri",
+      "family": "Amiri",
+      "packageVersion": "6.0.0",
+      "license": "OFL-1.1",
+      "subsets": [
+        "arabic",
+        "extra",
+        "latin",
+        "latin-ext"
+      ],
+      "variants": [
+        "400-normal",
+        "400-italic",
+        "700-normal",
+        "700-italic"
+      ]
+    },
+    {
+      "id": "amita",
+      "family": "Amita",
+      "packageVersion": "6.0.0",
+      "license": "OFL-1.1",
+      "subsets": [
+        "devanagari",
+        "extra",
+        "latin",
+        "latin-ext"
+      ],
+      "variants": [
+        "400-normal",
+        "700-normal"
+      ]
+    },
+    {
+      "id": "antic",
+      "family": "Antic",
+      "packageVersion": "6.0.0",
+      "license": "OFL-1.1",
+      "subsets": [
+        "extra",
+        "latin"
+      ],
+      "variants": [
+        "400-normal"
+      ]
+    },
+    {
+      "id": "anton",
+      "family": "Anton",
+      "packageVersion": "6.0.1",
+      "license": "OFL-1.1",
+      "subsets": [
+        "extra",
+        "latin",
+        "latin-ext",
+        "vietnamese"
+      ],
+      "variants": [
+        "400-normal"
+      ]
+    },
+    {
+      "id": "archivo",
+      "family": "Archivo",
+      "packageVersion": "6.0.1",
+      "license": "OFL-1.1",
+      "subsets": [
+        "extra",
+        "latin",
+        "latin-ext",
+        "vietnamese"
+      ],
+      "variants": [
+        "100-normal",
+        "100-italic",
+        "200-normal",
+        "200-italic",
+        "300-normal",
+        "300-italic",
+        "400-normal",
+        "400-italic",
+        "500-normal",
+        "500-italic",
+        "600-normal",
+        "600-italic",
+        "700-normal",
+        "700-italic",
+        "800-normal",
+        "800-italic",
+        "900-normal",
+        "900-italic"
+      ]
+    },
+    {
+      "id": "archivo-black",
+      "family": "Archivo Black",
+      "packageVersion": "6.0.0",
+      "license": "OFL-1.1",
+      "subsets": [
+        "extra",
+        "latin",
+        "latin-ext"
+      ],
+      "variants": [
+        "400-normal"
+      ]
+    },
+    {
+      "id": "archivo-narrow",
+      "family": "Archivo Narrow",
+      "packageVersion": "6.0.1",
+      "license": "OFL-1.1",
+      "subsets": [
+        "extra",
+        "latin",
+        "latin-ext",
+        "vietnamese"
+      ],
+      "variants": [
+        "400-normal",
+        "400-italic",
+        "500-normal",
+        "500-italic",
+        "600-normal",
+        "600-italic",
+        "700-normal",
+        "700-italic"
+      ]
+    },
+    {
+      "id": "arimo",
+      "family": "Arimo",
+      "packageVersion": "6.0.1",
+      "license": "OFL-1.1",
+      "subsets": [
+        "cyrillic",
+        "cyrillic-ext",
+        "extra",
+        "greek",
+        "greek-ext",
+        "hebrew",
+        "latin",
+        "latin-ext",
+        "vietnamese"
+      ],
+      "variants": [
+        "400-normal",
+        "400-italic",
+        "500-normal",
+        "500-italic",
+        "600-normal",
+        "600-italic",
+        "700-normal",
+        "700-italic"
+      ]
+    },
+    {
+      "id": "asap",
+      "family": "Asap",
+      "packageVersion": "6.0.1",
+      "license": "OFL-1.1",
+      "subsets": [
+        "extra",
+        "latin",
+        "latin-ext",
+        "vietnamese"
+      ],
+      "variants": [
+        "100-normal",
+        "100-italic",
+        "200-normal",
+        "200-italic",
+        "300-normal",
+        "300-italic",
+        "400-normal",
+        "400-italic",
+        "500-normal",
+        "500-italic",
+        "600-normal",
+        "600-italic",
+        "700-normal",
+        "700-italic",
+        "800-normal",
+        "800-italic",
+        "900-normal",
+        "900-italic"
+      ]
+    },
+    {
+      "id": "assistant",
+      "family": "Assistant",
+      "packageVersion": "6.0.0",
+      "license": "OFL-1.1",
+      "subsets": [
+        "extra",
+        "hebrew",
+        "latin",
+        "latin-ext"
+      ],
+      "variants": [
+        "200-normal",
+        "300-normal",
+        "400-normal",
+        "500-normal",
+        "600-normal",
+        "700-normal",
+        "800-normal"
+      ]
+    },
+    {
+      "id": "atkinson-hyperlegible",
+      "family": "Atkinson Hyperlegible",
+      "packageVersion": "6.0.0",
+      "license": "OFL-1.1",
+      "subsets": [
+        "extra",
+        "latin",
+        "latin-ext"
+      ],
+      "variants": [
+        "400-normal",
+        "400-italic",
+        "700-normal",
+        "700-italic"
+      ]
+    },
+    {
+      "id": "averia-serif-libre",
+      "family": "Averia Serif Libre",
+      "packageVersion": "6.0.0",
+      "license": "OFL-1.1",
+      "subsets": [
+        "extra",
+        "latin"
+      ],
+      "variants": [
+        "300-normal",
+        "300-italic",
+        "400-normal",
+        "400-italic",
+        "700-normal",
+        "700-italic"
+      ]
+    },
+    {
+      "id": "baloo-2",
+      "family": "Baloo 2",
+      "packageVersion": "6.0.1",
+      "license": "OFL-1.1",
+      "subsets": [
+        "devanagari",
+        "extra",
+        "latin",
+        "latin-ext",
+        "vietnamese"
+      ],
+      "variants": [
+        "400-normal",
+        "500-normal",
+        "600-normal",
+        "700-normal",
+        "800-normal"
+      ]
+    },
+    {
+      "id": "barlow",
+      "family": "Barlow",
+      "packageVersion": "6.0.1",
+      "license": "OFL-1.1",
+      "subsets": [
+        "extra",
+        "latin",
+        "latin-ext",
+        "vietnamese"
+      ],
+      "variants": [
+        "100-normal",
+        "100-italic",
+        "200-normal",
+        "200-italic",
+        "300-normal",
+        "300-italic",
+        "400-normal",
+        "400-italic",
+        "500-normal",
+        "500-italic",
+        "600-normal",
+        "600-italic",
+        "700-normal",
+        "700-italic",
+        "800-normal",
+        "800-italic",
+        "900-normal",
+        "900-italic"
+      ]
+    },
+    {
+      "id": "barlow-condensed",
+      "family": "Barlow Condensed",
+      "packageVersion": "6.0.1",
+      "license": "OFL-1.1",
+      "subsets": [
+        "extra",
+        "latin",
+        "latin-ext",
+        "vietnamese"
+      ],
+      "variants": [
+        "100-normal",
+        "100-italic",
+        "200-normal",
+        "200-italic",
+        "300-normal",
+        "300-italic",
+        "400-normal",
+        "400-italic",
+        "500-normal",
+        "500-italic",
+        "600-normal",
+        "600-italic",
+        "700-normal",
+        "700-italic",
+        "800-normal",
+        "800-italic",
+        "900-normal",
+        "900-italic"
+      ]
+    },
+    {
+      "id": "barlow-semi-condensed",
+      "family": "Barlow Semi Condensed",
+      "packageVersion": "6.0.1",
+      "license": "OFL-1.1",
+      "subsets": [
+        "extra",
+        "latin",
+        "latin-ext",
+        "vietnamese"
+      ],
+      "variants": [
+        "100-normal",
+        "100-italic",
+        "200-normal",
+        "200-italic",
+        "300-normal",
+        "300-italic",
+        "400-normal",
+        "400-italic",
+        "500-normal",
+        "500-italic",
+        "600-normal",
+        "600-italic",
+        "700-normal",
+        "700-italic",
+        "800-normal",
+        "800-italic",
+        "900-normal",
+        "900-italic"
+      ]
+    },
+    {
+      "id": "be-vietnam-pro",
+      "family": "Be Vietnam Pro",
+      "packageVersion": "6.0.1",
+      "license": "OFL-1.1",
+      "subsets": [
+        "extra",
+        "latin",
+        "latin-ext",
+        "vietnamese"
+      ],
+      "variants": [
+        "100-normal",
+        "100-italic",
+        "200-normal",
+        "200-italic",
+        "300-normal",
+        "300-italic",
+        "400-normal",
+        "400-italic",
+        "500-normal",
+        "500-italic",
+        "600-normal",
+        "600-italic",
+        "700-normal",
+        "700-italic",
+        "800-normal",
+        "800-italic",
+        "900-normal",
+        "900-italic"
+      ]
+    },
+    {
+      "id": "bebas-neue",
+      "family": "Bebas Neue",
+      "packageVersion": "6.0.0",
+      "license": "OFL-1.1",
+      "subsets": [
+        "extra",
+        "latin",
+        "latin-ext"
+      ],
+      "variants": [
+        "400-normal"
+      ]
+    },
+    {
+      "id": "big-shoulders-display",
+      "family": "Big Shoulders Display",
+      "packageVersion": "6.0.1",
+      "license": "OFL-1.1",
+      "subsets": [
+        "extra",
+        "latin",
+        "latin-ext",
+        "vietnamese"
+      ],
+      "variants": [
+        "100-normal",
+        "200-normal",
+        "300-normal",
+        "400-normal",
+        "500-normal",
+        "600-normal",
+        "700-normal",
+        "800-normal",
+        "900-normal"
+      ]
+    },
+    {
+      "id": "big-shoulders-text",
+      "family": "Big Shoulders Text",
+      "packageVersion": "6.0.1",
+      "license": "OFL-1.1",
+      "subsets": [
+        "extra",
+        "latin",
+        "latin-ext",
+        "vietnamese"
+      ],
+      "variants": [
+        "100-normal",
+        "200-normal",
+        "300-normal",
+        "400-normal",
+        "500-normal",
+        "600-normal",
+        "700-normal",
+        "800-normal",
+        "900-normal"
+      ]
+    },
+    {
+      "id": "bitter",
+      "family": "Bitter",
+      "packageVersion": "6.0.1",
+      "license": "OFL-1.1",
+      "subsets": [
+        "cyrillic",
+        "cyrillic-ext",
+        "extra",
+        "latin",
+        "latin-ext",
+        "vietnamese"
+      ],
+      "variants": [
+        "100-normal",
+        "100-italic",
+        "200-normal",
+        "200-italic",
+        "300-normal",
+        "300-italic",
+        "400-normal",
+        "400-italic",
+        "500-normal",
+        "500-italic",
+        "600-normal",
+        "600-italic",
+        "700-normal",
+        "700-italic",
+        "800-normal",
+        "800-italic",
+        "900-normal",
+        "900-italic"
+      ]
+    },
+    {
+      "id": "biz-udpgothic",
+      "family": "BIZ UDPGothic",
+      "packageVersion": "6.0.1",
+      "license": "OFL-1.1",
+      "subsets": [
+        "cyrillic",
+        "extra",
+        "greek-ext",
+        "japanese",
+        "latin",
+        "latin-ext"
+      ],
+      "variants": [
+        "400-normal",
+        "700-normal"
+      ]
+    },
+    {
+      "id": "bodoni-moda",
+      "family": "Bodoni Moda",
+      "packageVersion": "6.0.0",
+      "license": "OFL-1.1",
+      "subsets": [
+        "extra",
+        "latin",
+        "latin-ext",
+        "math",
+        "symbols"
+      ],
+      "variants": [
+        "400-normal",
+        "400-italic",
+        "500-normal",
+        "500-italic",
+        "600-normal",
+        "600-italic",
+        "700-normal",
+        "700-italic",
+        "800-normal",
+        "800-italic",
+        "900-normal",
+        "900-italic"
+      ]
+    },
+    {
+      "id": "boogaloo",
+      "family": "Boogaloo",
+      "packageVersion": "6.0.0",
+      "license": "OFL-1.1",
+      "subsets": [
+        "extra",
+        "latin"
+      ],
+      "variants": [
+        "400-normal"
+      ]
+    },
+    {
+      "id": "bricolage-grotesque",
+      "family": "Bricolage Grotesque",
+      "packageVersion": "6.0.2",
+      "license": "OFL-1.1",
+      "subsets": [
+        "extra",
+        "latin",
+        "latin-ext",
+        "vietnamese"
+      ],
+      "variants": [
+        "200-normal",
+        "300-normal",
+        "400-normal",
+        "500-normal",
+        "600-normal",
+        "700-normal",
+        "800-normal"
+      ]
+    },
+    {
+      "id": "bungee",
+      "family": "Bungee",
+      "packageVersion": "6.0.1",
+      "license": "OFL-1.1",
+      "subsets": [
+        "extra",
+        "latin",
+        "latin-ext",
+        "vietnamese"
+      ],
+      "variants": [
+        "400-normal"
+      ]
+    },
+    {
+      "id": "cabin",
+      "family": "Cabin",
+      "packageVersion": "6.0.1",
+      "license": "OFL-1.1",
+      "subsets": [
+        "extra",
+        "latin",
+        "latin-ext",
+        "vietnamese"
+      ],
+      "variants": [
+        "400-normal",
+        "400-italic",
+        "500-normal",
+        "500-italic",
+        "600-normal",
+        "600-italic",
+        "700-normal",
+        "700-italic"
+      ]
+    },
+    {
+      "id": "cairo",
+      "family": "Cairo",
+      "packageVersion": "6.0.0",
+      "license": "OFL-1.1",
+      "subsets": [
+        "arabic",
+        "extra",
+        "latin",
+        "latin-ext"
+      ],
+      "variants": [
+        "200-normal",
+        "300-normal",
+        "400-normal",
+        "500-normal",
+        "600-normal",
+        "700-normal",
+        "800-normal",
+        "900-normal"
+      ]
+    },
+    {
+      "id": "caprasimo",
+      "family": "Caprasimo",
+      "packageVersion": "6.0.0",
+      "license": "OFL-1.1",
+      "subsets": [
+        "extra",
+        "latin",
+        "latin-ext"
+      ],
+      "variants": [
+        "400-normal"
+      ]
+    },
+    {
+      "id": "cardo",
+      "family": "Cardo",
+      "packageVersion": "6.0.2",
+      "license": "OFL-1.1",
+      "subsets": [
+        "extra",
+        "gothic",
+        "greek",
+        "greek-ext",
+        "hebrew",
+        "latin",
+        "latin-ext",
+        "old-italic",
+        "runic"
+      ],
+      "variants": [
+        "400-normal",
+        "400-italic",
+        "700-normal"
+      ]
+    },
+    {
+      "id": "carlito",
+      "family": "Carlito",
+      "packageVersion": "6.0.1",
+      "license": "OFL-1.1",
+      "subsets": [
+        "cyrillic",
+        "cyrillic-ext",
+        "extra",
+        "greek",
+        "greek-ext",
+        "latin",
+        "latin-ext",
+        "vietnamese"
+      ],
+      "variants": [
+        "400-normal",
+        "400-italic",
+        "700-normal",
+        "700-italic"
+      ]
+    },
+    {
+      "id": "cascadia-code",
+      "family": "Cascadia Code",
+      "packageVersion": "6.0.1",
+      "license": "OFL-1.1",
+      "subsets": [
+        "arabic",
+        "braille",
+        "cyrillic",
+        "cyrillic-ext",
+        "extra",
+        "greek",
+        "hebrew",
+        "latin",
+        "latin-ext",
+        "symbols2",
+        "vietnamese"
+      ],
+      "variants": [
+        "200-normal",
+        "200-italic",
+        "300-normal",
+        "300-italic",
+        "400-normal",
+        "400-italic",
+        "500-normal",
+        "500-italic",
+        "600-normal",
+        "600-italic",
+        "700-normal",
+        "700-italic"
+      ]
+    },
+    {
+      "id": "catamaran",
+      "family": "Catamaran",
+      "packageVersion": "6.0.0",
+      "license": "OFL-1.1",
+      "subsets": [
+        "extra",
+        "latin",
+        "latin-ext",
+        "tamil"
+      ],
+      "variants": [
+        "100-normal",
+        "200-normal",
+        "300-normal",
+        "400-normal",
+        "500-normal",
+        "600-normal",
+        "700-normal",
+        "800-normal",
+        "900-normal"
+      ]
+    },
+    {
+      "id": "caveat",
+      "family": "Caveat",
+      "packageVersion": "6.0.1",
+      "license": "OFL-1.1",
+      "subsets": [
+        "cyrillic",
+        "cyrillic-ext",
+        "extra",
+        "latin",
+        "latin-ext"
+      ],
+      "variants": [
+        "400-normal",
+        "500-normal",
+        "600-normal",
+        "700-normal"
+      ]
+    },
+    {
+      "id": "chakra-petch",
+      "family": "Chakra Petch",
+      "packageVersion": "6.0.1",
+      "license": "OFL-1.1",
+      "subsets": [
+        "extra",
+        "latin",
+        "latin-ext",
+        "thai",
+        "vietnamese"
+      ],
+      "variants": [
+        "300-normal",
+        "300-italic",
+        "400-normal",
+        "400-italic",
+        "500-normal",
+        "500-italic",
+        "600-normal",
+        "600-italic",
+        "700-normal",
+        "700-italic"
+      ]
+    },
+    {
+      "id": "changa",
+      "family": "Changa",
+      "packageVersion": "6.0.1",
+      "license": "OFL-1.1",
+      "subsets": [
+        "arabic",
+        "extra",
+        "latin",
+        "latin-ext"
+      ],
+      "variants": [
+        "200-normal",
+        "300-normal",
+        "400-normal",
+        "500-normal",
+        "600-normal",
+        "700-normal",
+        "800-normal"
+      ]
+    },
+    {
+      "id": "charis-sil",
+      "family": "Charis SIL",
+      "packageVersion": "6.0.1",
+      "license": "OFL-1.1",
+      "subsets": [
+        "cyrillic",
+        "cyrillic-ext",
+        "extra",
+        "latin",
+        "latin-ext",
+        "vietnamese"
+      ],
+      "variants": [
+        "400-normal",
+        "400-italic",
+        "700-normal",
+        "700-italic"
+      ]
+    },
+    {
+      "id": "charm",
+      "family": "Charm",
+      "packageVersion": "6.0.1",
+      "license": "OFL-1.1",
+      "subsets": [
+        "extra",
+        "latin",
+        "latin-ext",
+        "thai",
+        "vietnamese"
+      ],
+      "variants": [
+        "400-normal",
+        "700-normal"
+      ]
+    },
+    {
+      "id": "chiron-goround-tc",
+      "family": "Chiron GoRound TC",
+      "packageVersion": "6.0.1",
+      "license": "OFL-1.1",
+      "subsets": [
+        "chinese-traditional",
+        "cyrillic",
+        "cyrillic-ext",
+        "extra",
+        "latin",
+        "latin-ext",
+        "vietnamese"
+      ],
+      "variants": [
+        "200-normal",
+        "300-normal",
+        "400-normal",
+        "500-normal",
+        "600-normal",
+        "700-normal",
+        "800-normal",
+        "900-normal"
+      ]
+    },
+    {
+      "id": "chivo",
+      "family": "Chivo",
+      "packageVersion": "6.0.1",
+      "license": "OFL-1.1",
+      "subsets": [
+        "extra",
+        "latin",
+        "latin-ext",
+        "vietnamese"
+      ],
+      "variants": [
+        "100-normal",
+        "100-italic",
+        "200-normal",
+        "200-italic",
+        "300-normal",
+        "300-italic",
+        "400-normal",
+        "400-italic",
+        "500-normal",
+        "500-italic",
+        "600-normal",
+        "600-italic",
+        "700-normal",
+        "700-italic",
+        "800-normal",
+        "800-italic",
+        "900-normal",
+        "900-italic"
+      ]
+    },
+    {
+      "id": "chocolate-classical-sans",
+      "family": "Chocolate Classical Sans",
+      "packageVersion": "6.0.1",
+      "license": "OFL-1.1",
+      "subsets": [
+        "chinese-traditional",
+        "cyrillic",
+        "extra",
+        "latin",
+        "latin-ext",
+        "vietnamese"
+      ],
+      "variants": [
+        "400-normal"
+      ]
+    },
+    {
+      "id": "cinzel",
+      "family": "Cinzel",
+      "packageVersion": "6.0.0",
+      "license": "OFL-1.1",
+      "subsets": [
+        "extra",
+        "latin",
+        "latin-ext"
+      ],
+      "variants": [
+        "400-normal",
+        "500-normal",
+        "600-normal",
+        "700-normal",
+        "800-normal",
+        "900-normal"
+      ]
+    },
+    {
+      "id": "coda",
+      "family": "Coda",
+      "packageVersion": "6.0.0",
+      "license": "OFL-1.1",
+      "subsets": [
+        "extra",
+        "latin",
+        "latin-ext"
+      ],
+      "variants": [
+        "400-normal",
+        "800-normal"
+      ]
+    },
+    {
+      "id": "comfortaa",
+      "family": "Comfortaa",
+      "packageVersion": "6.0.1",
+      "license": "OFL-1.1",
+      "subsets": [
+        "cyrillic",
+        "cyrillic-ext",
+        "extra",
+        "greek",
+        "latin",
+        "latin-ext",
+        "vietnamese"
+      ],
+      "variants": [
+        "300-normal",
+        "400-normal",
+        "500-normal",
+        "600-normal",
+        "700-normal"
+      ]
+    },
+    {
+      "id": "comic-neue",
+      "family": "Comic Neue",
+      "packageVersion": "6.0.0",
+      "license": "OFL-1.1",
+      "subsets": [
+        "extra",
+        "latin"
+      ],
+      "variants": [
+        "300-normal",
+        "300-italic",
+        "400-normal",
+        "400-italic",
+        "700-normal",
+        "700-italic"
+      ]
+    },
+    {
+      "id": "commissioner",
+      "family": "Commissioner",
+      "packageVersion": "6.0.1",
+      "license": "OFL-1.1",
+      "subsets": [
+        "cyrillic",
+        "cyrillic-ext",
+        "extra",
+        "greek",
+        "latin",
+        "latin-ext",
+        "vietnamese"
+      ],
+      "variants": [
+        "100-normal",
+        "200-normal",
+        "300-normal",
+        "400-normal",
+        "500-normal",
+        "600-normal",
+        "700-normal",
+        "800-normal",
+        "900-normal"
+      ]
+    },
+    {
+      "id": "concert-one",
+      "family": "Concert One",
+      "packageVersion": "6.0.0",
+      "license": "OFL-1.1",
+      "subsets": [
+        "extra",
+        "latin",
+        "latin-ext"
+      ],
+      "variants": [
+        "400-normal"
+      ]
+    },
+    {
+      "id": "cormorant",
+      "family": "Cormorant",
+      "packageVersion": "6.0.1",
+      "license": "OFL-1.1",
+      "subsets": [
+        "cyrillic",
+        "cyrillic-ext",
+        "extra",
+        "latin",
+        "latin-ext",
+        "vietnamese"
+      ],
+      "variants": [
+        "300-normal",
+        "300-italic",
+        "400-normal",
+        "400-italic",
+        "500-normal",
+        "500-italic",
+        "600-normal",
+        "600-italic",
+        "700-normal",
+        "700-italic"
+      ]
+    },
+    {
+      "id": "cormorant-garamond",
+      "family": "Cormorant Garamond",
+      "packageVersion": "6.0.1",
+      "license": "OFL-1.1",
+      "subsets": [
+        "cyrillic",
+        "cyrillic-ext",
+        "extra",
+        "latin",
+        "latin-ext",
+        "vietnamese"
+      ],
+      "variants": [
+        "300-normal",
+        "300-italic",
+        "400-normal",
+        "400-italic",
+        "500-normal",
+        "500-italic",
+        "600-normal",
+        "600-italic",
+        "700-normal",
+        "700-italic"
+      ]
+    },
+    {
+      "id": "courier-prime",
+      "family": "Courier Prime",
+      "packageVersion": "6.0.0",
+      "license": "OFL-1.1",
+      "subsets": [
+        "extra",
+        "latin",
+        "latin-ext"
+      ],
+      "variants": [
+        "400-normal",
+        "400-italic",
+        "700-normal",
+        "700-italic"
+      ]
+    },
+    {
+      "id": "cousine",
+      "family": "Cousine",
+      "packageVersion": "6.0.1",
+      "license": "OFL-1.1",
+      "subsets": [
+        "cyrillic",
+        "cyrillic-ext",
+        "extra",
+        "greek",
+        "greek-ext",
+        "hebrew",
+        "latin",
+        "latin-ext",
+        "vietnamese"
+      ],
+      "variants": [
+        "400-normal",
+        "400-italic",
+        "700-normal",
+        "700-italic"
+      ]
+    },
+    {
+      "id": "crimson-pro",
+      "family": "Crimson Pro",
+      "packageVersion": "6.0.1",
+      "license": "OFL-1.1",
+      "subsets": [
+        "extra",
+        "latin",
+        "latin-ext",
+        "vietnamese"
+      ],
+      "variants": [
+        "200-normal",
+        "200-italic",
+        "300-normal",
+        "300-italic",
+        "400-normal",
+        "400-italic",
+        "500-normal",
+        "500-italic",
+        "600-normal",
+        "600-italic",
+        "700-normal",
+        "700-italic",
+        "800-normal",
+        "800-italic",
+        "900-normal",
+        "900-italic"
+      ]
+    },
+    {
+      "id": "crimson-text",
+      "family": "Crimson Text",
+      "packageVersion": "6.0.1",
+      "license": "OFL-1.1",
+      "subsets": [
+        "extra",
+        "latin",
+        "latin-ext",
+        "vietnamese"
+      ],
+      "variants": [
+        "400-normal",
+        "400-italic",
+        "600-normal",
+        "600-italic",
+        "700-normal",
+        "700-italic"
+      ]
+    },
+    {
+      "id": "cuprum",
+      "family": "Cuprum",
+      "packageVersion": "6.0.1",
+      "license": "OFL-1.1",
+      "subsets": [
+        "cyrillic",
+        "cyrillic-ext",
+        "extra",
+        "latin",
+        "latin-ext",
+        "vietnamese"
+      ],
+      "variants": [
+        "400-normal",
+        "400-italic",
+        "500-normal",
+        "500-italic",
+        "600-normal",
+        "600-italic",
+        "700-normal",
+        "700-italic"
+      ]
+    },
+    {
+      "id": "dancing-script",
+      "family": "Dancing Script",
+      "packageVersion": "6.0.1",
+      "license": "OFL-1.1",
+      "subsets": [
+        "extra",
+        "latin",
+        "latin-ext",
+        "vietnamese"
+      ],
+      "variants": [
+        "400-normal",
+        "500-normal",
+        "600-normal",
+        "700-normal"
+      ]
+    },
+    {
+      "id": "dm-mono",
+      "family": "DM Mono",
+      "packageVersion": "6.0.0",
+      "license": "OFL-1.1",
+      "subsets": [
+        "extra",
+        "latin",
+        "latin-ext"
+      ],
+      "variants": [
+        "300-normal",
+        "300-italic",
+        "400-normal",
+        "400-italic",
+        "500-normal",
+        "500-italic"
+      ]
+    },
+    {
+      "id": "dm-sans",
+      "family": "DM Sans",
+      "packageVersion": "6.0.1",
+      "license": "OFL-1.1",
+      "subsets": [
+        "extra",
+        "latin",
+        "latin-ext"
+      ],
+      "variants": [
+        "100-normal",
+        "100-italic",
+        "200-normal",
+        "200-italic",
+        "300-normal",
+        "300-italic",
+        "400-normal",
+        "400-italic",
+        "500-normal",
+        "500-italic",
+        "600-normal",
+        "600-italic",
+        "700-normal",
+        "700-italic",
+        "800-normal",
+        "800-italic",
+        "900-normal",
+        "900-italic"
+      ]
+    },
+    {
+      "id": "dm-serif-display",
+      "family": "DM Serif Display",
+      "packageVersion": "6.0.0",
+      "license": "OFL-1.1",
+      "subsets": [
+        "extra",
+        "latin",
+        "latin-ext"
+      ],
+      "variants": [
+        "400-normal",
+        "400-italic"
+      ]
+    },
+    {
+      "id": "dm-serif-text",
+      "family": "DM Serif Text",
+      "packageVersion": "6.0.0",
+      "license": "OFL-1.1",
+      "subsets": [
+        "extra",
+        "latin",
+        "latin-ext"
+      ],
+      "variants": [
+        "400-normal",
+        "400-italic"
+      ]
+    },
+    {
+      "id": "domine",
+      "family": "Domine",
+      "packageVersion": "6.0.1",
+      "license": "OFL-1.1",
+      "subsets": [
+        "extra",
+        "latin",
+        "latin-ext"
+      ],
+      "variants": [
+        "400-normal",
+        "500-normal",
+        "600-normal",
+        "700-normal"
+      ]
+    },
+    {
+      "id": "dosis",
+      "family": "Dosis",
+      "packageVersion": "6.0.1",
+      "license": "OFL-1.1",
+      "subsets": [
+        "extra",
+        "latin",
+        "latin-ext",
+        "vietnamese"
+      ],
+      "variants": [
+        "200-normal",
+        "300-normal",
+        "400-normal",
+        "500-normal",
+        "600-normal",
+        "700-normal",
+        "800-normal"
+      ]
+    },
+    {
+      "id": "dotgothic16",
+      "family": "DotGothic16",
+      "packageVersion": "6.0.1",
+      "license": "OFL-1.1",
+      "subsets": [
+        "cyrillic",
+        "extra",
+        "japanese",
+        "latin",
+        "latin-ext"
+      ],
+      "variants": [
+        "400-normal"
+      ]
+    },
+    {
+      "id": "eb-garamond",
+      "family": "EB Garamond",
+      "packageVersion": "6.0.1",
+      "license": "OFL-1.1",
+      "subsets": [
+        "cyrillic",
+        "cyrillic-ext",
+        "extra",
+        "greek",
+        "greek-ext",
+        "latin",
+        "latin-ext",
+        "vietnamese"
+      ],
+      "variants": [
+        "400-normal",
+        "400-italic",
+        "500-normal",
+        "500-italic",
+        "600-normal",
+        "600-italic",
+        "700-normal",
+        "700-italic",
+        "800-normal",
+        "800-italic"
+      ]
+    },
+    {
+      "id": "eczar",
+      "family": "Eczar",
+      "packageVersion": "6.0.0",
+      "license": "OFL-1.1",
+      "subsets": [
+        "devanagari",
+        "extra",
+        "greek",
+        "greek-ext",
+        "latin",
+        "latin-ext"
+      ],
+      "variants": [
+        "400-normal",
+        "500-normal",
+        "600-normal",
+        "700-normal",
+        "800-normal"
+      ]
+    },
+    {
+      "id": "el-messiri",
+      "family": "El Messiri",
+      "packageVersion": "6.0.0",
+      "license": "OFL-1.1",
+      "subsets": [
+        "arabic",
+        "cyrillic",
+        "extra",
+        "latin",
+        "latin-ext"
+      ],
+      "variants": [
+        "400-normal",
+        "500-normal",
+        "600-normal",
+        "700-normal"
+      ]
+    },
+    {
+      "id": "encode-sans-condensed",
+      "family": "Encode Sans Condensed",
+      "packageVersion": "6.0.1",
+      "license": "OFL-1.1",
+      "subsets": [
+        "extra",
+        "latin",
+        "latin-ext",
+        "vietnamese"
+      ],
+      "variants": [
+        "100-normal",
+        "200-normal",
+        "300-normal",
+        "400-normal",
+        "500-normal",
+        "600-normal",
+        "700-normal",
+        "800-normal",
+        "900-normal"
+      ]
+    },
+    {
+      "id": "epilogue",
+      "family": "Epilogue",
+      "packageVersion": "6.0.1",
+      "license": "OFL-1.1",
+      "subsets": [
+        "extra",
+        "latin",
+        "latin-ext",
+        "vietnamese"
+      ],
+      "variants": [
+        "100-normal",
+        "100-italic",
+        "200-normal",
+        "200-italic",
+        "300-normal",
+        "300-italic",
+        "400-normal",
+        "400-italic",
+        "500-normal",
+        "500-italic",
+        "600-normal",
+        "600-italic",
+        "700-normal",
+        "700-italic",
+        "800-normal",
+        "800-italic",
+        "900-normal",
+        "900-italic"
+      ]
+    },
+    {
+      "id": "exo",
+      "family": "Exo",
+      "packageVersion": "6.0.1",
+      "license": "OFL-1.1",
+      "subsets": [
+        "extra",
+        "latin",
+        "latin-ext",
+        "vietnamese"
+      ],
+      "variants": [
+        "100-normal",
+        "100-italic",
+        "200-normal",
+        "200-italic",
+        "300-normal",
+        "300-italic",
+        "400-normal",
+        "400-italic",
+        "500-normal",
+        "500-italic",
+        "600-normal",
+        "600-italic",
+        "700-normal",
+        "700-italic",
+        "800-normal",
+        "800-italic",
+        "900-normal",
+        "900-italic"
+      ]
+    },
+    {
+      "id": "exo-2",
+      "family": "Exo 2",
+      "packageVersion": "6.0.1",
+      "license": "OFL-1.1",
+      "subsets": [
+        "cyrillic",
+        "cyrillic-ext",
+        "extra",
+        "latin",
+        "latin-ext",
+        "vietnamese"
+      ],
+      "variants": [
+        "100-normal",
+        "100-italic",
+        "200-normal",
+        "200-italic",
+        "300-normal",
+        "300-italic",
+        "400-normal",
+        "400-italic",
+        "500-normal",
+        "500-italic",
+        "600-normal",
+        "600-italic",
+        "700-normal",
+        "700-italic",
+        "800-normal",
+        "800-italic",
+        "900-normal",
+        "900-italic"
+      ]
+    },
+    {
+      "id": "faustina",
+      "family": "Faustina",
+      "packageVersion": "6.0.1",
+      "license": "OFL-1.1",
+      "subsets": [
+        "extra",
+        "latin",
+        "latin-ext",
+        "vietnamese"
+      ],
+      "variants": [
+        "300-normal",
+        "300-italic",
+        "400-normal",
+        "400-italic",
+        "500-normal",
+        "500-italic",
+        "600-normal",
+        "600-italic",
+        "700-normal",
+        "700-italic",
+        "800-normal",
+        "800-italic"
+      ]
+    },
+    {
+      "id": "figtree",
+      "family": "Figtree",
+      "packageVersion": "6.0.0",
+      "license": "OFL-1.1",
+      "subsets": [
+        "extra",
+        "latin",
+        "latin-ext"
+      ],
+      "variants": [
+        "300-normal",
+        "300-italic",
+        "400-normal",
+        "400-italic",
+        "500-normal",
+        "500-italic",
+        "600-normal",
+        "600-italic",
+        "700-normal",
+        "700-italic",
+        "800-normal",
+        "800-italic",
+        "900-normal",
+        "900-italic"
+      ]
+    },
+    {
+      "id": "fira-code",
+      "family": "Fira Code",
+      "packageVersion": "6.0.0",
+      "license": "OFL-1.1",
+      "subsets": [
+        "cyrillic",
+        "cyrillic-ext",
+        "extra",
+        "greek",
+        "greek-ext",
+        "latin",
+        "latin-ext",
+        "symbols2"
+      ],
+      "variants": [
+        "300-normal",
+        "400-normal",
+        "500-normal",
+        "600-normal",
+        "700-normal"
+      ]
+    },
+    {
+      "id": "fira-sans",
+      "family": "Fira Sans",
+      "packageVersion": "6.0.1",
+      "license": "OFL-1.1",
+      "subsets": [
+        "cyrillic",
+        "cyrillic-ext",
+        "extra",
+        "greek",
+        "greek-ext",
+        "latin",
+        "latin-ext",
+        "vietnamese"
+      ],
+      "variants": [
+        "100-normal",
+        "100-italic",
+        "200-normal",
+        "200-italic",
+        "300-normal",
+        "300-italic",
+        "400-normal",
+        "400-italic",
+        "500-normal",
+        "500-italic",
+        "600-normal",
+        "600-italic",
+        "700-normal",
+        "700-italic",
+        "800-normal",
+        "800-italic",
+        "900-normal",
+        "900-italic"
+      ]
+    },
+    {
+      "id": "fira-sans-condensed",
+      "family": "Fira Sans Condensed",
+      "packageVersion": "6.0.1",
+      "license": "OFL-1.1",
+      "subsets": [
+        "cyrillic",
+        "cyrillic-ext",
+        "extra",
+        "greek",
+        "greek-ext",
+        "latin",
+        "latin-ext",
+        "vietnamese"
+      ],
+      "variants": [
+        "100-normal",
+        "100-italic",
+        "200-normal",
+        "200-italic",
+        "300-normal",
+        "300-italic",
+        "400-normal",
+        "400-italic",
+        "500-normal",
+        "500-italic",
+        "600-normal",
+        "600-italic",
+        "700-normal",
+        "700-italic",
+        "800-normal",
+        "800-italic",
+        "900-normal",
+        "900-italic"
+      ]
+    },
+    {
+      "id": "fira-sans-extra-condensed",
+      "family": "Fira Sans Extra Condensed",
+      "packageVersion": "6.0.1",
+      "license": "OFL-1.1",
+      "subsets": [
+        "cyrillic",
+        "cyrillic-ext",
+        "extra",
+        "greek",
+        "greek-ext",
+        "latin",
+        "latin-ext",
+        "vietnamese"
+      ],
+      "variants": [
+        "100-normal",
+        "100-italic",
+        "200-normal",
+        "200-italic",
+        "300-normal",
+        "300-italic",
+        "400-normal",
+        "400-italic",
+        "500-normal",
+        "500-italic",
+        "600-normal",
+        "600-italic",
+        "700-normal",
+        "700-italic",
+        "800-normal",
+        "800-italic",
+        "900-normal",
+        "900-italic"
+      ]
+    },
+    {
+      "id": "fjalla-one",
+      "family": "Fjalla One",
+      "packageVersion": "6.0.1",
+      "license": "OFL-1.1",
+      "subsets": [
+        "cyrillic-ext",
+        "extra",
+        "latin",
+        "latin-ext",
+        "vietnamese"
+      ],
+      "variants": [
+        "400-normal"
+      ]
+    },
+    {
+      "id": "frank-ruhl-libre",
+      "family": "Frank Ruhl Libre",
+      "packageVersion": "6.0.0",
+      "license": "OFL-1.1",
+      "subsets": [
+        "extra",
+        "hebrew",
+        "latin",
+        "latin-ext"
+      ],
+      "variants": [
+        "300-normal",
+        "400-normal",
+        "500-normal",
+        "600-normal",
+        "700-normal",
+        "800-normal",
+        "900-normal"
+      ]
+    },
+    {
+      "id": "fraunces",
+      "family": "Fraunces",
+      "packageVersion": "6.0.2",
+      "license": "OFL-1.1",
+      "subsets": [
+        "extra",
+        "latin",
+        "latin-ext",
+        "vietnamese"
+      ],
+      "variants": [
+        "100-normal",
+        "100-italic",
+        "200-normal",
+        "200-italic",
+        "300-normal",
+        "300-italic",
+        "400-normal",
+        "400-italic",
+        "500-normal",
+        "500-italic",
+        "600-normal",
+        "600-italic",
+        "700-normal",
+        "700-italic",
+        "800-normal",
+        "800-italic",
+        "900-normal",
+        "900-italic"
+      ]
+    },
+    {
+      "id": "fredoka",
+      "family": "Fredoka",
+      "packageVersion": "6.0.0",
+      "license": "OFL-1.1",
+      "subsets": [
+        "extra",
+        "hebrew",
+        "latin",
+        "latin-ext"
+      ],
+      "variants": [
+        "300-normal",
+        "400-normal",
+        "500-normal",
+        "600-normal",
+        "700-normal"
+      ]
+    },
+    {
+      "id": "funnel-sans",
+      "family": "Funnel Sans",
+      "packageVersion": "6.0.0",
+      "license": "OFL-1.1",
+      "subsets": [
+        "extra",
+        "latin",
+        "latin-ext"
+      ],
+      "variants": [
+        "300-normal",
+        "300-italic",
+        "400-normal",
+        "400-italic",
+        "500-normal",
+        "500-italic",
+        "600-normal",
+        "600-italic",
+        "700-normal",
+        "700-italic",
+        "800-normal",
+        "800-italic"
+      ]
+    },
+    {
+      "id": "gabarito",
+      "family": "Gabarito",
+      "packageVersion": "6.0.0",
+      "license": "OFL-1.1",
+      "subsets": [
+        "extra",
+        "latin",
+        "latin-ext"
+      ],
+      "variants": [
+        "400-normal",
+        "500-normal",
+        "600-normal",
+        "700-normal",
+        "800-normal",
+        "900-normal"
+      ]
+    },
+    {
+      "id": "geist",
+      "family": "Geist",
+      "packageVersion": "6.0.1",
+      "license": "OFL-1.1",
+      "subsets": [
+        "cyrillic",
+        "cyrillic-ext",
+        "extra",
+        "latin",
+        "latin-ext",
+        "vietnamese"
+      ],
+      "variants": [
+        "100-normal",
+        "100-italic",
+        "200-normal",
+        "200-italic",
+        "300-normal",
+        "300-italic",
+        "400-normal",
+        "400-italic",
+        "500-normal",
+        "500-italic",
+        "600-normal",
+        "600-italic",
+        "700-normal",
+        "700-italic",
+        "800-normal",
+        "800-italic",
+        "900-normal",
+        "900-italic"
+      ]
+    },
+    {
+      "id": "geist-mono",
+      "family": "Geist Mono",
+      "packageVersion": "6.0.1",
+      "license": "OFL-1.1",
+      "subsets": [
+        "cyrillic",
+        "cyrillic-ext",
+        "extra",
+        "latin",
+        "latin-ext",
+        "symbols2",
+        "vietnamese"
+      ],
+      "variants": [
+        "100-normal",
+        "100-italic",
+        "200-normal",
+        "200-italic",
+        "300-normal",
+        "300-italic",
+        "400-normal",
+        "400-italic",
+        "500-normal",
+        "500-italic",
+        "600-normal",
+        "600-italic",
+        "700-normal",
+        "700-italic",
+        "800-normal",
+        "800-italic",
+        "900-normal",
+        "900-italic"
+      ]
+    },
+    {
+      "id": "gelasio",
+      "family": "Gelasio",
+      "packageVersion": "6.0.1",
+      "license": "OFL-1.1",
+      "subsets": [
+        "extra",
+        "latin",
+        "latin-ext",
+        "vietnamese"
+      ],
+      "variants": [
+        "400-normal",
+        "400-italic",
+        "500-normal",
+        "500-italic",
+        "600-normal",
+        "600-italic",
+        "700-normal",
+        "700-italic"
+      ]
+    },
+    {
+      "id": "gentium-book-plus",
+      "family": "Gentium Book Plus",
+      "packageVersion": "6.0.1",
+      "license": "OFL-1.1",
+      "subsets": [
+        "cyrillic",
+        "cyrillic-ext",
+        "extra",
+        "greek",
+        "greek-ext",
+        "latin",
+        "latin-ext",
+        "vietnamese"
+      ],
+      "variants": [
+        "400-normal",
+        "400-italic",
+        "700-normal",
+        "700-italic"
+      ]
+    },
+    {
+      "id": "gentium-plus",
+      "family": "Gentium Plus",
+      "packageVersion": "6.0.1",
+      "license": "OFL-1.1",
+      "subsets": [
+        "cyrillic",
+        "cyrillic-ext",
+        "extra",
+        "greek",
+        "greek-ext",
+        "latin",
+        "latin-ext",
+        "vietnamese"
+      ],
+      "variants": [
+        "400-normal",
+        "400-italic",
+        "700-normal",
+        "700-italic"
+      ]
+    },
+    {
+      "id": "geologica",
+      "family": "Geologica",
+      "packageVersion": "6.0.1",
+      "license": "OFL-1.1",
+      "subsets": [
+        "cyrillic",
+        "cyrillic-ext",
+        "extra",
+        "greek",
+        "latin",
+        "latin-ext",
+        "vietnamese"
+      ],
+      "variants": [
+        "100-normal",
+        "200-normal",
+        "300-normal",
+        "400-normal",
+        "500-normal",
+        "600-normal",
+        "700-normal",
+        "800-normal",
+        "900-normal"
+      ]
+    },
+    {
+      "id": "georama",
+      "family": "Georama",
+      "packageVersion": "6.0.2",
+      "license": "OFL-1.1",
+      "subsets": [
+        "extra",
+        "latin",
+        "latin-ext",
+        "vietnamese"
+      ],
+      "variants": [
+        "100-normal",
+        "100-italic",
+        "200-normal",
+        "200-italic",
+        "300-normal",
+        "300-italic",
+        "400-normal",
+        "400-italic",
+        "500-normal",
+        "500-italic",
+        "600-normal",
+        "600-italic",
+        "700-normal",
+        "700-italic",
+        "800-normal",
+        "800-italic",
+        "900-normal",
+        "900-italic"
+      ]
+    },
+    {
+      "id": "golos-text",
+      "family": "Golos Text",
+      "packageVersion": "6.0.0",
+      "license": "OFL-1.1",
+      "subsets": [
+        "cyrillic",
+        "cyrillic-ext",
+        "extra",
+        "latin",
+        "latin-ext"
+      ],
+      "variants": [
+        "400-normal",
+        "500-normal",
+        "600-normal",
+        "700-normal",
+        "800-normal",
+        "900-normal"
+      ]
+    },
+    {
+      "id": "google-sans",
+      "family": "Google Sans",
+      "packageVersion": "6.0.1",
+      "license": "OFL-1.1",
+      "subsets": [
+        "arabic",
+        "armenian",
+        "bengali",
+        "canadian-aboriginal",
+        "cyrillic",
+        "cyrillic-ext",
+        "devanagari",
+        "ethiopic",
+        "extra",
+        "georgian",
+        "greek",
+        "greek-ext",
+        "gujarati",
+        "gurmukhi",
+        "hebrew",
+        "kannada",
+        "khmer",
+        "lao",
+        "latin",
+        "latin-ext",
+        "malayalam",
+        "oriya",
+        "sinhala",
+        "symbols",
+        "tamil",
+        "telugu",
+        "thai",
+        "vietnamese"
+      ],
+      "variants": [
+        "400-normal",
+        "400-italic",
+        "500-normal",
+        "500-italic",
+        "600-normal",
+        "600-italic",
+        "700-normal",
+        "700-italic"
+      ]
+    },
+    {
+      "id": "google-sans-flex",
+      "family": "Google Sans Flex",
+      "packageVersion": "6.0.1",
+      "license": "OFL-1.1",
+      "subsets": [
+        "canadian-aboriginal",
+        "cherokee",
+        "extra",
+        "latin",
+        "latin-ext",
+        "math",
+        "nushu",
+        "symbols",
+        "syriac",
+        "tifinagh",
+        "vietnamese"
+      ],
+      "variants": [
+        "100-normal",
+        "200-normal",
+        "300-normal",
+        "400-normal",
+        "500-normal",
+        "600-normal",
+        "700-normal",
+        "800-normal",
+        "900-normal"
+      ]
+    },
+    {
+      "id": "gothic-a1",
+      "family": "Gothic A1",
+      "packageVersion": "6.0.1",
+      "license": "OFL-1.1",
+      "subsets": [
+        "cyrillic",
+        "cyrillic-ext",
+        "extra",
+        "greek",
+        "greek-ext",
+        "korean",
+        "latin",
+        "latin-ext",
+        "vietnamese"
+      ],
+      "variants": [
+        "100-normal",
+        "200-normal",
+        "300-normal",
+        "400-normal",
+        "500-normal",
+        "600-normal",
+        "700-normal",
+        "800-normal",
+        "900-normal"
+      ]
+    },
+    {
+      "id": "gowun-batang",
+      "family": "Gowun Batang",
+      "packageVersion": "6.0.1",
+      "license": "OFL-1.1",
+      "subsets": [
+        "extra",
+        "korean",
+        "latin",
+        "latin-ext",
+        "vietnamese"
+      ],
+      "variants": [
+        "400-normal",
+        "700-normal"
+      ]
+    },
+    {
+      "id": "grandstander",
+      "family": "Grandstander",
+      "packageVersion": "6.0.1",
+      "license": "OFL-1.1",
+      "subsets": [
+        "extra",
+        "latin",
+        "latin-ext",
+        "vietnamese"
+      ],
+      "variants": [
+        "100-normal",
+        "100-italic",
+        "200-normal",
+        "200-italic",
+        "300-normal",
+        "300-italic",
+        "400-normal",
+        "400-italic",
+        "500-normal",
+        "500-italic",
+        "600-normal",
+        "600-italic",
+        "700-normal",
+        "700-italic",
+        "800-normal",
+        "800-italic",
+        "900-normal",
+        "900-italic"
+      ]
+    },
+    {
+      "id": "great-vibes",
+      "family": "Great Vibes",
+      "packageVersion": "6.0.2",
+      "license": "OFL-1.1",
+      "subsets": [
+        "cyrillic",
+        "cyrillic-ext",
+        "extra",
+        "greek-ext",
+        "latin",
+        "latin-ext",
+        "vietnamese"
+      ],
+      "variants": [
+        "400-normal"
+      ]
+    },
+    {
+      "id": "grenze-gotisch",
+      "family": "Grenze Gotisch",
+      "packageVersion": "6.0.1",
+      "license": "OFL-1.1",
+      "subsets": [
+        "extra",
+        "latin",
+        "latin-ext",
+        "vietnamese"
+      ],
+      "variants": [
+        "100-normal",
+        "200-normal",
+        "300-normal",
+        "400-normal",
+        "500-normal",
+        "600-normal",
+        "700-normal",
+        "800-normal",
+        "900-normal"
+      ]
+    },
+    {
+      "id": "hahmlet",
+      "family": "Hahmlet",
+      "packageVersion": "6.0.1",
+      "license": "OFL-1.1",
+      "subsets": [
+        "extra",
+        "korean",
+        "latin",
+        "latin-ext",
+        "vietnamese"
+      ],
+      "variants": [
+        "100-normal",
+        "200-normal",
+        "300-normal",
+        "400-normal",
+        "500-normal",
+        "600-normal",
+        "700-normal",
+        "800-normal",
+        "900-normal"
+      ]
+    },
+    {
+      "id": "hanken-grotesk",
+      "family": "Hanken Grotesk",
+      "packageVersion": "6.0.1",
+      "license": "OFL-1.1",
+      "subsets": [
+        "cyrillic-ext",
+        "extra",
+        "latin",
+        "latin-ext",
+        "vietnamese"
+      ],
+      "variants": [
+        "100-normal",
+        "100-italic",
+        "200-normal",
+        "200-italic",
+        "300-normal",
+        "300-italic",
+        "400-normal",
+        "400-italic",
+        "500-normal",
+        "500-italic",
+        "600-normal",
+        "600-italic",
+        "700-normal",
+        "700-italic",
+        "800-normal",
+        "800-italic",
+        "900-normal",
+        "900-italic"
+      ]
+    },
+    {
+      "id": "heebo",
+      "family": "Heebo",
+      "packageVersion": "6.0.0",
+      "license": "OFL-1.1",
+      "subsets": [
+        "extra",
+        "hebrew",
+        "latin",
+        "latin-ext",
+        "math",
+        "symbols"
+      ],
+      "variants": [
+        "100-normal",
+        "200-normal",
+        "300-normal",
+        "400-normal",
+        "500-normal",
+        "600-normal",
+        "700-normal",
+        "800-normal",
+        "900-normal"
+      ]
+    },
+    {
+      "id": "hind",
+      "family": "Hind",
+      "packageVersion": "6.0.0",
+      "license": "OFL-1.1",
+      "subsets": [
+        "devanagari",
+        "extra",
+        "latin",
+        "latin-ext"
+      ],
+      "variants": [
+        "300-normal",
+        "400-normal",
+        "500-normal",
+        "600-normal",
+        "700-normal"
+      ]
+    },
+    {
+      "id": "hind-siliguri",
+      "family": "Hind Siliguri",
+      "packageVersion": "6.0.0",
+      "license": "OFL-1.1",
+      "subsets": [
+        "bengali",
+        "extra",
+        "latin",
+        "latin-ext"
+      ],
+      "variants": [
+        "300-normal",
+        "400-normal",
+        "500-normal",
+        "600-normal",
+        "700-normal"
+      ]
+    },
+    {
+      "id": "homemade-apple",
+      "family": "Homemade Apple",
+      "packageVersion": "6.0.0",
+      "license": "Apache-2.0",
+      "subsets": [
+        "extra",
+        "latin"
+      ],
+      "variants": [
+        "400-normal"
+      ]
+    },
+    {
+      "id": "ibm-plex-mono",
+      "family": "IBM Plex Mono",
+      "packageVersion": "6.0.1",
+      "license": "OFL-1.1",
+      "subsets": [
+        "cyrillic",
+        "cyrillic-ext",
+        "extra",
+        "latin",
+        "latin-ext",
+        "symbols2",
+        "vietnamese"
+      ],
+      "variants": [
+        "100-normal",
+        "100-italic",
+        "200-normal",
+        "200-italic",
+        "300-normal",
+        "300-italic",
+        "400-normal",
+        "400-italic",
+        "500-normal",
+        "500-italic",
+        "600-normal",
+        "600-italic",
+        "700-normal",
+        "700-italic"
+      ]
+    },
+    {
+      "id": "ibm-plex-sans",
+      "family": "IBM Plex Sans",
+      "packageVersion": "6.0.1",
+      "license": "OFL-1.1",
+      "subsets": [
+        "cyrillic",
+        "cyrillic-ext",
+        "extra",
+        "greek",
+        "latin",
+        "latin-ext",
+        "vietnamese"
+      ],
+      "variants": [
+        "100-normal",
+        "100-italic",
+        "200-normal",
+        "200-italic",
+        "300-normal",
+        "300-italic",
+        "400-normal",
+        "400-italic",
+        "500-normal",
+        "500-italic",
+        "600-normal",
+        "600-italic",
+        "700-normal",
+        "700-italic"
+      ]
+    },
+    {
+      "id": "ibm-plex-sans-arabic",
+      "family": "IBM Plex Sans Arabic",
+      "packageVersion": "6.0.0",
+      "license": "OFL-1.1",
+      "subsets": [
+        "arabic",
+        "cyrillic-ext",
+        "extra",
+        "latin",
+        "latin-ext"
+      ],
+      "variants": [
+        "100-normal",
+        "200-normal",
+        "300-normal",
+        "400-normal",
+        "500-normal",
+        "600-normal",
+        "700-normal"
+      ]
+    },
+    {
+      "id": "ibm-plex-sans-condensed",
+      "family": "IBM Plex Sans Condensed",
+      "packageVersion": "6.0.1",
+      "license": "OFL-1.1",
+      "subsets": [
+        "cyrillic-ext",
+        "extra",
+        "latin",
+        "latin-ext",
+        "vietnamese"
+      ],
+      "variants": [
+        "100-normal",
+        "100-italic",
+        "200-normal",
+        "200-italic",
+        "300-normal",
+        "300-italic",
+        "400-normal",
+        "400-italic",
+        "500-normal",
+        "500-italic",
+        "600-normal",
+        "600-italic",
+        "700-normal",
+        "700-italic"
+      ]
+    },
+    {
+      "id": "ibm-plex-sans-jp",
+      "family": "IBM Plex Sans JP",
+      "packageVersion": "6.0.1",
+      "license": "OFL-1.1",
+      "subsets": [
+        "cyrillic",
+        "extra",
+        "japanese",
+        "latin",
+        "latin-ext"
+      ],
+      "variants": [
+        "100-normal",
+        "200-normal",
+        "300-normal",
+        "400-normal",
+        "500-normal",
+        "600-normal",
+        "700-normal"
+      ]
+    },
+    {
+      "id": "ibm-plex-sans-kr",
+      "family": "IBM Plex Sans KR",
+      "packageVersion": "6.0.1",
+      "license": "OFL-1.1",
+      "subsets": [
+        "extra",
+        "korean",
+        "latin",
+        "latin-ext"
+      ],
+      "variants": [
+        "100-normal",
+        "200-normal",
+        "300-normal",
+        "400-normal",
+        "500-normal",
+        "600-normal",
+        "700-normal"
+      ]
+    },
+    {
+      "id": "ibm-plex-serif",
+      "family": "IBM Plex Serif",
+      "packageVersion": "6.0.1",
+      "license": "OFL-1.1",
+      "subsets": [
+        "cyrillic",
+        "cyrillic-ext",
+        "extra",
+        "latin",
+        "latin-ext",
+        "vietnamese"
+      ],
+      "variants": [
+        "100-normal",
+        "100-italic",
+        "200-normal",
+        "200-italic",
+        "300-normal",
+        "300-italic",
+        "400-normal",
+        "400-italic",
+        "500-normal",
+        "500-italic",
+        "600-normal",
+        "600-italic",
+        "700-normal",
+        "700-italic"
+      ]
+    },
+    {
+      "id": "inconsolata",
+      "family": "Inconsolata",
+      "packageVersion": "6.0.1",
+      "license": "OFL-1.1",
+      "subsets": [
+        "extra",
+        "latin",
+        "latin-ext",
+        "vietnamese"
+      ],
+      "variants": [
+        "200-normal",
+        "300-normal",
+        "400-normal",
+        "500-normal",
+        "600-normal",
+        "700-normal",
+        "800-normal",
+        "900-normal"
+      ]
+    },
+    {
+      "id": "inria-serif",
+      "family": "Inria Serif",
+      "packageVersion": "6.0.0",
+      "license": "OFL-1.1",
+      "subsets": [
+        "extra",
+        "latin",
+        "latin-ext"
+      ],
+      "variants": [
+        "300-normal",
+        "300-italic",
+        "400-normal",
+        "400-italic",
+        "700-normal",
+        "700-italic"
+      ]
+    },
+    {
+      "id": "instrument-sans",
+      "family": "Instrument Sans",
+      "packageVersion": "6.0.0",
+      "license": "OFL-1.1",
+      "subsets": [
+        "extra",
+        "latin",
+        "latin-ext"
+      ],
+      "variants": [
+        "400-normal",
+        "400-italic",
+        "500-normal",
+        "500-italic",
+        "600-normal",
+        "600-italic",
+        "700-normal",
+        "700-italic"
+      ]
+    },
+    {
+      "id": "instrument-serif",
+      "family": "Instrument Serif",
+      "packageVersion": "6.0.0",
+      "license": "OFL-1.1",
+      "subsets": [
+        "extra",
+        "latin",
+        "latin-ext"
+      ],
+      "variants": [
+        "400-normal",
+        "400-italic"
+      ]
+    },
+    {
+      "id": "inter",
+      "family": "Inter",
+      "variants": [
+        "400-normal",
+        "700-normal",
+        "400-italic",
+        "700-italic"
+      ],
+      "packageVersion": "5.3.0",
+      "license": "OFL-1.1",
+      "subsets": [
+        "latin"
+      ]
+    },
+    {
+      "id": "inter-tight",
+      "family": "Inter Tight",
+      "packageVersion": "6.0.1",
+      "license": "OFL-1.1",
+      "subsets": [
+        "cyrillic",
+        "cyrillic-ext",
+        "extra",
+        "greek",
+        "greek-ext",
+        "latin",
+        "latin-ext",
+        "vietnamese"
+      ],
+      "variants": [
+        "100-normal",
+        "100-italic",
+        "200-normal",
+        "200-italic",
+        "300-normal",
+        "300-italic",
+        "400-normal",
+        "400-italic",
+        "500-normal",
+        "500-italic",
+        "600-normal",
+        "600-italic",
+        "700-normal",
+        "700-italic",
+        "800-normal",
+        "800-italic",
+        "900-normal",
+        "900-italic"
+      ]
+    },
+    {
+      "id": "istok-web",
+      "family": "Istok Web",
+      "packageVersion": "6.0.1",
+      "license": "OFL-1.1",
+      "subsets": [
+        "cyrillic",
+        "cyrillic-ext",
+        "extra",
+        "latin",
+        "latin-ext"
+      ],
+      "variants": [
+        "400-normal",
+        "400-italic",
+        "700-normal",
+        "700-italic"
+      ]
+    },
+    {
+      "id": "jetbrains-mono",
+      "family": "JetBrains Mono",
+      "packageVersion": "6.0.1",
+      "license": "OFL-1.1",
+      "subsets": [
+        "cyrillic",
+        "cyrillic-ext",
+        "extra",
+        "greek",
+        "latin",
+        "latin-ext",
+        "vietnamese"
+      ],
+      "variants": [
+        "100-normal",
+        "100-italic",
+        "200-normal",
+        "200-italic",
+        "300-normal",
+        "300-italic",
+        "400-normal",
+        "400-italic",
+        "500-normal",
+        "500-italic",
+        "600-normal",
+        "600-italic",
+        "700-normal",
+        "700-italic",
+        "800-normal",
+        "800-italic"
+      ]
+    },
+    {
+      "id": "josefin-sans",
+      "family": "Josefin Sans",
+      "packageVersion": "6.0.1",
+      "license": "OFL-1.1",
+      "subsets": [
+        "extra",
+        "latin",
+        "latin-ext",
+        "vietnamese"
+      ],
+      "variants": [
+        "100-normal",
+        "100-italic",
+        "200-normal",
+        "200-italic",
+        "300-normal",
+        "300-italic",
+        "400-normal",
+        "400-italic",
+        "500-normal",
+        "500-italic",
+        "600-normal",
+        "600-italic",
+        "700-normal",
+        "700-italic"
+      ]
+    },
+    {
+      "id": "jost",
+      "family": "Jost",
+      "packageVersion": "6.0.0",
+      "license": "OFL-1.1",
+      "subsets": [
+        "cyrillic",
+        "extra",
+        "latin",
+        "latin-ext"
+      ],
+      "variants": [
+        "100-normal",
+        "100-italic",
+        "200-normal",
+        "200-italic",
+        "300-normal",
+        "300-italic",
+        "400-normal",
+        "400-italic",
+        "500-normal",
+        "500-italic",
+        "600-normal",
+        "600-italic",
+        "700-normal",
+        "700-italic",
+        "800-normal",
+        "800-italic",
+        "900-normal",
+        "900-italic"
+      ]
+    },
+    {
+      "id": "kaisei-opti",
+      "family": "Kaisei Opti",
+      "packageVersion": "6.0.1",
+      "license": "OFL-1.1",
+      "subsets": [
+        "cyrillic",
+        "extra",
+        "japanese",
+        "latin",
+        "latin-ext"
+      ],
+      "variants": [
+        "400-normal",
+        "500-normal",
+        "700-normal"
+      ]
+    },
+    {
+      "id": "kalam",
+      "family": "Kalam",
+      "packageVersion": "6.0.0",
+      "license": "OFL-1.1",
+      "subsets": [
+        "devanagari",
+        "extra",
+        "latin",
+        "latin-ext"
+      ],
+      "variants": [
+        "300-normal",
+        "400-normal",
+        "700-normal"
+      ]
+    },
+    {
+      "id": "kanit",
+      "family": "Kanit",
+      "packageVersion": "6.0.1",
+      "license": "OFL-1.1",
+      "subsets": [
+        "extra",
+        "latin",
+        "latin-ext",
+        "thai",
+        "vietnamese"
+      ],
+      "variants": [
+        "100-normal",
+        "100-italic",
+        "200-normal",
+        "200-italic",
+        "300-normal",
+        "300-italic",
+        "400-normal",
+        "400-italic",
+        "500-normal",
+        "500-italic",
+        "600-normal",
+        "600-italic",
+        "700-normal",
+        "700-italic",
+        "800-normal",
+        "800-italic",
+        "900-normal",
+        "900-italic"
+      ]
+    },
+    {
+      "id": "karla",
+      "family": "Karla",
+      "packageVersion": "6.0.0",
+      "license": "OFL-1.1",
+      "subsets": [
+        "extra",
+        "latin",
+        "latin-ext"
+      ],
+      "variants": [
+        "200-normal",
+        "200-italic",
+        "300-normal",
+        "300-italic",
+        "400-normal",
+        "400-italic",
+        "500-normal",
+        "500-italic",
+        "600-normal",
+        "600-italic",
+        "700-normal",
+        "700-italic",
+        "800-normal",
+        "800-italic"
+      ]
+    },
+    {
+      "id": "koh-santepheap",
+      "family": "Koh Santepheap",
+      "packageVersion": "6.0.0",
+      "license": "OFL-1.1",
+      "subsets": [
+        "khmer",
+        "latin"
+      ],
+      "variants": [
+        "100-normal",
+        "300-normal",
+        "400-normal",
+        "700-normal",
+        "900-normal"
+      ]
+    },
+    {
+      "id": "kosugi",
+      "family": "Kosugi",
+      "packageVersion": "6.0.1",
+      "license": "Apache-2.0",
+      "subsets": [
+        "cyrillic",
+        "extra",
+        "japanese",
+        "latin",
+        "latin-ext"
+      ],
+      "variants": [
+        "400-normal"
+      ]
+    },
+    {
+      "id": "kosugi-maru",
+      "family": "Kosugi Maru",
+      "packageVersion": "6.0.1",
+      "license": "Apache-2.0",
+      "subsets": [
+        "cyrillic",
+        "extra",
+        "japanese",
+        "latin",
+        "latin-ext"
+      ],
+      "variants": [
+        "400-normal"
+      ]
+    },
+    {
+      "id": "krub",
+      "family": "Krub",
+      "packageVersion": "6.0.1",
+      "license": "OFL-1.1",
+      "subsets": [
+        "extra",
+        "latin",
+        "latin-ext",
+        "thai",
+        "vietnamese"
+      ],
+      "variants": [
+        "200-normal",
+        "200-italic",
+        "300-normal",
+        "300-italic",
+        "400-normal",
+        "400-italic",
+        "500-normal",
+        "500-italic",
+        "600-normal",
+        "600-italic",
+        "700-normal",
+        "700-italic"
+      ]
+    },
+    {
+      "id": "kumbh-sans",
+      "family": "Kumbh Sans",
+      "packageVersion": "6.0.0",
+      "license": "OFL-1.1",
+      "subsets": [
+        "extra",
+        "latin",
+        "latin-ext",
+        "math",
+        "symbols"
+      ],
+      "variants": [
+        "100-normal",
+        "200-normal",
+        "300-normal",
+        "400-normal",
+        "500-normal",
+        "600-normal",
+        "700-normal",
+        "800-normal",
+        "900-normal"
+      ]
+    },
+    {
+      "id": "lato",
+      "family": "Lato",
+      "packageVersion": "6.0.1",
+      "license": "OFL-1.1",
+      "subsets": [
+        "cyrillic",
+        "cyrillic-ext",
+        "extra",
+        "greek",
+        "greek-ext",
+        "latin",
+        "latin-ext",
+        "vietnamese"
+      ],
+      "variants": [
+        "100-normal",
+        "100-italic",
+        "200-normal",
+        "200-italic",
+        "300-normal",
+        "300-italic",
+        "400-normal",
+        "400-italic",
+        "500-normal",
+        "500-italic",
+        "600-normal",
+        "600-italic",
+        "700-normal",
+        "700-italic",
+        "800-normal",
+        "800-italic",
+        "900-normal",
+        "900-italic"
+      ]
+    },
+    {
+      "id": "league-spartan",
+      "family": "League Spartan",
+      "packageVersion": "6.0.1",
+      "license": "OFL-1.1",
+      "subsets": [
+        "extra",
+        "latin",
+        "latin-ext",
+        "vietnamese"
+      ],
+      "variants": [
+        "100-normal",
+        "200-normal",
+        "300-normal",
+        "400-normal",
+        "500-normal",
+        "600-normal",
+        "700-normal",
+        "800-normal",
+        "900-normal"
+      ]
+    },
+    {
+      "id": "lemonada",
+      "family": "Lemonada",
+      "packageVersion": "6.0.1",
+      "license": "OFL-1.1",
+      "subsets": [
+        "arabic",
+        "extra",
+        "latin",
+        "latin-ext",
+        "vietnamese"
+      ],
+      "variants": [
+        "300-normal",
+        "400-normal",
+        "500-normal",
+        "600-normal",
+        "700-normal"
+      ]
+    },
+    {
+      "id": "lexend",
+      "family": "Lexend",
+      "packageVersion": "6.0.1",
+      "license": "OFL-1.1",
+      "subsets": [
+        "extra",
+        "latin",
+        "latin-ext",
+        "vietnamese"
+      ],
+      "variants": [
+        "100-normal",
+        "200-normal",
+        "300-normal",
+        "400-normal",
+        "500-normal",
+        "600-normal",
+        "700-normal",
+        "800-normal",
+        "900-normal"
+      ]
+    },
+    {
+      "id": "lexend-deca",
+      "family": "Lexend Deca",
+      "packageVersion": "6.0.1",
+      "license": "OFL-1.1",
+      "subsets": [
+        "extra",
+        "latin",
+        "latin-ext",
+        "vietnamese"
+      ],
+      "variants": [
+        "100-normal",
+        "200-normal",
+        "300-normal",
+        "400-normal",
+        "500-normal",
+        "600-normal",
+        "700-normal",
+        "800-normal",
+        "900-normal"
+      ]
+    },
+    {
+      "id": "libre-baskerville",
+      "family": "Libre Baskerville",
+      "packageVersion": "6.0.1",
+      "license": "OFL-1.1",
+      "subsets": [
+        "extra",
+        "latin",
+        "latin-ext"
+      ],
+      "variants": [
+        "400-normal",
+        "400-italic",
+        "500-normal",
+        "500-italic",
+        "600-normal",
+        "600-italic",
+        "700-normal",
+        "700-italic"
+      ]
+    },
+    {
+      "id": "libre-caslon-text",
+      "family": "Libre Caslon Text",
+      "packageVersion": "6.0.0",
+      "license": "OFL-1.1",
+      "subsets": [
+        "extra",
+        "latin",
+        "latin-ext"
+      ],
+      "variants": [
+        "400-normal",
+        "400-italic",
+        "500-normal",
+        "500-italic",
+        "600-normal",
+        "600-italic",
+        "700-normal",
+        "700-italic"
+      ]
+    },
+    {
+      "id": "libre-franklin",
+      "family": "Libre Franklin",
+      "packageVersion": "6.0.1",
+      "license": "OFL-1.1",
+      "subsets": [
+        "cyrillic",
+        "cyrillic-ext",
+        "extra",
+        "latin",
+        "latin-ext",
+        "vietnamese"
+      ],
+      "variants": [
+        "100-normal",
+        "100-italic",
+        "200-normal",
+        "200-italic",
+        "300-normal",
+        "300-italic",
+        "400-normal",
+        "400-italic",
+        "500-normal",
+        "500-italic",
+        "600-normal",
+        "600-italic",
+        "700-normal",
+        "700-italic",
+        "800-normal",
+        "800-italic",
+        "900-normal",
+        "900-italic"
+      ]
+    },
+    {
+      "id": "licorice",
+      "family": "Licorice",
+      "packageVersion": "6.0.1",
+      "license": "OFL-1.1",
+      "subsets": [
+        "extra",
+        "latin",
+        "latin-ext",
+        "vietnamese"
+      ],
+      "variants": [
+        "400-normal"
+      ]
+    },
+    {
+      "id": "line-seed-jp",
+      "family": "LINE Seed JP",
+      "packageVersion": "6.0.2",
+      "license": "OFL-1.1",
+      "subsets": [
+        "cyrillic",
+        "extra",
+        "greek-ext",
+        "japanese",
+        "latin",
+        "latin-ext"
+      ],
+      "variants": [
+        "100-normal",
+        "400-normal",
+        "700-normal",
+        "800-normal"
+      ]
+    },
+    {
+      "id": "literata",
+      "family": "Literata",
+      "packageVersion": "6.0.2",
+      "license": "OFL-1.1",
+      "subsets": [
+        "cyrillic",
+        "cyrillic-ext",
+        "extra",
+        "greek",
+        "greek-ext",
+        "latin",
+        "latin-ext",
+        "vietnamese"
+      ],
+      "variants": [
+        "200-normal",
+        "200-italic",
+        "300-normal",
+        "300-italic",
+        "400-normal",
+        "400-italic",
+        "500-normal",
+        "500-italic",
+        "600-normal",
+        "600-italic",
+        "700-normal",
+        "700-italic",
+        "800-normal",
+        "800-italic",
+        "900-normal",
+        "900-italic"
+      ]
+    },
+    {
+      "id": "lobster",
+      "family": "Lobster",
+      "packageVersion": "6.0.1",
+      "license": "OFL-1.1",
+      "subsets": [
+        "cyrillic",
+        "cyrillic-ext",
+        "extra",
+        "latin",
+        "latin-ext",
+        "vietnamese"
+      ],
+      "variants": [
+        "400-normal"
+      ]
+    },
+    {
+      "id": "lobster-two",
+      "family": "Lobster Two",
+      "packageVersion": "6.0.0",
+      "license": "OFL-1.1",
+      "subsets": [
+        "extra",
+        "latin"
+      ],
+      "variants": [
+        "400-normal",
+        "400-italic",
+        "700-normal",
+        "700-italic"
+      ]
+    },
+    {
+      "id": "londrina-solid",
+      "family": "Londrina Solid",
+      "packageVersion": "6.0.0",
+      "license": "OFL-1.1",
+      "subsets": [
+        "extra",
+        "latin"
+      ],
+      "variants": [
+        "100-normal",
+        "300-normal",
+        "400-normal",
+        "900-normal"
+      ]
+    },
+    {
+      "id": "long-cang",
+      "family": "Long Cang",
+      "packageVersion": "6.0.1",
+      "license": "OFL-1.1",
+      "subsets": [
+        "chinese-simplified",
+        "extra",
+        "latin"
+      ],
+      "variants": [
+        "400-normal"
+      ]
+    },
+    {
+      "id": "lora",
+      "family": "Lora",
+      "packageVersion": "6.0.1",
+      "license": "OFL-1.1",
+      "subsets": [
+        "cyrillic",
+        "cyrillic-ext",
+        "extra",
+        "latin",
+        "latin-ext",
+        "math",
+        "symbols",
+        "vietnamese"
+      ],
+      "variants": [
+        "400-normal",
+        "400-italic",
+        "500-normal",
+        "500-italic",
+        "600-normal",
+        "600-italic",
+        "700-normal",
+        "700-italic"
+      ]
+    },
+    {
+      "id": "luckiest-guy",
+      "family": "Luckiest Guy",
+      "packageVersion": "6.0.0",
+      "license": "Apache-2.0",
+      "subsets": [
+        "extra",
+        "latin"
+      ],
+      "variants": [
+        "400-normal"
+      ]
+    },
+    {
+      "id": "lusitana",
+      "family": "Lusitana",
+      "packageVersion": "6.0.0",
+      "license": "OFL-1.1",
+      "subsets": [
+        "extra",
+        "latin"
+      ],
+      "variants": [
+        "400-normal",
+        "700-normal"
+      ]
+    },
+    {
+      "id": "lxgw-wenkai-mono-tc",
+      "family": "LXGW WenKai Mono TC",
+      "packageVersion": "6.0.1",
+      "license": "OFL-1.1",
+      "subsets": [
+        "chinese-traditional",
+        "cyrillic",
+        "cyrillic-ext",
+        "extra",
+        "greek",
+        "greek-ext",
+        "latin",
+        "latin-ext",
+        "lisu",
+        "vietnamese"
+      ],
+      "variants": [
+        "300-normal",
+        "400-normal",
+        "700-normal"
+      ]
+    },
+    {
+      "id": "lxgw-wenkai-tc",
+      "family": "LXGW WenKai TC",
+      "packageVersion": "6.0.1",
+      "license": "OFL-1.1",
+      "subsets": [
+        "chinese-traditional",
+        "cyrillic",
+        "cyrillic-ext",
+        "extra",
+        "greek",
+        "greek-ext",
+        "latin",
+        "latin-ext",
+        "lisu",
+        "vietnamese"
+      ],
+      "variants": [
+        "300-normal",
+        "400-normal",
+        "700-normal"
+      ]
+    },
+    {
+      "id": "m-plus-1p",
+      "family": "M PLUS 1p",
+      "packageVersion": "6.0.1",
+      "license": "OFL-1.1",
+      "subsets": [
+        "cyrillic",
+        "cyrillic-ext",
+        "extra",
+        "greek",
+        "greek-ext",
+        "hebrew",
+        "japanese",
+        "latin",
+        "latin-ext",
+        "vietnamese"
+      ],
+      "variants": [
+        "100-normal",
+        "300-normal",
+        "400-normal",
+        "500-normal",
+        "700-normal",
+        "800-normal",
+        "900-normal"
+      ]
+    },
+    {
+      "id": "m-plus-rounded-1c",
+      "family": "M PLUS Rounded 1c",
+      "packageVersion": "6.0.1",
+      "license": "OFL-1.1",
+      "subsets": [
+        "cyrillic",
+        "cyrillic-ext",
+        "extra",
+        "greek",
+        "greek-ext",
+        "hebrew",
+        "japanese",
+        "latin",
+        "latin-ext",
+        "vietnamese"
+      ],
+      "variants": [
+        "100-normal",
+        "300-normal",
+        "400-normal",
+        "500-normal",
+        "700-normal",
+        "800-normal",
+        "900-normal"
+      ]
+    },
+    {
+      "id": "ma-shan-zheng",
+      "family": "Ma Shan Zheng",
+      "packageVersion": "6.0.1",
+      "license": "OFL-1.1",
+      "subsets": [
+        "chinese-simplified",
+        "extra",
+        "latin"
+      ],
+      "variants": [
+        "400-normal"
+      ]
+    },
+    {
+      "id": "manrope",
+      "family": "Manrope",
+      "packageVersion": "6.0.0",
+      "license": "OFL-1.1",
+      "subsets": [
+        "cyrillic",
+        "cyrillic-ext",
+        "extra",
+        "greek",
+        "latin",
+        "latin-ext",
+        "vietnamese"
+      ],
+      "variants": [
+        "200-normal",
+        "300-normal",
+        "400-normal",
+        "500-normal",
+        "600-normal",
+        "700-normal",
+        "800-normal"
+      ]
+    },
+    {
+      "id": "martel",
+      "family": "Martel",
+      "packageVersion": "6.0.0",
+      "license": "OFL-1.1",
+      "subsets": [
+        "devanagari",
+        "extra",
+        "latin",
+        "latin-ext"
+      ],
+      "variants": [
+        "200-normal",
+        "300-normal",
+        "400-normal",
+        "600-normal",
+        "700-normal",
+        "800-normal",
+        "900-normal"
+      ]
+    },
+    {
+      "id": "martel-sans",
+      "family": "Martel Sans",
+      "packageVersion": "6.0.0",
+      "license": "OFL-1.1",
+      "subsets": [
+        "devanagari",
+        "extra",
+        "latin",
+        "latin-ext"
+      ],
+      "variants": [
+        "200-normal",
+        "300-normal",
+        "400-normal",
+        "600-normal",
+        "700-normal",
+        "800-normal",
+        "900-normal"
+      ]
+    },
+    {
+      "id": "maven-pro",
+      "family": "Maven Pro",
+      "packageVersion": "6.0.1",
+      "license": "OFL-1.1",
+      "subsets": [
+        "extra",
+        "latin",
+        "latin-ext",
+        "vietnamese"
+      ],
+      "variants": [
+        "400-normal",
+        "500-normal",
+        "600-normal",
+        "700-normal",
+        "800-normal",
+        "900-normal"
+      ]
+    },
+    {
+      "id": "merienda",
+      "family": "Merienda",
+      "packageVersion": "6.0.1",
+      "license": "OFL-1.1",
+      "subsets": [
+        "extra",
+        "latin",
+        "latin-ext",
+        "vietnamese"
+      ],
+      "variants": [
+        "300-normal",
+        "400-normal",
+        "500-normal",
+        "600-normal",
+        "700-normal",
+        "800-normal",
+        "900-normal"
+      ]
+    },
+    {
+      "id": "merriweather",
+      "family": "Merriweather",
+      "packageVersion": "6.0.1",
+      "license": "OFL-1.1",
+      "subsets": [
+        "cyrillic",
+        "cyrillic-ext",
+        "extra",
+        "latin",
+        "latin-ext",
+        "vietnamese"
+      ],
+      "variants": [
+        "300-normal",
+        "300-italic",
+        "400-normal",
+        "400-italic",
+        "500-normal",
+        "500-italic",
+        "600-normal",
+        "600-italic",
+        "700-normal",
+        "700-italic",
+        "800-normal",
+        "800-italic",
+        "900-normal",
+        "900-italic"
+      ]
+    },
+    {
+      "id": "merriweather-sans",
+      "family": "Merriweather Sans",
+      "packageVersion": "6.0.1",
+      "license": "OFL-1.1",
+      "subsets": [
+        "extra",
+        "latin",
+        "latin-ext",
+        "vietnamese"
+      ],
+      "variants": [
+        "300-normal",
+        "300-italic",
+        "400-normal",
+        "400-italic",
+        "500-normal",
+        "500-italic",
+        "600-normal",
+        "600-italic",
+        "700-normal",
+        "700-italic",
+        "800-normal",
+        "800-italic"
+      ]
+    },
+    {
+      "id": "michroma",
+      "family": "Michroma",
+      "packageVersion": "6.0.1",
+      "license": "OFL-1.1",
+      "subsets": [
+        "extra",
+        "latin",
+        "latin-ext"
+      ],
+      "variants": [
+        "400-normal"
+      ]
+    },
+    {
+      "id": "mitr",
+      "family": "Mitr",
+      "packageVersion": "6.0.1",
+      "license": "OFL-1.1",
+      "subsets": [
+        "extra",
+        "latin",
+        "latin-ext",
+        "thai",
+        "vietnamese"
+      ],
+      "variants": [
+        "200-normal",
+        "300-normal",
+        "400-normal",
+        "500-normal",
+        "600-normal",
+        "700-normal"
+      ]
+    },
+    {
+      "id": "mona-sans",
+      "family": "Mona Sans",
+      "packageVersion": "6.0.1",
+      "license": "OFL-1.1",
+      "subsets": [
+        "extra",
+        "latin",
+        "latin-ext",
+        "vietnamese"
+      ],
+      "variants": [
+        "200-normal",
+        "200-italic",
+        "300-normal",
+        "300-italic",
+        "400-normal",
+        "400-italic",
+        "500-normal",
+        "500-italic",
+        "600-normal",
+        "600-italic",
+        "700-normal",
+        "700-italic",
+        "800-normal",
+        "800-italic",
+        "900-normal",
+        "900-italic"
+      ]
+    },
+    {
+      "id": "montserrat",
+      "family": "Montserrat",
+      "variants": [
+        "400-normal",
+        "700-normal",
+        "400-italic",
+        "700-italic"
+      ],
+      "packageVersion": "5.3.0",
+      "license": "OFL-1.1",
+      "subsets": [
+        "latin"
+      ]
+    },
+    {
+      "id": "montserrat-alternates",
+      "family": "Montserrat Alternates",
+      "packageVersion": "6.0.1",
+      "license": "OFL-1.1",
+      "subsets": [
+        "cyrillic",
+        "cyrillic-ext",
+        "extra",
+        "latin",
+        "latin-ext",
+        "vietnamese"
+      ],
+      "variants": [
+        "100-normal",
+        "100-italic",
+        "200-normal",
+        "200-italic",
+        "300-normal",
+        "300-italic",
+        "400-normal",
+        "400-italic",
+        "500-normal",
+        "500-italic",
+        "600-normal",
+        "600-italic",
+        "700-normal",
+        "700-italic",
+        "800-normal",
+        "800-italic",
+        "900-normal",
+        "900-italic"
+      ]
+    },
+    {
+      "id": "mukta",
+      "family": "Mukta",
+      "packageVersion": "6.0.0",
+      "license": "OFL-1.1",
+      "subsets": [
+        "devanagari",
+        "extra",
+        "latin",
+        "latin-ext"
+      ],
+      "variants": [
+        "200-normal",
+        "300-normal",
+        "400-normal",
+        "500-normal",
+        "600-normal",
+        "700-normal",
+        "800-normal"
+      ]
+    },
+    {
+      "id": "mukta-vaani",
+      "family": "Mukta Vaani",
+      "packageVersion": "6.0.0",
+      "license": "OFL-1.1",
+      "subsets": [
+        "extra",
+        "gujarati",
+        "latin",
+        "latin-ext"
+      ],
+      "variants": [
+        "200-normal",
+        "300-normal",
+        "400-normal",
+        "500-normal",
+        "600-normal",
+        "700-normal",
+        "800-normal"
+      ]
+    },
+    {
+      "id": "mulish",
+      "family": "Mulish",
+      "packageVersion": "6.0.1",
+      "license": "OFL-1.1",
+      "subsets": [
+        "cyrillic",
+        "cyrillic-ext",
+        "extra",
+        "latin",
+        "latin-ext",
+        "vietnamese"
+      ],
+      "variants": [
+        "200-normal",
+        "200-italic",
+        "300-normal",
+        "300-italic",
+        "400-normal",
+        "400-italic",
+        "500-normal",
+        "500-italic",
+        "600-normal",
+        "600-italic",
+        "700-normal",
+        "700-italic",
+        "800-normal",
+        "800-italic",
+        "900-normal",
+        "900-italic"
+      ]
+    },
+    {
+      "id": "nanum-gothic",
+      "family": "Nanum Gothic",
+      "packageVersion": "6.0.1",
+      "license": "OFL-1.1",
+      "subsets": [
+        "korean",
+        "latin"
+      ],
+      "variants": [
+        "400-normal",
+        "700-normal",
+        "800-normal"
+      ]
+    },
+    {
+      "id": "nanum-myeongjo",
+      "family": "Nanum Myeongjo",
+      "packageVersion": "6.0.1",
+      "license": "OFL-1.1",
+      "subsets": [
+        "korean",
+        "latin"
+      ],
+      "variants": [
+        "400-normal",
+        "700-normal",
+        "800-normal"
+      ]
+    },
+    {
+      "id": "neuton",
+      "family": "Neuton",
+      "packageVersion": "6.0.0",
+      "license": "OFL-1.1",
+      "subsets": [
+        "extra",
+        "latin",
+        "latin-ext"
+      ],
+      "variants": [
+        "200-normal",
+        "300-normal",
+        "400-normal",
+        "400-italic",
+        "700-normal",
+        "800-normal"
+      ]
+    },
+    {
+      "id": "newsreader",
+      "family": "Newsreader",
+      "packageVersion": "6.0.2",
+      "license": "OFL-1.1",
+      "subsets": [
+        "extra",
+        "latin",
+        "latin-ext",
+        "vietnamese"
+      ],
+      "variants": [
+        "200-normal",
+        "200-italic",
+        "300-normal",
+        "300-italic",
+        "400-normal",
+        "400-italic",
+        "500-normal",
+        "500-italic",
+        "600-normal",
+        "600-italic",
+        "700-normal",
+        "700-italic",
+        "800-normal",
+        "800-italic"
+      ]
+    },
+    {
+      "id": "noticia-text",
+      "family": "Noticia Text",
+      "packageVersion": "6.0.1",
+      "license": "OFL-1.1",
+      "subsets": [
+        "extra",
+        "latin",
+        "latin-ext",
+        "vietnamese"
+      ],
+      "variants": [
+        "400-normal",
+        "400-italic",
+        "700-normal",
+        "700-italic"
+      ]
+    },
+    {
+      "id": "noto-kufi-arabic",
+      "family": "Noto Kufi Arabic",
+      "packageVersion": "6.0.0",
+      "license": "OFL-1.1",
+      "subsets": [
+        "arabic",
+        "extra",
+        "latin",
+        "latin-ext",
+        "math",
+        "symbols"
+      ],
+      "variants": [
+        "100-normal",
+        "200-normal",
+        "300-normal",
+        "400-normal",
+        "500-normal",
+        "600-normal",
+        "700-normal",
+        "800-normal",
+        "900-normal"
+      ]
+    },
+    {
+      "id": "noto-naskh-arabic",
+      "family": "Noto Naskh Arabic",
+      "packageVersion": "6.0.0",
+      "license": "OFL-1.1",
+      "subsets": [
+        "arabic",
+        "extra",
+        "latin",
+        "latin-ext",
+        "math",
+        "symbols"
+      ],
+      "variants": [
+        "400-normal",
+        "500-normal",
+        "600-normal",
+        "700-normal"
+      ]
+    },
+    {
+      "id": "noto-sans",
+      "family": "Noto Sans",
+      "packageVersion": "6.0.1",
+      "license": "OFL-1.1",
+      "subsets": [
+        "cyrillic",
+        "cyrillic-ext",
+        "devanagari",
+        "extra",
+        "greek",
+        "greek-ext",
+        "latin",
+        "latin-ext",
+        "vietnamese"
+      ],
+      "variants": [
+        "100-normal",
+        "100-italic",
+        "200-normal",
+        "200-italic",
+        "300-normal",
+        "300-italic",
+        "400-normal",
+        "400-italic",
+        "500-normal",
+        "500-italic",
+        "600-normal",
+        "600-italic",
+        "700-normal",
+        "700-italic",
+        "800-normal",
+        "800-italic",
+        "900-normal",
+        "900-italic"
+      ]
+    },
+    {
+      "id": "noto-sans-arabic",
+      "family": "Noto Sans Arabic",
+      "packageVersion": "6.0.0",
+      "license": "OFL-1.1",
+      "subsets": [
+        "arabic",
+        "extra",
+        "latin",
+        "latin-ext",
+        "math",
+        "symbols"
+      ],
+      "variants": [
+        "100-normal",
+        "200-normal",
+        "300-normal",
+        "400-normal",
+        "500-normal",
+        "600-normal",
+        "700-normal",
+        "800-normal",
+        "900-normal"
+      ]
+    },
+    {
+      "id": "noto-sans-devanagari",
+      "family": "Noto Sans Devanagari",
+      "packageVersion": "6.0.0",
+      "license": "OFL-1.1",
+      "subsets": [
+        "devanagari",
+        "extra",
+        "latin",
+        "latin-ext"
+      ],
+      "variants": [
+        "100-normal",
+        "200-normal",
+        "300-normal",
+        "400-normal",
+        "500-normal",
+        "600-normal",
+        "700-normal",
+        "800-normal",
+        "900-normal"
+      ]
+    },
+    {
+      "id": "noto-sans-gujarati",
+      "family": "Noto Sans Gujarati",
+      "packageVersion": "6.0.0",
+      "license": "OFL-1.1",
+      "subsets": [
+        "extra",
+        "gujarati",
+        "latin",
+        "latin-ext",
+        "math",
+        "symbols"
+      ],
+      "variants": [
+        "100-normal",
+        "200-normal",
+        "300-normal",
+        "400-normal",
+        "500-normal",
+        "600-normal",
+        "700-normal",
+        "800-normal",
+        "900-normal"
+      ]
+    },
+    {
+      "id": "noto-sans-hebrew",
+      "family": "Noto Sans Hebrew",
+      "packageVersion": "6.0.1",
+      "license": "OFL-1.1",
+      "subsets": [
+        "cyrillic-ext",
+        "extra",
+        "greek-ext",
+        "hebrew",
+        "latin",
+        "latin-ext"
+      ],
+      "variants": [
+        "100-normal",
+        "200-normal",
+        "300-normal",
+        "400-normal",
+        "500-normal",
+        "600-normal",
+        "700-normal",
+        "800-normal",
+        "900-normal"
+      ]
+    },
+    {
+      "id": "noto-sans-hk",
+      "family": "Noto Sans HK",
+      "packageVersion": "6.0.1",
+      "license": "OFL-1.1",
+      "subsets": [
+        "chinese-hongkong",
+        "cyrillic",
+        "extra",
+        "latin",
+        "latin-ext",
+        "vietnamese"
+      ],
+      "variants": [
+        "100-normal",
+        "200-normal",
+        "300-normal",
+        "400-normal",
+        "500-normal",
+        "600-normal",
+        "700-normal",
+        "800-normal",
+        "900-normal"
+      ]
+    },
+    {
+      "id": "noto-sans-jp",
+      "family": "Noto Sans JP",
+      "packageVersion": "6.0.1",
+      "license": "OFL-1.1",
+      "subsets": [
+        "cyrillic",
+        "extra",
+        "japanese",
+        "latin",
+        "latin-ext",
+        "vietnamese"
+      ],
+      "variants": [
+        "100-normal",
+        "200-normal",
+        "300-normal",
+        "400-normal",
+        "500-normal",
+        "600-normal",
+        "700-normal",
+        "800-normal",
+        "900-normal"
+      ]
+    },
+    {
+      "id": "noto-sans-kr",
+      "family": "Noto Sans KR",
+      "packageVersion": "6.0.1",
+      "license": "OFL-1.1",
+      "subsets": [
+        "cyrillic",
+        "extra",
+        "korean",
+        "latin",
+        "latin-ext",
+        "vietnamese"
+      ],
+      "variants": [
+        "100-normal",
+        "200-normal",
+        "300-normal",
+        "400-normal",
+        "500-normal",
+        "600-normal",
+        "700-normal",
+        "800-normal",
+        "900-normal"
+      ]
+    },
+    {
+      "id": "noto-sans-lao",
+      "family": "Noto Sans Lao",
+      "packageVersion": "6.0.0",
+      "license": "OFL-1.1",
+      "subsets": [
+        "extra",
+        "lao",
+        "latin",
+        "latin-ext"
+      ],
+      "variants": [
+        "100-normal",
+        "200-normal",
+        "300-normal",
+        "400-normal",
+        "500-normal",
+        "600-normal",
+        "700-normal",
+        "800-normal",
+        "900-normal"
+      ]
+    },
+    {
+      "id": "noto-sans-sc",
+      "family": "Noto Sans SC",
+      "packageVersion": "6.0.1",
+      "license": "OFL-1.1",
+      "subsets": [
+        "chinese-simplified",
+        "cyrillic",
+        "extra",
+        "latin",
+        "latin-ext",
+        "vietnamese"
+      ],
+      "variants": [
+        "100-normal",
+        "200-normal",
+        "300-normal",
+        "400-normal",
+        "500-normal",
+        "600-normal",
+        "700-normal",
+        "800-normal",
+        "900-normal"
+      ]
+    },
+    {
+      "id": "noto-sans-tc",
+      "family": "Noto Sans TC",
+      "packageVersion": "6.0.1",
+      "license": "OFL-1.1",
+      "subsets": [
+        "chinese-traditional",
+        "cyrillic",
+        "extra",
+        "latin",
+        "latin-ext",
+        "vietnamese"
+      ],
+      "variants": [
+        "100-normal",
+        "200-normal",
+        "300-normal",
+        "400-normal",
+        "500-normal",
+        "600-normal",
+        "700-normal",
+        "800-normal",
+        "900-normal"
+      ]
+    },
+    {
+      "id": "noto-sans-thai",
+      "family": "Noto Sans Thai",
+      "packageVersion": "6.0.0",
+      "license": "OFL-1.1",
+      "subsets": [
+        "extra",
+        "latin",
+        "latin-ext",
+        "thai"
+      ],
+      "variants": [
+        "100-normal",
+        "200-normal",
+        "300-normal",
+        "400-normal",
+        "500-normal",
+        "600-normal",
+        "700-normal",
+        "800-normal",
+        "900-normal"
+      ]
+    },
+    {
+      "id": "noto-serif",
+      "family": "Noto Serif",
+      "packageVersion": "6.0.1",
+      "license": "OFL-1.1",
+      "subsets": [
+        "cyrillic",
+        "cyrillic-ext",
+        "extra",
+        "greek",
+        "greek-ext",
+        "latin",
+        "latin-ext",
+        "math",
+        "vietnamese"
+      ],
+      "variants": [
+        "100-normal",
+        "100-italic",
+        "200-normal",
+        "200-italic",
+        "300-normal",
+        "300-italic",
+        "400-normal",
+        "400-italic",
+        "500-normal",
+        "500-italic",
+        "600-normal",
+        "600-italic",
+        "700-normal",
+        "700-italic",
+        "800-normal",
+        "800-italic",
+        "900-normal",
+        "900-italic"
+      ]
+    },
+    {
+      "id": "noto-serif-bengali",
+      "family": "Noto Serif Bengali",
+      "packageVersion": "6.0.0",
+      "license": "OFL-1.1",
+      "subsets": [
+        "bengali",
+        "extra",
+        "latin",
+        "latin-ext"
+      ],
+      "variants": [
+        "100-normal",
+        "200-normal",
+        "300-normal",
+        "400-normal",
+        "500-normal",
+        "600-normal",
+        "700-normal",
+        "800-normal",
+        "900-normal"
+      ]
+    },
+    {
+      "id": "noto-serif-devanagari",
+      "family": "Noto Serif Devanagari",
+      "packageVersion": "6.0.0",
+      "license": "OFL-1.1",
+      "subsets": [
+        "devanagari",
+        "extra",
+        "latin",
+        "latin-ext"
+      ],
+      "variants": [
+        "100-normal",
+        "200-normal",
+        "300-normal",
+        "400-normal",
+        "500-normal",
+        "600-normal",
+        "700-normal",
+        "800-normal",
+        "900-normal"
+      ]
+    },
+    {
+      "id": "noto-serif-jp",
+      "family": "Noto Serif JP",
+      "packageVersion": "6.0.1",
+      "license": "OFL-1.1",
+      "subsets": [
+        "cyrillic",
+        "extra",
+        "japanese",
+        "latin",
+        "latin-ext",
+        "vietnamese"
+      ],
+      "variants": [
+        "200-normal",
+        "300-normal",
+        "400-normal",
+        "500-normal",
+        "600-normal",
+        "700-normal",
+        "800-normal",
+        "900-normal"
+      ]
+    },
+    {
+      "id": "noto-serif-kr",
+      "family": "Noto Serif KR",
+      "packageVersion": "6.0.1",
+      "license": "OFL-1.1",
+      "subsets": [
+        "cyrillic",
+        "extra",
+        "korean",
+        "latin",
+        "latin-ext",
+        "vietnamese"
+      ],
+      "variants": [
+        "200-normal",
+        "300-normal",
+        "400-normal",
+        "500-normal",
+        "600-normal",
+        "700-normal",
+        "800-normal",
+        "900-normal"
+      ]
+    },
+    {
+      "id": "noto-serif-sc",
+      "family": "Noto Serif SC",
+      "packageVersion": "6.0.1",
+      "license": "OFL-1.1",
+      "subsets": [
+        "chinese-simplified",
+        "cyrillic",
+        "extra",
+        "latin",
+        "latin-ext",
+        "vietnamese"
+      ],
+      "variants": [
+        "200-normal",
+        "300-normal",
+        "400-normal",
+        "500-normal",
+        "600-normal",
+        "700-normal",
+        "800-normal",
+        "900-normal"
+      ]
+    },
+    {
+      "id": "noto-serif-tc",
+      "family": "Noto Serif TC",
+      "packageVersion": "6.0.1",
+      "license": "OFL-1.1",
+      "subsets": [
+        "chinese-traditional",
+        "cyrillic",
+        "extra",
+        "latin",
+        "latin-ext",
+        "vietnamese"
+      ],
+      "variants": [
+        "200-normal",
+        "300-normal",
+        "400-normal",
+        "500-normal",
+        "600-normal",
+        "700-normal",
+        "800-normal",
+        "900-normal"
+      ]
+    },
+    {
+      "id": "nunito",
+      "family": "Nunito",
+      "packageVersion": "6.0.1",
+      "license": "OFL-1.1",
+      "subsets": [
+        "cyrillic",
+        "cyrillic-ext",
+        "extra",
+        "latin",
+        "latin-ext",
+        "vietnamese"
+      ],
+      "variants": [
+        "200-normal",
+        "200-italic",
+        "300-normal",
+        "300-italic",
+        "400-normal",
+        "400-italic",
+        "500-normal",
+        "500-italic",
+        "600-normal",
+        "600-italic",
+        "700-normal",
+        "700-italic",
+        "800-normal",
+        "800-italic",
+        "900-normal",
+        "900-italic"
+      ]
+    },
+    {
+      "id": "nunito-sans",
+      "family": "Nunito Sans",
+      "packageVersion": "6.0.1",
+      "license": "OFL-1.1",
+      "subsets": [
+        "cyrillic",
+        "cyrillic-ext",
+        "extra",
+        "latin",
+        "latin-ext",
+        "vietnamese"
+      ],
+      "variants": [
+        "200-normal",
+        "200-italic",
+        "300-normal",
+        "300-italic",
+        "400-normal",
+        "400-italic",
+        "500-normal",
+        "500-italic",
+        "600-normal",
+        "600-italic",
+        "700-normal",
+        "700-italic",
+        "800-normal",
+        "800-italic",
+        "900-normal",
+        "900-italic"
+      ]
+    },
+    {
+      "id": "old-standard-tt",
+      "family": "Old Standard TT",
+      "packageVersion": "6.0.1",
+      "license": "OFL-1.1",
+      "subsets": [
+        "cyrillic",
+        "cyrillic-ext",
+        "extra",
+        "latin",
+        "latin-ext",
+        "vietnamese"
+      ],
+      "variants": [
+        "400-normal",
+        "400-italic",
+        "700-normal"
+      ]
+    },
+    {
+      "id": "onest",
+      "family": "Onest",
+      "packageVersion": "6.0.1",
+      "license": "OFL-1.1",
+      "subsets": [
+        "cyrillic",
+        "cyrillic-ext",
+        "extra",
+        "latin",
+        "latin-ext",
+        "math",
+        "symbols",
+        "vietnamese"
+      ],
+      "variants": [
+        "100-normal",
+        "200-normal",
+        "300-normal",
+        "400-normal",
+        "500-normal",
+        "600-normal",
+        "700-normal",
+        "800-normal",
+        "900-normal"
+      ]
+    },
+    {
+      "id": "open-sans",
+      "family": "Open Sans",
+      "packageVersion": "6.0.1",
+      "license": "OFL-1.1",
+      "subsets": [
+        "cyrillic",
+        "cyrillic-ext",
+        "extra",
+        "greek",
+        "greek-ext",
+        "hebrew",
+        "latin",
+        "latin-ext",
+        "math",
+        "symbols",
+        "vietnamese"
+      ],
+      "variants": [
+        "300-normal",
+        "300-italic",
+        "400-normal",
+        "400-italic",
+        "500-normal",
+        "500-italic",
+        "600-normal",
+        "600-italic",
+        "700-normal",
+        "700-italic",
+        "800-normal",
+        "800-italic"
+      ]
+    },
+    {
+      "id": "orbitron",
+      "family": "Orbitron",
+      "packageVersion": "6.0.0",
+      "license": "OFL-1.1",
+      "subsets": [
+        "extra",
+        "latin"
+      ],
+      "variants": [
+        "400-normal",
+        "500-normal",
+        "600-normal",
+        "700-normal",
+        "800-normal",
+        "900-normal"
+      ]
+    },
+    {
+      "id": "oswald",
+      "family": "Oswald",
+      "packageVersion": "6.0.1",
+      "license": "OFL-1.1",
+      "subsets": [
+        "cyrillic",
+        "cyrillic-ext",
+        "extra",
+        "latin",
+        "latin-ext",
+        "vietnamese"
+      ],
+      "variants": [
+        "200-normal",
+        "300-normal",
+        "400-normal",
+        "500-normal",
+        "600-normal",
+        "700-normal"
+      ]
+    },
+    {
+      "id": "outfit",
+      "family": "Outfit",
+      "packageVersion": "6.0.0",
+      "license": "OFL-1.1",
+      "subsets": [
+        "extra",
+        "latin",
+        "latin-ext"
+      ],
+      "variants": [
+        "100-normal",
+        "200-normal",
+        "300-normal",
+        "400-normal",
+        "500-normal",
+        "600-normal",
+        "700-normal",
+        "800-normal",
+        "900-normal"
+      ]
+    },
+    {
+      "id": "overpass",
+      "family": "Overpass",
+      "packageVersion": "6.0.1",
+      "license": "OFL-1.1",
+      "subsets": [
+        "cyrillic",
+        "cyrillic-ext",
+        "extra",
+        "latin",
+        "latin-ext",
+        "vietnamese"
+      ],
+      "variants": [
+        "100-normal",
+        "100-italic",
+        "200-normal",
+        "200-italic",
+        "300-normal",
+        "300-italic",
+        "400-normal",
+        "400-italic",
+        "500-normal",
+        "500-italic",
+        "600-normal",
+        "600-italic",
+        "700-normal",
+        "700-italic",
+        "800-normal",
+        "800-italic",
+        "900-normal",
+        "900-italic"
+      ]
+    },
+    {
+      "id": "oxanium",
+      "family": "Oxanium",
+      "packageVersion": "6.0.0",
+      "license": "OFL-1.1",
+      "subsets": [
+        "extra",
+        "latin",
+        "latin-ext"
+      ],
+      "variants": [
+        "200-normal",
+        "300-normal",
+        "400-normal",
+        "500-normal",
+        "600-normal",
+        "700-normal",
+        "800-normal"
+      ]
+    },
+    {
+      "id": "oxygen",
+      "family": "Oxygen",
+      "packageVersion": "6.0.0",
+      "license": "OFL-1.1",
+      "subsets": [
+        "extra",
+        "latin",
+        "latin-ext"
+      ],
+      "variants": [
+        "300-normal",
+        "400-normal",
+        "700-normal"
+      ]
+    },
+    {
+      "id": "pacifico",
+      "family": "Pacifico",
+      "packageVersion": "6.0.1",
+      "license": "OFL-1.1",
+      "subsets": [
+        "cyrillic",
+        "cyrillic-ext",
+        "extra",
+        "latin",
+        "latin-ext",
+        "vietnamese"
+      ],
+      "variants": [
+        "400-normal"
+      ]
+    },
+    {
+      "id": "palanquin",
+      "family": "Palanquin",
+      "packageVersion": "6.0.0",
+      "license": "OFL-1.1",
+      "subsets": [
+        "devanagari",
+        "extra",
+        "latin",
+        "latin-ext"
+      ],
+      "variants": [
+        "100-normal",
+        "200-normal",
+        "300-normal",
+        "400-normal",
+        "500-normal",
+        "600-normal",
+        "700-normal"
+      ]
+    },
+    {
+      "id": "patrick-hand",
+      "family": "Patrick Hand",
+      "packageVersion": "6.0.1",
+      "license": "OFL-1.1",
+      "subsets": [
+        "extra",
+        "latin",
+        "latin-ext",
+        "vietnamese"
+      ],
+      "variants": [
+        "400-normal"
+      ]
+    },
+    {
+      "id": "pirata-one",
+      "family": "Pirata One",
+      "packageVersion": "6.0.0",
+      "license": "OFL-1.1",
+      "subsets": [
+        "extra",
+        "latin",
+        "latin-ext"
+      ],
+      "variants": [
+        "400-normal"
+      ]
+    },
+    {
+      "id": "play",
+      "family": "Play",
+      "packageVersion": "6.0.1",
+      "license": "OFL-1.1",
+      "subsets": [
+        "cyrillic",
+        "cyrillic-ext",
+        "extra",
+        "greek",
+        "latin",
+        "latin-ext",
+        "vietnamese"
+      ],
+      "variants": [
+        "400-normal",
+        "700-normal"
+      ]
+    },
+    {
+      "id": "playfair-display",
+      "family": "Playfair Display",
+      "packageVersion": "6.0.1",
+      "license": "OFL-1.1",
+      "subsets": [
+        "cyrillic",
+        "extra",
+        "latin",
+        "latin-ext",
+        "vietnamese"
+      ],
+      "variants": [
+        "400-normal",
+        "400-italic",
+        "500-normal",
+        "500-italic",
+        "600-normal",
+        "600-italic",
+        "700-normal",
+        "700-italic",
+        "800-normal",
+        "800-italic",
+        "900-normal",
+        "900-italic"
+      ]
+    },
+    {
+      "id": "playfair-display-sc",
+      "family": "Playfair Display SC",
+      "packageVersion": "6.0.1",
+      "license": "OFL-1.1",
+      "subsets": [
+        "cyrillic",
+        "extra",
+        "latin",
+        "latin-ext",
+        "vietnamese"
+      ],
+      "variants": [
+        "400-normal",
+        "400-italic",
+        "700-normal",
+        "700-italic",
+        "900-normal",
+        "900-italic"
+      ]
+    },
+    {
+      "id": "plus-jakarta-sans",
+      "family": "Plus Jakarta Sans",
+      "packageVersion": "6.0.1",
+      "license": "OFL-1.1",
+      "subsets": [
+        "cyrillic-ext",
+        "extra",
+        "latin",
+        "latin-ext",
+        "vietnamese"
+      ],
+      "variants": [
+        "200-normal",
+        "200-italic",
+        "300-normal",
+        "300-italic",
+        "400-normal",
+        "400-italic",
+        "500-normal",
+        "500-italic",
+        "600-normal",
+        "600-italic",
+        "700-normal",
+        "700-italic",
+        "800-normal",
+        "800-italic"
+      ]
+    },
+    {
+      "id": "poppins",
+      "family": "Poppins",
+      "packageVersion": "6.0.0",
+      "license": "OFL-1.1",
+      "subsets": [
+        "devanagari",
+        "extra",
+        "latin",
+        "latin-ext"
+      ],
+      "variants": [
+        "100-normal",
+        "100-italic",
+        "200-normal",
+        "200-italic",
+        "300-normal",
+        "300-italic",
+        "400-normal",
+        "400-italic",
+        "500-normal",
+        "500-italic",
+        "600-normal",
+        "600-italic",
+        "700-normal",
+        "700-italic",
+        "800-normal",
+        "800-italic",
+        "900-normal",
+        "900-italic"
+      ]
+    },
+    {
+      "id": "prata",
+      "family": "Prata",
+      "packageVersion": "6.0.1",
+      "license": "OFL-1.1",
+      "subsets": [
+        "cyrillic",
+        "cyrillic-ext",
+        "extra",
+        "latin",
+        "vietnamese"
+      ],
+      "variants": [
+        "400-normal"
+      ]
+    },
+    {
+      "id": "press-start-2p",
+      "family": "Press Start 2P",
+      "packageVersion": "6.0.0",
+      "license": "OFL-1.1",
+      "subsets": [
+        "cyrillic",
+        "cyrillic-ext",
+        "extra",
+        "greek",
+        "latin",
+        "latin-ext"
+      ],
+      "variants": [
+        "400-normal"
+      ]
+    },
+    {
+      "id": "pridi",
+      "family": "Pridi",
+      "packageVersion": "6.0.1",
+      "license": "OFL-1.1",
+      "subsets": [
+        "extra",
+        "latin",
+        "latin-ext",
+        "thai",
+        "vietnamese"
+      ],
+      "variants": [
+        "200-normal",
+        "300-normal",
+        "400-normal",
+        "500-normal",
+        "600-normal",
+        "700-normal"
+      ]
+    },
+    {
+      "id": "prompt",
+      "family": "Prompt",
+      "packageVersion": "6.0.1",
+      "license": "OFL-1.1",
+      "subsets": [
+        "extra",
+        "latin",
+        "latin-ext",
+        "thai",
+        "vietnamese"
+      ],
+      "variants": [
+        "100-normal",
+        "100-italic",
+        "200-normal",
+        "200-italic",
+        "300-normal",
+        "300-italic",
+        "400-normal",
+        "400-italic",
+        "500-normal",
+        "500-italic",
+        "600-normal",
+        "600-italic",
+        "700-normal",
+        "700-italic",
+        "800-normal",
+        "800-italic",
+        "900-normal",
+        "900-italic"
+      ]
+    },
+    {
+      "id": "pt-sans",
+      "family": "PT Sans",
+      "packageVersion": "6.0.0",
+      "license": "OFL-1.1",
+      "subsets": [
+        "cyrillic",
+        "cyrillic-ext",
+        "extra",
+        "latin",
+        "latin-ext"
+      ],
+      "variants": [
+        "400-normal",
+        "400-italic",
+        "700-normal",
+        "700-italic"
+      ]
+    },
+    {
+      "id": "pt-sans-narrow",
+      "family": "PT Sans Narrow",
+      "packageVersion": "6.0.0",
+      "license": "OFL-1.1",
+      "subsets": [
+        "cyrillic",
+        "cyrillic-ext",
+        "extra",
+        "latin",
+        "latin-ext"
+      ],
+      "variants": [
+        "400-normal",
+        "700-normal"
+      ]
+    },
+    {
+      "id": "pt-serif",
+      "family": "PT Serif",
+      "packageVersion": "6.0.0",
+      "license": "OFL-1.1",
+      "subsets": [
+        "cyrillic",
+        "cyrillic-ext",
+        "extra",
+        "latin",
+        "latin-ext"
+      ],
+      "variants": [
+        "400-normal",
+        "400-italic",
+        "700-normal",
+        "700-italic"
+      ]
+    },
+    {
+      "id": "public-sans",
+      "family": "Public Sans",
+      "packageVersion": "6.0.1",
+      "license": "OFL-1.1",
+      "subsets": [
+        "extra",
+        "latin",
+        "latin-ext",
+        "vietnamese"
+      ],
+      "variants": [
+        "100-normal",
+        "100-italic",
+        "200-normal",
+        "200-italic",
+        "300-normal",
+        "300-italic",
+        "400-normal",
+        "400-italic",
+        "500-normal",
+        "500-italic",
+        "600-normal",
+        "600-italic",
+        "700-normal",
+        "700-italic",
+        "800-normal",
+        "800-italic",
+        "900-normal",
+        "900-italic"
+      ]
+    },
+    {
+      "id": "quattrocento",
+      "family": "Quattrocento",
+      "packageVersion": "6.0.0",
+      "license": "OFL-1.1",
+      "subsets": [
+        "extra",
+        "latin",
+        "latin-ext"
+      ],
+      "variants": [
+        "400-normal",
+        "700-normal"
+      ]
+    },
+    {
+      "id": "quattrocento-sans",
+      "family": "Quattrocento Sans",
+      "packageVersion": "6.0.0",
+      "license": "OFL-1.1",
+      "subsets": [
+        "extra",
+        "latin",
+        "latin-ext"
+      ],
+      "variants": [
+        "400-normal",
+        "400-italic",
+        "700-normal",
+        "700-italic"
+      ]
+    },
+    {
+      "id": "questrial",
+      "family": "Questrial",
+      "packageVersion": "6.0.1",
+      "license": "OFL-1.1",
+      "subsets": [
+        "extra",
+        "latin",
+        "latin-ext",
+        "vietnamese"
+      ],
+      "variants": [
+        "400-normal"
+      ]
+    },
+    {
+      "id": "quicksand",
+      "family": "Quicksand",
+      "packageVersion": "6.0.1",
+      "license": "OFL-1.1",
+      "subsets": [
+        "extra",
+        "latin",
+        "latin-ext",
+        "vietnamese"
+      ],
+      "variants": [
+        "300-normal",
+        "400-normal",
+        "500-normal",
+        "600-normal",
+        "700-normal"
+      ]
+    },
+    {
+      "id": "rajdhani",
+      "family": "Rajdhani",
+      "packageVersion": "6.0.0",
+      "license": "OFL-1.1",
+      "subsets": [
+        "devanagari",
+        "extra",
+        "latin",
+        "latin-ext"
+      ],
+      "variants": [
+        "300-normal",
+        "400-normal",
+        "500-normal",
+        "600-normal",
+        "700-normal"
+      ]
+    },
+    {
+      "id": "raleway",
+      "family": "Raleway",
+      "packageVersion": "6.0.1",
+      "license": "OFL-1.1",
+      "subsets": [
+        "cyrillic",
+        "cyrillic-ext",
+        "extra",
+        "latin",
+        "latin-ext",
+        "vietnamese"
+      ],
+      "variants": [
+        "100-normal",
+        "100-italic",
+        "200-normal",
+        "200-italic",
+        "300-normal",
+        "300-italic",
+        "400-normal",
+        "400-italic",
+        "500-normal",
+        "500-italic",
+        "600-normal",
+        "600-italic",
+        "700-normal",
+        "700-italic",
+        "800-normal",
+        "800-italic",
+        "900-normal",
+        "900-italic"
+      ]
+    },
+    {
+      "id": "readex-pro",
+      "family": "Readex Pro",
+      "packageVersion": "6.0.1",
+      "license": "OFL-1.1",
+      "subsets": [
+        "arabic",
+        "extra",
+        "latin",
+        "latin-ext",
+        "vietnamese"
+      ],
+      "variants": [
+        "200-normal",
+        "300-normal",
+        "400-normal",
+        "500-normal",
+        "600-normal",
+        "700-normal"
+      ]
+    },
+    {
+      "id": "red-hat-display",
+      "family": "Red Hat Display",
+      "packageVersion": "6.0.0",
+      "license": "OFL-1.1",
+      "subsets": [
+        "extra",
+        "latin",
+        "latin-ext"
+      ],
+      "variants": [
+        "300-normal",
+        "300-italic",
+        "400-normal",
+        "400-italic",
+        "500-normal",
+        "500-italic",
+        "600-normal",
+        "600-italic",
+        "700-normal",
+        "700-italic",
+        "800-normal",
+        "800-italic",
+        "900-normal",
+        "900-italic"
+      ]
+    },
+    {
+      "id": "roboto",
+      "family": "Roboto",
+      "variants": [
+        "400-normal",
+        "700-normal",
+        "400-italic",
+        "700-italic"
+      ],
+      "packageVersion": "5.3.0",
+      "license": "OFL-1.1",
+      "subsets": [
+        "latin"
+      ]
+    },
+    {
+      "id": "roboto-condensed",
+      "family": "Roboto Condensed",
+      "packageVersion": "6.0.1",
+      "license": "OFL-1.1",
+      "subsets": [
+        "cyrillic",
+        "cyrillic-ext",
+        "extra",
+        "greek",
+        "greek-ext",
+        "latin",
+        "latin-ext",
+        "vietnamese"
+      ],
+      "variants": [
+        "100-normal",
+        "100-italic",
+        "200-normal",
+        "200-italic",
+        "300-normal",
+        "300-italic",
+        "400-normal",
+        "400-italic",
+        "500-normal",
+        "500-italic",
+        "600-normal",
+        "600-italic",
+        "700-normal",
+        "700-italic",
+        "800-normal",
+        "800-italic",
+        "900-normal",
+        "900-italic"
+      ]
+    },
+    {
+      "id": "roboto-flex",
+      "family": "Roboto Flex",
+      "packageVersion": "6.0.1",
+      "license": "OFL-1.1",
+      "subsets": [
+        "cyrillic",
+        "cyrillic-ext",
+        "extra",
+        "greek",
+        "latin",
+        "latin-ext",
+        "vietnamese"
+      ],
+      "variants": [
+        "100-normal",
+        "200-normal",
+        "300-normal",
+        "400-normal",
+        "500-normal",
+        "600-normal",
+        "700-normal",
+        "800-normal",
+        "900-normal"
+      ]
+    },
+    {
+      "id": "roboto-mono",
+      "family": "Roboto Mono",
+      "packageVersion": "6.0.1",
+      "license": "OFL-1.1",
+      "subsets": [
+        "cyrillic",
+        "cyrillic-ext",
+        "extra",
+        "greek",
+        "latin",
+        "latin-ext",
+        "vietnamese"
+      ],
+      "variants": [
+        "100-normal",
+        "100-italic",
+        "200-normal",
+        "200-italic",
+        "300-normal",
+        "300-italic",
+        "400-normal",
+        "400-italic",
+        "500-normal",
+        "500-italic",
+        "600-normal",
+        "600-italic",
+        "700-normal",
+        "700-italic"
+      ]
+    },
+    {
+      "id": "roboto-serif",
+      "family": "Roboto Serif",
+      "packageVersion": "6.0.2",
+      "license": "OFL-1.1",
+      "subsets": [
+        "cyrillic",
+        "cyrillic-ext",
+        "extra",
+        "latin",
+        "latin-ext",
+        "vietnamese"
+      ],
+      "variants": [
+        "100-normal",
+        "100-italic",
+        "200-normal",
+        "200-italic",
+        "300-normal",
+        "300-italic",
+        "400-normal",
+        "400-italic",
+        "500-normal",
+        "500-italic",
+        "600-normal",
+        "600-italic",
+        "700-normal",
+        "700-italic",
+        "800-normal",
+        "800-italic",
+        "900-normal",
+        "900-italic"
+      ]
+    },
+    {
+      "id": "roboto-slab",
+      "family": "Roboto Slab",
+      "packageVersion": "6.0.1",
+      "license": "Apache-2.0",
+      "subsets": [
+        "cyrillic",
+        "cyrillic-ext",
+        "extra",
+        "greek",
+        "greek-ext",
+        "latin",
+        "latin-ext",
+        "vietnamese"
+      ],
+      "variants": [
+        "100-normal",
+        "200-normal",
+        "300-normal",
+        "400-normal",
+        "500-normal",
+        "600-normal",
+        "700-normal",
+        "800-normal",
+        "900-normal"
+      ]
+    },
+    {
+      "id": "rubik",
+      "family": "Rubik",
+      "packageVersion": "6.0.0",
+      "license": "OFL-1.1",
+      "subsets": [
+        "arabic",
+        "cyrillic",
+        "cyrillic-ext",
+        "extra",
+        "hebrew",
+        "latin",
+        "latin-ext"
+      ],
+      "variants": [
+        "300-normal",
+        "300-italic",
+        "400-normal",
+        "400-italic",
+        "500-normal",
+        "500-italic",
+        "600-normal",
+        "600-italic",
+        "700-normal",
+        "700-italic",
+        "800-normal",
+        "800-italic",
+        "900-normal",
+        "900-italic"
+      ]
+    },
+    {
+      "id": "ruda",
+      "family": "Ruda",
+      "packageVersion": "6.0.1",
+      "license": "OFL-1.1",
+      "subsets": [
+        "cyrillic",
+        "extra",
+        "latin",
+        "latin-ext",
+        "vietnamese"
+      ],
+      "variants": [
+        "400-normal",
+        "500-normal",
+        "600-normal",
+        "700-normal",
+        "800-normal",
+        "900-normal"
+      ]
+    },
+    {
+      "id": "saira",
+      "family": "Saira",
+      "packageVersion": "6.0.1",
+      "license": "OFL-1.1",
+      "subsets": [
+        "extra",
+        "latin",
+        "latin-ext",
+        "vietnamese"
+      ],
+      "variants": [
+        "100-normal",
+        "100-italic",
+        "200-normal",
+        "200-italic",
+        "300-normal",
+        "300-italic",
+        "400-normal",
+        "400-italic",
+        "500-normal",
+        "500-italic",
+        "600-normal",
+        "600-italic",
+        "700-normal",
+        "700-italic",
+        "800-normal",
+        "800-italic",
+        "900-normal",
+        "900-italic"
+      ]
+    },
+    {
+      "id": "saira-condensed",
+      "family": "Saira Condensed",
+      "packageVersion": "6.0.1",
+      "license": "OFL-1.1",
+      "subsets": [
+        "extra",
+        "latin",
+        "latin-ext",
+        "vietnamese"
+      ],
+      "variants": [
+        "100-normal",
+        "200-normal",
+        "300-normal",
+        "400-normal",
+        "500-normal",
+        "600-normal",
+        "700-normal",
+        "800-normal",
+        "900-normal"
+      ]
+    },
+    {
+      "id": "saira-extra-condensed",
+      "family": "Saira Extra Condensed",
+      "packageVersion": "6.0.1",
+      "license": "OFL-1.1",
+      "subsets": [
+        "extra",
+        "latin",
+        "latin-ext",
+        "vietnamese"
+      ],
+      "variants": [
+        "100-normal",
+        "200-normal",
+        "300-normal",
+        "400-normal",
+        "500-normal",
+        "600-normal",
+        "700-normal",
+        "800-normal",
+        "900-normal"
+      ]
+    },
+    {
+      "id": "saira-semi-condensed",
+      "family": "Saira Semi Condensed",
+      "packageVersion": "6.0.1",
+      "license": "OFL-1.1",
+      "subsets": [
+        "extra",
+        "latin",
+        "latin-ext",
+        "vietnamese"
+      ],
+      "variants": [
+        "100-normal",
+        "200-normal",
+        "300-normal",
+        "400-normal",
+        "500-normal",
+        "600-normal",
+        "700-normal",
+        "800-normal",
+        "900-normal"
+      ]
+    },
+    {
+      "id": "sansita",
+      "family": "Sansita",
+      "packageVersion": "6.0.1",
+      "license": "OFL-1.1",
+      "subsets": [
+        "extra",
+        "latin",
+        "latin-ext"
+      ],
+      "variants": [
+        "400-normal",
+        "400-italic",
+        "700-normal",
+        "700-italic",
+        "800-normal",
+        "800-italic",
+        "900-normal",
+        "900-italic"
+      ]
+    },
+    {
+      "id": "sarabun",
+      "family": "Sarabun",
+      "packageVersion": "6.0.1",
+      "license": "OFL-1.1",
+      "subsets": [
+        "extra",
+        "latin",
+        "latin-ext",
+        "thai",
+        "vietnamese"
+      ],
+      "variants": [
+        "100-normal",
+        "100-italic",
+        "200-normal",
+        "200-italic",
+        "300-normal",
+        "300-italic",
+        "400-normal",
+        "400-italic",
+        "500-normal",
+        "500-italic",
+        "600-normal",
+        "600-italic",
+        "700-normal",
+        "700-italic",
+        "800-normal",
+        "800-italic"
+      ]
+    },
+    {
+      "id": "schibsted-grotesk",
+      "family": "Schibsted Grotesk",
+      "packageVersion": "6.0.1",
+      "license": "OFL-1.1",
+      "subsets": [
+        "extra",
+        "latin",
+        "latin-ext"
+      ],
+      "variants": [
+        "400-normal",
+        "400-italic",
+        "500-normal",
+        "500-italic",
+        "600-normal",
+        "600-italic",
+        "700-normal",
+        "700-italic",
+        "800-normal",
+        "800-italic",
+        "900-normal",
+        "900-italic"
+      ]
+    },
+    {
+      "id": "sen",
+      "family": "Sen",
+      "packageVersion": "6.0.0",
+      "license": "OFL-1.1",
+      "subsets": [
+        "extra",
+        "latin",
+        "latin-ext"
+      ],
+      "variants": [
+        "400-normal",
+        "500-normal",
+        "600-normal",
+        "700-normal",
+        "800-normal"
+      ]
+    },
+    {
+      "id": "shadows-into-light",
+      "family": "Shadows Into Light",
+      "packageVersion": "6.0.0",
+      "license": "OFL-1.1",
+      "subsets": [
+        "extra",
+        "latin"
+      ],
+      "variants": [
+        "400-normal"
+      ]
+    },
+    {
+      "id": "shippori-mincho",
+      "family": "Shippori Mincho",
+      "packageVersion": "6.0.1",
+      "license": "OFL-1.1",
+      "subsets": [
+        "extra",
+        "japanese",
+        "latin",
+        "latin-ext"
+      ],
+      "variants": [
+        "400-normal",
+        "500-normal",
+        "600-normal",
+        "700-normal",
+        "800-normal"
+      ]
+    },
+    {
+      "id": "shippori-mincho-b1",
+      "family": "Shippori Mincho B1",
+      "packageVersion": "6.0.1",
+      "license": "OFL-1.1",
+      "subsets": [
+        "extra",
+        "japanese",
+        "latin",
+        "latin-ext"
+      ],
+      "variants": [
+        "400-normal",
+        "500-normal",
+        "600-normal",
+        "700-normal",
+        "800-normal"
+      ]
+    },
+    {
+      "id": "signika",
+      "family": "Signika",
+      "packageVersion": "6.0.1",
+      "license": "OFL-1.1",
+      "subsets": [
+        "extra",
+        "latin",
+        "latin-ext",
+        "vietnamese"
+      ],
+      "variants": [
+        "300-normal",
+        "400-normal",
+        "500-normal",
+        "600-normal",
+        "700-normal"
+      ]
+    },
+    {
+      "id": "slabo-27px",
+      "family": "Slabo 27px",
+      "packageVersion": "6.0.0",
+      "license": "OFL-1.1",
+      "subsets": [
+        "extra",
+        "latin",
+        "latin-ext"
+      ],
+      "variants": [
+        "400-normal"
+      ]
+    },
+    {
+      "id": "sofia-sans",
+      "family": "Sofia Sans",
+      "packageVersion": "6.0.0",
+      "license": "OFL-1.1",
+      "subsets": [
+        "cyrillic",
+        "cyrillic-ext",
+        "extra",
+        "greek",
+        "latin",
+        "latin-ext"
+      ],
+      "variants": [
+        "100-normal",
+        "100-italic",
+        "200-normal",
+        "200-italic",
+        "300-normal",
+        "300-italic",
+        "400-normal",
+        "400-italic",
+        "500-normal",
+        "500-italic",
+        "600-normal",
+        "600-italic",
+        "700-normal",
+        "700-italic",
+        "800-normal",
+        "800-italic",
+        "900-normal",
+        "900-italic"
+      ]
+    },
+    {
+      "id": "sora",
+      "family": "Sora",
+      "packageVersion": "6.0.1",
+      "license": "OFL-1.1",
+      "subsets": [
+        "extra",
+        "latin",
+        "latin-ext"
+      ],
+      "variants": [
+        "100-normal",
+        "200-normal",
+        "300-normal",
+        "400-normal",
+        "500-normal",
+        "600-normal",
+        "700-normal",
+        "800-normal"
+      ]
+    },
+    {
+      "id": "source-code-pro",
+      "family": "Source Code Pro",
+      "packageVersion": "6.0.2",
+      "license": "OFL-1.1",
+      "subsets": [
+        "cyrillic",
+        "cyrillic-ext",
+        "extra",
+        "greek",
+        "greek-ext",
+        "latin",
+        "latin-ext",
+        "vietnamese"
+      ],
+      "variants": [
+        "200-normal",
+        "200-italic",
+        "300-normal",
+        "300-italic",
+        "400-normal",
+        "400-italic",
+        "500-normal",
+        "500-italic",
+        "600-normal",
+        "600-italic",
+        "700-normal",
+        "700-italic",
+        "800-normal",
+        "800-italic",
+        "900-normal",
+        "900-italic"
+      ]
+    },
+    {
+      "id": "source-sans-3",
+      "family": "Source Sans 3",
+      "packageVersion": "6.0.1",
+      "license": "OFL-1.1",
+      "subsets": [
+        "cyrillic",
+        "cyrillic-ext",
+        "extra",
+        "greek",
+        "greek-ext",
+        "latin",
+        "latin-ext",
+        "vietnamese"
+      ],
+      "variants": [
+        "200-normal",
+        "200-italic",
+        "300-normal",
+        "300-italic",
+        "400-normal",
+        "400-italic",
+        "500-normal",
+        "500-italic",
+        "600-normal",
+        "600-italic",
+        "700-normal",
+        "700-italic",
+        "800-normal",
+        "800-italic",
+        "900-normal",
+        "900-italic"
+      ]
+    },
+    {
+      "id": "source-serif-4",
+      "family": "Source Serif 4",
+      "packageVersion": "6.0.2",
+      "license": "OFL-1.1",
+      "subsets": [
+        "cyrillic",
+        "cyrillic-ext",
+        "extra",
+        "greek",
+        "latin",
+        "latin-ext",
+        "vietnamese"
+      ],
+      "variants": [
+        "200-normal",
+        "200-italic",
+        "300-normal",
+        "300-italic",
+        "400-normal",
+        "400-italic",
+        "500-normal",
+        "500-italic",
+        "600-normal",
+        "600-italic",
+        "700-normal",
+        "700-italic",
+        "800-normal",
+        "800-italic",
+        "900-normal",
+        "900-italic"
+      ]
+    },
+    {
+      "id": "space-grotesk",
+      "family": "Space Grotesk",
+      "packageVersion": "6.0.1",
+      "license": "OFL-1.1",
+      "subsets": [
+        "extra",
+        "latin",
+        "latin-ext",
+        "vietnamese"
+      ],
+      "variants": [
+        "300-normal",
+        "400-normal",
+        "500-normal",
+        "600-normal",
+        "700-normal"
+      ]
+    },
+    {
+      "id": "space-mono",
+      "family": "Space Mono",
+      "packageVersion": "6.0.1",
+      "license": "OFL-1.1",
+      "subsets": [
+        "extra",
+        "latin",
+        "latin-ext",
+        "vietnamese"
+      ],
+      "variants": [
+        "400-normal",
+        "400-italic",
+        "700-normal",
+        "700-italic"
+      ]
+    },
+    {
+      "id": "special-elite",
+      "family": "Special Elite",
+      "packageVersion": "6.0.0",
+      "license": "Apache-2.0",
+      "subsets": [
+        "extra",
+        "latin"
+      ],
+      "variants": [
+        "400-normal"
+      ]
+    },
+    {
+      "id": "spectral",
+      "family": "Spectral",
+      "packageVersion": "6.0.1",
+      "license": "OFL-1.1",
+      "subsets": [
+        "cyrillic",
+        "cyrillic-ext",
+        "extra",
+        "latin",
+        "latin-ext",
+        "vietnamese"
+      ],
+      "variants": [
+        "200-normal",
+        "200-italic",
+        "300-normal",
+        "300-italic",
+        "400-normal",
+        "400-italic",
+        "500-normal",
+        "500-italic",
+        "600-normal",
+        "600-italic",
+        "700-normal",
+        "700-italic",
+        "800-normal",
+        "800-italic"
+      ]
+    },
+    {
+      "id": "spline-sans-mono",
+      "family": "Spline Sans Mono",
+      "packageVersion": "6.0.1",
+      "license": "OFL-1.1",
+      "subsets": [
+        "extra",
+        "latin",
+        "latin-ext"
+      ],
+      "variants": [
+        "300-normal",
+        "300-italic",
+        "400-normal",
+        "400-italic",
+        "500-normal",
+        "500-italic",
+        "600-normal",
+        "600-italic",
+        "700-normal",
+        "700-italic"
+      ]
+    },
+    {
+      "id": "syne",
+      "family": "Syne",
+      "packageVersion": "6.0.0",
+      "license": "OFL-1.1",
+      "subsets": [
+        "extra",
+        "greek",
+        "latin",
+        "latin-ext"
+      ],
+      "variants": [
+        "400-normal",
+        "500-normal",
+        "600-normal",
+        "700-normal",
+        "800-normal"
+      ]
+    },
+    {
+      "id": "tajawal",
+      "family": "Tajawal",
+      "packageVersion": "6.0.0",
+      "license": "OFL-1.1",
+      "subsets": [
+        "arabic",
+        "extra",
+        "latin"
+      ],
+      "variants": [
+        "200-normal",
+        "300-normal",
+        "400-normal",
+        "500-normal",
+        "700-normal",
+        "800-normal",
+        "900-normal"
+      ]
+    },
+    {
+      "id": "teko",
+      "family": "Teko",
+      "packageVersion": "6.0.0",
+      "license": "OFL-1.1",
+      "subsets": [
+        "devanagari",
+        "extra",
+        "latin",
+        "latin-ext"
+      ],
+      "variants": [
+        "300-normal",
+        "400-normal",
+        "500-normal",
+        "600-normal",
+        "700-normal"
+      ]
+    },
+    {
+      "id": "tenor-sans",
+      "family": "Tenor Sans",
+      "packageVersion": "6.0.0",
+      "license": "OFL-1.1",
+      "subsets": [
+        "cyrillic",
+        "extra",
+        "latin",
+        "latin-ext"
+      ],
+      "variants": [
+        "400-normal"
+      ]
+    },
+    {
+      "id": "tinos",
+      "family": "Tinos",
+      "packageVersion": "6.0.1",
+      "license": "OFL-1.1",
+      "subsets": [
+        "cyrillic",
+        "cyrillic-ext",
+        "extra",
+        "greek",
+        "greek-ext",
+        "hebrew",
+        "latin",
+        "latin-ext",
+        "vietnamese"
+      ],
+      "variants": [
+        "400-normal",
+        "400-italic",
+        "700-normal",
+        "700-italic"
+      ]
+    },
+    {
+      "id": "tiro-bangla",
+      "family": "Tiro Bangla",
+      "packageVersion": "6.0.1",
+      "license": "OFL-1.1",
+      "subsets": [
+        "bengali",
+        "extra",
+        "latin",
+        "latin-ext"
+      ],
+      "variants": [
+        "400-normal",
+        "400-italic"
+      ]
+    },
+    {
+      "id": "tiro-devanagari-hindi",
+      "family": "Tiro Devanagari Hindi",
+      "packageVersion": "6.0.1",
+      "license": "OFL-1.1",
+      "subsets": [
+        "devanagari",
+        "extra",
+        "latin",
+        "latin-ext"
+      ],
+      "variants": [
+        "400-normal",
+        "400-italic"
+      ]
+    },
+    {
+      "id": "titillium-web",
+      "family": "Titillium Web",
+      "packageVersion": "6.0.0",
+      "license": "OFL-1.1",
+      "subsets": [
+        "extra",
+        "latin",
+        "latin-ext"
+      ],
+      "variants": [
+        "200-normal",
+        "200-italic",
+        "300-normal",
+        "300-italic",
+        "400-normal",
+        "400-italic",
+        "600-normal",
+        "600-italic",
+        "700-normal",
+        "700-italic",
+        "900-normal"
+      ]
+    },
+    {
+      "id": "ubuntu",
+      "family": "Ubuntu",
+      "packageVersion": "6.0.0",
+      "license": "UFL-1.0",
+      "subsets": [
+        "cyrillic",
+        "cyrillic-ext",
+        "extra",
+        "greek",
+        "greek-ext",
+        "latin",
+        "latin-ext"
+      ],
+      "variants": [
+        "300-normal",
+        "300-italic",
+        "400-normal",
+        "400-italic",
+        "500-normal",
+        "500-italic",
+        "700-normal",
+        "700-italic"
+      ]
+    },
+    {
+      "id": "unbounded",
+      "family": "Unbounded",
+      "packageVersion": "6.0.1",
+      "license": "OFL-1.1",
+      "subsets": [
+        "cyrillic",
+        "cyrillic-ext",
+        "extra",
+        "latin",
+        "latin-ext",
+        "vietnamese"
+      ],
+      "variants": [
+        "200-normal",
+        "300-normal",
+        "400-normal",
+        "500-normal",
+        "600-normal",
+        "700-normal",
+        "800-normal",
+        "900-normal"
+      ]
+    },
+    {
+      "id": "uncial-antiqua",
+      "family": "Uncial Antiqua",
+      "packageVersion": "6.0.0",
+      "license": "OFL-1.1",
+      "subsets": [
+        "extra",
+        "latin"
+      ],
+      "variants": [
+        "400-normal"
+      ]
+    },
+    {
+      "id": "urbanist",
+      "family": "Urbanist",
+      "packageVersion": "6.0.1",
+      "license": "OFL-1.1",
+      "subsets": [
+        "extra",
+        "latin",
+        "latin-ext"
+      ],
+      "variants": [
+        "100-normal",
+        "100-italic",
+        "200-normal",
+        "200-italic",
+        "300-normal",
+        "300-italic",
+        "400-normal",
+        "400-italic",
+        "500-normal",
+        "500-italic",
+        "600-normal",
+        "600-italic",
+        "700-normal",
+        "700-italic",
+        "800-normal",
+        "800-italic",
+        "900-normal",
+        "900-italic"
+      ]
+    },
+    {
+      "id": "vazirmatn",
+      "family": "Vazirmatn",
+      "packageVersion": "6.0.1",
+      "license": "OFL-1.1",
+      "subsets": [
+        "arabic",
+        "extra",
+        "latin",
+        "latin-ext"
+      ],
+      "variants": [
+        "100-normal",
+        "200-normal",
+        "300-normal",
+        "400-normal",
+        "500-normal",
+        "600-normal",
+        "700-normal",
+        "800-normal",
+        "900-normal"
+      ]
+    },
+    {
+      "id": "vollkorn",
+      "family": "Vollkorn",
+      "packageVersion": "6.0.1",
+      "license": "OFL-1.1",
+      "subsets": [
+        "cyrillic",
+        "cyrillic-ext",
+        "extra",
+        "greek",
+        "latin",
+        "latin-ext",
+        "vietnamese"
+      ],
+      "variants": [
+        "400-normal",
+        "400-italic",
+        "500-normal",
+        "500-italic",
+        "600-normal",
+        "600-italic",
+        "700-normal",
+        "700-italic",
+        "800-normal",
+        "800-italic",
+        "900-normal",
+        "900-italic"
+      ]
+    },
+    {
+      "id": "work-sans",
+      "family": "Work Sans",
+      "packageVersion": "6.0.1",
+      "license": "OFL-1.1",
+      "subsets": [
+        "extra",
+        "latin",
+        "latin-ext",
+        "vietnamese"
+      ],
+      "variants": [
+        "100-normal",
+        "100-italic",
+        "200-normal",
+        "200-italic",
+        "300-normal",
+        "300-italic",
+        "400-normal",
+        "400-italic",
+        "500-normal",
+        "500-italic",
+        "600-normal",
+        "600-italic",
+        "700-normal",
+        "700-italic",
+        "800-normal",
+        "800-italic",
+        "900-normal",
+        "900-italic"
+      ]
+    },
+    {
+      "id": "yanone-kaffeesatz",
+      "family": "Yanone Kaffeesatz",
+      "packageVersion": "6.0.1",
+      "license": "OFL-1.1",
+      "subsets": [
+        "cyrillic",
+        "cyrillic-ext",
+        "extra",
+        "latin",
+        "latin-ext",
+        "math",
+        "symbols",
+        "vietnamese"
+      ],
+      "variants": [
+        "200-normal",
+        "300-normal",
+        "400-normal",
+        "500-normal",
+        "600-normal",
+        "700-normal"
+      ]
+    },
+    {
+      "id": "yantramanav",
+      "family": "Yantramanav",
+      "packageVersion": "6.0.0",
+      "license": "OFL-1.1",
+      "subsets": [
+        "devanagari",
+        "extra",
+        "latin",
+        "latin-ext"
+      ],
+      "variants": [
+        "100-normal",
+        "300-normal",
+        "400-normal",
+        "500-normal",
+        "700-normal",
+        "900-normal"
+      ]
+    },
+    {
+      "id": "yrsa",
+      "family": "Yrsa",
+      "packageVersion": "6.0.1",
+      "license": "OFL-1.1",
+      "subsets": [
+        "extra",
+        "gujarati",
+        "latin",
+        "latin-ext",
+        "vietnamese"
+      ],
+      "variants": [
+        "300-normal",
+        "300-italic",
+        "400-normal",
+        "400-italic",
+        "500-normal",
+        "500-italic",
+        "600-normal",
+        "600-italic",
+        "700-normal",
+        "700-italic"
+      ]
+    },
+    {
+      "id": "yuji-syuku",
+      "family": "Yuji Syuku",
+      "packageVersion": "6.0.1",
+      "license": "OFL-1.1",
+      "subsets": [
+        "cyrillic",
+        "extra",
+        "japanese",
+        "latin",
+        "latin-ext"
+      ],
+      "variants": [
+        "400-normal"
+      ]
+    },
+    {
+      "id": "zain",
+      "family": "Zain",
+      "packageVersion": "6.0.0",
+      "license": "OFL-1.1",
+      "subsets": [
+        "arabic",
+        "extra",
+        "latin"
+      ],
+      "variants": [
+        "200-normal",
+        "300-normal",
+        "300-italic",
+        "400-normal",
+        "400-italic",
+        "700-normal",
+        "800-normal",
+        "900-normal"
+      ]
+    },
+    {
+      "id": "zcool-qingke-huangyou",
+      "family": "ZCOOL QingKe HuangYou",
+      "packageVersion": "6.0.1",
+      "license": "OFL-1.1",
+      "subsets": [
+        "chinese-simplified",
+        "extra",
+        "latin"
+      ],
+      "variants": [
+        "400-normal"
+      ]
+    },
+    {
+      "id": "zen-kaku-gothic-antique",
+      "family": "Zen Kaku Gothic Antique",
+      "packageVersion": "6.0.1",
+      "license": "OFL-1.1",
+      "subsets": [
+        "cyrillic",
+        "extra",
+        "japanese",
+        "latin",
+        "latin-ext"
+      ],
+      "variants": [
+        "300-normal",
+        "400-normal",
+        "500-normal",
+        "700-normal",
+        "900-normal"
+      ]
+    },
+    {
+      "id": "zen-kaku-gothic-new",
+      "family": "Zen Kaku Gothic New",
+      "packageVersion": "6.0.1",
+      "license": "OFL-1.1",
+      "subsets": [
+        "cyrillic",
+        "extra",
+        "japanese",
+        "latin",
+        "latin-ext"
+      ],
+      "variants": [
+        "300-normal",
+        "400-normal",
+        "500-normal",
+        "700-normal",
+        "900-normal"
+      ]
+    },
+    {
+      "id": "zen-maru-gothic",
+      "family": "Zen Maru Gothic",
+      "packageVersion": "6.0.1",
+      "license": "OFL-1.1",
+      "subsets": [
+        "cyrillic",
+        "extra",
+        "greek",
+        "japanese",
+        "latin",
+        "latin-ext"
+      ],
+      "variants": [
+        "300-normal",
+        "400-normal",
+        "500-normal",
+        "700-normal",
+        "900-normal"
+      ]
+    },
+    {
+      "id": "zen-old-mincho",
+      "family": "Zen Old Mincho",
+      "packageVersion": "6.0.1",
+      "license": "OFL-1.1",
+      "subsets": [
+        "cyrillic",
+        "extra",
+        "greek",
+        "japanese",
+        "latin",
+        "latin-ext"
+      ],
+      "variants": [
+        "400-normal",
+        "500-normal",
+        "600-normal",
+        "700-normal",
+        "900-normal"
+      ]
+    },
+    {
+      "id": "zilla-slab",
+      "family": "Zilla Slab",
+      "packageVersion": "6.0.0",
+      "license": "OFL-1.1",
+      "subsets": [
+        "extra",
+        "latin",
+        "latin-ext"
+      ],
+      "variants": [
+        "300-normal",
+        "300-italic",
+        "400-normal",
+        "400-italic",
+        "500-normal",
+        "500-italic",
+        "600-normal",
+        "600-italic",
+        "700-normal",
+        "700-italic"
+      ]
+    }
+  ]
+}

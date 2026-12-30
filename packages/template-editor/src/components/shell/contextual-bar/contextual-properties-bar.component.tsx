@@ -13,6 +13,7 @@ import type { LayerRow } from "../../../hooks/use-document-navigation";
 import { en } from "../../../i18n/en";
 import type { TemplateEditorMode } from "../../../template-editor.types";
 import { BlockPropertiesBar } from "../../properties-bar/block-properties-bar.component";
+import { GroupControls } from "../../properties-bar/group-controls.component";
 import { PagePropertiesControls } from "./page-properties-controls.component";
 
 type BarBlockType = "text" | "graphic" | "image" | "group";
@@ -34,7 +35,8 @@ interface ContextualPropertiesBarProps {
 
 export const ContextualPropertiesBar: React.FC<ContextualPropertiesBarProps> = (props) => {
   const { engine, layers, selectedPageId, run, onOpenInspector, onResizePage, mode } = props;
-  const blockId = layers.find(({ selected }) => selected)?.id;
+  const selection = layers.filter(({ selected }) => selected);
+  const blockId = selection[0]?.id;
   const blockType = blockId ? engine.block.getType(blockId) : undefined;
   const capabilities = blockId ? engine.block.getEffectiveCapabilities(blockId) : null;
   const pageId = blockId === undefined && mode === "creator" ? selectedPageId : null;
@@ -62,7 +64,11 @@ export const ContextualPropertiesBar: React.FC<ContextualPropertiesBarProps> = (
             aria-label={en.contextualProperties}
             className="contents"
           >
-            <BlockPropertiesBar engine={engine} blockId={blockId} blockType={blockType} />
+            {selection.length > 1 ? (
+              <GroupControls engine={engine} blockId={blockId} />
+            ) : (
+              <BlockPropertiesBar engine={engine} blockId={blockId} blockType={blockType} />
+            )}
           </fieldset>
           {restricted && (
             <span className="text-muted-foreground text-xs" role="note">

@@ -1,7 +1,5 @@
-import type { EditxEngine, FontFaceReference, TypefaceDefinition } from "@editx/engine";
 import {
   Button,
-  cn,
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuTrigger,
@@ -12,25 +10,16 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@editx/ui";
-import {
-  AlignCenter,
-  AlignLeft,
-  AlignRight,
-  Bold,
-  ChevronDown,
-  Italic,
-  TextCursorInput,
-} from "lucide-react";
+import { AlignCenter, AlignLeft, AlignRight, Bold, Italic, TextCursorInput } from "lucide-react";
 import type React from "react";
 import { useTranslation } from "../../properties/i18n-context";
 import type { PropertySidePanel } from "../../properties/property-store";
 import { isBoldFontWeight } from "../../utils/apply-text-font-toggle";
+import { FontSizePresets } from "./font-size-presets.component";
 import { PanelButton } from "./panel-button.component";
 import type { TextState } from "./state-readers";
 import { TextMoreOptions } from "./text-more-options.component";
-import { TypefaceSelect } from "./typeface-select.component";
-
-const FONT_SIZE_PRESETS = [14, 16, 18, 21, 24, 28, 32, 36, 48, 54];
+import { TypefacePanelButton } from "./typeface-panel-button.component";
 
 const ALIGN_OPTIONS = [
   ["left", AlignLeft, "action.alignLeft"],
@@ -39,15 +28,9 @@ const ALIGN_OPTIONS = [
 ] as const;
 
 export interface TextFormatToolbarProps {
-  engine: EditxEngine;
   textState: TextState;
-  fontFamilies: readonly string[];
-  fontFaces: readonly FontFaceReference[];
-  typefaceDefinitions: readonly TypefaceDefinition[];
   propertySidePanel: PropertySidePanel;
   onTogglePanel: (panel: PropertySidePanel) => void;
-  onFontFamily: (value: string) => void;
-  onFontFace: (reference: FontFaceReference) => void;
   onBoldToggle: () => void;
   onItalicToggle: () => void;
   onFontSize: (e: React.ChangeEvent<HTMLInputElement>) => void;
@@ -65,14 +48,8 @@ export interface TextFormatToolbarProps {
 export const TextFormatToolbar: React.FC<TextFormatToolbarProps> = (props) => {
   const {
     textState,
-    engine,
-    fontFamilies,
-    fontFaces,
-    typefaceDefinitions,
     propertySidePanel,
     onTogglePanel,
-    onFontFamily,
-    onFontFace,
     onBoldToggle,
     onItalicToggle,
     onFontSize,
@@ -96,17 +73,7 @@ export const TextFormatToolbar: React.FC<TextFormatToolbarProps> = (props) => {
   return (
     <>
       {/* Font family */}
-      <TypefaceSelect
-        engine={engine}
-        fontFamilies={fontFamilies}
-        fontFaces={fontFaces}
-        definitions={typefaceDefinitions}
-        fontFamily={textState.fontFamily}
-        fontFace={textState.fontFace}
-        className="w-[150px]"
-        onFontFamily={onFontFamily}
-        onFontFace={onFontFace}
-      />
+      <TypefacePanelButton family={textState.fontFamily} />
 
       <Separator orientation="vertical" className="h-5 mx-1" />
 
@@ -133,51 +100,23 @@ export const TextFormatToolbar: React.FC<TextFormatToolbarProps> = (props) => {
       <Separator orientation="vertical" className="h-5 mx-1" />
 
       {/* Font size with preset dropdown */}
-      <DropdownMenu>
-        <div className="flex shrink-0 items-center">
-          <Input
-            type="number"
-            value={textState.fontSize}
-            onMouseDown={(e) => e.stopPropagation()}
-            onChange={onFontSize}
-            min={1}
-            max={500}
-            fieldClassName="rounded-r-none w-12 text-center"
-            data-text-toolbar
-          />
-          <DropdownMenuTrigger asChild>
-            <Button
-              variant="ghost"
-              size="icon"
-              className="w-7 rounded-l-none border border-l-0 border-border bg-muted text-muted-foreground"
-              data-text-toolbar
-            >
-              <ChevronDown className="h-3 w-3" />
-            </Button>
-          </DropdownMenuTrigger>
-        </div>
-        <DropdownMenuContent className="w-auto p-1 min-w-[60px]" align="start" data-text-toolbar>
-          <div className="flex flex-col gap-0.5">
-            {FONT_SIZE_PRESETS.map((size) => (
-              <Button
-                key={size}
-                variant="ghost"
-                size="sm"
-                onMouseDown={(e) => e.preventDefault()}
-                onClick={() => onFontSizePreset(size)}
-                className={cn(
-                  "justify-start tabular-nums",
-                  Math.round(textState.fontSize) === size
-                    ? "bg-primary/10 text-primary font-medium"
-                    : "text-muted-foreground",
-                )}
-              >
-                {size}
-              </Button>
-            ))}
-          </div>
-        </DropdownMenuContent>
-      </DropdownMenu>
+      <div className="flex shrink-0 items-center">
+        <Input
+          type="number"
+          value={textState.fontSize}
+          onMouseDown={(e) => e.stopPropagation()}
+          onChange={onFontSize}
+          min={1}
+          max={500}
+          fieldClassName="rounded-r-none w-12 text-center"
+          data-text-toolbar
+        />
+        <FontSizePresets
+          value={textState.fontSize}
+          onSelect={onFontSizePreset}
+          className="w-7 rounded-l-none border border-l-0 border-border bg-muted"
+        />
+      </div>
       <span className="text-xs text-muted-foreground">pt</span>
 
       <Separator orientation="vertical" className="h-5 mx-1" />

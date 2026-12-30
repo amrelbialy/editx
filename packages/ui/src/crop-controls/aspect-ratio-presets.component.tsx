@@ -1,25 +1,18 @@
 import type React from "react";
-import type { AspectRatioPreset } from "../../config/config.types";
-import type { CropPresetId } from "../../store/image-editor-store";
-import { cn } from "../../utils/cn";
-import { focusRing } from "../ui/styles";
-import { AspectRatioIcon, type AspectRatioIconVariant } from "./aspect-ratio-icon";
+import { cn } from "../cn.js";
+import { focusRing } from "../styles.js";
+import { AspectRatioIcon, type AspectRatioIconVariant } from "./aspect-ratio-icon.component.js";
+import type { CropRatioPreset } from "./crop-controls.types.js";
 
 interface AspectRatioPresetsProps {
-  activePreset: CropPresetId;
+  activePreset: string;
   ariaLabel: string;
-  onSelect: (preset: CropPresetId) => void;
-  /** Full list of aspect-ratio presets to render (from config). */
-  presets: AspectRatioPreset[];
-  /**
-   * Optional whitelist of preset ids to show, in the given order. When omitted,
-   * every preset in `presets` renders in its original order.
-   */
-  presetIds?: string[];
+  onSelect: (preset: string) => void;
+  presets: readonly CropRatioPreset[];
 }
 
 /** Map a preset's ratio value to the icon variant + numeric ratio. */
-function iconFor(ratio: AspectRatioPreset["ratio"]): {
+function iconFor(ratio: CropRatioPreset["ratio"]): {
   variant: AspectRatioIconVariant;
   ratio?: number;
 } {
@@ -29,24 +22,18 @@ function iconFor(ratio: AspectRatioPreset["ratio"]): {
 }
 
 export const AspectRatioPresets: React.FC<AspectRatioPresetsProps> = (props) => {
-  const { activePreset, ariaLabel, onSelect, presets, presetIds } = props;
-
-  const visiblePresets = presetIds
-    ? presetIds.flatMap((id) => {
-        const p = presets.find((preset) => preset.id === id);
-        return p ? [p] : [];
-      })
-    : presets;
+  const { activePreset, ariaLabel, onSelect, presets } = props;
 
   return (
     <fieldset className="grid grid-cols-2 gap-1.5 @3xl/editor:grid-cols-3" aria-label={ariaLabel}>
-      {visiblePresets.map((preset) => {
+      {presets.map((preset) => {
         const icon = iconFor(preset.ratio);
         return (
           <button
             type="button"
             key={preset.id}
             onClick={() => onSelect(preset.id)}
+            aria-pressed={activePreset === preset.id}
             data-testid={`crop-preset-${preset.id}`}
             className={cn(
               "flex cursor-pointer flex-col items-center justify-start rounded-md px-1.5 py-2.5 text-fluid transition-colors",

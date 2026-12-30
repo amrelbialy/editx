@@ -3,6 +3,7 @@ import { Button } from "@editx/ui";
 import type React from "react";
 import { useState } from "react";
 import { en } from "../../../i18n/en";
+import { InspectorRow } from "./inspector-row.component";
 import { VariableSelect } from "./variable-select.component";
 
 interface PropertyBindingRowProps {
@@ -21,16 +22,19 @@ export const PropertyBindingRow: React.FC<PropertyBindingRowProps> = (props) => 
 
   return (
     <div className="flex flex-col gap-1.5 rounded-md border border-border p-2">
-      <span className="text-xs">{label}</span>
-      <VariableSelect
-        label={`${label} ${en.variables}`}
-        type={property.variableType}
-        value={binding?.variableId ?? variableId}
-        variables={variables}
-        disabled={Boolean(binding)}
-        onChange={setVariableId}
-      />
+      <h5 className="font-medium text-sm">{label}</h5>
+      <InspectorRow label={binding ? en.boundVariable : en.variable}>
+        <VariableSelect
+          label={`${label} ${en.variables}`}
+          type={property.variableType}
+          value={binding?.variableId ?? variableId}
+          variables={variables}
+          disabled={Boolean(binding)}
+          onChange={setVariableId}
+        />
+      </InspectorRow>
       <Button
+        className="self-end"
         size="sm"
         variant={binding ? "outline" : "default"}
         disabled={!binding && !variableId}

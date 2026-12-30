@@ -1,5 +1,38 @@
-import type Konva from "konva";
+import Konva from "konva";
 import type { CropRect } from "../utils/crop-math";
+
+export interface CropImageTransform {
+  rotation: number;
+  flipH: boolean;
+  flipV: boolean;
+  sourceWidth: number;
+  sourceHeight: number;
+}
+
+/** Displays the full source in the crop overlay's coordinate space, without changing the layer. */
+export function createSourceImageCropPreview(
+  node: Konva.Image,
+  bounds: CropRect,
+  transform?: CropImageTransform,
+): Konva.Image | null {
+  const image = node.image();
+  if (!image) return null;
+  const width = transform?.sourceWidth ?? bounds.width;
+  const height = transform?.sourceHeight ?? bounds.height;
+  return new Konva.Image({
+    image,
+    x: bounds.x + bounds.width / 2,
+    y: bounds.y + bounds.height / 2,
+    width,
+    height,
+    offsetX: width / 2,
+    offsetY: height / 2,
+    rotation: transform?.rotation ?? 0,
+    scaleX: transform?.flipH ? -1 : 1,
+    scaleY: transform?.flipV ? -1 : 1,
+    listening: false,
+  });
+}
 
 /**
  * Expands a page node to show the full original image for crop editing.
@@ -10,13 +43,7 @@ export function expandPageNodeForCrop(
   nodeMap: Map<number, Konva.Node>,
   blockId: number,
   imageRect: CropRect,
-  transform?: {
-    rotation: number;
-    flipH: boolean;
-    flipV: boolean;
-    sourceWidth: number;
-    sourceHeight: number;
-  },
+  transform?: CropImageTransform,
 ): void {
   const pageNode = nodeMap.get(blockId);
   if (!pageNode?.getAttr("isPage")) return;

@@ -10,13 +10,13 @@ interface ImagePropertyActionsProps {
   hasImageFill: boolean;
   propertySidePanel: PropertySidePanel;
   onTogglePanel: (panel: PropertySidePanel) => void;
-  onCropImageFill?: () => void;
+  canCrop: boolean;
 }
 
 const triggerBase = "gap-1.5 px-2.5 h-8 text-xs whitespace-nowrap";
 
 export const ImagePropertyActions: React.FC<ImagePropertyActionsProps> = (props) => {
-  const { isImage, hasImageFill, propertySidePanel, onTogglePanel, onCropImageFill } = props;
+  const { isImage, hasImageFill, propertySidePanel, onTogglePanel, canCrop } = props;
 
   const { t } = useTranslation();
 
@@ -37,15 +37,14 @@ export const ImagePropertyActions: React.FC<ImagePropertyActionsProps> = (props)
         />
       )}
 
-      {hasImageFill && onCropImageFill && (
-        <Button
-          variant="ghost"
-          className={cn(triggerBase, "text-muted-foreground")}
-          onClick={onCropImageFill}
-        >
-          <Crop className="h-4 w-4" />
-          {t("tools.crop")}
-        </Button>
+      {canCrop && (
+        <PanelButton
+          panel="crop"
+          icon={<Crop className="h-4 w-4" />}
+          label={t("tools.crop")}
+          active={propertySidePanel === "crop"}
+          onToggle={onTogglePanel}
+        />
       )}
 
       <DropdownMenu>

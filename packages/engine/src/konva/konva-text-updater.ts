@@ -17,10 +17,12 @@ import {
   TEXT_VERTICAL_ALIGN,
   TEXT_WRAP,
 } from "../block/property-keys";
-import type { FontFaceReference } from "../typeface";
+import type { RuntimeTypefaceResolver } from "../render-adapter";
 import { colorToHex } from "../utils/color";
 import type { FormattedText } from "./formatted-text";
 import { resolveTextBackgroundBox } from "./konva-text-background";
+import { syncTextFontFade } from "./konva-text-font-fade";
+import { resolveCanvasTextFonts } from "./konva-text-fonts";
 
 export function updateTextNode(
   textNode: FormattedText,
@@ -29,24 +31,16 @@ export function updateTextNode(
   height: number,
   block?: BlockData,
   resolveBlock?: (id: number) => BlockData | undefined,
-  resolveTypeface?: (reference: FontFaceReference, authoredFamily: string) => string,
+  resolveTypeface?: RuntimeTypefaceResolver,
 ): { computedHeight: number | null; computedWidth: number | null } {
   const runs = resolveTextRuns(props);
-  textNode.textRuns(
-    resolveTypeface
-      ? runs.map((run) => ({
-          text: run.text,
-          style: {
-            ...run.style,
-            ...(run.style.fontFace
-              ? {
-                  fontFamily: resolveTypeface(run.style.fontFace, run.style.fontFamily ?? "Arial"),
-                }
-              : {}),
-          },
-        }))
-      : runs,
-  );
+  if (resolveTypeface) {
+    const rendered = resolveCanvasTextFonts(runs, textNode.textRuns(), resolveTypeface);
+    textNode.textRuns(rendered.runs);
+    syncTextFontFade(textNode, runs, rendered.loading);
+  } else {
+    textNode.textRuns(runs);
+  }
   const autoWidth = (props[TEXT_AUTO_WIDTH] as boolean) ?? false;
   textNode.align((props[TEXT_ALIGN] as string) ?? "left");
   textNode.lineHeight((props[TEXT_LINE_HEIGHT] as number) ?? 1.2);

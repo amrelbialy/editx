@@ -4,7 +4,12 @@ import type { BlockExportOptions, ExportOptions, ImageFillCrop } from "../editor
 import type { ImageAssetReference } from "../image-asset";
 import type { PageViewBounds, RendererPageView } from "../page-view";
 import type { RasterExportSnapshot } from "../raster-export-snapshot";
-import type { BlockClickEvent, BlockTransform, RendererAdapter } from "../render-adapter";
+import type {
+  BlockClickEvent,
+  BlockTransform,
+  RendererAdapter,
+  RuntimeTypefaceResolver,
+} from "../render-adapter";
 import type { FontFaceReference } from "../typeface";
 import type { CropRect } from "../utils/crop-math";
 import { exportPage, exportPageSnapshot } from "./konva-export-page";
@@ -39,7 +44,7 @@ export class KonvaRendererAdapter implements RendererAdapter {
   resolveBlock?: (id: number) => BlockData | undefined;
   resolveCapabilities?: (id: number) => BlockCapabilities | undefined;
   resolveImageAsset?: (reference: ImageAssetReference) => Promise<string>;
-  resolveTypeface?: (reference: FontFaceReference, authoredFamily: string) => string;
+  resolveTypeface?: RuntimeTypefaceResolver;
   onPagePointerDown?: (pageId: number) => void;
 
   async init(root: HTMLElement): Promise<void> {

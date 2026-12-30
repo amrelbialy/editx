@@ -1,8 +1,7 @@
-import type { EditxEngine, FontFaceReference } from "@editx/engine";
+import type { EditxEngine } from "@editx/engine";
 import { cn } from "@editx/ui";
 import type React from "react";
-import { useCallback, useMemo } from "react";
-import { DEFAULT_FONT_FAMILIES, useConfig } from "../../properties/config-context";
+import { useCallback } from "react";
 import type { PropertySidePanel } from "../../properties/property-store";
 import { usePropertyStore } from "../../properties/property-store";
 import { textGradientToCss } from "../../utils/text-gradient-css";
@@ -16,11 +15,10 @@ interface BlockPropertiesBarProps {
   engine: EditxEngine;
   blockId: number;
   blockType: "text" | "graphic" | "image" | "group";
-  onCropImageFill?: (blockId: number) => void;
 }
 
 export const BlockPropertiesBar: React.FC<BlockPropertiesBarProps> = (props) => {
-  const { engine, blockId, blockType, onCropImageFill } = props;
+  const { engine, blockId, blockType } = props;
 
   const propertySidePanel = usePropertyStore((s) => s.propertySidePanel);
   const setPropertySidePanel = usePropertyStore((s) => s.setPropertySidePanel);
@@ -28,22 +26,6 @@ export const BlockPropertiesBar: React.FC<BlockPropertiesBarProps> = (props) => 
   const isText = blockType === "text";
   const isImage = blockType === "image";
   const isGraphic = blockType === "graphic";
-  const config = useConfig();
-  const fontFamilies = config.text?.fonts ?? DEFAULT_FONT_FAMILIES;
-  // Template typeface sources register into the engine; list them once per selected block.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: blockId refreshes the registry snapshot.
-  const typefaceDefinitions = useMemo(() => engine.typeface.list(), [engine, blockId]);
-  const fontFaces = useMemo<FontFaceReference[]>(
-    () =>
-      typefaceDefinitions.flatMap((definition) =>
-        definition.faces.map((face) => ({
-          sourceId: definition.sourceId,
-          typefaceId: definition.id,
-          faceId: face.id,
-        })),
-      ),
-    [typefaceDefinitions],
-  );
 
   const {
     textState,
@@ -62,8 +44,6 @@ export const BlockPropertiesBar: React.FC<BlockPropertiesBarProps> = (props) => 
     getStyleRange,
     refresh,
     textSelectionRange,
-    fontFaces,
-    typefaceDefinitions,
   });
 
   const togglePanel = useCallback(
@@ -90,15 +70,9 @@ export const BlockPropertiesBar: React.FC<BlockPropertiesBarProps> = (props) => 
     <div className={toolbarClassName} data-text-toolbar>
       {isText && textState && (
         <TextFormatToolbar
-          engine={engine}
           textState={textState}
-          fontFamilies={fontFamilies}
-          fontFaces={fontFaces}
-          typefaceDefinitions={typefaceDefinitions}
           propertySidePanel={propertySidePanel}
           onTogglePanel={togglePanel}
-          onFontFamily={textFormat.handleFontFamily}
-          onFontFace={textFormat.handleFontFace}
           onBoldToggle={textFormat.handleBoldToggle}
           onItalicToggle={textFormat.handleItalicToggle}
           onFontSize={textFormat.handleFontSize}
@@ -121,11 +95,6 @@ export const BlockPropertiesBar: React.FC<BlockPropertiesBarProps> = (props) => 
         propertySidePanel={propertySidePanel}
         onTogglePanel={togglePanel}
         onOpacityChange={handleOpacityChange}
-        onCropImageFill={
-          onCropImageFill && engine.editor.getCropEditTarget(blockId) === "shape-image"
-            ? () => onCropImageFill?.(blockId)
-            : undefined
-        }
       />
 
       <GroupControls engine={engine} blockId={blockId} />

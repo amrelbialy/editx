@@ -19,6 +19,7 @@ import {
 } from "../block/property-keys";
 import { SetPropertyCommand } from "../controller/commands";
 import type { EngineCore } from "../engine-core";
+import { assertImagePlaceholderCropAllowed } from "../image-placeholder-permissions";
 import type { CropRect } from "../utils/crop-math";
 import { normalizeRotation, sourceCropToVisual, visualCropToSource } from "../utils/rotation-math";
 
@@ -82,6 +83,7 @@ export function commitCropToBlock(
     }
   }
 
+  assertImagePlaceholderCropAllowed(engine, blockId);
   engine.beginBatch();
   engine.exec(new SetPropertyCommand(store, blockId, CROP_X, sourceRect.x));
   engine.exec(new SetPropertyCommand(store, blockId, CROP_Y, sourceRect.y));

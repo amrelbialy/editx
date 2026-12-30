@@ -11,6 +11,7 @@ import { Grid2x2, Move, PaintBucket, Paintbrush, Shapes, Sun } from "lucide-reac
 import type React from "react";
 import { useTranslation } from "../../properties/i18n-context";
 import type { PropertySidePanel } from "../../properties/property-store";
+import { canCropLayer } from "../../utils/can-crop-layer";
 import { ImagePropertyActions } from "./image-property-actions.component";
 import { PanelButton } from "./panel-button.component";
 import { ShapeGeometryButton } from "./shape-geometry-button.component";
@@ -28,7 +29,6 @@ export interface BlockPropertyButtonsProps {
   propertySidePanel: PropertySidePanel;
   onTogglePanel: (panel: PropertySidePanel) => void;
   onOpacityChange: (value: number[]) => void;
-  onCropImageFill?: () => void;
 }
 
 export const BlockPropertyButtons: React.FC<BlockPropertyButtonsProps> = (props) => {
@@ -43,7 +43,6 @@ export const BlockPropertyButtons: React.FC<BlockPropertyButtonsProps> = (props)
     propertySidePanel,
     onTogglePanel,
     onOpacityChange,
-    onCropImageFill,
   } = props;
 
   const { t } = useTranslation();
@@ -59,7 +58,14 @@ export const BlockPropertyButtons: React.FC<BlockPropertyButtonsProps> = (props)
           onToggle={onTogglePanel}
         />
       )}
-      {!isText && !isImage && <ShapeGeometryButton engine={engine} blockId={blockId} />}
+      {!isText && !isImage && (
+        <ShapeGeometryButton
+          engine={engine}
+          blockId={blockId}
+          active={propertySidePanel === "shape"}
+          onToggle={onTogglePanel}
+        />
+      )}
 
       {isText && (
         <PanelButton
@@ -96,7 +102,7 @@ export const BlockPropertyButtons: React.FC<BlockPropertyButtonsProps> = (props)
         />
       )}
 
-      {!isText && !isImage && (
+      {(isText || engine.block.supportsStroke(blockId)) && (
         <PanelButton
           panel="stroke"
           icon={<Paintbrush className="h-4 w-4" />}
@@ -111,7 +117,7 @@ export const BlockPropertyButtons: React.FC<BlockPropertyButtonsProps> = (props)
         hasImageFill={hasImageFill}
         propertySidePanel={propertySidePanel}
         onTogglePanel={onTogglePanel}
-        onCropImageFill={onCropImageFill}
+        canCrop={canCropLayer(engine, blockId)}
       />
 
       <PanelButton

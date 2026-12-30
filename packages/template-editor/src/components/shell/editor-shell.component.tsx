@@ -8,18 +8,15 @@ import { useDocumentReplacement } from "../../hooks/use-document-replacement";
 import { useEngine } from "../../hooks/use-engine";
 import { useHostedPresetCatalog } from "../../hooks/use-hosted-preset-catalog";
 import { useInlineTextEditing } from "../../hooks/use-inline-text-editing";
-import { usePropertyPanel } from "../../hooks/use-property-panel";
-import { useTemplateEditorMode } from "../../hooks/use-template-editor-mode";
+import { usePanelNavigation } from "../../hooks/use-panel-navigation";
 import { useTemplateFileActions } from "../../hooks/use-template-file-actions";
 import { en } from "../../i18n/en";
 import { PropertyStoreProvider } from "../../properties/property-store";
-import { useEditorPanel } from "../../store/use-editor-panel";
+import { defaultTypefaceSources } from "../../sources/default-typeface-source";
 import type { TemplateEditorProps } from "../../template-editor.types";
 import { useEditorTheme } from "../../theme/use-editor-theme";
 import { PageLabels } from "../page-navigation/page-labels.component";
 import { InspectorPanel } from "../panels/inspector/inspector-panel.component";
-import type { PageSettingsView } from "../panels/page-settings/page-settings-panel.component";
-import { PropertySidePanelView } from "../property-panels/property-side-panel.component";
 import { CanvasArea } from "./canvas-area.component";
 import { BlockActionOverlay } from "./contextual-bar/block-action-overlay.component";
 import { ContextualPropertiesBar } from "./contextual-bar/contextual-properties-bar.component";
@@ -34,7 +31,7 @@ export const EditorShell: React.FC<TemplateEditorProps> = (props) => {
     className,
     style,
     theme,
-    typefaceSources = [],
+    typefaceSources = defaultTypefaceSources,
     onReady,
     onError,
   } = props;
@@ -62,25 +59,28 @@ export const EditorShell: React.FC<TemplateEditorProps> = (props) => {
     error: actionError,
     run: runDocument,
   } = useDocumentNavigation(engine);
-  const { panel, setPanel, togglePanel } = useEditorPanel();
   const themeStyle = useEditorTheme(theme);
-  const { mode, onModeChange: requestModeChange } = useTemplateEditorMode(props, engine, setPanel);
   const replacement = useDocumentReplacement(engine, props.confirmDocumentReplacement);
   const fileActions = useTemplateFileActions(engine, props, replacement);
-  const selectedLayer = navigation?.layers.find(({ selected }) => selected);
-  const property = usePropertyPanel(engine, selectedLayer?.id);
+  const selectedLayers = navigation?.layers.filter(({ selected }) => selected);
+  const selectedId = selectedLayers?.length === 1 ? selectedLayers[0]?.id : undefined;
+  const {
+    mode,
+    activePanel,
+    propertyPanel,
+    imageSrc,
+    documentRequest,
+    openProperty,
+    openInspector,
+    openDocument,
+    toggleDockPanel,
+    onModeChange,
+  } = usePanelNavigation(props, engine, selectedId, runDocument);
   const presetCatalog = useHostedPresetCatalog(props.presetCatalog);
   const textEditing = useInlineTextEditing(engine, mode !== "preview", textOverlayHost);
 
   const [portalContainer, setPortalContainer] = useState<HTMLDivElement | null>(null);
-  const [documentRequest, setDocumentRequest] = useState<{
-    view: PageSettingsView;
-    id: number;
-  }>({ view: "settings", id: 0 });
-
   const disabled = status !== "ready";
-  const activePanel = mode === "preview" ? null : panel;
-  const propertyPanel = mode === "preview" ? null : property.panel;
   const visibleDockEntries =
     mode === "creator" ? dockEntries : mode === "personalization" ? personalizationDockEntries : [];
   const navigatePage = (id: number) =>
@@ -96,19 +96,6 @@ export const EditorShell: React.FC<TemplateEditorProps> = (props) => {
             engine.editor.fitToScreen();
           })
       : undefined;
-  const toggleDockPanel = (id: Parameters<typeof togglePanel>[0]) => {
-    if (propertyPanel) {
-      property.setPanel(null);
-      setPanel(id);
-    } else {
-      togglePanel(id);
-    }
-  };
-  const openDocument = (view: PageSettingsView) => {
-    setDocumentRequest((current) => ({ view, id: current.id + 1 }));
-    property.setPanel(null);
-    setPanel("document");
-  };
 
   return (
     // biome-ignore lint/a11y/noStaticElementInteractions: Delegate shortcuts only from focused editor descendants.
@@ -131,10 +118,10 @@ export const EditorShell: React.FC<TemplateEditorProps> = (props) => {
             pages={navigation?.pages}
             activePageId={navigation?.activePageId}
             onPageChange={navigatePage}
-            onModeChange={requestModeChange}
+            onModeChange={onModeChange}
             documentOpen={activePanel === "document"}
             onDocument={() =>
-              activePanel === "document" ? setPanel(null) : openDocument("settings")
+              activePanel === "document" ? toggleDockPanel("document") : openDocument("settings")
             }
             canFitSelection={Boolean(navigation?.layers.some(({ selected }) => selected))}
             onZoomOut={() => run((engine) => engine.editor.zoomOut())}
@@ -149,76 +136,69 @@ export const EditorShell: React.FC<TemplateEditorProps> = (props) => {
           />
           <PropertyStoreProvider
             panel={propertyPanel}
-            onPanelChange={property.setPanel}
-            imageSrc={property.imageSrc}
+            onPanelChange={openProperty}
+            imageSrc={imageSrc}
             textEditing={textEditing}
           >
             <div className="te-workspace flex-col @3xl/editor:flex-row">
               {mode !== "preview" && (
                 <Dock
                   entries={visibleDockEntries}
-                  active={propertyPanel ? null : activePanel}
+                  active={activePanel}
                   activeTriggerRef={activeDockTrigger}
                   disabled={disabled}
                   onToggle={toggleDockPanel}
                 />
               )}
-              {engine && selectedLayer && propertyPanel ? (
-                <PropertySidePanelView
-                  key={`${selectedLayer.id}-${propertyPanel}`}
-                  engine={engine}
-                  blockId={selectedLayer.id}
-                  panel={propertyPanel}
-                  styleEditable={selectedLayer.styleEditable}
-                  contentReplaceable={selectedLayer.contentReplaceable}
-                  onClose={() => property.setPanel(null)}
-                />
-              ) : activePanel === "inspector" ? (
-                engine &&
-                navigation && (
-                  <InspectorPanel
-                    engine={engine}
-                    navigation={navigation}
-                    run={runDocument}
-                    onClose={() => togglePanel("inspector")}
-                  />
-                )
-              ) : (
-                engine &&
-                navigation &&
-                activePanel && (
-                  <SidePanel title={en[activePanel]} onClose={() => togglePanel(activePanel)}>
-                    <DockPanelContent
+              {activePanel === "inspector"
+                ? engine &&
+                  navigation && (
+                    <InspectorPanel
                       engine={engine}
                       navigation={navigation}
-                      mode={mode}
-                      panel={activePanel}
-                      documentRequest={documentRequest}
-                      assetSources={registeredAssetSources}
+                      propertyPanel={propertyPanel}
                       typefaceSources={typefaceSources}
-                      templateCatalog={props.templateCatalog}
-                      presetCatalog={presetCatalog}
-                      replacement={replacement}
                       run={runDocument}
-                      onNavigatePage={navigatePage}
-                      onAddPage={addPage}
+                      onBack={() => openProperty(null)}
+                      onClose={() => toggleDockPanel("inspector")}
                     />
-                  </SidePanel>
-                )
-              )}
+                  )
+                : engine &&
+                  navigation &&
+                  activePanel && (
+                    <SidePanel title={en[activePanel]} onClose={() => toggleDockPanel(activePanel)}>
+                      <DockPanelContent
+                        engine={engine}
+                        navigation={navigation}
+                        mode={mode}
+                        panel={activePanel}
+                        documentRequest={documentRequest}
+                        assetSources={registeredAssetSources}
+                        templateCatalog={props.templateCatalog}
+                        presetCatalog={presetCatalog}
+                        replacement={replacement}
+                        run={runDocument}
+                        onNavigatePage={navigatePage}
+                        onAddPage={addPage}
+                      />
+                    </SidePanel>
+                  )}
               <CanvasArea
                 canvasRef={canvasRef}
                 textOverlayHost={textOverlayHost}
                 status={status}
                 error={error}
                 pageLabels={
-                  mode !== "preview" && engine && navigation?.pages.length ? (
+                  mode !== "preview" &&
+                  propertyPanel !== "crop" &&
+                  engine &&
+                  navigation?.pages.length ? (
                     <PageLabels engine={engine} pages={navigation.pages} />
                   ) : undefined
                 }
                 onAddPage={addPage}
                 blockActions={
-                  mode === "creator" && engine && navigation ? (
+                  mode === "creator" && propertyPanel !== "crop" && engine && navigation ? (
                     <BlockActionOverlay
                       engine={engine}
                       layers={navigation.layers}
@@ -227,13 +207,13 @@ export const EditorShell: React.FC<TemplateEditorProps> = (props) => {
                   ) : undefined
                 }
                 contextualBar={
-                  mode !== "preview" && engine && navigation ? (
+                  mode !== "preview" && propertyPanel !== "crop" && engine && navigation ? (
                     <ContextualPropertiesBar
                       engine={engine}
                       layers={navigation.layers}
                       selectedPageId={navigation.selectedPageId}
                       run={runDocument}
-                      onOpenInspector={() => toggleDockPanel("inspector")}
+                      onOpenInspector={openInspector}
                       onResizePage={() => openDocument("resize")}
                       mode={mode}
                     />

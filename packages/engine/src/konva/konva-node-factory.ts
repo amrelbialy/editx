@@ -9,8 +9,7 @@ import {
   SIZE_WIDTH,
   VISIBLE,
 } from "../block/property-keys";
-import type { BlockTransform } from "../render-adapter";
-import type { FontFaceReference } from "../typeface";
+import type { BlockTransform, RuntimeTypefaceResolver } from "../render-adapter";
 import { FormattedText } from "./formatted-text";
 import { createGroupNode, updateGroupNode } from "./konva-group-node";
 import type { RuntimeImageAssetResolver } from "./konva-image-source";
@@ -41,13 +40,13 @@ export class KonvaNodeFactory {
   #stage: Konva.Stage;
   #webgl: WebGLFilterRenderer | null;
   #resolveAsset?: RuntimeImageAssetResolver;
-  #resolveTypeface?: (reference: FontFaceReference, authoredFamily: string) => string;
+  #resolveTypeface?: RuntimeTypefaceResolver;
 
   constructor(
     stage: Konva.Stage,
     webgl?: WebGLFilterRenderer | null,
     resolveAsset?: RuntimeImageAssetResolver,
-    resolveTypeface?: (reference: FontFaceReference, authoredFamily: string) => string,
+    resolveTypeface?: RuntimeTypefaceResolver,
   ) {
     this.#stage = stage;
     this.#webgl = webgl ?? null;

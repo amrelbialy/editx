@@ -1,3 +1,4 @@
+import { cropTranslations } from "./crop";
 import { pageTranslations } from "./pages";
 import { projectTranslations } from "./project";
 
@@ -99,12 +100,7 @@ export const en = {
   "zoom.preset": "{{percent}}% Zoom",
 
   // Crop panel
-  "crop.aspectRatio": "Aspect Ratio",
-  "crop.resize": "Resize",
-  "crop.width": "Width",
-  "crop.height": "Height",
-  "crop.lockRatio": "Lock aspect ratio",
-  "crop.unlockRatio": "Unlock aspect ratio",
+  ...cropTranslations,
 
   // Rotate panel
   "rotate.rotate": "Rotate",

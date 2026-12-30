@@ -8,8 +8,9 @@ pages and the active page's layers in one panel. Its **Pages** list adds, switch
 and each page's options menu duplicates, reorders, and deletes it without deleting the last page.
 Scroll over the canvas to move through the numbered pages, or select a page in the list to jump
 directly to it. The canvas also has an **Add page** button.
-Layers are listed front to back, including group members, and stay in sync with canvas selection. Layer controls
-support visibility, locking, duplication, and deletion; edits go through engine history.
+Layers are listed front to back, including group members, and stay in sync with canvas selection.
+Each layer menu mirrors the canvas toolbar's ordering, duplicate, delete, lock, and applicable
+ungroup actions for that row. Visibility remains available beside the menu. Edits go through engine history.
 
 The dock moves to the bottom in narrow editor containers. Only one side panel is open at a time.
 The contextual bar follows the selected layer type and exposes text formatting, shape and fill,
@@ -25,20 +26,46 @@ or layer name with an inline rename button. For one selected layer it shows a **
 **Position & Size** sub-view, **Character** typography for text, shape geometry, fill, stroke,
 shadow, data binding, and template permissions.
 Controls are limited by the selected layer's capabilities; parent restrictions still apply even
-if the layer allows an action.
-The **Document** panel shows **Page Settings** for the active page: its size, display unit, and
-background. The page background opens the same color picker as layer Fill and Stroke, with hex
+if the layer allows an action. Inspector and document settings organize related controls under
+section headings with visible field labels. Icon-only layout and alignment options show their
+names on hover or keyboard focus.
+Fill, Stroke, and Shadow switches sit beside their section headings. Open **Template settings**
+from the layer inspector to manage **Data binding** and **Editing permissions** in a separate view.
+The info icons beside those headings explain the options on hover or keyboard focus.
+
+Toolbar shortcuts and the Inspector's settings links open the same detail views. Use **Back**
+to return to the layer overview. For an image layer or an image-filled shape, open **Crop**
+from either place, drag the handles on the canvas or choose an aspect ratio, then apply or
+cancel. Drag the handles in place, enter exact crop dimensions, or choose an aspect ratio
+preset while the rest of the template stays visible. Crop uses the same Aspect Ratio and
+Resize controls as the Image Editor.
+Image adjustments and filters are
+also available from both places.
+The **Document** panel shows **Page Settings** for the active page: its size, display unit, layout
+direction, and background. The **Layout** row has vertical and horizontal icons that change how
+pages are arranged on the canvas without resizing any page, changing the saved document, or
+adding an undo step.
+The page background opens the same color picker as layer Fill and Stroke, with hex
 entry and preset swatches. **Resize Page** opens a sub-panel with exact dimensions, an
 aspect-ratio lock, an **Apply** button, and size presets. The same page settings appear in the
 **Inspector** when no layer is selected. Dimensions can be entered in px, in, cm, or mm using a local 96 px/in
-conversion; changing the display unit does not edit the document. **Text**, **Shapes**, **Images**, and **Uploads** insert
+conversion; changing the display unit does not edit the document. **Text**, **Shapes**, and **Images** insert
 one selected, undoable layer. Text and Shapes use searchable, categorized galleries: each category
 previews its presets in a horizontal slider, and **More** opens a focused grid for that category
 with a back button, like Templates and Images. Text includes plain styles, rich run styles,
 multi-layer combinations, and curved text. Shapes include filled, outlined, gradient, image-filled,
-and abstract geometry from the preset catalog. Host typefaces use the same slider with
-source-driven search. Upload accepts drag-and-drop or file-picker images up
-to 5 MB when the source supports uploads.
+and abstract geometry from the preset catalog. Select a text layer and click its current font in
+the toolbar or Character section to open **Typefaces**. **In this file** lists fonts already used
+in the document; **All typefaces** lists fonts from the selected catalog. A choice formats the
+selected characters during inline editing,
+or the entire selected text layer otherwise; it never inserts a new layer.
+Changing a typeface keeps the previous font visible while the selected face loads, then switches
+directly to the selected face and fades back to full opacity. Cached changes also fade in.
+If a layer has no previous font to show, its fallback text dims only after 200 ms of loading.
+The effect respects reduced-motion preferences and does not change saved opacity or exports.
+In **Images → Image Uploads**, choose **Add File** to insert an image up to 5 MB. If the host
+configures an upload source, the editor uses that source. Otherwise, the file is embedded in
+the document without being sent to a server.
 
 The editor initializes an `editx-template` document with default metadata before `onReady`, so
 the public `engine.template` APIs are immediately available. The **Variables** dock creates,
@@ -174,7 +201,7 @@ skeleton while it loads and silently fall back to the built-in presets if the re
 validation fails. Invalid presets are skipped individually. Each thumbnail shows its own skeleton
 and, if the image cannot load, a placeholder with the preset name so it remains insertable.
 
-For one selected layer, the Inspector's **Data binding** controls bind compatible color, number,
+For one selected layer, **Template settings → Data binding** binds compatible color, number,
 boolean, image, and text properties to variables. **Whole-field text** replaces all authored text
 from one text variable; **Inline variable references** instead preserve authored runs and append
 references within that text source. Image layers and image-filled graphics also expose placeholder
@@ -254,6 +281,19 @@ optional `cursor`, and `signal`; list failures and empty results are shown in th
 dispatches resolution by `sourceId`, stores image and font references rather than resolved URLs,
 and aborts stale catalog or upload work. Source IDs must therefore remain stable for the lifetime
 of saved designs.
+
+When `typefaceSources` is omitted, Typefaces uses the
+[versioned Editx catalog](https://editxcatalog.blob.core.windows.net/presets/typefaces/2/manifest.json)
+of 300 families. Search covers the full catalog, and scrolling to the end loads the next page.
+The browser downloads Latin WOFF2 files from version-pinned Fontsource packages on jsDelivr
+as rows come into view or fonts are used in the document. Other scripts may fall back to
+another font. Provide your own sources to replace the default catalog, or pass
+`typefaceSources={[]}` to show only fonts already used in the file.
+
+The checked-in catalog snapshot was generated with
+`node packages/template-editor/catalogs/typefaces/generate-v2.mjs`. Keep published manifests
+immutable: expand the catalog under a new version and retain the published face IDs and
+package versions for saved documents.
 
 The Images panel opens to an overview with scroll-snap preview rows and compact arrow controls.
 **More** opens a source's two-column photo gallery. In that gallery, scrolling to the end loads the

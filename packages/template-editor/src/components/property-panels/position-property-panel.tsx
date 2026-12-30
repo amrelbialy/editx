@@ -1,5 +1,4 @@
-import type { EditxEngine } from "@editx/engine";
-import { cn, Input, Section, Tooltip, TooltipContent, TooltipTrigger } from "@editx/ui";
+import { cn, Tooltip, TooltipContent, TooltipTrigger } from "@editx/ui";
 import {
   AlignCenterHorizontal,
   AlignCenterVertical,
@@ -13,11 +12,8 @@ import {
   ChevronUp,
 } from "lucide-react";
 import type React from "react";
-import { useCallback, useEffect, useState } from "react";
 
 interface PositionPropertyPanelProps {
-  engine: EditxEngine;
-  blockId: number;
   onBringForward?: () => void;
   onSendBackward?: () => void;
   onBringToFront?: () => void;
@@ -25,104 +21,10 @@ interface PositionPropertyPanelProps {
   onAlign?: (direction: "left" | "center" | "right" | "top" | "middle" | "bottom") => void;
 }
 
-interface PosState {
-  x: number;
-  y: number;
-  width: number;
-  height: number;
-}
-
-function readPos(engine: EditxEngine, blockId: number): PosState {
-  const pos = engine.block.getPosition(blockId);
-  const size = engine.block.getSize(blockId);
-
-  return { x: pos.x, y: pos.y, width: size.width, height: size.height };
-}
-
-export const PositionPropertyPanel: React.FC<PositionPropertyPanelProps> = ({
-  engine,
-  blockId,
-  onBringForward,
-  onSendBackward,
-  onBringToFront,
-  onSendToBack,
-  onAlign,
-}) => {
-  const [state, setState] = useState(() => readPos(engine, blockId));
-
-  useEffect(() => {
-    setState(readPos(engine, blockId));
-  }, [engine, blockId]);
-
-  // Re-sync when undo/redo changes engine state
-  useEffect(() => {
-    return engine.onHistoryChanged(() => setState(readPos(engine, blockId)));
-  }, [engine, blockId]);
-
-  const update = useCallback(() => setState(readPos(engine, blockId)), [engine, blockId]);
-
-  const handlePosX = useCallback(
-    (e: React.ChangeEvent<HTMLInputElement>) => {
-      const val = parseFloat(e.target.value);
-      if (!Number.isNaN(val)) {
-        engine.block.setPosition(blockId, val, state.y);
-        update();
-      }
-    },
-    [engine, blockId, state.y, update],
-  );
-
-  const handlePosY = useCallback(
-    (e: React.ChangeEvent<HTMLInputElement>) => {
-      const val = parseFloat(e.target.value);
-      if (!Number.isNaN(val)) {
-        engine.block.setPosition(blockId, state.x, val);
-        update();
-      }
-    },
-    [engine, blockId, state.x, update],
-  );
-
-  const handleWidth = useCallback(
-    (e: React.ChangeEvent<HTMLInputElement>) => {
-      const val = parseFloat(e.target.value);
-      if (!Number.isNaN(val) && val > 0) {
-        engine.block.setSize(blockId, val, state.height);
-        update();
-      }
-    },
-    [engine, blockId, state.height, update],
-  );
-
-  const handleHeight = useCallback(
-    (e: React.ChangeEvent<HTMLInputElement>) => {
-      const val = parseFloat(e.target.value);
-      if (!Number.isNaN(val) && val > 0) {
-        engine.block.setSize(blockId, state.width, val);
-        update();
-      }
-    },
-    [engine, blockId, state.width, update],
-  );
-
+export const PositionPropertyPanel: React.FC<PositionPropertyPanelProps> = (props) => {
+  const { onBringForward, onSendBackward, onBringToFront, onSendToBack, onAlign } = props;
   return (
     <div className="flex flex-col gap-4">
-      {/* Position */}
-      <Section label="Position">
-        <div className="grid grid-cols-2 gap-2">
-          <Input type="number" label="X" value={state.x} onChange={handlePosX} />
-          <Input type="number" label="Y" value={state.y} onChange={handlePosY} />
-        </div>
-      </Section>
-
-      {/* Size */}
-      <Section label="Size">
-        <div className="grid grid-cols-2 gap-2">
-          <Input type="number" label="W" value={state.width} onChange={handleWidth} />
-          <Input type="number" label="H" value={state.height} onChange={handleHeight} />
-        </div>
-      </Section>
-
       {/* Move (z-order) */}
       {(onBringForward || onSendBackward || onBringToFront || onSendToBack) && (
         <div className="flex flex-col gap-1.5">

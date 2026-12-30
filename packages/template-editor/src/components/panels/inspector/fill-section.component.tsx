@@ -1,8 +1,12 @@
 import { colorToHex, type EditxEngine, hexToColor } from "@editx/engine";
-import { Button, ColorSwatch, Section } from "@editx/ui";
+import { ColorSwatch, SwitchField } from "@editx/ui";
 import type React from "react";
 import { en } from "../../../i18n/en";
+import { useTranslation } from "../../../properties/i18n-context";
 import { GraphicImageFill } from "../graphic-image-fill.component";
+import { InspectorRow } from "./inspector-row.component";
+import { InspectorSection } from "./inspector-section.component";
+import { PropertyLink } from "./property-link.component";
 
 interface FillSectionProps {
   engine: EditxEngine;
@@ -14,26 +18,28 @@ interface FillSectionProps {
 
 export const FillSection: React.FC<FillSectionProps> = (props) => {
   const { engine, blockId, styleEditable, contentReplaceable, run } = props;
+  const { t } = useTranslation();
   const color = engine.block.getFillSolidColor(blockId);
   const fillId = engine.block.getFill(blockId);
   const fillKind = fillId === null ? null : engine.block.getKind(fillId);
+  const enabled = engine.block.isFillEnabled(blockId);
 
   return (
-    <Section label={en.fill} separator>
-      <Button
-        size="sm"
-        variant={engine.block.isFillEnabled(blockId) ? "default" : "outline"}
-        aria-label={en.fill}
-        aria-pressed={engine.block.isFillEnabled(blockId)}
-        disabled={!styleEditable}
-        onClick={() =>
-          run(() => engine.block.setFillEnabled(blockId, !engine.block.isFillEnabled(blockId)))
-        }
-      >
-        {en.fill}
-      </Button>
+    <InspectorSection
+      label={en.fill}
+      separator
+      action={
+        <SwitchField
+          label={en.fill}
+          hideLabel
+          checked={enabled}
+          disabled={!styleEditable}
+          onChange={(next) => run(() => engine.block.setFillEnabled(blockId, next))}
+        />
+      }
+    >
       {color && (
-        <div className="flex items-center gap-2">
+        <InspectorRow label={en.fillColor}>
           <ColorSwatch
             aria-label={en.fillColor}
             value={colorToHex(color)}
@@ -44,9 +50,9 @@ export const FillSection: React.FC<FillSectionProps> = (props) => {
               )
             }
           />
-          <span className="text-muted-foreground text-xs">{en.fillColor}</span>
-        </div>
+        </InspectorRow>
       )}
+      <PropertyLink panel="fill" label={t("inspector.fillSettings")} />
       {fillKind === "image" && (
         <GraphicImageFill
           engine={engine}
@@ -56,6 +62,6 @@ export const FillSection: React.FC<FillSectionProps> = (props) => {
           run={run}
         />
       )}
-    </Section>
+    </InspectorSection>
   );
 };

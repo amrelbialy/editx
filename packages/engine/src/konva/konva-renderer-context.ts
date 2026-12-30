@@ -4,14 +4,14 @@ import type { BlockCapabilities } from "../block/block-capabilities";
 import type { ImageFillCrop } from "../editor-types";
 import type { ImageAssetReference } from "../image-asset";
 import type { RendererPageView } from "../page-view";
-import type { BlockClickEvent, BlockTransform } from "../render-adapter";
-import type { FontFaceReference } from "../typeface";
+import type { BlockClickEvent, BlockTransform, RuntimeTypefaceResolver } from "../render-adapter";
 import type { CropRect } from "../utils/crop-math";
 import type { KonvaCamera } from "./konva-camera";
 import type { KonvaCropOverlay } from "./konva-crop-overlay";
 import type { KonvaHoverOutline } from "./konva-hover-outline";
 import type { KonvaImageFillCrop } from "./konva-image-fill-crop";
 import type { KonvaNodeFactory } from "./konva-node-factory";
+import type { SourceCropPreview } from "./konva-source-crop-preview";
 import type { WebGLFilterRenderer } from "./webgl-filter-renderer";
 
 export interface KonvaRendererCallbacks {
@@ -34,7 +34,7 @@ export interface KonvaRendererCallbacks {
   resolveBlock?: (id: number) => BlockData | undefined;
   resolveCapabilities?: (id: number) => BlockCapabilities | undefined;
   resolveImageAsset?: (reference: ImageAssetReference) => Promise<string>;
-  resolveTypeface?: (reference: FontFaceReference, authoredFamily: string) => string;
+  resolveTypeface?: RuntimeTypefaceResolver;
 }
 
 export class KonvaRendererContext {
@@ -61,12 +61,14 @@ export class KonvaRendererContext {
   updateAccentColor?: (color: string) => void;
   groupContext: number[] = [];
   cropPageOffset = { x: 0, y: 0 };
+  sourceImageCropPreview?: SourceCropPreview;
   canvasInteractionEnabled = true;
 
   constructor(readonly callbacks: KonvaRendererCallbacks) {}
 
   getCropFitRect(): CropRect | null {
     if (!this.cropOverlay?.isVisible() || this.cropOverlay.isBlockMode()) return null;
+    if (this.sourceImageCropPreview) return null;
     return this.cropOverlay.getCropRect() ?? this.cropOverlay.getImageRect();
   }
 }

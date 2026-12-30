@@ -172,9 +172,25 @@ describe("exact text font faces", () => {
       typefaceResolver: () => ({ bytes: new Uint8Array([1]) }),
     });
 
-    expect(engine.typeface.getRenderFamily(reference, "Inter")).toBe("Inter");
+    const onLoading = vi.fn();
+    expect(renderer.resolveTypeface?.(reference, "Inter", onLoading)).toBe("Inter");
+    expect(onLoading).toHaveBeenCalledOnce();
+    expect(onLoading).toHaveBeenCalledWith("loading");
     await vi.waitFor(() => expect(engine.typeface.getState(reference).status).toBe("loaded"));
     expect(renderer.invalidateTypeface).toHaveBeenCalledWith(reference);
+    renderer.resolveTypeface?.(reference, "Inter", onLoading);
+    expect(onLoading).toHaveBeenCalledOnce();
+  });
+
+  it("keeps the fallback visible after a failed render lookup without immediately retrying", async () => {
+    const resolver = vi.fn().mockRejectedValue(new Error("Font unavailable"));
+    const engine = new EditxEngine({ typefaces: [definition], typefaceResolver: resolver });
+    expect(engine.typeface.getRenderFamily(reference, "Inter")).toBe("Inter");
+    await vi.waitFor(() => expect(engine.typeface.getState(reference).status).toBe("error"));
+
+    expect(engine.typeface.getRenderFamily(reference, "Inter")).toBe("Inter");
+    expect(engine.typeface.getState(reference).status).toBe("error");
+    expect(resolver).toHaveBeenCalledOnce();
   });
 
   it("pins an explicit fallback into export snapshots before measurement", async () => {

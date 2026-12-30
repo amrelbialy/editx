@@ -85,7 +85,7 @@ export class TypefaceAPI {
   getRenderFamily(reference: FontFaceReference, authoredFamily: string): string {
     const state = this.getState(reference);
     if (state.status === "loaded" || state.status === "fallback") return state.family;
-    void this.#load(reference).catch(() => undefined);
+    if (state.status === "idle") void this.#load(reference).catch(() => undefined);
     return authoredFamily;
   }
   async acquire(reference: FontFaceReference): Promise<FontFaceLease> {

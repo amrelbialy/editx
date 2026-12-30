@@ -103,15 +103,12 @@ export class KonvaCamera {
   getZoom(): number {
     return this.#zoom;
   }
-
   panTo(x: number, y: number): void {
     this.#applyImmediately(this.#zoom, { x, y });
   }
-
   panBy(dx: number, dy: number): void {
     this.#applyImmediately(this.#zoom, { x: this.#pan.x + dx, y: this.#pan.y + dy });
   }
-
   getPan(): { x: number; y: number } {
     return { ...this.#pan };
   }
@@ -134,18 +131,7 @@ export class KonvaCamera {
   }
 
   fitToScreen(opts: { width: number; height: number; padding: number }, animate = false): void {
-    const stageW = this.#stage.width();
-    const stageH = this.#stage.height();
-    const scaleX = (stageW - opts.padding * 2) / opts.width;
-    const scaleY = (stageH - opts.padding * 2) / opts.height;
-    const scale = clampZoom(Math.min(scaleX, scaleY));
-
-    const targetPan = {
-      x: (stageW - opts.width * scale) / 2,
-      y: (stageH - opts.height * scale) / 2,
-    };
-
-    this.#applyTarget(scale, targetPan, animate);
+    this.fitToRect({ x: 0, y: 0, width: opts.width, height: opts.height }, opts.padding, animate);
   }
 
   centerOnRect(

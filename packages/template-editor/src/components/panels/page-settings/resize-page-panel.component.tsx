@@ -1,11 +1,12 @@
 import type { EditxEngine } from "@editx/engine";
-import { Button, cn, IconButton, Input, Section } from "@editx/ui";
+import { Button, cn, IconButton, Input, ResizePresets } from "@editx/ui";
 import { ArrowLeft, Link, Unlink } from "lucide-react";
 import type React from "react";
 import { useState } from "react";
 import { en } from "../../../i18n/en";
 import { useConfig } from "../../../properties/config-context";
-import { ResizePresets } from "../../property-panels/resize-presets";
+import { useTranslation } from "../../../properties/i18n-context";
+import { InspectorSection } from "../inspector/inspector-section.component";
 import { type PageUnit, toPixels, toUnit } from "./page-units";
 import { UnitSelect } from "./unit-select.component";
 
@@ -26,6 +27,7 @@ export const ResizePagePanel: React.FC<ResizePagePanelProps> = (props) => {
   const currentHeight = toUnit(page.height, unit);
 
   const config = useConfig();
+  const { t } = useTranslation();
 
   const [widthText, setWidthText] = useState(String(currentWidth));
   const [heightText, setHeightText] = useState(String(currentHeight));
@@ -65,7 +67,7 @@ export const ResizePagePanel: React.FC<ResizePagePanelProps> = (props) => {
         <div className="flex flex-1 flex-col gap-2">
           <Input
             type="number"
-            label={en.sizeW}
+            label={en.width}
             aria-label={en.width}
             labelClassName="w-12"
             suffix={unit}
@@ -80,7 +82,7 @@ export const ResizePagePanel: React.FC<ResizePagePanelProps> = (props) => {
           />
           <Input
             type="number"
-            label={en.sizeH}
+            label={en.height}
             aria-label={en.height}
             labelClassName="w-12"
             suffix={unit}
@@ -115,15 +117,17 @@ export const ResizePagePanel: React.FC<ResizePagePanelProps> = (props) => {
       <Button className="h-8 w-full" disabled={!valid || !changed} onClick={apply}>
         {en.apply}
       </Button>
-      <Section label={en.sizePresets} separator>
+      <InspectorSection label={en.sizePresets} separator>
         <ResizePresets
           groups={config.page.resizePresets}
           activePreset={activePreset}
+          more={en.morePresets}
+          less={t("gallery.less")}
           onSelect={(preset) =>
             run(() => engine.scene.resizePage(pageId, preset.width, preset.height))
           }
         />
-      </Section>
+      </InspectorSection>
     </div>
   );
 };

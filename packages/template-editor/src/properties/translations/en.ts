@@ -1,7 +1,9 @@
+import { inspectorTranslations } from "./inspector";
 import { pageTranslations } from "./pages";
 import { projectTranslations } from "./project";
 
 export const en = {
+  ...inspectorTranslations,
   ...pageTranslations,
   ...projectTranslations,
   // Topbar
@@ -98,14 +100,6 @@ export const en = {
   "zoom.out": "Zoom Out",
   "zoom.preset": "{{percent}}% Zoom",
 
-  // Crop panel
-  "crop.aspectRatio": "Aspect Ratio",
-  "crop.resize": "Resize",
-  "crop.width": "Width",
-  "crop.height": "Height",
-  "crop.lockRatio": "Lock aspect ratio",
-  "crop.unlockRatio": "Unlock aspect ratio",
-
   // Rotate panel
   "rotate.rotate": "Rotate",
   "rotate.ccw": "Rotate 90° counter-clockwise",
@@ -127,6 +121,7 @@ export const en = {
   "block.bold": "Bold",
   "block.italic": "Italic",
   "block.underline": "Underline",
+  "block.fontSizePresets": "Font size presets",
   "block.strikethrough": "Strikethrough",
   "block.clearFormatting": "Clear Formatting",
   "block.textAlignment": "Text alignment",
@@ -144,6 +139,7 @@ export const en = {
   "font.loading": "Loading",
   "font.missing": "Missing",
   "font.picker": "Font",
+  "panel.typefaces": "Typefaces",
 
   // Loading & errors
   "loading.image": "Loading image...",

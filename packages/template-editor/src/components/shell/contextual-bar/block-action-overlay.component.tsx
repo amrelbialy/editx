@@ -1,6 +1,6 @@
 import type { EditxEngine } from "@editx/engine";
 import { type FC, useEffect, useRef, useState } from "react";
-import { useContextualActions } from "../../../hooks/use-contextual-actions";
+import { createLayerActions } from "../../../hooks/create-layer-actions";
 import type { LayerRow } from "../../../hooks/use-document-navigation";
 import { BlockActionControls } from "./block-action-controls.component";
 
@@ -15,7 +15,11 @@ export const BlockActionOverlay: FC<BlockActionOverlayProps> = (props) => {
   const viewportRef = useRef<HTMLDivElement>(null);
   const barRef = useRef<HTMLDivElement>(null);
 
-  const actions = useContextualActions(engine, layers, run);
+  const actions = createLayerActions(
+    engine,
+    layers.filter((layer) => layer.selected),
+    run,
+  );
   const blockId = actions.primary?.id;
 
   const [position, setPosition] = useState<{ left: number; top: number } | null>(null);

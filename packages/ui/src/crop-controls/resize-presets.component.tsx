@@ -1,18 +1,23 @@
-import { Button, cn, focusRing } from "@editx/ui";
 import type React from "react";
 import { useState } from "react";
-import type { ResizePreset, ResizePresetGroup } from "../../properties/config.types";
-import { AspectRatioIcon } from "./aspect-ratio-icon";
+import { Button } from "../button/button.component.js";
+import { cn } from "../cn.js";
+import { focusRing } from "../styles.js";
+import { AspectRatioIcon } from "./aspect-ratio-icon.component.js";
+import type { CropResizePreset, CropResizePresetGroup } from "./crop-controls.types.js";
 
 export interface ResizePresetsProps {
-  groups: ResizePresetGroup[];
-  activePreset: ResizePreset | null;
-  onSelect: (preset: ResizePreset) => void;
+  groups: readonly CropResizePresetGroup[];
+  activePreset: CropResizePreset | null;
+  onSelect: (preset: CropResizePreset) => void;
+  more: (count: number) => string;
+  less: string;
 }
 
 const VISIBLE_COUNT = 3;
 
-export const ResizePresets: React.FC<ResizePresetsProps> = ({ groups, activePreset, onSelect }) => {
+export const ResizePresets: React.FC<ResizePresetsProps> = (props) => {
+  const { groups, activePreset, onSelect, more, less } = props;
   const [expandedGroup, setExpandedGroup] = useState<string | null>(null);
 
   return (
@@ -33,7 +38,7 @@ export const ResizePresets: React.FC<ResizePresetsProps> = ({ groups, activePres
                   className="h-auto px-2 py-0.5 text-fluid text-muted-foreground"
                   onClick={() => setExpandedGroup(isExpanded ? null : group.label)}
                 >
-                  {isExpanded ? "Less" : `More (${group.presets.length - VISIBLE_COUNT})`}
+                  {isExpanded ? less : more(group.presets.length - VISIBLE_COUNT)}
                 </Button>
               )}
             </div>
@@ -46,6 +51,7 @@ export const ResizePresets: React.FC<ResizePresetsProps> = ({ groups, activePres
                     type="button"
                     key={`${preset.width}x${preset.height}-${preset.label}`}
                     onClick={() => onSelect(preset)}
+                    aria-pressed={isActive}
                     className={cn(
                       "flex flex-col items-center justify-start rounded-md px-1.5 py-2 text-fluid transition-colors min-w-0",
                       "cursor-pointer",

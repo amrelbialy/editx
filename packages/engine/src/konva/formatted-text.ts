@@ -12,6 +12,7 @@ import { type CurvedTextLayout, computeCurvedLayout } from "./formatted-text-cur
 import { computeTextLines } from "./formatted-text-layout";
 import { renderCurvedText, renderFormattedText } from "./formatted-text-render";
 import type { TextLine } from "./formatted-text-utils";
+import { getTextFontFade } from "./konva-text-font-fade";
 
 export interface FormattedTextConfig extends Konva.ShapeConfig {
   textRuns?: TextRun[];
@@ -114,7 +115,21 @@ export class FormattedText extends FormattedTextAttrs {
 
   _sceneFunc(context: Konva.Context): void {
     const ctx = context._context;
+    const fade = getTextFontFade(this, context);
+    if (fade === 1) {
+      this._drawText(ctx);
+      return;
+    }
+    const alpha = ctx.globalAlpha;
+    ctx.globalAlpha = alpha * fade;
+    try {
+      this._drawText(ctx);
+    } finally {
+      ctx.globalAlpha = alpha;
+    }
+  }
 
+  private _drawText(ctx: CanvasRenderingContext2D): void {
     // Curved path is fully gated: flat text below runs byte-for-byte unchanged.
     if (this.curveRadius() > 0) {
       renderCurvedText(ctx, this._computeCurvedLayout());

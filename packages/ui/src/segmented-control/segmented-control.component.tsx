@@ -1,5 +1,11 @@
 import { cn } from "../cn.js";
 import { focusRing } from "../styles.js";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "../tooltip/tooltip.component.js";
 import type { SegmentedControlProps } from "./segmented-control.types.js";
 
 /**
@@ -10,7 +16,7 @@ import type { SegmentedControlProps } from "./segmented-control.types.js";
 export const SegmentedControl = <T extends string>(props: SegmentedControlProps<T>) => {
   const { options, value, onValueChange, className, ariaLabel } = props;
 
-  return (
+  const control = (
     <div
       role="tablist"
       aria-label={ariaLabel}
@@ -18,7 +24,7 @@ export const SegmentedControl = <T extends string>(props: SegmentedControlProps<
     >
       {options.map((option) => {
         const selected = option.value === value;
-        return (
+        const tab = (
           <button
             type="button"
             role="tab"
@@ -37,7 +43,20 @@ export const SegmentedControl = <T extends string>(props: SegmentedControlProps<
             {option.label}
           </button>
         );
+        return option.tooltip ? (
+          <Tooltip key={option.value}>
+            <TooltipTrigger asChild>{tab}</TooltipTrigger>
+            <TooltipContent side="bottom">{option.tooltip}</TooltipContent>
+          </Tooltip>
+        ) : (
+          tab
+        );
       })}
     </div>
+  );
+  return options.some(({ tooltip }) => tooltip) ? (
+    <TooltipProvider>{control}</TooltipProvider>
+  ) : (
+    control
   );
 };

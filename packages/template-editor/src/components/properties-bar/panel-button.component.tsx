@@ -39,6 +39,7 @@ export const PanelButton: React.FC<PanelButtonProps> = (props) => {
       variant="ghost"
       onClick={() => onToggle(panel)}
       aria-label={tooltip}
+      aria-pressed={active}
       className={cn(
         "gap-1.5 px-2.5 h-8 text-xs whitespace-nowrap",
         active

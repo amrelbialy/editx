@@ -1,0 +1,21 @@
+{
+  "version": "1",
+  "typefaces": [
+    { "id": "abril-fatface", "family": "Abril Fatface", "variants": ["400-normal"] },
+    {
+      "id": "inter",
+      "family": "Inter",
+      "variants": ["400-normal", "700-normal", "400-italic", "700-italic"]
+    },
+    {
+      "id": "montserrat",
+      "family": "Montserrat",
+      "variants": ["400-normal", "700-normal", "400-italic", "700-italic"]
+    },
+    {
+      "id": "roboto",
+      "family": "Roboto",
+      "variants": ["400-normal", "700-normal", "400-italic", "700-italic"]
+    }
+  ]
+}

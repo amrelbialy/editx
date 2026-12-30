@@ -28,6 +28,13 @@ export function handleEditorShortcut(
 
   const key = event.key.toLowerCase();
   const modified = event.ctrlKey || event.metaKey;
+  if (engine.editor.getEditMode() === "Crop") {
+    if (!modified && key === "escape") {
+      event.preventDefault();
+      run(() => engine.editor.cancelCrop());
+    }
+    return;
+  }
   const action =
     mode === "creator" && modified && key === "d"
       ? "duplicate"

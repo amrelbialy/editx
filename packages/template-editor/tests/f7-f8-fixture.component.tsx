@@ -27,20 +27,33 @@ const assetSources: readonly AssetSource[] = [
   },
 ];
 
+const testTypeface = (id: string, family: string) => ({
+  sourceId: "ignored",
+  id,
+  family,
+  faces: [{ id: "regular", weight: "400", style: "normal" }],
+});
+const firstTypefacePage = [
+  testTypeface("inter", "Inter"),
+  ...Array.from({ length: 24 }, (_, index) => testTypeface(`font-${index}`, `Font ${index}`)),
+];
+const secondTypefacePage = [testTypeface("poppins", "Poppins")];
 const typefaceSources: readonly TypefaceSource[] = [
   {
     id: "fonts",
     label: "Fonts",
-    list: () => ({
-      items: [
-        {
-          sourceId: "ignored",
-          id: "inter",
-          family: "Inter",
-          faces: [{ id: "regular", weight: "400", style: "normal" }],
-        },
-      ],
-    }),
+    list: ({ query, cursor }) => {
+      if (query) {
+        return {
+          items: [...firstTypefacePage, ...secondTypefacePage].filter(({ family }) =>
+            family.toLowerCase().includes(query.toLowerCase()),
+          ),
+        };
+      }
+      return cursor
+        ? { items: secondTypefacePage }
+        : { items: firstTypefacePage, nextCursor: "second-page" };
+    },
     resolve: () => ({ fallbackFamily: "Arial" }),
   },
 ];

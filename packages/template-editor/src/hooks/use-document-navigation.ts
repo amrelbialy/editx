@@ -13,8 +13,6 @@ export interface LayerRow {
   visible: boolean;
   locked: boolean;
   canUnlock: boolean;
-  deletable: boolean;
-  duplicatable: boolean;
   styleEditable: boolean;
   contentReplaceable: boolean;
 }
@@ -32,7 +30,7 @@ function readNavigation(engine: EditxEngine) {
     for (const id of [...engine.block.getChildren(parent)].reverse()) {
       const type = engine.block.getType(id);
       if (type !== "graphic" && type !== "text" && type !== "group" && type !== "image") continue;
-      const { selectable, deletable, duplicatable, styleEditable, contentReplaceable } =
+      const { selectable, styleEditable, contentReplaceable } =
         engine.block.getEffectiveCapabilities(id);
       layers.push({
         id,
@@ -41,8 +39,6 @@ function readNavigation(engine: EditxEngine) {
         depth,
         selected: selected.has(id),
         selectable,
-        deletable,
-        duplicatable,
         styleEditable,
         contentReplaceable,
         visible: engine.block.isVisible(id),

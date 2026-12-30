@@ -8,7 +8,7 @@ import { ImagePicker } from "./image-picker.component";
 interface ImageFillPanelProps {
   engine: EditxEngine;
   blockId: number;
-  onReplace: (file: File) => Promise<void> | void;
+  onReplace?: (file: File) => Promise<void> | void;
 }
 
 export const ImageFillPanel: React.FC<ImageFillPanelProps> = ({ engine, blockId, onReplace }) => {
@@ -38,7 +38,7 @@ export const ImageFillPanel: React.FC<ImageFillPanelProps> = ({ engine, blockId,
 
   const handleReplace = useCallback(
     async (file: File) => {
-      await onReplace(file);
+      await onReplace?.(file);
       refresh();
     },
     [onReplace, refresh],
@@ -46,7 +46,7 @@ export const ImageFillPanel: React.FC<ImageFillPanelProps> = ({ engine, blockId,
 
   return (
     <div className="flex flex-col gap-3 p-1">
-      <ImagePicker src={imageSrc} onSelect={handleReplace} />
+      <ImagePicker src={imageSrc} onSelect={onReplace ? handleReplace : undefined} />
 
       {/* Dimensions info */}
       <Section label="Dimensions">

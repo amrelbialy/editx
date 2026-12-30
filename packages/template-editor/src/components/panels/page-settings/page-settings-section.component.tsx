@@ -1,8 +1,11 @@
 import type { EditxEngine } from "@editx/engine";
-import { Button, Input, Section } from "@editx/ui";
-import { Scaling } from "lucide-react";
+import { Button, Input, SegmentedControl } from "@editx/ui";
+import { Columns2, Rows2, Scaling } from "lucide-react";
 import type React from "react";
+import { useState } from "react";
 import { en } from "../../../i18n/en";
+import { InspectorRow } from "../inspector/inspector-row.component";
+import { InspectorSection } from "../inspector/inspector-section.component";
 import { PageBackgroundControl } from "./page-background-control.component";
 import { type PageUnit, toUnit } from "./page-units";
 import { UnitSelect } from "./unit-select.component";
@@ -22,39 +25,65 @@ export const PageSettingsSection: React.FC<PageSettingsSectionProps> = (props) =
   const page = engine.scene.getPageProperties(pageId);
   const resizable = engine.block.getEffectiveCapabilities(pageId).resizable;
 
+  const [, refreshLayout] = useState(0);
+
   return (
-    <>
-      <Section label={en.pageSettings}>
-        <div className="grid grid-cols-2 gap-2">
-          <Input
-            type="number"
-            readOnly
-            label={en.sizeW}
-            aria-label={en.width}
-            suffix={unit}
-            value={String(toUnit(page.width, unit))}
-          />
-          <Input
-            type="number"
-            readOnly
-            label={en.sizeH}
-            aria-label={en.height}
-            suffix={unit}
-            value={String(toUnit(page.height, unit))}
-          />
-        </div>
-        <UnitSelect unit={unit} onUnitChange={onUnitChange} />
-        <Button variant="outline" className="h-8 w-full" disabled={!resizable} onClick={onResize}>
-          <Scaling className="h-4 w-4" />
-          {en.resizePage}
-        </Button>
-      </Section>
-      <Section label={en.fill} separator>
-        <div className="flex items-center justify-between gap-2 text-sm">
-          {en.pageBackground}
-          <PageBackgroundControl key={pageId} engine={engine} pageId={pageId} run={run} />
-        </div>
-      </Section>
-    </>
+    <InspectorSection label={en.pageSettings}>
+      <InspectorRow label={en.width}>
+        <Input
+          type="number"
+          readOnly
+          aria-label={en.width}
+          suffix={unit}
+          value={String(toUnit(page.width, unit))}
+        />
+      </InspectorRow>
+      <InspectorRow label={en.height}>
+        <Input
+          type="number"
+          readOnly
+          aria-label={en.height}
+          suffix={unit}
+          value={String(toUnit(page.height, unit))}
+        />
+      </InspectorRow>
+      <UnitSelect unit={unit} onUnitChange={onUnitChange} />
+      <Button variant="outline" className="h-8 w-full" disabled={!resizable} onClick={onResize}>
+        <Scaling className="h-4 w-4" />
+        {en.resizePage}
+      </Button>
+      <InspectorRow label={en.layout}>
+        <SegmentedControl
+          ariaLabel={en.pageLayout}
+          className="w-24"
+          value={engine.editor.getPageViewMode()}
+          options={[
+            {
+              value: "vertical-pages",
+              label: <Rows2 aria-hidden="true" className="h-4 w-4" />,
+              ariaLabel: en.vertical,
+              tooltip: en.vertical,
+            },
+            {
+              value: "horizontal-pages",
+              label: <Columns2 aria-hidden="true" className="h-4 w-4" />,
+              ariaLabel: en.horizontal,
+              tooltip: en.horizontal,
+            },
+          ]}
+          onValueChange={(mode) => {
+            if (mode !== "vertical-pages" && mode !== "horizontal-pages") return;
+            run(() => {
+              engine.editor.setPageViewMode(mode);
+              engine.editor.fitToScreen();
+              refreshLayout((current) => current + 1);
+            });
+          }}
+        />
+      </InspectorRow>
+      <InspectorRow label={en.fill}>
+        <PageBackgroundControl key={pageId} engine={engine} pageId={pageId} run={run} />
+      </InspectorRow>
+    </InspectorSection>
   );
 };

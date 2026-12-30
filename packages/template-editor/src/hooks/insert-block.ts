@@ -1,7 +1,7 @@
 import {
   type EditxEngine,
-  type FontFaceReference,
   hexToColor,
+  type ImageSource,
   type ShapeType,
   type TextRunStyle,
 } from "@editx/engine";
@@ -80,21 +80,6 @@ export function insertTextPreset(engine: EditxEngine, preset: TextPreset): numbe
   }
 }
 
-export function insertTypefaceText(
-  engine: EditxEngine,
-  family: string,
-  reference: FontFaceReference,
-): number {
-  engine.beginBatch();
-  try {
-    const id = insertText(engine, family, 48);
-    engine.block.setTextFontFace(id, 0, family.length, reference);
-    return id;
-  } finally {
-    engine.endBatch();
-  }
-}
-
 export function insertShape(engine: EditxEngine, shape: ShapeType): number {
   const size = 240;
   const { pageId, x, y } = placement(engine, size, size);
@@ -151,8 +136,22 @@ export function insertShapePreset(engine: EditxEngine, preset: ShapePreset): num
 }
 
 export function insertAsset(engine: EditxEngine, sourceId: string, asset: AssetSourceItem): number {
-  const originalWidth = asset.width ?? 800;
-  const originalHeight = asset.height ?? 600;
+  return insertImage(
+    engine,
+    { type: "asset", sourceId, assetId: asset.id },
+    asset.label,
+    asset.width ?? 800,
+    asset.height ?? 600,
+  );
+}
+
+export function insertImage(
+  engine: EditxEngine,
+  source: Exclude<ImageSource, { type: "none" }>,
+  name: string,
+  originalWidth: number,
+  originalHeight: number,
+): number {
   const scale = Math.min(1, 480 / originalWidth, 480 / originalHeight);
   const width = originalWidth * scale;
   const height = originalHeight * scale;
@@ -161,7 +160,7 @@ export function insertAsset(engine: EditxEngine, sourceId: string, asset: AssetS
   try {
     const id = engine.block.addImage(
       pageId,
-      "",
+      source.type === "url" ? source.url : "",
       x,
       y,
       width,
@@ -169,8 +168,8 @@ export function insertAsset(engine: EditxEngine, sourceId: string, asset: AssetS
       originalWidth,
       originalHeight,
     );
-    engine.block.setImageSource(id, { type: "asset", sourceId, assetId: asset.id });
-    engine.block.setName(id, asset.label);
+    if (source.type === "asset") engine.block.setImageSource(id, source);
+    engine.block.setName(id, name);
     engine.block.select(id);
     return id;
   } finally {

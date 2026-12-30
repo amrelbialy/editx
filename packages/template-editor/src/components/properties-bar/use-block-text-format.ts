@@ -1,4 +1,4 @@
-import type { EditxEngine, FontFaceReference, TypefaceDefinition } from "@editx/engine";
+import type { EditxEngine } from "@editx/engine";
 import type React from "react";
 import { useCallback } from "react";
 import { applyTextFontToggle } from "../../utils/apply-text-font-toggle";
@@ -9,8 +9,6 @@ export interface UseBlockTextFormatOptions {
   getStyleRange: () => { start: number; end: number };
   refresh: () => void;
   textSelectionRange: { from: number; to: number } | null;
-  fontFaces: readonly FontFaceReference[];
-  typefaceDefinitions: readonly TypefaceDefinition[];
 }
 
 /**
@@ -18,51 +16,19 @@ export interface UseBlockTextFormatOptions {
  * the current selection-aware style range and refreshes the toolbar state.
  */
 export function useBlockTextFormat(options: UseBlockTextFormatOptions) {
-  const {
-    engine,
-    blockId,
-    getStyleRange,
-    refresh,
-    textSelectionRange,
-    fontFaces,
-    typefaceDefinitions,
-  } = options;
-
-  const handleFontFamily = useCallback(
-    (value: string) => {
-      const { start, end } = getStyleRange();
-      engine.block.setTextFontFamily(blockId, start, end, value);
-      refresh();
-    },
-    [engine, blockId, getStyleRange, refresh],
-  );
-
-  const handleFontFace = useCallback(
-    (reference: FontFaceReference) => {
-      const { start, end } = getStyleRange();
-      engine.block.setTextFontFace(blockId, start, end, reference);
-      refresh();
-    },
-    [engine, blockId, getStyleRange, refresh],
-  );
+  const { engine, blockId, getStyleRange, refresh, textSelectionRange } = options;
 
   const handleBoldToggle = useCallback(() => {
     const { start, end } = getStyleRange();
-    applyTextFontToggle(engine, blockId, start, end, "fontWeight", {
-      fontFaces,
-      definitions: typefaceDefinitions,
-    });
+    applyTextFontToggle(engine, blockId, start, end, "fontWeight", readTypefaceConfig(engine));
     refresh();
-  }, [engine, blockId, getStyleRange, refresh, fontFaces, typefaceDefinitions]);
+  }, [engine, blockId, getStyleRange, refresh]);
 
   const handleItalicToggle = useCallback(() => {
     const { start, end } = getStyleRange();
-    applyTextFontToggle(engine, blockId, start, end, "fontStyle", {
-      fontFaces,
-      definitions: typefaceDefinitions,
-    });
+    applyTextFontToggle(engine, blockId, start, end, "fontStyle", readTypefaceConfig(engine));
     refresh();
-  }, [engine, blockId, getStyleRange, refresh, fontFaces, typefaceDefinitions]);
+  }, [engine, blockId, getStyleRange, refresh]);
 
   const handleFontSize = useCallback(
     (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -154,8 +120,6 @@ export function useBlockTextFormat(options: UseBlockTextFormatOptions) {
   }, [engine, blockId, getStyleRange, refresh]);
 
   return {
-    handleFontFamily,
-    handleFontFace,
     handleBoldToggle,
     handleItalicToggle,
     handleFontSize,
@@ -164,5 +128,15 @@ export function useBlockTextFormat(options: UseBlockTextFormatOptions) {
     handleUnderlineToggle,
     handleStrikethroughToggle,
     handleClearFormatting,
+  };
+}
+
+function readTypefaceConfig(engine: EditxEngine) {
+  const definitions = engine.typeface.list();
+  return {
+    definitions,
+    fontFaces: definitions.flatMap(({ sourceId, id, faces }) =>
+      faces.map((face) => ({ sourceId, typefaceId: id, faceId: face.id })),
+    ),
   };
 }

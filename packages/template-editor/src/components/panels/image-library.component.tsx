@@ -4,12 +4,13 @@ import { useState } from "react";
 import { en } from "../../i18n/en";
 import type { AssetSource, AssetSourceItem } from "../../template-editor.types";
 import { ImageLibrarySource } from "./image-library-source.component";
+import { ImageUploadButton } from "./image-upload-button.component";
 
 interface ImageLibraryProps {
   sources: readonly AssetSource[];
   feedback: React.ReactNode;
   onSelect: (source: AssetSource, item: AssetSourceItem) => void;
-  onUpload: (source: AssetSource, file: File, onUploaded: () => void) => void;
+  onUpload: (source: AssetSource | null, file: File, onUploaded?: () => void) => void;
 }
 
 export const ImageLibrary: React.FC<ImageLibraryProps> = (props) => {
@@ -43,10 +44,10 @@ export const ImageLibrary: React.FC<ImageLibraryProps> = (props) => {
       </div>
       {feedback}
       {!current && uploads.length === 0 && (
-        <div className="flex flex-col gap-2">
-          <h3 className="font-medium text-sm">{en.imageUploads}</h3>
-          <p className="rounded-lg bg-muted p-3 text-muted-foreground text-sm">{en.noAssets}</p>
-        </div>
+        <section aria-label={en.imageUploads} className="flex flex-wrap items-center gap-2">
+          <h3 className="mr-auto font-medium text-sm">{en.imageUploads}</h3>
+          <ImageUploadButton onFile={(file) => onUpload(null, file)} />
+        </section>
       )}
       {[...uploads, ...libraries].map((source) => {
         const label = source.upload && uploads.length === 1 ? en.imageUploads : source.label;

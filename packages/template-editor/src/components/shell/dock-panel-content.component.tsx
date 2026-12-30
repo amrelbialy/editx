@@ -8,7 +8,6 @@ import type {
   AssetSource,
   TemplateCatalogProvider,
   TemplateEditorMode,
-  TypefaceSource,
 } from "../../template-editor.types";
 import { AssetsPanel } from "../panels/assets-panel.component";
 import { DocumentPanel } from "../panels/document-panel.component";
@@ -32,7 +31,6 @@ interface DockPanelContentProps {
   panel: Exclude<DockEntry["id"], "inspector">;
   documentRequest: { view: PageSettingsView; id: number };
   assetSources: readonly AssetSource[];
-  typefaceSources: readonly TypefaceSource[];
   templateCatalog?: TemplateCatalogProvider;
   presetCatalog: HostedPresetCatalogState;
   replacement: ReturnType<typeof useDocumentReplacement>;
@@ -43,7 +41,7 @@ interface DockPanelContentProps {
 
 /** Routes the active dock entry to its side-panel content. */
 export const DockPanelContent: React.FC<DockPanelContentProps> = (props) => {
-  const { engine, navigation, mode, panel, assetSources, typefaceSources, run } = props;
+  const { engine, navigation, mode, panel, assetSources, run } = props;
 
   if (mode === "personalization") {
     return <PersonalizationPanel engine={engine} run={run} sources={assetSources} />;
@@ -75,14 +73,7 @@ export const DockPanelContent: React.FC<DockPanelContentProps> = (props) => {
           />
         );
       case "text":
-        return (
-          <TextPanel
-            engine={engine}
-            run={run}
-            sources={typefaceSources}
-            presetCatalog={props.presetCatalog}
-          />
-        );
+        return <TextPanel engine={engine} run={run} presetCatalog={props.presetCatalog} />;
       case "shapes":
         return <ShapesPanel engine={engine} run={run} presetCatalog={props.presetCatalog} />;
       case "images":

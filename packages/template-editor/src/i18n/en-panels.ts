@@ -26,6 +26,8 @@ export const enPanels = {
   photoCredit: "Photo credit",
   imageUploads: "Image Uploads",
   addImageFile: "Add File",
+  addingImageFile: "Adding image…",
+  imageUploadUnavailable: "This image source does not support uploads.",
   moreImages: (name: string) => `More ${name}`,
   retryImages: "Retry loading images",
   loadingImages: "Loading images…",

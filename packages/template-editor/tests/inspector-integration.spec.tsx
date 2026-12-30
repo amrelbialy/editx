@@ -49,7 +49,10 @@ test("inspector edits and follows the active page when no layer is selected", as
   await expect(editor.locator("output")).toHaveAttribute("data-status", "ready");
   await page.evaluate(() => {
     const engine = window.__templateEditorEngine!;
-    engine.block.select(engine.scene.getCurrentPage()!);
+    const pageId = engine.scene.getCurrentPage()!;
+    engine.scene.resizePage(pageId, 1080, 1080);
+    engine.block.select(pageId);
+    engine.clearHistory();
   });
   await editor.getByRole("button", { name: "Open advanced inspector" }).click();
   const inspector = editor.getByRole("region", { name: "Inspector" });
@@ -65,6 +68,9 @@ test("inspector edits and follows the active page when no layer is selected", as
   await inspector.getByRole("button", { name: "Back" }).click();
   await expect(height).toHaveValue("1350");
   await expect(background).toHaveText("#FFFFFF");
+  const fill = await inspector.getByText("Fill", { exact: true }).boundingBox();
+  const swatch = await background.boundingBox();
+  expect(fill!.y + fill!.height / 2).toBeCloseTo(swatch!.y + swatch!.height / 2, 0);
   await background.click();
   const picker = editor.getByRole("dialog", { name: "Page background" });
   await picker.locator('input[type="text"]').fill("FF0000");
@@ -90,6 +96,34 @@ test("inspector edits and follows the active page when no layer is selected", as
   await expect(height).toHaveValue("12.7");
 });
 
+test("the shape inspector identifies catalog paths and restores them on undo", async ({
+  mount,
+  page,
+}) => {
+  const editor = await mount(<StrictRendererFixture width={900} />);
+  await expect(editor.locator("output")).toHaveAttribute("data-status", "ready");
+  await page.evaluate(() => {
+    const engine = window.__templateEditorEngine!;
+    const id = engine.block.addShape(engine.scene.getCurrentPage()!, "rect", "color", 30, 30, 100, 100);
+    engine.block.setShapeGeometry(id, {
+      type: "path",
+      name: "Diamond",
+      pathData: "M50 4 96 50 50 96 4 50Z",
+      viewBox: { width: 100, height: 100 },
+    });
+    engine.block.select(id);
+    engine.clearHistory();
+  });
+  await editor.getByRole("button", { name: "Open advanced inspector" }).click();
+  const type = editor.getByRole("combobox", { name: "Shape", exact: true });
+  await expect(type).toHaveText("Path");
+  await type.click();
+  await page.getByRole("option", { name: "Ellipse" }).click();
+  await expect(type).toHaveText("Ellipse");
+  await editor.getByRole("button", { name: "Undo" }).click();
+  await expect(type).toHaveText("Path");
+});
+
 test("inspector edits transforms and template permissions through undoable commands", async ({
   mount,
   page,
@@ -108,7 +142,9 @@ test("inspector edits transforms and template permissions through undoable comma
   const positionAndSize = inspector.getByRole("button", { name: "Position & Size" });
   const back = inspector.getByRole("button", { name: "Back" });
   const x = inspector.getByRole("spinbutton", { name: "Position X" });
-  const allowMove = inspector.getByRole("button", { name: "Allow move" });
+  const templateSettings = inspector.getByRole("button", { name: "Template settings" });
+  const permissions = inspector.getByRole("region", { name: "Editing permissions" });
+  const allowMove = permissions.getByRole("switch", { name: "Allow move" });
   const undo = editor.getByRole("button", { name: "Undo" });
 
   await positionAndSize.click();
@@ -120,8 +156,14 @@ test("inspector edits transforms and template permissions through undoable comma
     )
     .toBe(48.5);
   await back.click();
+  await expect(permissions).toBeHidden();
+  await templateSettings.click();
+  await expect(inspector.getByRole("heading", { name: "Template settings" })).toBeFocused();
+  await expect(positionAndSize).toBeHidden();
   await allowMove.click();
-  await expect(allowMove).toHaveAttribute("aria-pressed", "false");
+  await expect(allowMove).not.toBeChecked();
+  await back.click();
+  await expect(templateSettings).toBeFocused();
   await positionAndSize.click();
   await expect(x).toBeDisabled();
 
@@ -136,6 +178,7 @@ test("inspector edits transforms and template permissions through undoable comma
   await expect(x).toBeDisabled();
   await back.click();
   await expect(inspector.getByRole("combobox", { name: "Unit" })).toBeHidden();
-  await expect(allowMove).toHaveAttribute("aria-pressed", "true");
+  await templateSettings.click();
+  await expect(allowMove).toBeChecked();
   await expect(inspector.getByText("Parent restrictions still apply", { exact: false })).toBeVisible();
 });

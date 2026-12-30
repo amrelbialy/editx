@@ -2,6 +2,7 @@ import type React from "react";
 import { createContext, useContext, useMemo } from "react";
 
 export type PropertySidePanel =
+  | "typefaces"
   | "shape"
   | "color"
   | "fill"
@@ -12,6 +13,7 @@ export type PropertySidePanel =
   | "adjust"
   | "filter"
   | "imageFill"
+  | "crop"
   | "text-advanced"
   | null;
 

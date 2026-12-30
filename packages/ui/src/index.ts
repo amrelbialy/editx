@@ -9,6 +9,9 @@ export { type ColorPickerProps, DEFAULT_COLORS } from "./color-picker/color-pick
 export { ColorSwatch } from "./color-swatch/color-swatch.component.js";
 export type { ColorSwatchProps } from "./color-swatch/color-swatch.types.js";
 export { getColorOpacity, toOpaqueHexColor, withColorOpacity } from "./color-value.js";
+export { CropControls } from "./crop-controls/crop-controls.component.js";
+export type { CropControlsProps, CropControlsTab } from "./crop-controls/crop-controls.types.js";
+export { ResizePresets } from "./crop-controls/resize-presets.component.js";
 export {
   Dialog,
   DialogClose,

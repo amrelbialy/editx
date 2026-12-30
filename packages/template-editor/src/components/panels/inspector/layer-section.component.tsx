@@ -1,5 +1,5 @@
 import type { EditxEngine } from "@editx/engine";
-import { IconButton, Input, Section } from "@editx/ui";
+import { IconButton, Input } from "@editx/ui";
 import {
   AlignCenterHorizontal,
   AlignCenterVertical,
@@ -14,6 +14,9 @@ import {
 } from "lucide-react";
 import type React from "react";
 import { en } from "../../../i18n/en";
+import { InspectorRow } from "./inspector-row.component";
+import { InspectorSection } from "./inspector-section.component";
+import { PropertyLink } from "./property-link.component";
 
 interface LayerSectionProps {
   engine: EditxEngine;
@@ -34,8 +37,6 @@ const alignments = [
   ["bottom", en.alignBottom, AlignEndHorizontal],
 ] as const;
 
-const rowClassName = "flex items-center justify-between gap-2 text-muted-foreground text-sm";
-
 /** Layer-level controls: page alignment, rotate & flip, and opacity. */
 export const LayerSection: React.FC<LayerSectionProps> = (props) => {
   const { engine, blockId, blockType, movable, rotatable, styleEditable, run } = props;
@@ -48,7 +49,7 @@ export const LayerSection: React.FC<LayerSectionProps> = (props) => {
   const pressed = (active: boolean) => (active ? "bg-primary/20 text-primary" : undefined);
 
   return (
-    <Section label={en.layer}>
+    <InspectorSection label={en.layer}>
       <fieldset
         aria-label={en.alignment}
         className="m-0 grid min-w-0 grid-cols-6 gap-1 border-0 p-0"
@@ -64,8 +65,7 @@ export const LayerSection: React.FC<LayerSectionProps> = (props) => {
           />
         ))}
       </fieldset>
-      <div className={rowClassName}>
-        {isImage ? en.rotateAndFlip : en.rotation}
+      <InspectorRow label={isImage ? en.rotateAndFlip : en.rotation}>
         <div className="flex items-center gap-1">
           <IconButton
             label={en.rotateLeft}
@@ -100,13 +100,11 @@ export const LayerSection: React.FC<LayerSectionProps> = (props) => {
             </>
           )}
         </div>
-      </div>
-      <div className={rowClassName}>
-        {en.opacity}
+      </InspectorRow>
+      <InspectorRow label={en.opacity}>
         <Input
           type="number"
           aria-label={en.opacity}
-          className="w-24"
           suffix="%"
           min={0}
           max={100}
@@ -125,7 +123,10 @@ export const LayerSection: React.FC<LayerSectionProps> = (props) => {
             }
           }}
         />
-      </div>
-    </Section>
+      </InspectorRow>
+      <InspectorRow label={en.transformLabel}>
+        <PropertyLink panel="position" label={en.positionAndSize} />
+      </InspectorRow>
+    </InspectorSection>
   );
 };

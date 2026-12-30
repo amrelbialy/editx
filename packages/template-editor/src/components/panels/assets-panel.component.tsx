@@ -1,9 +1,10 @@
 import type { EditxEngine } from "@editx/engine";
 import type React from "react";
 import { useEffect, useRef, useState } from "react";
-import { insertAsset } from "../../hooks/insert-block";
+import { insertAsset, insertImage } from "../../hooks/insert-block";
 import { en } from "../../i18n/en";
 import type { AssetSource, AssetSourceItem } from "../../template-editor.types";
+import { processImageFile } from "../../utils/process-image-file";
 import { ImageLibrary } from "./image-library.component";
 
 interface AssetsPanelProps {
@@ -17,6 +18,7 @@ const MAX_UPLOAD_BYTES = 5 * 1024 * 1024;
 export const AssetsPanel: React.FC<AssetsPanelProps> = (props) => {
   const { engine, run, sources } = props;
   const uploadRef = useRef<AbortController | null>(null);
+  const [uploading, setUploading] = useState(false);
   const [uploadError, setUploadError] = useState<string | null>(null);
   const [assetUseError, setAssetUseError] = useState<string | null>(null);
   const [selectedAttribution, setSelectedAttribution] = useState<{
@@ -26,8 +28,7 @@ export const AssetsPanel: React.FC<AssetsPanelProps> = (props) => {
 
   useEffect(() => () => uploadRef.current?.abort(), []);
 
-  const upload = (target: AssetSource, file: File, onUploaded?: () => void) => {
-    if (!target.upload) return;
+  const upload = (target: AssetSource | null, file: File, onUploaded?: () => void) => {
     if (!file.type.startsWith("image/")) {
       setUploadError(en.imageTypeError);
       return;
@@ -36,22 +37,34 @@ export const AssetsPanel: React.FC<AssetsPanelProps> = (props) => {
       setUploadError(en.imageTooLarge);
       return;
     }
-    const uploadAsset = target.upload.bind(target);
     uploadRef.current?.abort();
     const controller = new AbortController();
     uploadRef.current = controller;
     setUploadError(null);
+    setAssetUseError(null);
+    setUploading(true);
     void Promise.resolve()
-      .then(() => uploadAsset(file, controller.signal))
-      .then((asset) => {
-        if (!controller.signal.aborted) {
+      .then(async () => {
+        if (target) {
+          if (!target.upload) throw new Error(en.imageUploadUnavailable);
+          const asset = await target.upload(file, controller.signal);
+          if (controller.signal.aborted) return;
           run(() => insertAsset(engine, target.id, asset));
-          onUploaded?.();
+          setSelectedAttribution(asset.attribution ?? null);
+        } else {
+          const { src, width, height } = await processImageFile(file);
+          if (controller.signal.aborted) return;
+          run(() => insertImage(engine, { type: "url", url: src }, file.name, width, height));
+          setSelectedAttribution(null);
         }
+        onUploaded?.();
       })
       .catch((cause: unknown) => {
         if (!controller.signal.aborted)
           setUploadError(cause instanceof Error ? cause.message : String(cause));
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setUploading(false);
       });
   };
   const selectAsset = (target: AssetSource, asset: AssetSourceItem) => {
@@ -74,6 +87,11 @@ export const AssetsPanel: React.FC<AssetsPanelProps> = (props) => {
 
   const feedback = (
     <>
+      {uploading && (
+        <p role="status" className="text-muted-foreground text-sm">
+          {en.addingImageFile}
+        </p>
+      )}
       {(uploadError || assetUseError) && (
         <p role="alert" className="text-destructive text-sm">
           {uploadError ?? assetUseError}

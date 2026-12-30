@@ -1,8 +1,10 @@
 import type { EditxEngine, TemplateVariable } from "@editx/engine";
-import { Button, Section } from "@editx/ui";
+import { Button, Separator } from "@editx/ui";
 import type React from "react";
 import { useState } from "react";
 import { en } from "../../../i18n/en";
+import { InspectorHelp } from "./inspector-help.component";
+import { InspectorRow } from "./inspector-row.component";
 import { VariableSelect } from "./variable-select.component";
 
 interface TextBindingSectionProps {
@@ -42,19 +44,24 @@ export const TextBindingSection: React.FC<TextBindingSectionProps> = (props) => 
     });
 
   return (
-    <Section label={en.binding} separator>
-      <div className="flex flex-col gap-1.5">
-        <span className="font-medium text-xs">{en.wholeTextBinding}</span>
-        <p className="text-muted-foreground text-xs">{en.wholeTextBindingHint}</p>
-        <VariableSelect
-          label={en.wholeTextBinding}
-          type="text"
-          value={whole?.variableId ?? wholeVariable}
-          variables={variables}
-          disabled={Boolean(whole || inline)}
-          onChange={setWholeVariable}
-        />
+    <>
+      <section aria-label={en.wholeTextBinding} className="flex min-w-0 flex-col gap-2">
+        <div className="flex items-center gap-1.5">
+          <h4 className="font-medium text-sm">{en.wholeTextBinding}</h4>
+          <InspectorHelp topic={en.wholeTextBinding} hint={en.wholeTextBindingHint} />
+        </div>
+        <InspectorRow label={whole ? en.boundVariable : en.variable}>
+          <VariableSelect
+            label={en.wholeTextBinding}
+            type="text"
+            value={whole?.variableId ?? wholeVariable}
+            variables={variables}
+            disabled={Boolean(whole || inline)}
+            onChange={setWholeVariable}
+          />
+        </InspectorRow>
         <Button
+          className="self-end"
           size="sm"
           variant={whole ? "outline" : "default"}
           disabled={!whole && (!wholeVariable || Boolean(inline))}
@@ -72,33 +79,45 @@ export const TextBindingSection: React.FC<TextBindingSectionProps> = (props) => 
         >
           {whole ? en.unbind : en.bind}
         </Button>
-      </div>
-      <div className="mt-2 flex flex-col gap-1.5">
-        <span className="font-medium text-xs">{en.inlineTextBinding}</span>
-        <p className="text-muted-foreground text-xs">{en.inlineTextBindingHint}</p>
-        <VariableSelect
-          label={en.inlineTextBinding}
-          type="text"
-          value={inlineVariable}
-          variables={variables}
-          disabled={Boolean(whole)}
-          onChange={setInlineVariable}
-        />
-        <Button size="sm" disabled={!inlineVariable || Boolean(whole)} onClick={insertReference}>
+      </section>
+      <Separator />
+      <section aria-label={en.inlineTextBinding} className="flex min-w-0 flex-col gap-2">
+        <div className="flex items-center gap-1.5">
+          <h4 className="font-medium text-sm">{en.inlineTextBinding}</h4>
+          <InspectorHelp topic={en.inlineTextBinding} hint={en.inlineTextBindingHint} />
+        </div>
+        <InspectorRow label={en.variable}>
+          <VariableSelect
+            label={en.inlineTextBinding}
+            type="text"
+            value={inlineVariable}
+            variables={variables}
+            disabled={Boolean(whole)}
+            onChange={setInlineVariable}
+          />
+        </InspectorRow>
+        <Button
+          className="self-end"
+          size="sm"
+          disabled={!inlineVariable || Boolean(whole)}
+          onClick={insertReference}
+        >
           {en.insertReference}
         </Button>
         {inline && (
           <>
-            <p className="text-muted-foreground text-xs">
-              {inline.source
-                .filter((segment) => segment.kind === "variable")
-                .map(
-                  (segment) =>
-                    variables.find((variable) => variable.id === segment.variableId)?.key,
-                )
-                .filter(Boolean)
-                .join(", ")}
-            </p>
+            <InspectorRow label={en.usedVariables}>
+              <span className="wrap-anywhere">
+                {inline.source
+                  .filter((segment) => segment.kind === "variable")
+                  .map(
+                    (segment) =>
+                      variables.find((variable) => variable.id === segment.variableId)?.key,
+                  )
+                  .filter(Boolean)
+                  .join(", ")}
+              </span>
+            </InspectorRow>
             <Button
               size="sm"
               variant="outline"
@@ -108,7 +127,7 @@ export const TextBindingSection: React.FC<TextBindingSectionProps> = (props) => 
             </Button>
           </>
         )}
-      </div>
-    </Section>
+      </section>
+    </>
   );
 };

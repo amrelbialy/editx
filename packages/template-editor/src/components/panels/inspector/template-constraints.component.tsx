@@ -1,8 +1,9 @@
 import type { BlockCapability, EditxEngine } from "@editx/engine";
-import { Button, Section } from "@editx/ui";
+import { SwitchField } from "@editx/ui";
 import type React from "react";
 import type { LayerRow } from "../../../hooks/use-document-navigation";
 import { en } from "../../../i18n/en";
+import { InspectorSection } from "./inspector-section.component";
 
 const constraints: readonly {
   key: BlockCapability;
@@ -35,25 +36,27 @@ export const TemplateConstraints: React.FC<TemplateConstraintsProps> = (props) =
   );
 
   return (
-    <Section label={en.templateConstraints} separator>
-      <div className="grid grid-cols-2 gap-2">
+    <InspectorSection label={en.templateConstraints} hint={en.templateConstraintsHint} separator>
+      <ul className="flex flex-col gap-2">
         {visible.map(({ key, label, controlledByLock }) => (
-          <Button
-            key={key}
-            variant={own[key] ? "default" : "outline"}
-            size="sm"
-            aria-pressed={own[key]}
-            disabled={layer.canUnlock && controlledByLock}
-            onClick={() => run(() => engine.block.setCapabilities(layer.id, { [key]: !own[key] }))}
-          >
-            {label}
-          </Button>
+          <li key={key} className="flex items-center justify-between gap-2 text-sm">
+            <span>{label}</span>
+            <SwitchField
+              label={label}
+              hideLabel
+              checked={own[key]}
+              disabled={layer.canUnlock && controlledByLock}
+              onChange={(next) =>
+                run(() => engine.block.setCapabilities(layer.id, { [key]: next }))
+              }
+            />
+          </li>
         ))}
-      </div>
+      </ul>
       {layer.canUnlock && <p className="text-muted-foreground text-xs">{en.unlockToEditLimits}</p>}
       {visible.some(({ key }) => own[key] && !effective[key]) && (
         <p className="text-muted-foreground text-xs">{en.inheritedConstraints}</p>
       )}
-    </Section>
+    </InspectorSection>
   );
 };

@@ -1,13 +1,15 @@
 import type { EditxEngine, ShapeType } from "@editx/engine";
-import { Button, DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from "@editx/ui";
-import { ArrowRight, ChevronDown, Hexagon, Radius, Star } from "lucide-react";
+import { ArrowRight, Hexagon, Radius, Star } from "lucide-react";
 import type React from "react";
 import { useEffect, useState } from "react";
-import { ShapeGeometrySection } from "../property-panels/shape-geometry-section.component";
+import type { PropertySidePanel } from "../../properties/property-store";
+import { PanelButton } from "./panel-button.component";
 
 interface ShapeGeometryButtonProps {
   engine: EditxEngine;
   blockId: number;
+  active: boolean;
+  onToggle: (panel: PropertySidePanel) => void;
 }
 
 const controls = {
@@ -23,7 +25,7 @@ function readKind(engine: EditxEngine, blockId: number): ShapeType {
 }
 
 export const ShapeGeometryButton: React.FC<ShapeGeometryButtonProps> = (props) => {
-  const { engine, blockId } = props;
+  const { engine, blockId, active, onToggle } = props;
   const [kind, setKind] = useState(() => readKind(engine, blockId));
 
   useEffect(() => setKind(readKind(engine, blockId)), [engine, blockId]);
@@ -37,24 +39,12 @@ export const ShapeGeometryButton: React.FC<ShapeGeometryButtonProps> = (props) =
   const Icon = control.icon;
 
   return (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <Button
-          variant="ghost"
-          className="gap-1.5 px-2.5 h-8 text-xs whitespace-nowrap text-muted-foreground"
-        >
-          <Icon className="h-4 w-4" />
-          {control.label}
-          <ChevronDown className="h-3 w-3" />
-        </Button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent
-        className="w-64 p-3"
-        align="center"
-        onCloseAutoFocus={(event) => event.preventDefault()}
-      >
-        <ShapeGeometrySection engine={engine} blockId={blockId} />
-      </DropdownMenuContent>
-    </DropdownMenu>
+    <PanelButton
+      panel="shape"
+      label={control.label}
+      icon={<Icon className="h-4 w-4" />}
+      active={active}
+      onToggle={onToggle}
+    />
   );
 };

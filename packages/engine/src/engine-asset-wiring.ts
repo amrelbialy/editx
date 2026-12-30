@@ -33,8 +33,14 @@ export function wireEngineAssets(
       invalidateThumbnails();
       renderer.invalidateImageAsset?.(reference);
     });
-    renderer.resolveTypeface = (reference, authoredFamily) =>
-      typeface.getRenderFamily(reference, authoredFamily);
+    renderer.resolveTypeface = (reference, authoredFamily, onUnavailable) => {
+      const family = typeface.getRenderFamily(reference, authoredFamily);
+      if (onUnavailable) {
+        const { status } = typeface.getState(reference);
+        if (status === "loading" || status === "error") onUnavailable(status);
+      }
+      return family;
+    };
   }
   typeface._setInvalidationHandler((reference) => {
     invalidateThumbnails();

@@ -32,6 +32,13 @@ export interface BlockTransform {
   scaleY?: number;
 }
 
+/** @internal Reports an exact face that is still loading or could not be loaded. */
+export type RuntimeTypefaceResolver = (
+  reference: FontFaceReference,
+  authoredFamily: string,
+  onUnavailable?: (status: "loading" | "error") => void,
+) => string;
+
 export interface RendererAdapter {
   /** Enable or disable direct canvas manipulation without disabling viewport navigation. */
   setInteractionEnabled?(enabled: boolean): void;
@@ -40,7 +47,7 @@ export interface RendererAdapter {
   /** Optional runtime-only notification that stable asset pixels must be resolved again. */
   invalidateImageAsset?(reference?: ImageAssetReference): void;
   /** Runtime-only exact-face alias lookup; authored family is returned while loading. */
-  resolveTypeface?: (reference: FontFaceReference, authoredFamily: string) => string;
+  resolveTypeface?: RuntimeTypefaceResolver;
   /** Targeted metric/layout refresh after exact-face load or invalidation. */
   invalidateTypeface?(reference?: FontFaceReference): void;
   //

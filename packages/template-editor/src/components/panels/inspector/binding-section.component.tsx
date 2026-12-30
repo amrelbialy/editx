@@ -1,8 +1,8 @@
 import type { EditxEngine } from "@editx/engine";
-import { Section } from "@editx/ui";
 import type React from "react";
 import { en } from "../../../i18n/en";
 import { ImageTemplateSection } from "./image-template-section.component";
+import { InspectorSection } from "./inspector-section.component";
 import { PropertyBindingRow } from "./property-binding-row.component";
 import { TextBindingSection } from "./text-binding-section.component";
 
@@ -25,13 +25,16 @@ export const BindingSection: React.FC<BindingSectionProps> = (props) => {
         ? "fillImageSource"
         : null;
 
+  if (blockType !== "text" && !properties.length && !imageProperty) return null;
+
   return (
-    <>
+    <InspectorSection label={en.binding} hint={en.bindingHint} separator>
       {blockType === "text" && (
         <TextBindingSection engine={engine} blockId={blockId} variables={variables} run={run} />
       )}
       {properties.length > 0 && (
-        <Section label={en.binding} separator>
+        <div className="flex flex-col gap-2">
+          <h4 className="font-medium text-sm">{en.propertyBindings}</h4>
           {properties.map((property) => (
             <PropertyBindingRow
               key={property.property}
@@ -42,7 +45,7 @@ export const BindingSection: React.FC<BindingSectionProps> = (props) => {
               run={run}
             />
           ))}
-        </Section>
+        </div>
       )}
       {imageProperty && (
         <ImageTemplateSection
@@ -53,6 +56,6 @@ export const BindingSection: React.FC<BindingSectionProps> = (props) => {
           run={run}
         />
       )}
-    </>
+    </InspectorSection>
   );
 };

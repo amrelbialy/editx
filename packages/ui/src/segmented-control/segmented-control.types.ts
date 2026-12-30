@@ -5,6 +5,8 @@ export interface SegmentedControlOption<T extends string> {
   label: React.ReactNode;
   /** Optional accessible label when the visible label is an icon. */
   ariaLabel?: string;
+  /** Optional hover and focus hint. */
+  tooltip?: string;
 }
 
 export interface SegmentedControlProps<T extends string> {

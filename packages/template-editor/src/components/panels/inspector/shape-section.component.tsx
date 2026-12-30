@@ -1,15 +1,11 @@
-import type { EditxEngine } from "@editx/engine";
-import {
-  Input,
-  Section,
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@editx/ui";
+import type { EditxEngine, ShapeGeometry } from "@editx/engine";
+import { Input, Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@editx/ui";
 import type React from "react";
 import { en } from "../../../i18n/en";
+import { useTranslation } from "../../../properties/i18n-context";
+import { InspectorRow } from "./inspector-row.component";
+import { InspectorSection } from "./inspector-section.component";
+import { PropertyLink } from "./property-link.component";
 
 interface ShapeSectionProps {
   engine: EditxEngine;
@@ -18,76 +14,77 @@ interface ShapeSectionProps {
   run: (action: () => void) => void;
 }
 
+const shapeOptions = [
+  { label: en.rect, geometry: { type: "rect" } },
+  { label: en.ellipse, geometry: { type: "ellipse" } },
+  { label: en.polygon, geometry: { type: "polygon", sides: 6 } },
+  { label: en.star, geometry: { type: "star", points: 5, innerDiameter: 0.5 } },
+] satisfies { label: string; geometry: ShapeGeometry }[];
+
 export const ShapeSection: React.FC<ShapeSectionProps> = (props) => {
   const { engine, blockId, styleEditable, run } = props;
+  const { t } = useTranslation();
   const shape = engine.block.getShape(blockId);
-  const kind = engine.block.getKind(blockId) || "rect";
+  const kind = engine.block.getKind(shape ?? blockId) || "rect";
   const cornerRadius = shape === null ? 0 : engine.block.getFloat(shape, "shape/rect/cornerRadius");
   const { width, height } = engine.block.getSize(blockId);
   const maxRadius = Math.min(width, height) / 2;
 
   return (
-    <Section label={en.shape} separator>
-      <Select
-        value={kind}
-        disabled={!styleEditable}
-        onValueChange={(value: string) =>
-          run(() =>
-            engine.block.setShapeGeometry(
-              blockId,
-              value === "rect"
-                ? { type: "rect" }
-                : value === "ellipse"
-                  ? { type: "ellipse" }
-                  : value === "polygon"
-                    ? { type: "polygon", sides: 6 }
-                    : { type: "star", points: 5, innerDiameter: 0.5 },
-            ),
-          )
-        }
-      >
-        <SelectTrigger aria-label={en.shape}>
-          <SelectValue />
-        </SelectTrigger>
-        <SelectContent>
-          {(["rect", "ellipse", "polygon", "star"] as const).map((value) => (
-            <SelectItem key={value} value={value}>
-              {value === "rect"
-                ? en.rect
-                : value === "ellipse"
-                  ? en.ellipse
-                  : value === "polygon"
-                    ? en.polygon
-                    : en.star}
-            </SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
-      {kind === "rect" && shape !== null && (
-        <Input
-          type="number"
-          aria-label={en.cornerRadius}
-          label={en.cornerRadius}
-          min={0}
-          max={maxRadius}
-          step="any"
-          defaultValue={cornerRadius}
-          key={`${blockId}-corner-radius-${cornerRadius}`}
+    <InspectorSection label={en.shape} separator>
+      <InspectorRow label={en.shapeType}>
+        <Select
+          value={kind}
           disabled={!styleEditable}
-          onBlur={(event) => {
-            const field = event.currentTarget;
-            const value = field.valueAsNumber;
-            if (!Number.isFinite(value) || value < 0 || value > maxRadius) {
-              field.reportValidity();
-              field.value = field.defaultValue;
-            } else if (value !== cornerRadius) {
-              run(() =>
-                engine.block.setShapeGeometry(blockId, { type: "rect", cornerRadius: value }),
-              );
-            }
+          onValueChange={(value) => {
+            const option = shapeOptions.find(({ geometry }) => geometry.type === value);
+            if (option) run(() => engine.block.setShapeGeometry(blockId, option.geometry));
           }}
-        />
+        >
+          <SelectTrigger aria-label={en.shape}>
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {(kind === "path" || kind === "line") && (
+              <SelectItem value={kind} disabled>
+                {en[kind]}
+              </SelectItem>
+            )}
+            {shapeOptions.map(({ geometry, label }) => (
+              <SelectItem key={geometry.type} value={geometry.type}>
+                {label}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </InspectorRow>
+      {kind === "rect" && shape !== null && (
+        <InspectorRow label={en.cornerRadius}>
+          <Input
+            type="number"
+            aria-label={en.cornerRadius}
+            min={0}
+            max={maxRadius}
+            step="any"
+            defaultValue={cornerRadius}
+            key={`${blockId}-corner-radius-${cornerRadius}`}
+            disabled={!styleEditable}
+            onBlur={(event) => {
+              const field = event.currentTarget;
+              const value = field.valueAsNumber;
+              if (!Number.isFinite(value) || value < 0 || value > maxRadius) {
+                field.reportValidity();
+                field.value = field.defaultValue;
+              } else if (value !== cornerRadius) {
+                run(() =>
+                  engine.block.setShapeGeometry(blockId, { type: "rect", cornerRadius: value }),
+                );
+              }
+            }}
+          />
+        </InspectorRow>
       )}
-    </Section>
+      <PropertyLink panel="shape" label={t("inspector.shapeSettings")} />
+    </InspectorSection>
   );
 };
