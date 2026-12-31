@@ -4,6 +4,7 @@ import { EditxEngine } from "../editx-engine";
 import type { ImageAssetResolver } from "../image-asset";
 import type { TypefaceDefinition, TypefaceResolver } from "../typeface";
 import { setDerivedProperty } from "./konva-derived-property";
+import { modelCapabilityResolver } from "./konva-group-interaction";
 import { KonvaRendererAdapter } from "./konva-renderer-adapter";
 import { commitBlockTransform } from "./konva-transform-commit";
 
@@ -60,6 +61,11 @@ export async function createEngine(opts: {
       }
       engine.block.select(blockId);
     }
+  };
+  adapter.onMarqueeSelect = (ids) => {
+    const store = engine._getBlockStore();
+    const replace = engine.block.findAllSelected().some((id) => store.getType(id) === "page");
+    engine.block._selectMarquee(ids, replace);
   };
   adapter.onBlockDblClick = (blockId, screenPos) =>
     engine.emit("block:dblclick", blockId, screenPos);
@@ -168,8 +174,9 @@ export async function createEngine(opts: {
     }
   };
   adapter.resolveBlock = (id) => engine._getBlockStore().get(id);
-  adapter.resolveCapabilities = (id) =>
-    engine.block.exists(id) ? engine.block.getEffectiveCapabilities(id) : undefined;
+  adapter.resolveCapabilities = modelCapabilityResolver((id) =>
+    engine.block.exists(id) ? engine.block.getEffectiveCapabilities(id) : undefined,
+  );
 
   return engine;
 }

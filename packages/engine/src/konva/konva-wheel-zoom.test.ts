@@ -9,6 +9,9 @@ function setup(mode: string) {
     addEventListener: vi.fn((_name, callback) => {
       listener = callback as (event: WheelEvent) => void;
     }),
+    removeEventListener: vi.fn((_name, callback) => {
+      if (callback === listener) listener = undefined;
+    }),
   };
   const stage = {
     container: () => container,
@@ -19,7 +22,7 @@ function setup(mode: string) {
     getZoom: vi.fn(() => 2),
     zoomAtPoint: vi.fn(),
   } as unknown as KonvaCamera;
-  setupWheelZoom(stage, camera, new Map(), undefined, () => mode);
+  const dispose = setupWheelZoom(stage, camera, undefined, () => mode);
   const wheel = (deltaX: number, deltaY: number, ctrlKey = false) => {
     const preventDefault = vi.fn();
     listener?.({
@@ -31,10 +34,17 @@ function setup(mode: string) {
     } as unknown as WheelEvent);
     return preventDefault;
   };
-  return { camera, wheel };
+  return { camera, dispose, wheel };
 }
 
 describe("continuous canvas wheel handling", () => {
+  it("stops handling wheel events after disposal", () => {
+    const { camera, dispose, wheel } = setup("vertical-pages");
+    dispose();
+    expect(wheel(5, 20)).not.toHaveBeenCalled();
+    expect(camera.panBy).not.toHaveBeenCalled();
+  });
+
   it("pans vertical mode on native axes", () => {
     const { camera, wheel } = setup("vertical-pages");
     expect(wheel(5, 20)).toHaveBeenCalled();

@@ -8,6 +8,7 @@ import type { BlockClickEvent, BlockTransform, RuntimeTypefaceResolver } from ".
 import type { CropRect } from "../utils/crop-math";
 import type { KonvaCamera } from "./konva-camera";
 import type { KonvaCropOverlay } from "./konva-crop-overlay";
+import { KonvaGroupInteraction } from "./konva-group-interaction";
 import type { KonvaHoverOutline } from "./konva-hover-outline";
 import type { KonvaImageFillCrop } from "./konva-image-fill-crop";
 import type { KonvaNodeFactory } from "./konva-node-factory";
@@ -17,6 +18,7 @@ import type { WebGLFilterRenderer } from "./webgl-filter-renderer";
 export interface KonvaRendererCallbacks {
   onPagePointerDown?: (pageId: number) => void;
   onBlockClick?: (blockId: number, event: BlockClickEvent) => void;
+  onMarqueeSelect?: (ids: readonly number[]) => void;
   onBlockDblClick?: (blockId: number, screenPos: { x: number; y: number }) => void;
   onEnterGroup?: (groupId: number, childId: number | null) => void;
   onBlockDragEnd?: (blockId: number, x: number, y: number) => void;
@@ -52,6 +54,7 @@ export class KonvaRendererContext {
   groupOutline!: Konva.Rect;
 
   readonly nodeMap = new Map<number, Konva.Node>();
+  readonly groupInteraction = new KonvaGroupInteraction();
   resizeObserver?: ResizeObserver;
   lastPageSize?: { width: number; height: number };
   legacyPageSize?: { width: number; height: number };

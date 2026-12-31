@@ -7,7 +7,8 @@ export interface GroupContextVisualDeps {
   outline: Konva.Rect;
   interactionEnabled?: boolean;
   canMove?: (blockId: number) => boolean;
-  getSelectedBlockIds?: () => number[];
+  getSelectedBlockIds?: () => readonly number[];
+  refreshDraggability?: boolean;
 }
 
 /**
@@ -24,31 +25,30 @@ export function applyGroupContext(deps: GroupContextVisualDeps): void {
     interactionEnabled = true,
     canMove = () => true,
     getSelectedBlockIds = () => [],
+    refreshDraggability = true,
   } = deps;
   const activeId = stack.length > 0 ? stack[stack.length - 1] : null;
   const activeNode = activeId != null ? (nodeMap.get(activeId) ?? null) : null;
   const activeContainer: Konva.Node = activeNode ?? (contentLayer as unknown as Konva.Node);
-  const selectedIds = getSelectedBlockIds();
-  const selectedCanMove =
-    selectedIds.length < 2 || selectedIds.every((blockId) => canMove(blockId));
+  if (refreshDraggability) {
+    const selectedIds = getSelectedBlockIds();
+    const blockedSelection =
+      selectedIds.length > 1 && selectedIds.some((blockId) => !canMove(blockId))
+        ? new Set(selectedIds)
+        : undefined;
 
-  for (const node of nodeMap.values()) {
-    if (node.getAttr("isPage")) continue;
-    const parent = node.getParent();
-    const topLevelPageChild =
-      activeId === null && typeof parent?.getAttr("pageViewPageId") === "number";
-    const blockId = node.getAttr("blockId");
-    const selectionAllowsMove =
-      typeof blockId !== "number" ||
-      !selectedIds.includes(blockId) ||
-      selectedIds.length < 2 ||
-      selectedCanMove;
-    node.draggable(
-      (typeof blockId !== "number" || canMove(blockId)) &&
+    for (const node of nodeMap.values()) {
+      if (node.getAttr("isPage")) continue;
+      const parent = node.getParent();
+      const topLevelPageChild =
+        activeId === null && typeof parent?.getAttr("pageViewPageId") === "number";
+      const blockId = node.getAttr("blockId");
+      const enabled =
         interactionEnabled &&
-        selectionAllowsMove &&
-        (parent === activeContainer || topLevelPageChild),
-    );
+        (parent === activeContainer || topLevelPageChild) &&
+        (typeof blockId !== "number" || (!blockedSelection?.has(blockId) && canMove(blockId)));
+      if (node.draggable() !== enabled) node.draggable(enabled);
+    }
   }
 
   if (activeNode) {

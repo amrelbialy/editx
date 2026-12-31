@@ -13,13 +13,15 @@ export class ImageAssetArchive {
     return this.#resources.get(imageAssetKey(reference));
   }
 
-  replace(resources: ReadonlyMap<string, ArchivedImage>): void {
+  replace(resources: ReadonlyMap<string, ArchivedImage>): boolean {
+    if (this.#resources.size === 0 && resources.size === 0) return false;
     this.#resources = new Map(
       [...resources].map(([key, value]) => [
         key,
         { bytes: value.bytes.slice(), mimeType: value.mimeType },
       ]),
     );
+    return true;
   }
 
   clear(): void {

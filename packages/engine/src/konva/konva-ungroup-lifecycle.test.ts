@@ -10,6 +10,8 @@ const createScene = vi.hoisted(() => vi.fn());
 
 vi.mock("./konva-scene-setup", () => ({ createKonvaScene: createScene }));
 
+import { modelCapabilityResolver } from "./konva-group-interaction";
+import { KonvaPageView } from "./konva-page-view";
 import { KonvaRendererAdapter } from "./konva-renderer-adapter";
 
 const originalResizeObserver = globalThis.ResizeObserver;
@@ -97,6 +99,57 @@ describe("Konva ungroup lifecycle", () => {
     if (!options.keepGroupHistory) engine.clearHistory();
     return { engine, store, pageId, firstId, secondId, groupId };
   }
+
+  it("coalesces nested frame requests during load and tracks changes to drag rules", async () => {
+    const source = new EditxEngine();
+    await source.scene.create();
+    const page = source.scene.getCurrentPage();
+    if (page === null) throw new Error("Expected an active page");
+    const movable = source.block.addShape(page, "rect", "color", 0, 0, 20, 20);
+    const locked = source.block.addShape(page, "rect", "color", 40, 0, 20, 20);
+    source.block.setCapabilities(locked, { movable: false });
+
+    const adapter = new KonvaRendererAdapter();
+    await adapter.init({} as HTMLElement);
+    const engine = new EditxEngine({ renderer: adapter });
+    adapter.resolveBlock = (id) => engine._getBlockStore().get(id);
+    const resolveCapabilities = vi.fn((id: number) => engine.block.getEffectiveCapabilities(id));
+    adapter.resolveCapabilities = modelCapabilityResolver(resolveCapabilities);
+    adapter.getSelectedBlockIds = () => engine.block.findAllSelected();
+
+    const syncBlock = adapter.syncBlock.bind(adapter);
+    adapter.syncBlock = (id, block) => {
+      syncBlock(id, block);
+      if (block.type === "graphic") adapter.renderFrame();
+    };
+    const applyPageView = vi.spyOn(KonvaPageView.prototype, "apply");
+    try {
+      await engine.document.loadFromString(source.document.saveToString());
+      expect(applyPageView.mock.calls.filter((args) => args.length === 0)).toHaveLength(1);
+    } finally {
+      applyPageView.mockRestore();
+      adapter.syncBlock = syncBlock;
+    }
+
+    expect(resolveCapabilities.mock.calls.filter(([id]) => id === movable)).toHaveLength(1);
+    expect(nodeMap.get(movable)?.draggable()).toBe(true);
+    expect(nodeMap.get(locked)?.draggable()).toBe(false);
+
+    resolveCapabilities.mockClear();
+    engine.block.setPosition(movable, 10, 10);
+    expect(resolveCapabilities).not.toHaveBeenCalled();
+
+    engine.block.setSelected(movable, true);
+    engine.block.setSelected(locked, true);
+    expect(nodeMap.get(movable)?.draggable()).toBe(false);
+    engine.block.deselectAll();
+    expect(nodeMap.get(movable)?.draggable()).toBe(true);
+
+    engine.block.setCapabilities(page, { movable: false });
+    expect(nodeMap.get(movable)?.draggable()).toBe(false);
+    engine.undo();
+    expect(nodeMap.get(movable)?.draggable()).toBe(true);
+  });
 
   it("reparents live member nodes and preserves handlers through two undo/redo cycles", async () => {
     const { engine, pageId, firstId, secondId, groupId } = await setup();

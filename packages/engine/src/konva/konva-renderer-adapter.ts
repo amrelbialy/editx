@@ -27,6 +27,8 @@ export class KonvaRendererAdapter implements RendererAdapter {
   #scene = new KonvaRendererScene(this.#context, this.#blocks);
 
   onBlockClick?: (blockId: number, event: BlockClickEvent) => void;
+  /** @internal */
+  onMarqueeSelect?: (ids: readonly number[]) => void;
   onBlockDblClick?: (blockId: number, screenPos: { x: number; y: number }) => void;
   onEnterGroup?: (groupId: number, childId: number | null) => void;
   onBlockDragEnd?: (blockId: number, x: number, y: number) => void;

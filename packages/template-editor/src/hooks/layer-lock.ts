@@ -1,4 +1,4 @@
-import type { EditxEngine } from "@editx/engine";
+import type { EditxEngine, ResolvedBlockCapabilities } from "@editx/engine";
 
 const capabilities = ["movable", "resizable", "rotatable", "deletable", "duplicatable"] as const;
 // Use the existing document keys so either editor can unlock a layer without losing permissions.
@@ -6,8 +6,11 @@ const marker = "imageEditor/lock";
 const baseline = (capability: (typeof capabilities)[number]) =>
   `imageEditor/lockBaseline/${capability}`;
 
-export function readLayerLock(engine: EditxEngine, id: number) {
-  const effective = engine.block.getEffectiveCapabilities(id);
+export function readLayerLock(
+  engine: EditxEngine,
+  id: number,
+  effective: Readonly<ResolvedBlockCapabilities> = engine.block.getEffectiveCapabilities(id),
+) {
   return {
     locked: capabilities.every((capability) => !effective[capability]),
     canUnlock: engine.block.getBool(id, marker),

@@ -20,11 +20,13 @@ export interface SceneComponents {
   nodeFactory: KonvaNodeFactory;
   cropOverlay: KonvaCropOverlay;
   webgl: WebGLFilterRenderer | null;
+  disposeInteraction: () => void;
 }
 
 export interface SceneCallbacks {
   onPagePointerDown?: (pageId: number) => void;
   onBlockClick?: (blockId: number, event: BlockClickEvent) => void;
+  onMarqueeSelect?: (ids: readonly number[]) => void;
   onBlockDblClick?: (blockId: number, screenPos: { x: number; y: number }) => void;
   onEnterGroup?: (groupId: number, childId: number | null) => void;
   onStageClick?: (worldPos: { x: number; y: number }) => void;
@@ -96,7 +98,7 @@ export function createKonvaScene(
     (rect) => camera.fitToRect(rect, 24),
   );
 
-  setupInteraction({
+  const disposeInteraction = setupInteraction({
     stage,
     selectionRect,
     uiLayer,
@@ -108,6 +110,7 @@ export function createKonvaScene(
     callbacks: {
       onPagePointerDown: (pageId) => callbacks.onPagePointerDown?.(pageId),
       onBlockClick: (blockId, event) => callbacks.onBlockClick?.(blockId, event),
+      onMarqueeSelect: callbacks.onMarqueeSelect,
       onBlockDblClick: (blockId, screenPos) => callbacks.onBlockDblClick?.(blockId, screenPos),
       onEnterGroup: (groupId, childId) => callbacks.onEnterGroup?.(groupId, childId),
       onStageClick: (worldPos) => callbacks.onStageClick?.(worldPos),
@@ -142,5 +145,6 @@ export function createKonvaScene(
     nodeFactory,
     cropOverlay,
     webgl,
+    disposeInteraction,
   };
 }

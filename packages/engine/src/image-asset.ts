@@ -128,9 +128,10 @@ export class ImageAssetAPI {
   /** @internal */
   _setArchiveResources(
     resources: ReadonlyMap<string, { readonly bytes: Uint8Array; readonly mimeType: string }>,
+    forceInvalidate = false,
   ): void {
-    this.#archive.replace(resources);
-    this.invalidate();
+    const replaced = this.#archive.replace(resources);
+    if (replaced || forceInvalidate || this.#entries.size > 0) this.invalidate();
   }
 
   async _acquire(reference: ImageAssetReference): Promise<ImageAssetLease> {

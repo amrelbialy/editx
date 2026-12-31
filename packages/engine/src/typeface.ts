@@ -53,8 +53,9 @@ export class TypefaceAPI {
       },
     );
   }
-  _setArchiveResources(resources: readonly ArchivedFontInput[], notify = true): void {
-    this.#archive.replace(resources);
+  _setArchiveResources(resources: readonly ArchivedFontInput[], notify = true): boolean {
+    const replaced = this.#archive.replace(resources);
+    if (!replaced && this.#entries.size === 0) return false;
     const handler = this.#onInvalidate;
     if (!notify) this.#onInvalidate = undefined;
     try {
@@ -62,6 +63,7 @@ export class TypefaceAPI {
     } finally {
       this.#onInvalidate = handler;
     }
+    return true;
   }
   unregister(sourceId: string, typefaceId: string): void {
     this.#definitions.delete(typefaceDefinitionKey(sourceId, typefaceId));

@@ -11,7 +11,6 @@ import type { RendererPageView } from "../page-view";
 import type { BlockTransform } from "../render-adapter";
 import type { FontFaceReference } from "../typeface";
 import { getNodeScreenTransform } from "./konva-block-screen-transform";
-import { applyGroupContext } from "./konva-group-affordance";
 import { containerForBlock, nestGroupChildren } from "./konva-group-node";
 import { replaceIncompatibleNode } from "./konva-node-replacement";
 import { KonvaPageView } from "./konva-page-view";
@@ -42,17 +41,15 @@ export class KonvaRendererBlocks {
   }
 
   syncBlock(id: number, block: BlockData): void {
-    if (
-      block.type === "scene" ||
-      block.type === "effect" ||
-      block.type === "shape" ||
-      block.type === "fill"
-    )
-      return;
-
     const context = this.context;
+    if (block.type === "scene") {
+      context.groupInteraction.record(context.callbacks.resolveCapabilities, block);
+      return;
+    }
+    if (block.type === "effect" || block.type === "shape" || block.type === "fill") return;
     if (!context.nodeFactory) return;
-    let node = context.nodeMap.get(id);
+    const previousNode = context.nodeMap.get(id);
+    let node = previousNode;
     const callbacks = {
       onDragEnd: (blockId: number, x: number, y: number) =>
         context.canvasInteractionEnabled && context.callbacks.onBlockDragEnd?.(blockId, x, y),
@@ -118,6 +115,11 @@ export class KonvaRendererBlocks {
       this.pageView.recordPage(block);
     }
     this.pageView.recordNodeSync(id, node);
+    context.groupInteraction.record(
+      context.callbacks.resolveCapabilities,
+      block,
+      node !== previousNode,
+    );
     this.applyGroupContext();
     if (this.#selectedBlockIds.length > 0) this.#renderTransformerSelection();
   }
@@ -131,35 +133,28 @@ export class KonvaRendererBlocks {
   }
 
   applyGroupContext(): void {
-    const context = this.context;
-    if (!context.groupOutline) return;
-    applyGroupContext({
-      stack: context.groupContext,
-      nodeMap: context.nodeMap,
-      contentLayer: context.contentLayer,
-      outline: context.groupOutline,
-      interactionEnabled: context.canvasInteractionEnabled,
-      canMove: (id) => context.callbacks?.resolveCapabilities?.(id)?.movable !== false,
-      getSelectedBlockIds: context.callbacks.getSelectedBlockIds,
-    });
+    this.context.groupInteraction.apply(this.context);
   }
 
   syncChildOrder(childIds: number[]): void {
     const context = this.context;
     for (const childId of childIds) {
-      context.nodeMap.get(childId)?.moveToTop();
+      const child = context.nodeMap.get(childId);
+      if (!child?.getAttr("isPage") || !this.pageView.isContinuous()) child?.moveToTop();
     }
     context.transformer?.moveToTop();
   }
 
   setPageView(view: RendererPageView): void {
-    this.pageView.set(view);
-    if (this.#selectedBlockIds.length > 0) this.#renderTransformerSelection();
+    if (this.pageView.set(view) && this.#selectedBlockIds.length > 0) {
+      this.#renderTransformerSelection();
+    }
   }
 
   removeBlock(id: number): void {
     const context = this.context;
     const node = context.nodeMap.get(id);
+    context.groupInteraction.remove(id);
     this.pageView.remove(id);
     this.#selectedBlockIds = this.#selectedBlockIds.filter((blockId) => blockId !== id);
     if (this.#selectedBlockIds.length === 0) this.#selectedBlockType = undefined;

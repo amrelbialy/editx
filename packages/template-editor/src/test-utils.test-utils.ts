@@ -50,6 +50,7 @@ export function createMockEngine(
     setCanvasInteractionEnabled: vi.fn(),
     isCanvasInteractionEnabled: vi.fn(() => true),
     getZoom: vi.fn(() => zoom),
+    getEditMode: vi.fn(() => "Transform"),
     zoomIn: vi.fn(() => emitZoom(zoom + 0.1)),
     zoomOut: vi.fn(() => emitZoom(zoom - 0.1)),
     resetZoom: vi.fn(() => emitZoom(1)),
@@ -73,6 +74,7 @@ export function createMockEngine(
         return () => documentListeners.delete(listener);
       },
       getId: () => "test-document",
+      getProperties: () => ({ kind: "editx-template" }),
       getMetadata: () => ({ name: "Test template", description: "", tags: [], preview: null }),
       saveToString: documentSaveToString,
       loadFromString: documentLoadFromString,
@@ -100,6 +102,7 @@ export function createMockEngine(
     canRedo: vi.fn(() => canRedo),
     clearHistory: vi.fn(() => emitHistory(false, false)),
     dispose,
+    onEditModeChanged: vi.fn(() => () => {}),
     onHistoryChanged: vi.fn((listener: () => void) => {
       historyListeners.add(listener);
       return () => {

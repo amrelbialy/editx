@@ -13,6 +13,7 @@ import { setupWheelZoom } from "./konva-wheel-zoom";
 export interface InteractionCallbacks {
   onPagePointerDown?: (pageId: number) => void;
   onBlockClick?: (blockId: number, event: BlockClickEvent) => void;
+  onMarqueeSelect?: (ids: readonly number[]) => void;
   onBlockDblClick?: (blockId: number, screenPos: { x: number; y: number }) => void;
   onEnterGroup?: (groupId: number, childId: number | null) => void;
   onStageClick?: (worldPos: { x: number; y: number }) => void;
@@ -47,7 +48,7 @@ function isBackground(target: Konva.Node, stage: Konva.Stage): boolean {
  * double-click, drag, transform, marquee) resolves the hit through ONE shared
  * context-aware resolver so they can never disagree about which block is meant.
  */
-export function setupInteraction(deps: InteractionDeps): void {
+export function setupInteraction(deps: InteractionDeps): () => void {
   const { stage, selectionRect, uiLayer, nodeMap, camera, callbacks, getGroupContext } = deps;
   const isEnabled = deps.isInteractionEnabled ?? (() => true);
 
@@ -219,14 +220,20 @@ export function setupInteraction(deps: InteractionDeps): void {
       const stack = getGroupContext();
       const activeId = stack.length > 0 ? stack[stack.length - 1] : null;
       const activeContainer = activeId != null ? (nodeMap.get(activeId) ?? null) : null;
+      const hits: number[] = [];
       for (const [blockId, node] of nodeMap) {
         if (marqueePageId !== null && callbacks.getOwningPageId?.(blockId) !== marqueePageId)
           continue;
         if (!isMarqueeCandidate(node, activeContainer)) continue;
         if (callbacks.canSelect?.(blockId) === false) continue;
         if (Konva.Util.haveIntersection(selBox, node.getClientRect())) {
-          callbacks.onBlockClick?.(blockId, { shiftKey: true, additive: true });
+          hits.push(blockId);
         }
+      }
+      if (hits.length > 0) {
+        if (callbacks.onMarqueeSelect) callbacks.onMarqueeSelect(hits);
+        else
+          for (const id of hits) callbacks.onBlockClick?.(id, { shiftKey: true, additive: true });
       }
     }
 
@@ -236,5 +243,5 @@ export function setupInteraction(deps: InteractionDeps): void {
     });
   });
 
-  setupWheelZoom(stage, camera, nodeMap, callbacks.onZoomChange, deps.getPageViewMode);
+  return setupWheelZoom(stage, camera, callbacks.onZoomChange, deps.getPageViewMode);
 }

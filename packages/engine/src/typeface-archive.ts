@@ -31,7 +31,8 @@ export class TypefaceArchive {
     this.#resources.clear();
   }
 
-  replace(resources: readonly ArchivedFontInput[]): void {
+  replace(resources: readonly ArchivedFontInput[]): boolean {
+    if (this.#resources.size === 0 && resources.length === 0) return false;
     const grouped = new Map<string, TypefaceDefinition>();
     for (const resource of resources) {
       const key = typefaceDefinitionKey(resource.reference.sourceId, resource.reference.typefaceId);
@@ -58,6 +59,7 @@ export class TypefaceArchive {
         definition: freezeTypefaceDefinition(definition),
       });
     }
+    return true;
   }
 
   async resolve(

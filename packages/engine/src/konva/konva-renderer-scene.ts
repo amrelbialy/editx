@@ -2,6 +2,7 @@ import type { BlockData } from "../block/block.types";
 import { PAGE_HEIGHT, PAGE_WIDTH } from "../block/property-keys";
 import type { BlockExportOptions, ExportOptions } from "../editor-types";
 import { getOwningPageId } from "../page-view-ownership";
+import { renderFrameAfterBlockSync } from "../renderer-block-sync";
 import { clearImageCache } from "../utils/image-loader";
 import { exportScene } from "./konva-export";
 import { exportBlockNode } from "./konva-export-block";
@@ -15,6 +16,8 @@ import { createKonvaScene } from "./konva-scene-setup";
 import { observeViewportResize } from "./konva-viewport-resize";
 
 export class KonvaRendererScene {
+  #disposeInteraction?: () => void;
+
   constructor(
     private readonly context: KonvaRendererContext,
     private readonly blocks: KonvaRendererBlocks,
@@ -27,12 +30,14 @@ export class KonvaRendererScene {
   async createScene(_sceneBlock: BlockData, pageBlock: BlockData): Promise<void> {
     const context = this.context;
     const callbacks = context.callbacks;
+    context.groupInteraction.reset();
 
     // Tear down any previous scene before building a new one. On reload
     // (loadScene), blocks are restored with their original IDs, so stale
     // entries left in nodeMap would be reused by syncBlock and never attached
     // to the new content layer — leaving the canvas blank.
     if (context.stage) {
+      this.#disposeInteraction?.();
       this.blocks.pageView.dispose();
       context.resizeObserver?.disconnect();
       context.camera.dispose();
@@ -52,6 +57,7 @@ export class KonvaRendererScene {
       onBlockClick: (blockId, event) => {
         if (!context.imageFillCrop?.isActive()) callbacks.onBlockClick?.(blockId, event);
       },
+      onMarqueeSelect: callbacks.onMarqueeSelect,
       onBlockDblClick: (blockId, screenPos) => {
         if (!context.imageFillCrop?.isActive()) callbacks.onBlockDblClick?.(blockId, screenPos);
       },
@@ -81,6 +87,7 @@ export class KonvaRendererScene {
     });
 
     context.stage = scene.stage;
+    this.#disposeInteraction = scene.disposeInteraction;
     context.contentLayer = scene.contentLayer;
     context.uiLayer = scene.uiLayer;
     context.transformer = scene.transformer;
@@ -157,13 +164,15 @@ export class KonvaRendererScene {
 
   renderFrame(): void {
     const context = this.context;
-    this.blocks.pageView.apply();
-    this.blocks.applyGroupContext();
-    if (context.transformer?.nodes().length > 0) {
-      context.transformer.forceUpdate();
-    }
-    context.contentLayer?.batchDraw();
-    context.uiLayer?.batchDraw();
+    renderFrameAfterBlockSync(context.callbacks, () => {
+      this.blocks.pageView.apply();
+      this.blocks.applyGroupContext();
+      if (context.transformer?.nodes().length > 0) {
+        context.transformer.forceUpdate();
+      }
+      context.contentLayer?.batchDraw();
+      context.uiLayer?.batchDraw();
+    });
   }
 
   setAccentColor(color: string): void {
@@ -200,6 +209,8 @@ export class KonvaRendererScene {
 
   dispose(): void {
     const context = this.context;
+    this.#disposeInteraction?.();
+    this.#disposeInteraction = undefined;
     this.blocks.pageView.dispose();
     context.resizeObserver?.disconnect();
     context.camera?.dispose();

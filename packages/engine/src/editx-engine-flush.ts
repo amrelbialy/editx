@@ -5,6 +5,7 @@ import type { EngineCore } from "./engine-core";
 import type { BlockEvent, EventAPI } from "./event-api";
 import { isBlockPatch, type Patch } from "./history-manager";
 import type { RendererAdapter } from "./render-adapter";
+import { batchRendererBlockSync } from "./renderer-block-sync";
 
 export function enqueueBlockEvents(patches: Patch[], eventApi: EventAPI): void {
   for (const p of patches) {
@@ -57,25 +58,28 @@ export function flushDirtyBlocks(
   const removedIds = dirtyIds.filter((id) => !blockStore.exists(id));
 
   const t0 = typeof window !== "undefined" && (window as any).__EX_PERF ? performance.now() : 0;
-  for (const id of syncIds) {
-    renderer.syncBlock(id, blockStore.get(id) as BlockData);
-  }
-  for (const id of removedIds) {
-    renderer.removeBlock(id);
-  }
-
-  for (const id of dirtyIds) {
-    const block = blockStore.get(id);
-    if (
-      (block?.type === "scene" || block?.type === "page" || block?.type === "group") &&
-      block.children.length > 0
-    ) {
-      renderer.syncChildOrder?.(block.children);
+  let tSync = 0;
+  batchRendererBlockSync(renderer, () => {
+    for (const id of syncIds) {
+      renderer.syncBlock(id, blockStore.get(id) as BlockData);
     }
-  }
-  const tSync = typeof window !== "undefined" && (window as any).__EX_PERF ? performance.now() : 0;
+    for (const id of removedIds) {
+      renderer.removeBlock(id);
+    }
 
-  renderer.renderFrame();
+    for (const id of dirtyIds) {
+      const block = blockStore.get(id);
+      if (
+        (block?.type === "scene" || block?.type === "page" || block?.type === "group") &&
+        block.children.length > 0
+      ) {
+        renderer.syncChildOrder?.(block.children);
+      }
+    }
+    tSync = typeof window !== "undefined" && (window as any).__EX_PERF ? performance.now() : 0;
+    renderer.renderFrame();
+  });
+
   if (typeof window !== "undefined" && (window as any).__EX_PERF) {
     const tEnd = performance.now();
     console.log(

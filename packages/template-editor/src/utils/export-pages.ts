@@ -1,4 +1,4 @@
-import type { EditxEngine, ExportOptions } from "@editx/engine";
+import { EDITX_TEMPLATE_KIND, type EditxEngine, type ExportOptions } from "@editx/engine";
 import { zipSync } from "fflate";
 import { downloadFile, safeFilename, toArrayBuffer } from "./download-file";
 
@@ -8,6 +8,7 @@ export type TemplatePageExportTarget =
   | { readonly mode: "all" };
 
 function assertReady(engine: EditxEngine): void {
+  if (engine.document.getProperties().kind !== EDITX_TEMPLATE_KIND) return;
   const report = engine.template.getPreflightReport();
   if (!report.ready) {
     throw new Error(

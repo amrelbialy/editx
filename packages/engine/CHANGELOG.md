@@ -2,6 +2,19 @@
 
 ## Unreleased
 
+- Reuse cached thumbnails on equivalent reloads that have no image or font
+  resource state to invalidate.
+
+- Update the canvas selection once per marquee gesture and remove old wheel
+  handlers when replacing or disposing of a scene.
+
+- Keep ordinary block edits out of full page layout passes and use each page's
+  own child list to restore its drawing order.
+- Skip sub-block owner scans when resolving capabilities for ordinary blocks.
+- Speed up document and scene loading by refreshing canvas drag rules once after
+  the restored blocks are synchronized.
+- Avoid rechecking unchanged canvas drag rules on ordinary edits and coalesce
+  renderer refreshes triggered by text auto-sizing during document loads.
 - Added `engine.fragment` to export selected layers as versioned JSON and insert
   editable copies into a page or group in one undo step.
 

@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { createThumbnailEngine } from "./__tests__/mocks/page-thumbnail-engine";
 import type { BlockData } from "./block/block.types";
+import { replaceDocumentResources } from "./document-resources";
 
 describe("page thumbnail document consistency", () => {
   it("reuses byte-equivalent content through undo and redo", async () => {
@@ -60,6 +61,28 @@ describe("page thumbnail document consistency", () => {
     await engine.scene.loadFromString(JSON.stringify(payload));
     expect(await engine.exportPageThumbnail(page)).toBe(changed);
     expect(render).toHaveBeenCalledTimes(2);
+  });
+
+  it("does not reuse cached thumbnails across a font-only resource replacement", async () => {
+    const { engine, page } = await createThumbnailEngine();
+    const original = await engine.exportPageThumbnail(page);
+    replaceDocumentResources(engine, {
+      images: [],
+      fonts: [
+        {
+          reference: { sourceId: "fonts", typefaceId: "sample", faceId: "regular" },
+          bytes: Uint8Array.of(1),
+          family: "Sample",
+          weight: "400",
+          style: "normal",
+        },
+      ],
+    });
+    const withFont = await engine.exportPageThumbnail(page);
+    expect(withFont).not.toBe(original);
+
+    replaceDocumentResources(engine);
+    expect(await engine.exportPageThumbnail(page)).not.toBe(withFont);
   });
 
   it("invalidates child order and ownership on affected pages only", async () => {

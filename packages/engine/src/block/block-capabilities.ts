@@ -44,12 +44,15 @@ export class BlockCapabilityError extends Error {
 }
 
 export const capabilityKey = (capability: BlockCapability): string => `capability/${capability}`;
+const capabilityEntries = BLOCK_CAPABILITIES.map(
+  (capability) => [capability, capabilityKey(capability)] as const,
+);
 
 export function getCapabilities(store: BlockStore, blockId: number): ResolvedBlockCapabilities {
   assertBlockExists(store, blockId, "selectable");
   const result = allCapabilities();
-  for (const capability of BLOCK_CAPABILITIES) {
-    result[capability] = store.getProperty(blockId, capabilityKey(capability)) !== false;
+  for (const [capability, key] of capabilityEntries) {
+    result[capability] = store.getProperty(blockId, key) !== false;
   }
   return result;
 }
@@ -61,8 +64,9 @@ export function getEffectiveCapabilities(
   assertBlockExists(store, blockId, "selectable");
   const result = allCapabilities();
   for (const id of capabilityAncestry(store, blockId)) {
-    for (const capability of BLOCK_CAPABILITIES) {
-      if (store.getProperty(id, capabilityKey(capability)) === false) result[capability] = false;
+    const properties = store.get(id)?.properties;
+    for (const [capability, key] of capabilityEntries) {
+      if (properties?.[key] === false) result[capability] = false;
     }
   }
   return result;
@@ -130,7 +134,13 @@ function capabilityAncestry(store: BlockStore, blockId: number): number[] {
   while (current !== null && !seen.has(current)) {
     seen.add(current);
     result.push(current);
-    current = store.findSubBlockOwner(current) ?? store.getParent(current);
+    const block = store.get(current);
+    const type = block?.type;
+    const owner: number | null =
+      type === "fill" || type === "shape" || type === "effect"
+        ? store.findSubBlockOwner(current)
+        : null;
+    current = owner ?? block?.parentId ?? null;
   }
   return result;
 }

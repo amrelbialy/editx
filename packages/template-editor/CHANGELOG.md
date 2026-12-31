@@ -1,5 +1,13 @@
 # Editx — Changelog
 
+## Unreleased
+
+- Allow image export for regular designs while retaining template preflight
+  checks for templates.
+
+- Coalesce navigation panel refreshes from the same edit and reuse each
+  layer's permission result for its lock state.
+
 ## 0.1.0-alpha.0
 
 - Wrap template category filters to keep them visible without a nested horizontal scrollbar.

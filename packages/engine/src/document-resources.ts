@@ -24,6 +24,7 @@ export function replaceDocumentResources(
   engine: EngineCore,
   bundle?: DocumentResourceBundle,
 ): void {
+  const fontsInvalidated = engine.typeface._setArchiveResources(bundle?.fonts ?? [], false);
   engine.imageAsset._setArchiveResources(
     new Map(
       (bundle?.images ?? []).map((resource) => [
@@ -31,7 +32,7 @@ export function replaceDocumentResources(
         { bytes: resource.bytes, mimeType: resource.mimeType },
       ]),
     ),
+    fontsInvalidated,
   );
-  engine.typeface._setArchiveResources(bundle?.fonts ?? [], false);
   engine.getRenderer()?.invalidateTypeface?.();
 }

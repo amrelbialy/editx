@@ -13,6 +13,26 @@ describe("BlockSelectionAPI — group context stack", () => {
     expect(engine.block.getGroupContext()).toEqual([]);
   });
 
+  it("reports a marquee as one selection update while preserving additive and replacement behavior", () => {
+    const page = engine.block.create("page");
+    const existing = engine.block.create("graphic");
+    const hits = [engine.block.create("graphic"), engine.block.create("text")];
+    engine.block.select(existing);
+    const notify = vi.fn();
+    engine.block.onSelectionChanged(notify);
+    const transformer = vi.mocked(engine.getRenderer()?.showTransformer);
+    transformer?.mockClear();
+
+    engine.block._selectMarquee(hits, false);
+    expect(notify.mock.calls).toEqual([[[existing, ...hits]]]);
+    expect(transformer).toHaveBeenCalledExactlyOnceWith([existing, ...hits], undefined);
+
+    engine.block.select(page);
+    notify.mockClear();
+    engine.block._selectMarquee(hits, true);
+    expect(notify.mock.calls).toEqual([[hits]]);
+  });
+
   it("enter/exit maintain a correct stack across nested groups (outermost-first)", () => {
     engine.block.enterGroup(1);
     engine.block.enterGroup(2);

@@ -2,15 +2,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { BlockData } from "../block/block.types";
 import type { CropRect } from "../utils/crop-math";
 
-/**
- * WI-6: redraws must be scoped and batched. `renderFrame` batch-draws only the
- * affected layers (never a synchronous full-stage `stage.draw()`), and
- * `showCropOverlay` batch-draws the content layer rather than the whole stage.
- *
- * The adapter's Konva scene is stubbed via a mocked `createKonvaScene` so the
- * batching behaviour can be asserted without a real canvas backend.
- */
-
 const scene = vi.hoisted(() => {
   const layer = () => ({ add: vi.fn(), batchDraw: vi.fn(), on: vi.fn() });
   const contentLayer = layer();
@@ -151,9 +142,14 @@ describe("KonvaRendererAdapter scoped/batched redraws", () => {
 
   it("uses uniform corner scaling for groups and keeps rotation available", async () => {
     const adapter = await makeAdapter();
+    const { default: Konva } = await import("konva");
+    const group = new Konva.Group();
+    scene.nodeFactory.createNode.mockReturnValueOnce(group);
+    adapter.syncBlock(7, { type: "group", children: [] } as BlockData);
 
-    adapter.showTransformer([], "group");
+    adapter.showTransformer([7], "group");
 
+    expect(scene.transformer.nodes).toHaveBeenLastCalledWith([group]);
     expect(scene.transformer.enabledAnchors).toHaveBeenLastCalledWith([
       "top-left",
       "top-right",
@@ -168,9 +164,14 @@ describe("KonvaRendererAdapter scoped/batched redraws", () => {
 
   it("keeps legacy page transformer controls outside continuous views", async () => {
     const adapter = await makeAdapter();
+    const { default: Konva } = await import("konva");
+    const page = new Konva.Group();
+    scene.nodeFactory.createNode.mockReturnValueOnce(page);
+    adapter.syncBlock(7, { type: "page", properties: {} } as BlockData);
 
-    adapter.showTransformer([], "page");
+    adapter.showTransformer([7], "page");
 
+    expect(scene.transformer.nodes).toHaveBeenLastCalledWith([page]);
     expect(scene.transformer.enabledAnchors).toHaveBeenLastCalledWith([
       "top-left",
       "top-right",

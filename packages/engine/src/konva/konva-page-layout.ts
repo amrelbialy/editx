@@ -1,4 +1,4 @@
-import type { PageViewBounds, RendererPageViewPage } from "../page-view";
+import type { PageViewBounds, RendererPageView, RendererPageViewPage } from "../page-view";
 
 export const CONTINUOUS_PAGE_GAP = 80;
 
@@ -6,6 +6,22 @@ export interface ContinuousPageLayout {
   readonly bounds: ReadonlyMap<number, PageViewBounds>;
   readonly width: number;
   readonly height: number;
+}
+
+export function samePageLayout(previous: RendererPageView, next: RendererPageView): boolean {
+  if (previous.mode !== next.mode) return false;
+  if (next.mode === "all-pages") return true;
+  if (next.mode === "active-page") {
+    return previous.mode === "active-page" && previous.activePageId === next.activePageId;
+  }
+  return (
+    "pages" in previous &&
+    previous.pages.length === next.pages.length &&
+    next.pages.every((page, index) => {
+      const old = previous.pages[index];
+      return page.id === old.id && page.width === old.width && page.height === old.height;
+    })
+  );
 }
 
 export function layoutContinuousPages(

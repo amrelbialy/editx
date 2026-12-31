@@ -155,6 +155,30 @@ describe("KonvaPageView continuous wrappers", () => {
     expect(context.lastPageSize).toEqual({ width: 200, height: 280 });
   });
 
+  it("does not visit other pages on a local sync or same-layout page jump", () => {
+    const { view, context, graphic } = populate();
+    const layout = {
+      mode: "vertical-pages",
+      activePageId: 2,
+      pages: [
+        { id: 1, width: 100, height: 80 },
+        { id: 2, width: 200, height: 120 },
+      ],
+    } as const;
+    view.set(layout);
+    const resolve = vi.spyOn(context.callbacks, "resolveBlock");
+    graphic.x(25);
+
+    view.recordNodeSync(4, graphic);
+    view.apply();
+    view.set({ ...layout, activePageId: 1 });
+
+    expect(resolve).not.toHaveBeenCalledWith(3);
+    expect(resolve).not.toHaveBeenCalledWith(5);
+    expect(context.pageView).toMatchObject({ activePageId: 1 });
+    expect(graphic.getAbsolutePosition()).toEqual({ x: 25, y: 169 });
+  });
+
   it("restores parents, local positions, and authored visibility across all modes", () => {
     const { view, content, blocks, graphic } = populate();
     blocks.set(4, data(4, "graphic", 2, [], { [VISIBLE]: false }));

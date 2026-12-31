@@ -3,7 +3,7 @@ import type { BlockData } from "../block/block.types";
 import { PAGE_HEIGHT, PAGE_WIDTH } from "../block/property-keys";
 import type { PageViewBounds, RendererPageView } from "../page-view";
 import { getOwningPageId } from "../page-view-ownership";
-import { layoutContinuousPages } from "./konva-page-layout";
+import { layoutContinuousPages, samePageLayout } from "./konva-page-layout";
 import { KonvaPageWrappers } from "./konva-page-wrappers";
 import type { KonvaRendererContext } from "./konva-renderer-context";
 
@@ -20,12 +20,15 @@ export class KonvaPageView {
   readonly #lookup: { get: (blockId: number) => BlockData | undefined };
   readonly #wrappers: KonvaPageWrappers;
   #bounds = new Map<number, PageViewBounds>();
+  #layoutDirty = true;
+  #filterDirty = false;
   constructor(private readonly context: KonvaRendererContext) {
     this.#lookup = { get: (blockId) => context.callbacks.resolveBlock?.(blockId) };
     this.#wrappers = new KonvaPageWrappers(context);
   }
   initialize(page: BlockData): void {
     this.#wrappers.dispose();
+    this.#layoutDirty = true;
     const size = pageSize(page);
     this.context.pageSizes.clear();
     this.context.pageSizes.set(page.id, size);
@@ -33,7 +36,13 @@ export class KonvaPageView {
     this.#rebuildBounds();
     this.#reconcilePageSize();
   }
-  set(view: RendererPageView): void {
+  set(view: RendererPageView): boolean {
+    if (!this.#layoutDirty && samePageLayout(this.context.pageView, view)) {
+      if ("pages" in view && "pages" in this.context.pageView) {
+        this.context.pageView = { ...this.context.pageView, activePageId: view.activePageId };
+      }
+      return false;
+    }
     this.context.pageView =
       view.mode === "all-pages"
         ? { mode: "all-pages" }
@@ -45,32 +54,30 @@ export class KonvaPageView {
     this.#reconcilePageSize();
     this.context.contentLayer?.batchDraw();
     this.context.uiLayer?.batchDraw();
+    return true;
   }
   recordPage(block: BlockData): void {
     const size = pageSize(block);
     this.context.pageSizes.set(block.id, size);
     this.context.legacyPageSize = size;
-    if (this.context.pageView.mode === "all-pages") {
-      this.#bounds.set(block.id, { x: 0, y: 0, ...size });
-    } else if (
-      this.context.pageView.mode === "active-page" &&
-      this.context.pageView.activePageId === block.id
-    ) {
-      this.#bounds.set(block.id, { x: 0, y: 0, ...size });
-    }
+    const view = this.context.pageView;
     if (
-      this.context.pageView.mode === "all-pages" ||
-      (this.context.pageView.mode === "active-page" &&
-        this.context.pageView.activePageId === block.id)
+      view.mode === "all-pages" ||
+      (view.mode === "active-page" && view.activePageId === block.id)
     ) {
+      this.#bounds.set(block.id, { x: 0, y: 0, ...size });
       this.#usePageSize(size);
     }
   }
   recordNodeSync(id: number, node: Konva.Node): void {
-    if (node.getAttr(FILTERED) === true) {
+    const wasFiltered = node.getAttr(FILTERED) === true;
+    if (wasFiltered) {
       node.setAttr(RESTORE_VISIBLE, node.visible());
     }
     this.#applyNode(id, node);
+    if (node.getAttr("isGroup") && wasFiltered !== (node.getAttr(FILTERED) === true)) {
+      this.#filterDirty = true;
+    }
     const view = this.context.pageView;
     if (view.mode !== "vertical-pages" && view.mode !== "horizontal-pages") return;
     const block = this.#lookup.get(id);
@@ -84,21 +91,27 @@ export class KonvaPageView {
     this.#bounds.delete(id);
   }
   apply(force = false): void {
+    const relayout = force || this.#layoutDirty;
+    if (relayout || this.#filterDirty) {
+      for (const [id, node] of this.context.nodeMap) this.#applyNode(id, node);
+      this.#filterDirty = false;
+    }
+    this.#layoutDirty = false;
     if (!force && this.context.pageView.mode === "all-pages") return;
-    for (const [id, node] of this.context.nodeMap) this.#applyNode(id, node);
     const view = this.context.pageView;
     if (
+      relayout &&
       this.context.contentLayer &&
       (view.mode === "vertical-pages" || view.mode === "horizontal-pages")
     ) {
       this.#wrappers.apply(view.pages, this.#bounds);
-    } else if (this.context.contentLayer) {
+    } else if (relayout && this.context.contentLayer) {
       this.#wrappers.unwrap();
     }
     if (this.context.pageView.mode === "active-page") {
       this.#isolateActivePageDrawOrder();
     } else if (this.context.pageView.mode === "all-pages") {
-      this.#restoreLegacyPageDrawOrder();
+      this.#wrappers.restoreLegacyPageDrawOrder();
     }
     const transformer = this.context.transformer;
     if (transformer) transformer.nodes(transformer.nodes().filter((node) => node.isVisible()));
@@ -114,7 +127,7 @@ export class KonvaPageView {
     const view = this.context.pageView;
     const continuous = view.mode === "vertical-pages" || view.mode === "horizontal-pages";
     if (continuous) this.#wrappers.unwrap();
-    if (this.context.pageView.mode !== "all-pages") this.#restoreLegacyPageDrawOrder();
+    if (this.context.pageView.mode !== "all-pages") this.#wrappers.restoreLegacyPageDrawOrder();
     try {
       return capture();
     } finally {
@@ -224,23 +237,6 @@ export class KonvaPageView {
     if (view.mode !== "active-page" || view.activePageId === null) return;
     const pageNode = this.context.nodeMap.get(view.activePageId);
     if (pageNode && pageNode.zIndex() > 0) pageNode.moveToBottom();
-  }
-
-  #restoreLegacyPageDrawOrder(): void {
-    const sceneIds = new Set<number>();
-    for (const id of this.context.nodeMap.keys()) {
-      const block = this.#lookup.get(id);
-      if (block?.type === "page" && block.parentId !== null) sceneIds.add(block.parentId);
-    }
-    for (const sceneId of sceneIds) {
-      const scene = this.#lookup.get(sceneId);
-      if (scene?.type !== "scene") continue;
-      for (const pageId of scene.children) {
-        if (this.#lookup.get(pageId)?.type === "page") {
-          this.context.nodeMap.get(pageId)?.moveToTop();
-        }
-      }
-    }
   }
 
   #usePageSize(size: { width: number; height: number }): void {

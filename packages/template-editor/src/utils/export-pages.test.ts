@@ -15,6 +15,24 @@ vi.mock("./download-file", () => ({
 }));
 
 describe("exportTemplatePages", () => {
+  it("exports a regular design without calling template preflight", async () => {
+    const { engine } = createMockEngine();
+    Object.assign(engine.document, { getProperties: () => ({ kind: "editx-document" }) });
+    const preflight = vi.spyOn(engine.template, "getPreflightReport").mockImplementation(() => {
+      throw new Error("The current document is not a template");
+    });
+    engine.scene.getCurrentPage = () => 1;
+    const image = new Blob(["image"], { type: "image/png" });
+    const exportPage = vi.fn(async () => image);
+    Object.assign(engine, { exportPage });
+
+    await exportTemplatePages(engine, { mode: "current" }, { format: "png" });
+
+    expect(preflight).not.toHaveBeenCalled();
+    expect(exportPage).toHaveBeenCalledWith(1, { format: "png" });
+    expect(downloadFile).toHaveBeenCalledWith(image, "Test template.png");
+  });
+
   it("rejects final image export when template preflight is not ready", async () => {
     const { engine } = createMockEngine();
     const exportPage = vi.fn();

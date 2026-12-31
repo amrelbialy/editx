@@ -131,8 +131,31 @@ describe("KonvaPageView", () => {
     expect(node.visible()).toBe(false);
 
     blocks.set(3, block(3, "graphic", 1));
-    view.apply();
+    node.visible(true);
+    view.recordNodeSync(3, node);
     expect(node.visible()).toBe(true);
+  });
+
+  it("restores descendants when a group moves onto the active page", () => {
+    const { blocks, context, view } = setup();
+    blocks.set(1, block(1, "page", 10));
+    blocks.set(2, block(2, "page", 10));
+    blocks.set(3, block(3, "group", 2));
+    blocks.set(4, block(4, "graphic", 3));
+    const group = new Konva.Group();
+    group.setAttr("isGroup", true);
+    const child = new Konva.Rect();
+    group.add(child);
+    context.nodeMap.set(3, group);
+    context.nodeMap.set(4, child);
+    view.set({ mode: "active-page", activePageId: 1 });
+    expect(child.isVisible()).toBe(false);
+
+    blocks.set(3, block(3, "group", 1));
+    group.visible(true);
+    view.recordNodeSync(3, group);
+    view.apply();
+    expect(child.isVisible()).toBe(true);
   });
 
   it("keeps the isolated page background behind its flat authored children", () => {

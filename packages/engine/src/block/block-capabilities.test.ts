@@ -46,9 +46,26 @@ describe("block capabilities", () => {
       movable: false,
       resizable: false,
     });
+
     expect(() => engine.block.setPosition(shape, 1, 2)).toThrowError(
       expect.objectContaining({ blockedBy: parent, capability: "movable" }),
     );
+  });
+
+  it("only scans for sub-block owners for resource blocks, including after undo", () => {
+    const { engine, page, child } = setup();
+    const effect = engine.block.createEffect("filter");
+    engine.block.appendEffect(child, effect);
+    engine.block.setCapabilities(page, { movable: false });
+    const findOwner = vi.spyOn(engine._getBlockStore(), "findSubBlockOwner");
+
+    expect(engine.block.getEffectiveCapabilities(child).movable).toBe(false);
+    expect(findOwner).not.toHaveBeenCalled();
+    expect(engine.block.getEffectiveCapabilities(effect).movable).toBe(false);
+    expect(findOwner.mock.calls).toEqual([[effect]]);
+
+    engine.undo();
+    expect(engine.block.getEffectiveCapabilities(effect).movable).toBe(true);
   });
 
   it("sets a partial update in one undo step and restores absent keys exactly", () => {

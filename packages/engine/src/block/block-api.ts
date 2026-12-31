@@ -145,6 +145,11 @@ export class BlockAPI {
   setSelected(id: number, selected: boolean): void {
     this.#selection.setSelected(id, selected);
   }
+
+  /** @internal */
+  _selectMarquee(ids: readonly number[], replace: boolean): void {
+    this.#selection._selectMarquee(ids, replace);
+  }
   isSelected(id: number): boolean {
     return this.#selection.isSelected(id);
   }

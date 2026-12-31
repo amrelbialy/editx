@@ -35,6 +35,7 @@ describe("continuous page-view scene restoration", () => {
   const fitToScreen = vi.fn();
   const reapplyViewport = vi.fn();
   const cameraDispose = vi.fn();
+  const disposeInteraction = vi.fn();
   let stageWidth = 800;
   let stageHeight = 600;
 
@@ -79,6 +80,7 @@ describe("continuous page-view scene restoration", () => {
         nodeFactory: {},
         cropOverlay,
         webgl: null,
+        disposeInteraction,
       };
     });
   });
@@ -172,14 +174,16 @@ describe("continuous page-view scene restoration", () => {
     adapter.dispose();
   });
 
-  it("disposes the old camera on scene replacement and final teardown", async () => {
+  it("disposes the old camera and wheel handler on replacement and final teardown", async () => {
     const adapter = new KonvaRendererAdapter();
     await adapter.init({ clientWidth: 800, clientHeight: 600 } as HTMLElement);
     await adapter.createScene(page(10, 100, 80), page(1, 100, 80));
     await adapter.createScene(page(10, 100, 80), page(1, 100, 80));
     expect(cameraDispose).toHaveBeenCalledTimes(1);
+    expect(disposeInteraction).toHaveBeenCalledTimes(1);
 
     adapter.dispose();
     expect(cameraDispose).toHaveBeenCalledTimes(2);
+    expect(disposeInteraction).toHaveBeenCalledTimes(2);
   });
 });

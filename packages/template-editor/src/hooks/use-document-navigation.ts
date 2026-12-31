@@ -29,19 +29,18 @@ function readNavigation(engine: EditxEngine) {
     for (const id of [...engine.block.getChildren(parent)].reverse()) {
       const type = engine.block.getType(id);
       if (type !== "graphic" && type !== "text" && type !== "group" && type !== "image") continue;
-      const { selectable, styleEditable, contentReplaceable } =
-        engine.block.getEffectiveCapabilities(id);
+      const effective = engine.block.getEffectiveCapabilities(id);
       layers.push({
         id,
         type,
         label: engine.block.getName(id) || type,
         depth,
         selected: selected.has(id),
-        selectable,
-        styleEditable,
-        contentReplaceable,
+        selectable: effective.selectable,
+        styleEditable: effective.styleEditable,
+        contentReplaceable: effective.contentReplaceable,
         visible: engine.block.isVisible(id),
-        ...readLayerLock(engine, id),
+        ...readLayerLock(engine, id, effective),
       });
       if (type === "group") readLayers(id, depth + 1);
     }
@@ -61,15 +60,25 @@ export function useDocumentNavigation(engine: EditxEngine | null) {
       setError(null);
       return;
     }
-    const refresh = () => setSnapshot(readNavigation(engine));
+    let scheduled = false;
+    let disposed = false;
+    const refresh = () => {
+      if (scheduled) return;
+      scheduled = true;
+      queueMicrotask(() => {
+        scheduled = false;
+        if (!disposed) setSnapshot(readNavigation(engine));
+      });
+    };
     const unsubscribe = [
       engine.document.onChanged(refresh),
       engine.scene.onActivePageChanged(refresh),
       engine.scene.onPageOrderChanged(refresh),
       engine.block.onSelectionChanged(refresh),
     ];
-    refresh();
+    setSnapshot(readNavigation(engine));
     return () => {
+      disposed = true;
       for (const stop of unsubscribe) stop();
     };
   }, [engine]);

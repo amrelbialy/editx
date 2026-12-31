@@ -12,7 +12,7 @@ describe("@editx/template-editor public entries", () => {
     expect(createTemplateEditor).toBeTypeOf("function");
   });
 
-  it("publishes root, vanilla, and stylesheet exports with build and type entries", () => {
+  it("publishes root, formats, vanilla, and stylesheet exports with build and type entries", () => {
     const manifest = JSON.parse(readFileSync(resolve(process.cwd(), "package.json"), "utf8")) as {
       exports: Record<string, unknown>;
       main: string;
@@ -20,7 +20,12 @@ describe("@editx/template-editor public entries", () => {
       types: string;
     };
 
-    expect(Object.keys(manifest.exports)).toEqual([".", "./vanilla", "./styles.css"]);
+    expect(manifest.exports).toEqual({
+      ".": { types: "./dist/index.d.ts", import: "./dist/index.js" },
+      "./formats": { types: "./dist/formats/index.d.ts", import: "./dist/formats/index.js" },
+      "./vanilla": { types: "./dist/vanilla.d.ts", import: "./dist/vanilla.js" },
+      "./styles.css": "./src/styles.css",
+    });
     expect(manifest.main).toBe("./dist/index.js");
     expect(manifest.module).toBe("./dist/index.js");
     expect(manifest.types).toBe("./dist/index.d.ts");

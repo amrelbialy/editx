@@ -9,6 +9,7 @@ vi.mock("./konva-page-view", () => ({
     mode = "all-pages";
     set(view: RendererPageView) {
       this.mode = view.mode;
+      return true;
     }
     isContinuous() {
       return this.mode === "vertical-pages" || this.mode === "horizontal-pages";
@@ -56,7 +57,7 @@ describe("page selection transformer across page-view modes", () => {
       rotateEnabled: vi.fn(),
       listening: vi.fn(),
     };
-    const context = {
+    const context = Object.assign(new KonvaRendererContext({}), {
       nodeMap: new Map([
         [7, page],
         [9, artwork],
@@ -65,7 +66,7 @@ describe("page selection transformer across page-view modes", () => {
       hoverOutline: { hide: vi.fn(), clearNode: clearHover },
       uiLayer: { batchDraw: vi.fn() },
       imageFillCrop: { isActive: () => false },
-    } as unknown as KonvaRendererContext;
+    });
     blocks = new KonvaRendererBlocks(context);
   });
 
@@ -154,26 +155,26 @@ describe("page selection transformer across page-view modes", () => {
   });
 
   it("filters unselectable nodes and restricts resize and rotation for mixed selections", () => {
-    const context = {
+    const context = new KonvaRendererContext({
+      resolveCapabilities: (id) => ({
+        selectable: id !== 7,
+        movable: true,
+        resizable: id !== 9,
+        rotatable: id !== 9,
+        deletable: true,
+        duplicatable: true,
+      }),
+    });
+    Object.assign(context, {
       nodeMap: new Map([
         [7, page],
         [9, artwork],
       ]),
       transformer,
-      callbacks: {
-        resolveCapabilities: (id: number) => ({
-          selectable: id !== 7,
-          movable: true,
-          resizable: id !== 9,
-          rotatable: id !== 9,
-          deletable: true,
-          duplicatable: true,
-        }),
-      },
       hoverOutline: { hide: vi.fn(), clearNode: clearHover },
       uiLayer: { batchDraw: vi.fn() },
       imageFillCrop: { isActive: () => false },
-    } as unknown as KonvaRendererContext;
+    });
     const restricted = new KonvaRendererBlocks(context);
 
     restricted.showTransformer([7, 9]);

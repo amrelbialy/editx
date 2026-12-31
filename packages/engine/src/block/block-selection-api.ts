@@ -60,6 +60,15 @@ export class BlockSelectionAPI {
     return this.#selection.has(id);
   }
 
+  /** @internal — apply a canvas marquee as one selection update. */
+  _selectMarquee(ids: readonly number[], replace: boolean): void {
+    const store = this.#engine._getBlockStore();
+    for (const id of ids) assertCapability(store, id, "selectable");
+    if (replace) this.#selection.clear();
+    for (const id of ids) this.#selection.add(id);
+    this.#syncTransformer();
+  }
+
   findAllSelected(): number[] {
     return [...this.#selection];
   }

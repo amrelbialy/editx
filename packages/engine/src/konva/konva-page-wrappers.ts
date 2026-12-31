@@ -21,8 +21,7 @@ export class KonvaPageWrappers {
       if (!frame) continue;
       const wrapper = this.#ensureWrapper(page.id);
       wrapper.position({ x: frame.x, y: frame.y });
-      this.#adoptPageRoots(page.id, wrapper);
-      this.#orderPage(page.id, wrapper);
+      this.#orderPage(page.id, wrapper, true);
       wrapper.moveToTop();
     }
   }
@@ -35,13 +34,30 @@ export class KonvaPageWrappers {
 
   syncRoot(pageId: number, node: Konva.Node, frame: PageViewBounds): void {
     const wrapper = this.#ensureWrapper(pageId);
+    if (node.getParent() === wrapper) return;
     wrapper.position({ x: frame.x, y: frame.y });
-    if (node.getParent() !== wrapper) node.moveTo(wrapper);
+    node.moveTo(wrapper);
     this.#orderPage(pageId, wrapper);
   }
 
   dispose(): void {
     this.unwrap();
+  }
+
+  restoreLegacyPageDrawOrder(): void {
+    const { callbacks, nodeMap } = this.context;
+    const scenes = new Set<number>();
+    for (const id of nodeMap.keys()) {
+      const block = callbacks.resolveBlock?.(id);
+      if (block?.type === "page" && block.parentId !== null) scenes.add(block.parentId);
+    }
+    for (const id of scenes) {
+      const scene = callbacks.resolveBlock?.(id);
+      if (scene?.type !== "scene") continue;
+      for (const pageId of scene.children) {
+        if (callbacks.resolveBlock?.(pageId)?.type === "page") nodeMap.get(pageId)?.moveToTop();
+      }
+    }
   }
 
   static pageIdFromNode(node: Konva.Node): number | null {
@@ -68,29 +84,15 @@ export class KonvaPageWrappers {
     return wrapper;
   }
 
-  #adoptPageRoots(pageId: number, wrapper: Konva.Group): void {
-    for (const [id, node] of this.context.nodeMap) {
-      const block = this.context.callbacks.resolveBlock?.(id);
-      if (!block) continue;
-      const isPage = id === pageId && block.type === "page";
-      const parent =
-        block.parentId === null ? undefined : this.context.callbacks.resolveBlock?.(block.parentId);
-      if (
-        (isPage || (parent?.type === "page" && parent.id === pageId)) &&
-        node.getParent() !== wrapper
-      ) {
-        node.moveTo(wrapper);
-      }
-    }
-  }
-
-  #orderPage(pageId: number, wrapper: Konva.Group): void {
+  #orderPage(pageId: number, wrapper: Konva.Group, adopt = false): void {
     const pageNode = this.context.nodeMap.get(pageId);
+    if (adopt && pageNode && pageNode.getParent() !== wrapper) pageNode.moveTo(wrapper);
     if (pageNode?.getParent() === wrapper) pageNode.moveToBottom();
     const page = this.context.callbacks.resolveBlock?.(pageId);
     if (page?.type !== "page") return;
     for (const childId of page.children) {
       const child = this.context.nodeMap.get(childId);
+      if (adopt && child && child.getParent() !== wrapper) child.moveTo(wrapper);
       if (child?.getParent() === wrapper) child.moveToTop();
     }
   }

@@ -6,6 +6,7 @@ import { type DocumentResourceBundle, replaceDocumentResources } from "./documen
 import { replaceDocumentState, resetDocumentState } from "./document-state";
 import type { EngineCore } from "./engine-core";
 import { resolveInlineTextSource } from "./inline-text-binding-resolution";
+import { batchRendererBlockSync } from "./renderer-block-sync";
 
 interface SerializedScene {
   version: number;
@@ -70,11 +71,15 @@ export async function loadPreparedScene(
         const renderer = engine.getRenderer();
         await changes.run(scope, () => renderer?.createScene(scene, page));
         changes.run(scope, () => {
-          for (const id of store.getAllBlockIds()) {
-            const block = store.get(id);
-            if (block) renderer?.syncBlock(id, block);
+          if (renderer) {
+            batchRendererBlockSync(renderer, () => {
+              for (const id of store.getAllBlockIds()) {
+                const block = store.get(id);
+                if (block) renderer.syncBlock(id, block);
+              }
+              renderer.syncChildOrder?.(scene.children);
+            });
           }
-          renderer?.syncChildOrder?.(scene.children);
           engine._reconcilePageView();
         });
       }
